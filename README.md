@@ -1,6 +1,6 @@
 # Artikit
 
-Standalone HTML sample pages to use as starting points for new UI: landing pages, dashboards, data pages, canvas pages, blog templates and a terminal design system. Each page is one self-contained file with its CSS and JavaScript inline and sample data only. There is no build step and nothing to install.
+Standalone HTML sample pages to use as starting points for new UI: landing pages, dashboards, data pages, canvas pages, blog templates, docs pages, slide decks and a terminal design system. Each page is one self-contained file with its CSS and JavaScript inline and sample data only. There is no build step and nothing to install.
 
 Live at [artikit.vigolium.com](https://artikit.vigolium.com).
 
@@ -11,10 +11,12 @@ Every page is in [`pages/`](pages/). The file name starts with the kind of page.
 | Kind | Prefix | Pages |
 | --- | --- | --- |
 | Landing | `landing-page-` | Gimorra · Copperplate, Gimorra · Verdicts, Gimorra · Stage, Coding agents |
-| Dashboard | `dashboard-` | Gimorra · Console, Gimorra · Console · Copperplate, Vigolium · Workbench, Vigolium · Triage, Delivery analytics |
+| Dashboard | `dashboard-` | Gimorra · Console, Gimorra · Console · Copperplate, Gimorra · Console · Activity, Gimorra · Console · Schematic, Vigolium · Workbench, Vigolium · Triage, Delivery analytics |
 | Data | `data-` | Observability, Model Data, Prompt analytics, Evals, Analysis workbench, Vigolium · Charts, Vigolium · Text charts, Copperplate · Runs, Surface · Isometric, Console · Activity |
 | Canvas | `canvas-` | Gimorra · Architecture, Vigolium · Scan lifecycle, Gimorra · Workflows, Status filter · Component tree |
 | Blog | `blog-` | Release post, Research note, Terminal playbook, Workbench post |
+| Docs | `docs-` | Gimorra · Report |
+| Slides | `slides-` | Vigolium · Charts · Slides, Console · Activity · Slides, Gimorra · Copperplate · Slides, Vigolium · Workbench · Slides |
 | Terminal | `terminal-` | Terminal Design System, Terminal Design System · Field Notes |
 
 [`llms.txt`](llms.txt) has the full list with a description, size and preview image for each page.
@@ -64,7 +66,7 @@ wrangler.jsonc  Cloudflare Worker config
 
 ## Tweak dock
 
-The data pages and the Gimorra · Console · Copperplate dashboard carry a floating tweak dock with the same controls as the terminal design system's config bar, plus a gutter switch between a boxed and a full-width layout. It is built from `tweaks/module.html`, the token sets in `tweaks/themes.json` and one adapter per page in `tweaks/adapters/`. After editing any of those, inject the block again:
+The data pages, the slide decks, the Gimorra · Console · Copperplate, · Activity and · Schematic dashboards and the Gimorra · Report docs page carry a floating tweak dock with the same controls as the terminal design system's config bar, plus a gutter switch between a boxed and a full-width layout. It is built from `tweaks/module.html`, the token sets in `tweaks/themes.json` and one adapter per page in `tweaks/adapters/`. After editing any of those, inject the block again:
 
 ```sh
 python3 tweaks/inject.py                                                        # every page that has an adapter
@@ -74,6 +76,10 @@ python3 tweaks/inject.py pages/data-evals.html tweaks/adapters/data-evals.js    
 The script replaces the previous block, so it is safe to run more than once.
 
 Each theme in `themes.json` is seventeen colours: the sixteen palette roles, then the primary the theme is known by. The primary is the theme's accent until the accent control picks another. An adapter's `map(p, mix)` turns a palette into the page's tokens and `accent(c, mix, mode, p, tokens)` does the same for an accent colour; `p` and `tokens` are that palette and what `map` returned for it, or `null` while the page's own colours are in force. Its `gutter` gives the layout the page ships (`own`) and the CSS for the other one. An optional `density` lists the page's own density levels in menu order; the Copperplate console uses it to add `tight` below `compact`.
+
+## Slide decks
+
+The `slides-` pages are 1280×720 decks scaled to the window, one per source theme, each telling the story of its source page's sample data. They share `deck(stage, options)`, the same function and `.slot`/`.slide` layout rules in each page's script and CSS: change it in one deck and copy it to the others. Arrow keys, Space and Page Up/Down turn slides; `G` opens the overview, `N` the speaker notes (`<aside class="notes">` in each slide), `F` full screen; `#/3` opens the third slide; printing gives one slide a page. Each deck has its own tweak dock adapter.
 
 ## Records table
 

@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final report · soylent-source · Gimorra</title>
+<meta name="description" content="Sample Gimorra engagement report in a quiet documentation layout: a fixed contents sidebar, white cards, pill buttons and tabbed proof commands.">
+<link rel="icon" href="../assets/gimorra-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..500&display=swap" rel="stylesheet">
+<script>(function(){var t;try{t=localStorage.getItem('gr-theme')}catch(e){}document.documentElement.dataset.theme=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+<!--
+  Docs · Gimorra report. One documentation page holding one engagement report.
+
+  Blocks, top to bottom:
+  .nav              sticky top nav: logo and wordmark, product links, GitHub, scheme toggle, a primary pill; menu button under 1180px
+  .side             fixed contents sidebar under the nav: search pill (opens #pop), nav groups (.grp > .lbl + a)
+  h1 + .lede        title, an ink paragraph, then a soft one
+  .app              a card row: 56px icon, title and line under it, actions on the right
+  section > h2      a heading with an icon, an optional .badge and a .more link on the right
+  .sums             the severity summary card
+  .rows             a card of hairline-separated rows (scope, fix order, not counted)
+  details.find      one finding: a card row that opens to its proof (.facts, prose, .tabbed code)
+  .tabbed           pill tabs over code panels; the script wires the ids and adds a copy button to every .code
+  .tbl              a table inside a card
+  .pager            previous / next cards under the article
+  footer.site       brand line, three link columns and a bottom row
+  #pop              the search dialog (Cmd/Ctrl+K or /); it indexes sections and findings from the page
+
+  The tweak dock (tweaks/adapters/docs-gimorra-report.js, injected by tweaks/inject.py) owns the mode:
+  the nav's scheme button calls Tweaks.set({mode}). Its accent drives --accent and the code flag colour.
+
+  Every host, id, number and finding is sample content. The finding data follows the
+  Gimorra · Console sample (engagement soylent-source); ids use the console's hex().
+-->
+<style>
+:root{
+  --bg:#f5f5f4;
+  --ink:#181d16;
+  --soft:rgba(24,29,22,.62);
+  --faint:rgba(24,29,22,.36);
+  --wash:rgba(24,29,22,.05);
+  --wash-2:rgba(24,29,22,.08);
+  --line:rgba(24,29,22,.09);
+  --card:#ffffff;
+  --btn:#181d16;
+  --btn-ink:#f5f5f4;
+  --t-cmd:#ca4c04;
+  --t-flag:#5a60fe;
+  --t-op:#a6667a;
+  --accent:#5a60fe;
+  --sev-critical:#c4321c;
+  --sev-high:#ca4c04;
+  --sev-medium:#a07400;
+  --sev-low:#5a60fe;
+  --sev-info:#7d837a;
+  --shadow-icon:0 1px 2px rgba(0,0,0,.08),0 2px 8px -2px rgba(0,0,0,.1);
+  --shadow-pop:0 0 0 1px rgba(0,0,0,.06),0 24px 60px -12px rgba(0,0,0,.35);
+  --scrim:rgba(16,18,15,.2);
+  --sans:"Geist","Suisse Intl",-apple-system,system-ui,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --col:672px;
+  --nav-h:64px;
+  --edge:clamp(.5rem,calc(50vw - 33rem),4rem);
+  --side-w:200px;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#10120f;--ink:#ececea;--soft:rgba(236,236,234,.62);--faint:rgba(236,236,234,.36);--wash:rgba(236,236,234,.06);--wash-2:rgba(236,236,234,.1);--line:rgba(236,236,234,.08);--card:#1a1c19;--btn:#ececea;--btn-ink:#10120f;
+  --t-cmd:#f0894a;--t-flag:#959aff;--t-op:#d39aad;--accent:#959aff;--sev-critical:#f0694f;--sev-high:#f0894a;--sev-medium:#d6ae3c;--sev-low:#959aff;--sev-info:#9aa097;
+  --shadow-icon:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 0 0 1px rgba(255,255,255,.08),0 24px 60px -12px rgba(0,0,0,.7);color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::selection{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+
+/* sidebar */
+.side{position:fixed;top:var(--nav-h);left:var(--edge);width:var(--side-w);max-height:calc(100vh - var(--nav-h));overflow-y:auto;scrollbar-width:none;padding:36px 8px 48px 16px;z-index:20}
+.side::-webkit-scrollbar{display:none}
+.search{display:flex;align-items:center;gap:8px;width:calc(100% + 24px);margin:0 -12px;height:31px;padding:0 12px;border:1px solid var(--line);border-radius:999px;color:var(--faint);font-size:14px;letter-spacing:-.01em;transition:border-color .15s,color .15s}
+.search:hover{border-color:var(--wash-2);color:var(--soft)}
+.search svg.i{width:15px;height:15px}
+.search kbd{margin-left:auto;font:12px var(--sans)}
+#sideNav,.views-nav{flex-direction:column;padding-top:28px;font-size:14px;line-height:16.8px;letter-spacing:-.01em}
+#sideNav{display:flex;gap:28px}
+.views-nav{display:none}
+.grp{display:flex;flex-direction:column}
+:is(.grp,.views-nav) .lbl{color:var(--faint);padding:0 0 8px}
+:is(.grp,.views-nav) a{display:flex;align-items:center;gap:8px;margin-left:-6px;padding:4px 6px;border-radius:6px;color:var(--soft);text-decoration:none;transition:color .12s}
+:is(.grp,.views-nav) a:hover{color:var(--ink)}
+:is(.grp,.views-nav) a[aria-current]{color:var(--ink)}
+:is(.grp,.views-nav) a[aria-current]::before{content:"";position:absolute;margin-left:-14px;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+.grp a .n{margin-left:auto;color:var(--faint);font-variant-numeric:tabular-nums}
+.colophon{margin-top:36px;font-size:13px;color:var(--faint)}
+
+/* top nav */
+.nav{position:sticky;top:0;z-index:30;height:var(--nav-h);background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid transparent;transition:border-color .2s}
+.nav.stuck{border-bottom-color:var(--line)}
+.nav-in{display:flex;align-items:center;gap:8px;height:100%;padding:0 calc(var(--edge) + 8px) 0 calc(var(--edge) + 16px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:16px;letter-spacing:-.02em}
+.brand img{width:30px;height:30px;border-radius:8px;box-shadow:var(--shadow-icon)}
+.brand .crumb{color:var(--faint)}
+.links{position:relative;display:flex;gap:2px;margin-left:28px;font-size:14px;letter-spacing:-.01em}
+.links .ind{position:absolute;left:0;top:0;width:0;height:100%;border-radius:999px;background:var(--wash-2);opacity:0;pointer-events:none;transition:transform .36s cubic-bezier(.3,.8,.25,1),width .36s cubic-bezier(.3,.8,.25,1),opacity .2s}
+.links a{display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 9px;border-radius:999px;color:var(--soft);text-decoration:none;transition:color .12s,background .12s}
+.links a:hover{color:var(--ink);background:var(--wash)}
+.links a[aria-current]{color:var(--ink);background:var(--wash-2)}
+.links a{position:relative;z-index:1}
+.links.ready a[aria-current],.links.ready a[aria-current]:hover{background:none}
+.links svg.i,.views-nav svg.i{width:15px;height:15px}
+.nav .sp{margin-left:auto}
+.icon-btn{display:grid;place-items:center;width:34px;height:34px;border-radius:999px;color:var(--soft);text-decoration:none;transition:color .12s,background .12s}
+.icon-btn:hover{color:var(--ink);background:var(--wash)}
+.icon-btn svg.i{width:17px;height:17px}
+.icon-btn .moon,[data-theme=dark] .icon-btn .sun{display:none}
+[data-theme=dark] .icon-btn .moon{display:block}
+.nav .pill{margin-left:6px}
+.nav .narrow{display:none}
+
+/* article */
+main{width:var(--col);max-width:calc(100% - 48px);margin:0 0 0 max(calc(50% - var(--col) / 2),calc(var(--edge) + var(--side-w) + 32px));padding:48px 0 64px}
+h1{margin:0;text-wrap:balance;padding-bottom:8px;font-size:28px;font-weight:400;line-height:1.15;letter-spacing:-.02em}
+p{margin:16px 0 0;font-size:15px;line-height:1.5;color:var(--soft)}
+.lede{color:var(--ink)}
+p a,.note a{text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:2.8px;color:var(--ink)}
+p a:hover,.note a:hover{text-decoration-color:currentColor}
+code{font:13.125px var(--mono);background:var(--wash);border-radius:4px;padding:1.3px 4.6px;color:var(--ink)}
+section{margin-top:64px;scroll-margin-top:calc(var(--nav-h) + 28px)}
+section:first-of-type{margin-top:40px}
+h2{display:flex;align-items:center;gap:8px;margin:0 0 16px;font-size:18px;font-weight:400;line-height:1.3;letter-spacing:-.015em}
+h2 svg.i{width:20px;height:20px}
+.badge{display:inline-block;margin-left:2px;border-radius:999px;background:var(--wash);padding:2px 10px;font-size:14px;line-height:1.4;letter-spacing:0;color:var(--soft)}
+.more{margin-left:auto;font-size:14px;letter-spacing:-.01em;text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:2.8px}
+.more:hover{text-decoration-color:currentColor}
+.after{margin-top:12px;font-size:14px}
+
+/* cards */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.app{display:flex;align-items:center;gap:16px;padding:16px}
+.app + .app{margin-top:12px}
+.icon{flex:none;width:56px;height:56px;border-radius:13px;box-shadow:var(--shadow-icon)}
+.icon img{display:block;width:100%;height:100%;border-radius:inherit}
+.tt{display:flex;flex-direction:column;min-width:0;flex:1}
+.tt b{font-weight:400;font-size:15px;line-height:1.35;color:var(--ink)}
+.tt small{font-size:14px;line-height:1.4;color:var(--faint);overflow-wrap:anywhere}
+.acts{display:flex;align-items:center;gap:6px;flex:none}
+.pill{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 16px;border-radius:999px;background:var(--btn);color:var(--btn-ink);font-size:14px;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;transition:opacity .15s}
+.pill:hover{opacity:.86}
+.pill.soft{background:var(--wash);color:var(--ink)}
+.pill.soft:hover{opacity:1;background:var(--wash-2)}
+.ghost{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:999px;font-size:14px;letter-spacing:-.01em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.ghost:hover{background:var(--wash)}
+.ghost svg.i{width:15px;height:15px}
+
+/* severity tile: four bars, lit up to the level */
+.sev{flex:none;display:flex;align-items:flex-end;justify-content:center;gap:3px;width:44px;height:44px;padding-bottom:13px;border-radius:12px;background:color-mix(in srgb,var(--c,var(--sev-info)) 12%,var(--card))}
+.sev i{width:4px;border-radius:1px;background:color-mix(in srgb,var(--c,var(--sev-info)) 28%,transparent)}
+.sev i:nth-child(1){height:6px}.sev i:nth-child(2){height:10px}.sev i:nth-child(3){height:14px}.sev i:nth-child(4){height:18px}
+:is(.sev[data-sev=critical],[data-sev=critical] .sev) i,:is(.sev[data-sev=high],[data-sev=high] .sev) i:nth-child(-n+3),:is(.sev[data-sev=medium],[data-sev=medium] .sev) i:nth-child(-n+2),:is(.sev[data-sev=low],[data-sev=low] .sev) i:nth-child(1){background:var(--c,var(--sev-info))}
+.sev.sm{width:20px;height:20px;padding:0 0 3px;gap:2px;border-radius:5px;background:none}
+.sev.md{width:28px;height:28px;padding-bottom:8px;gap:2px;border-radius:8px}
+:is(.sev.sm,.sev.md) i{width:3px}
+:is(.sev.sm,.sev.md) i:nth-child(1){height:4px}:is(.sev.sm,.sev.md) i:nth-child(2){height:7px}:is(.sev.sm,.sev.md) i:nth-child(3){height:10px}:is(.sev.sm,.sev.md) i:nth-child(4){height:13px}
+[data-sev=critical]{--c:var(--sev-critical)}[data-sev=high]{--c:var(--sev-high)}[data-sev=medium]{--c:var(--sev-medium)}[data-sev=low]{--c:var(--sev-low)}[data-sev=info]{--c:var(--sev-info)}
+.muted .sev{--c:var(--sev-info)}
+
+/* summary */
+.sums{display:grid;grid-template-columns:repeat(5,1fr)}
+.sums a{display:flex;flex-direction:column;gap:2px;padding:16px 16px 15px;text-decoration:none;border-left:1px solid var(--line);transition:background .12s}
+.sums a:first-child{border-left:0;border-radius:17px 0 0 17px}
+.sums a:last-child{border-radius:0 17px 17px 0}
+.sums a:hover{background:var(--wash)}
+.sums .k{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft)}
+.sums .k::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--c)}
+.sums .v{font-size:28px;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:6px}
+.sums small{font-size:13px;color:var(--faint)}
+.split{display:flex;height:6px;gap:2px;margin:0 16px 16px;border-radius:3px;overflow:hidden}
+.split i{background:var(--c)}
+.split i.off{background:var(--wash-2)}
+
+/* rows inside one card */
+.rows > *{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.rows > * + *{border-top:1px solid var(--line)}
+.glyph{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--wash);color:var(--soft)}
+.num{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:999px;background:var(--wash);font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+.side-n{flex:none;font-size:14px;color:var(--soft);white-space:nowrap}
+.ids{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.ids a{font:12.5px var(--mono);text-decoration:none;color:var(--soft);background:var(--wash);border-radius:4px;padding:1px 5px}
+.ids a:hover{color:var(--ink);background:var(--wash-2)}
+
+/* findings */
+.find{scroll-margin-top:calc(var(--nav-h) + 28px);transition:box-shadow .3s}
+.find + .find{margin-top:12px}
+.find > summary{display:flex;align-items:center;gap:16px;padding:16px;list-style:none;cursor:pointer;border-radius:17px}
+.find > summary::-webkit-details-marker{display:none}
+.find > summary .pill .x{display:none}
+.find[open] > summary .pill .o{display:none}
+.find[open] > summary .pill .x{display:inline}
+.find > summary .pill svg.i{width:14px;height:14px;transition:transform .2s}
+.find[open] > summary .pill svg.i{transform:rotate(180deg)}
+.find.flash{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+.find .body{margin:0 16px;padding:16px 0 18px;border-top:1px solid var(--line)}
+.find .body > p:first-child{margin-top:0}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 16px;margin:0 0 16px}
+.facts div{min-width:0}
+.facts dt{font-size:13px;color:var(--faint)}
+.facts dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
+.facts dd.m{font:13px/1.5 var(--mono)}
+.facts .w{grid-column:1/-1}
+.note{margin-top:12px;font-size:14px;line-height:1.5;color:var(--soft)}
+.find .tabbed{margin-top:16px}
+
+/* code */
+.tabbed > .tabs{display:flex;gap:4px;margin:0 -4px 10px;padding:0 4px;overflow-x:auto;scrollbar-width:none;font-size:14px;letter-spacing:-.01em}
+.tabs [role=tab]{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 12px;border-radius:999px;color:var(--soft);white-space:nowrap;transition:color .1s,background .1s}
+.tabs [role=tab]:hover{color:var(--ink)}
+.tabs [role=tab][aria-selected=true]{background:var(--wash-2);color:var(--ink)}
+.tabs svg.i{width:14px;height:14px}
+.code{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.code pre{margin:0;padding:9px 48px 9px 15px;overflow-x:auto;font:13.125px/22.5px var(--mono);color:var(--ink);tab-size:2}
+.code .k{color:var(--t-cmd)}
+.code .f{color:var(--t-flag)}
+.code .o{color:var(--t-op)}
+.code .c{color:var(--faint)}
+.code .r{color:var(--soft);background:var(--wash);border-radius:4px;padding:0 3px}
+.copy{position:absolute;top:7px;right:8px;display:grid;place-items:center;width:26px;height:26px;border-radius:7px;color:var(--faint);transition:color .12s,background .12s}
+.copy:hover{color:var(--ink);background:var(--wash)}
+.copy svg.i{width:15px;height:15px}
+.copy .ok{display:none}
+.copy.done .ok{display:block}
+.copy.done .cp{display:none}
+.find .code{background:var(--bg)}
+
+/* table */
+.tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:14px}
+.tbl th{font-weight:400;color:var(--faint);text-align:left;padding:12px 16px 8px;font-size:13px}
+.tbl td{padding:10px 16px;border-top:1px solid var(--line);vertical-align:top}
+.tbl .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl .m{font:12.5px/1.6 var(--mono);color:var(--soft);white-space:nowrap}
+.tbl td.g{color:var(--ink)}
+.tbl tfoot td{color:var(--soft)}
+.tbl tfoot td.r{color:var(--ink)}
+
+
+/* views, and the motion between them: the old view fades out and lifts, the new one rises in, a step per block */
+.view[hidden]{display:none}
+@keyframes v-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes v-fade{from{opacity:0}}
+main.leaving > *{opacity:0;transform:translateY(-4px);transition:opacity .13s ease,transform .13s ease}
+.view.enter > :nth-child(-n+7){animation:v-rise .42s cubic-bezier(.2,.75,.25,1) both;animation-delay:calc(var(--i,0) * 45ms)}
+main.entering > footer.site{animation:v-fade .4s ease both .2s}
+#sideNav.enter,#crumb.enter{animation:v-fade .32s ease both}
+.fade-in{animation:v-fade .22s ease both}
+.sums.four{grid-template-columns:repeat(4,1fr)}
+.sums.plain .k::before{display:none}
+.badge.dot::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:var(--dc,var(--faint));vertical-align:1px}
+.st-running{--dc:var(--accent)}.st-stopped{--dc:var(--sev-high)}
+.st-confirmed{--dc:var(--ink)}.st-open{--dc:var(--accent)}.st-wontfix{--dc:var(--sev-high)}
+.glyph.lg{width:44px;height:44px;border-radius:12px}
+.rows a{text-decoration:none;transition:background .12s}
+.rows a:hover{background:var(--wash)}
+.rows a:first-child{border-radius:17px 17px 0 0}.rows a:last-child{border-radius:0 0 17px 17px}.rows a:only-child{border-radius:17px}
+.meter{flex:1;min-width:80px;height:6px;border-radius:3px;background:var(--wash-2);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:3px;background:var(--ink)}
+.amt{flex:none;width:64px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+.field{display:flex;align-items:center;gap:8px;flex:1;min-width:220px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--faint)}
+.field svg.i{width:15px;height:15px}
+.field input{flex:1;min-width:0;border:0;outline:0;background:none;font:14px var(--sans);color:var(--ink)}
+.field input::placeholder{color:var(--faint)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;font-size:14px;letter-spacing:-.01em}
+.chips button{padding:6px 12px;border-radius:999px;color:var(--soft);transition:color .1s,background .1s}
+.chips button:hover{color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--wash-2);color:var(--ink)}
+.fi{display:flex;align-items:flex-start;gap:10px}
+:is(.fi,.hits) .tt b{font-size:14px}:is(.fi,.hits) .tt small{font-size:13px}
+.tbl tr.go{cursor:pointer}
+.tbl tr.go:hover td{background:var(--wash)}
+.tbl td.empty{padding:28px 16px;text-align:center;color:var(--faint)}
+.tbl .nw{white-space:nowrap}
+
+/* pager and footer */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:80px}
+.pager a{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;text-decoration:none;transition:background .12s,border-color .12s}
+.pager a:hover{background:var(--card);border-color:var(--wash-2)}
+.pager small{font-size:13px;color:var(--faint)}
+.pager b{font-weight:400;font-size:15px}
+.pager .next{text-align:right}
+footer.site{margin-top:56px;padding-top:32px;border-top:1px solid var(--line);font-size:14px;letter-spacing:-.01em}
+.f-top{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:24px}
+.f-brand{display:flex;flex-direction:column;gap:12px;color:var(--soft);line-height:1.5}
+.f-brand .brand{color:var(--ink)}
+.f-col{display:flex;flex-direction:column;gap:8px}
+.f-col span{color:var(--faint);margin-bottom:2px}
+.f-col a{color:var(--soft);text-decoration:none;width:max-content}
+.f-col a:hover{color:var(--ink)}
+.f-end{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--faint);font-size:13px}
+.f-end a{color:var(--soft);text-decoration:none}
+.f-end a:hover{color:var(--ink)}
+
+/* search dialog */
+.pop{width:min(560px,calc(100% - 32px));margin:12vh auto auto;padding:8px;border:0;border-radius:22px;background:var(--card);color:var(--ink);box-shadow:var(--shadow-pop)}
+.pop::backdrop{background:var(--scrim)}
+.pop .q{display:flex;align-items:center;gap:10px;padding:8px 12px 10px;color:var(--faint);border-bottom:1px solid var(--line)}
+.pop input{flex:1;min-width:0;border:0;outline:0;background:none;font:15px var(--sans);color:var(--ink)}
+.pop input::placeholder{color:var(--faint)}
+.pop kbd{font:12px var(--sans);color:var(--faint);background:var(--wash);border-radius:5px;padding:1px 6px}
+.hits{list-style:none;margin:0;padding:6px 0 0;max-height:52vh;overflow-y:auto}
+.hits li{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;cursor:pointer}
+.hits li[aria-selected=true]{background:var(--wash-2)}
+.hits .glyph{width:28px;height:28px;border-radius:8px}
+.hits .glyph svg.i{width:15px;height:15px}
+.hits .none{color:var(--faint);font-size:14px;cursor:default}
+
+@media (max-width:1179px){
+  .nav .narrow{display:grid}
+  .nav-in{padding:0 12px 0 16px}
+  .side{top:0;left:0;z-index:40;height:100vh;max-height:none;width:260px;padding:24px 20px 40px 24px;background:var(--bg);border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .25s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+  body.nav-open .side{transform:none;visibility:visible;box-shadow:var(--shadow-pop)}
+  .scrim{position:fixed;inset:0;z-index:35;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity .2s}
+  body.nav-open .scrim{opacity:1;pointer-events:auto}
+  main{margin:0 auto}
+}
+@media (max-width:920px){
+  .links{display:none}
+  .views-nav{display:flex}
+}
+@media (max-width:640px){
+  main{max-width:calc(100% - 32px)}
+  .app,.find > summary{flex-wrap:wrap}
+  .app .acts,.find > summary .acts{width:100%;justify-content:flex-end}
+  .sums{grid-template-columns:repeat(3,1fr)}
+  .sums a:nth-child(4){border-left:0}
+  .sums a:nth-child(n+4){border-top:1px solid var(--line)}
+  .sums a{border-radius:0!important}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tbl .hide-s{display:none}
+  .sums.four{grid-template-columns:repeat(2,1fr)}
+  .sums.four a:nth-child(3){border-left:0}
+  .sums.four a:nth-child(n+3){border-top:1px solid var(--line)}
+  .rows > *{flex-wrap:wrap}
+  .nav .pill,.brand .crumb,.nav .gh{display:none}
+  .pager{grid-template-columns:1fr}
+  .f-top{grid-template-columns:1fr 1fr}
+  .f-brand{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media print{
+  :root{--bg:#fff}
+  html{background:#fff}
+  .nav,.side,.scrim,.copy,.acts,.more,.pop,.pager,footer.site{display:none!important}
+  main{width:auto;max-width:none;margin:0;padding:0}
+  section{break-inside:auto}
+  .find,.card,.code{break-inside:avoid;box-shadow:none}
+  .tabbed [role=tabpanel][hidden]{display:block!important;margin-top:8px}
+  .tabbed > .tabs{display:none}
+}
+</style>
+<!-- tweaks:start -->
+<script>
+/* how this page's tokens line up with the shared tweak palettes */
+window.TWEAK_PAGE = {
+  key: 'gimorra-report',
+  modes: ['light', 'dark'], /* the page ships its own palette for both */
+  getMode: () => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+  setMode: m => { document.documentElement.dataset.theme = m; try { localStorage.setItem('gr-theme', m); } catch (e) {} },
+  sans: '--sans', mono: '--mono',
+  chrome: { bg: 'var(--card)', fg: 'var(--ink)', dim: 'var(--soft)', line: 'var(--wash-2)', hover: 'var(--wash-2)', accent: 'var(--accent)' },
+  accentOwn: { light: '#5a60fe', dark: '#959aff' },
+  /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
+  own: {
+    light: 'f5f5f4 ffffff ffffff efefed e9e9e7 e4e4e2 d6d6d3 181d16 5d615b a3a5a1 2f8a3a c4321c a07400 5a60fe a6667a ca4c04',
+    dark: '10120f 1a1c19 1f211e 0c0d0b 262825 252724 333531 ececea 9d9f9a 5f625d 78d670 f0694f d6ae3c 959aff d39aad f0894a',
+  },
+  map: (p, mix) => {
+    const light = p.mode === 'light';
+    return {
+      '--bg': p.app, '--card': p.surf, '--ink': p.text, '--soft': p.text2, '--faint': mix(p.text2, 55, p.dim),
+      '--wash': mix(p.text, light ? 5 : 6), '--wash-2': mix(p.text, light ? 8 : 10), '--line': mix(p.text, light ? 9 : 8),
+      '--btn': p.text, '--btn-ink': p.solid,
+      '--t-cmd': p.warn, '--t-op': p.magenta,
+      '--sev-critical': p.red, '--sev-high': p.warn, '--sev-medium': p.yellow, '--sev-low': p.blue, '--sev-info': mix(p.text2, 70, p.dim),
+    };
+  },
+  /* the accent marks focus, selection, the current section and the flags in code; buttons stay ink */
+  accent: c => ({ '--accent': c, '--t-flag': c }),
+  gutter: { own: 'boxed', css: '@media (min-width:1180px){html[data-tw-gutter="full-width"] main{width:auto;max-width:none;margin:0 calc(var(--edge) + 8px) 0 calc(var(--edge) + var(--side-w) + 32px)}}@media (max-width:1179px){html[data-tw-gutter="full-width"] main{width:auto}}' },
+  glass: '.nav, .pop', /* boxes that float over other content */
+};
+</script>
+<style id="tw-css">
+/* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
+.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 6px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
+.tw[hidden],.tw-chip[hidden]{display:none}
+.tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
+.tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
+.tw button.tw-val{display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0;background:linear-gradient(45deg,transparent 50%,var(--tw-dim) 50%) calc(100% - 4px) 55%/4px 4px no-repeat,linear-gradient(135deg,var(--tw-dim) 50%,transparent 50%) 100% 55%/4px 4px no-repeat}
+.tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
+.tw-seg{display:flex;gap:2px}
+.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.72}
+.tw-seg button:hover{background:var(--tw-hover);opacity:1}
+.tw-seg button[aria-pressed="true"]{background:var(--tw-hover);color:var(--tw-acc);font-weight:700;opacity:1}
+.tw-sws{display:flex;align-items:center;gap:8px}
+.tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
+.tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
+.tw button.tw-x{margin-left:2px;padding:4px 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
+.tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
+.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px 10px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+.tw-chip:hover{color:var(--tw-acc)}
+.tw-space{height:56px}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 16px 40px -14px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.14);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu[hidden]{display:none}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"].act{background:var(--tw-hover)}
+.tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
+.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
+@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
+@media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
+/* glass surface: a soft backdrop behind translucent panels */
+html[data-tw-surface="glass"]{background:var(--tw-app)!important}
+html[data-tw-surface="glass"] body{background:transparent!important}
+html[data-tw-surface="glass"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 50% at 18% 0%,color-mix(in srgb,var(--tw-acc) 16%,transparent),transparent 70%),radial-gradient(50% 45% at 100% 100%,color-mix(in srgb,var(--tw-warn) 13%,transparent),transparent 70%)}
+</style>
+<script id="tw-js">
+/* Tweaks: mode / theme / surface / font / size / corners / density / gutter / accent. All but gutter are the terminal design system page's controls.
+   Each page describes itself in window.TWEAK_PAGE (which of its tokens mean what); everything else here is shared.
+   With every control on its default the page's own CSS is untouched.
+   The look is also written to the address as ?mode=&theme=&surface=&font=&size=&corners=&density=&gutter=&accent=, and read back from it, so a link carries it. */
+(function(){
+'use strict';
+const P = window.TWEAK_PAGE, root = document.documentElement, KEY = 'artikit-tweaks:' + P.key;
+/* palettes, in this order: */
+const ROLES = ['app','surf','raised','inset','hover','line','line2','text','text2','dim','green','red','yellow','blue','magenta','warn','primary']; /* primary: the hue a theme is known by. It is the theme's accent until the accent control picks another */
+const THEMES = {
+ "dark": {
+  "Copperplate": "14100b 1a150e 241d14 100c08 2c2418 332917 54432a ead9c0 b59c7a 77664c a4c26f e0705a d8a24a 8aa8bd c98da4 cf8236 cf8236",
+  "Midnight": "0d0d13 16161e 1d1d28 12121a 232330 2a2a38 383848 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 6f9ef1",
+  "Graphite": "101012 151517 1c1c1f 0c0c0e 232326 2a2a2e 3a3a40 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f b9c0d0",
+  "Phosphor": "060a06 0a120a 101a10 050905 152415 1c301c 2a462a b8e0b0 7aa874 4a6a46 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 78d670",
+  "Dracula": "1e1f29 282a36 343746 21222c 3c3f52 3a3d4f 4d5069 f8f8f2 a8abc7 6272a4 50fa7b ff5555 f1fa8c 8be9fd ff79c6 ffb86c bd93f9",
+  "Nord": "242933 2e3440 3b4252 272c37 434c5e 3b4252 4c566a e5e9f0 aeb8cc 616e88 a3be8c bf616a ebcb8b 81a1c1 b48ead d08770 88c0d0",
+  "Solarized Dark": "00212b 002b36 073642 001f27 0a4050 073642 586e75 93a1a1 839496 586e75 859900 dc322f b58900 268bd2 d33682 cb4b16 2aa198",
+  "Tidewatch": "0a1220 0e1728 16233a 091020 1c2c47 1e2f4a 2e4368 d7e3f2 93a8c4 54688a 4fd6be ff6b7f e5c07b 56b3fa c792ea e5a45b 4fd6be",
+  "Iris": "14121f 191627 221e35 110f1c 2a2542 2b2545 413866 e6e1f5 a79fc7 675f8a 72e0a5 ff6b9d f0c674 82aaff c792ea f0a35e a99cf5",
+  "Emberline": "0c1210 101915 18241e 0a0f0d 1f2e26 22332a 35503f d8e6dc 96ad9d 587263 7fce6f f26d4f f0a848 6db2c9 d78ab0 f08c3a f08c3a",
+  "Oceanic": "0b141f 0f1a29 172538 0a111c 1d3049 203450 31507a d9e6f5 8ea9c4 526b88 5fd39b f2708a e8c268 58a6ff bc8cff e09a4e 58a6ff",
+  "Grove": "0d130c 121a10 1a2618 0b100a 21301e 263a22 3b5a35 dde8d6 a2b797 647a5a 9ccb72 e06c5f d9b656 72aec4 c194bd d19042 9ccb72",
+  "Rosewire": "170f14 1e1319 291b23 130c10 32212b 36242e 523847 f0dfe8 bd9cab 7c6070 7fd2a0 ff5c8a e8b465 7ba6e0 e56ba8 e0955a ef6fa0",
+  "Halide": "0c0c0c 111111 1a1a1a 080808 222222 262626 3d3d3d e8e8e8 a0a0a0 606060 a9c4a9 cf9a9a c9bd9a 9ab1c4 bda4b8 c4ad8f c4ad8f"
+ },
+ "light": {
+  "Porcelain": "efece8 fbf9f6 ffffff f4f1ec e9e5df ddd8d0 c2bab0 33302b 6b655c a39c90 3d8b3d c53a3a a37414 3565c0 ad3d8d bb6a1e 3565c0",
+  "Paper": "eceff1 fafbfc ffffff f0f2f4 e4e8ec d5dade b8c0c8 2a3138 5a656e 9aa4ac 188038 c5221f a86a00 1a63d0 b8207e c26401 1a63d0",
+  "Solarized Light": "eee8d5 fdf6e3 ffffff f3edda e8e1cc ddd6c1 c0b99f 586e75 657b83 93a1a1 859900 dc322f b58900 268bd2 d33682 cb4b16 1b817a",
+  "Frost": "e8edf3 f6f9fc ffffff eef2f7 dfe7ef d0dae4 aabccd 26313c 54687a 93a5b5 2e9440 d13b45 ad7a12 3a6ec4 b8459a c47222 2b7a9e",
+  "Dawn": "f2eae8 fcf7f5 ffffff f5edeb ecdfdc e2d3cf c8b1ab 3a2d2a 75605b ab948e 2c8a44 cc3344 a86e10 3565c0 c03a7e bd6420 c2456b",
+  "Linen": "efe9dd faf6ec fffdf6 f3eee1 e8e1d0 ded5c1 bfb298 38321f 6e6650 a49a80 4c7f22 bd3e2e 976a08 2e6a9e a5498a af6a12 a4532a",
+  "Sage": "e9eee6 f6f9f3 ffffff eef3ea dfe7da d2ddcb adbfa3 2b352a 5c6c58 93a58c 347a34 c04040 9c7212 33689e 9c4a8a b06a1c 347a34",
+  "Lavender": "edeaf3 f9f7fc ffffff f2eff7 e4dfee d9d3e4 b5aacb 312b3d 655c78 a096b3 2f8a48 cc3550 a06d10 4a5ecc a63cae bb681e 6d55c9"
+ }
+};
+const ACCENTS = { cyan:['#66c7d6','#1a7f8e'], green:['#78d670','#2f8a3a'], magenta:['#ec6bb4','#b8328a'], blue:['#6f9ef1','#3565c0'], orange:['#e2953f','#b5651a'] };
+const FONTS = { mono:['JetBrains Mono','Fira Code','IBM Plex Mono','Source Code Pro','Space Mono','Inconsolata','Ubuntu Mono','Victor Mono','Red Hat Mono'], sans:['Inter','Geist','IBM Plex Sans','Hanken Grotesk','Figtree','Manrope'] };
+const TWO_WEIGHTS = ['Space Mono','Ubuntu Mono']; /* static families with only regular and bold */
+const GUTTERS = ['boxed', 'full-width'], OWN_GUTTER = P.gutter ? P.gutter.own : null; /* P.gutter: { own: which of the two the page ships, css: rules for the other, keyed on html[data-tw-gutter] } */
+const SIZE = { small:.9, default:1, large:1.12, 'x-large':1.25 }, CORNER = { sharp:0, default:1, round:1.8 }, DENSITY = P.density || { compact:.72, default:1, relaxed:1.32 }; /* P.density: a page may list its own levels, in menu order */
+const pal = s => Object.fromEntries(s.split(' ').map((h, i) => [ROLES[i], '#' + h]));
+const mix = (a, pct, b) => `color-mix(in srgb, ${a} ${pct}%, ${b || 'transparent'})`;
+
+/* ---- one pass over the page's own rules: px font sizes, radii and spacing get a multiplier that defaults to 1,
+        so nothing moves until size, corners or density is changed ---- */
+const FAMILY = [[/^font-size$/, 'fs'], [/^border-(top|bottom|start|end)-(left|right|start|end)-radius$/, 'r'], [/^(padding|margin)-(top|right|bottom|left|block-start|block-end|inline-start|inline-end)$|^(row|column)-gap$/, 'd']];
+const PX = /-?\d*\.?\d+px/g, tokens = P.scale || {};
+/* negative margins are left alone: they pull a box out to an edge whose gutter is fixed, so scaling them would overshoot */
+const scaled = (v, k) => v.replace(PX, m => parseFloat(m) > 0 ? `calc(${m}*var(--tw-${k},1))` : m);
+(function walk(rules){
+  for (const r of rules){
+    if (r instanceof CSSKeyframesRule) continue;
+    const st = r.style;
+    if (st) for (const prop of Array.from(st)){
+      const k = prop.startsWith('--') ? Object.keys(tokens).find(k => tokens[k].includes(prop)) : (FAMILY.find(f => f[0].test(prop)) || [])[1];
+      if (!k) continue;
+      const v = st.getPropertyValue(prop);
+      if (v && !v.includes('--tw-') && v.search(PX) >= 0) st.setProperty(prop, scaled(v, k), st.getPropertyPriority(prop));
+    }
+    if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+  }
+})(Array.from(document.styleSheets).flatMap(s => { try { return s.ownerNode && s.ownerNode.id === 'tw-css' ? [] : Array.from(s.cssRules); } catch (e) { return []; } }));
+
+/* ---- state ---- */
+const themesFor = m => (P.modes.includes(m) ? ['page'] : []).concat(Object.keys(THEMES[m]));
+const cfg = { mode: P.getMode(), theme: null, surface: 'solid', font: 'default', size: 'default', corner: 'default', density: 'default', gutter: OWN_GUTTER, accent: 'page', open: null };
+/* one address parameter per control. Values are matched loosely (case, spaces and dashes ignored); "default" means the page's own */
+const QK = { mode: 'mode', theme: 'theme', surface: 'surface', font: 'font', size: 'size', corner: 'corners', density: 'density', gutter: 'gutter', accent: 'accent' };
+const norm = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, ''), among = (v, list) => list.find(o => norm(o) === norm(v));
+function fromURL(){
+  let q; try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+  if (!Object.values(QK).some(name => q.has(name))) return null;
+  const g = k => q.get(QK[k]) || '', own = v => ['default', 'page', 'pagedefault'].includes(norm(v)), th = g('theme');
+  /* a link is a complete look: anything it leaves out is the default, not what this browser had saved */
+  const out = { mode: among(g('mode'), ['dark', 'light']) || (own(th) ? null : ['dark', 'light'].find(m => among(th, Object.keys(THEMES[m])))) || cfg.mode }; /* ?theme=Nord alone implies dark */
+  out.theme = own(th) ? 'page' : among(th, Object.keys(THEMES[out.mode])) || null;
+  out.surface = among(g('surface'), ['solid', 'glass']) || 'solid';
+  out.font = among(g('font'), FONTS.mono.concat(FONTS.sans)) || 'default';
+  out.size = among(g('size'), Object.keys(SIZE)) || 'default'; out.corner = among(g('corner'), Object.keys(CORNER)) || 'default'; out.density = among(g('density'), Object.keys(DENSITY)) || 'default';
+  out.accent = among(g('accent'), Object.keys(ACCENTS)) || 'page';
+  out.gutter = among(g('gutter'), GUTTERS) || (norm(g('gutter')) === 'full' ? 'full-width' : OWN_GUTTER);
+  return out;
+}
+let inURL = false;
+function toURL(){
+  try {
+    const q = new URLSearchParams(location.search);
+    for (const k in QK) if (cfg[k] != null) q.set(QK[k], cfg[k] === 'page' ? 'default' : cfg[k]);
+    history.replaceState(history.state, '', '?' + q + location.hash); inURL = true; /* the page's own #section stays */
+  } catch (e) {}
+}
+let stored = {}; try { stored = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const linked = fromURL();
+Object.assign(cfg, linked ? { ...linked, open: stored.open == null ? null : stored.open } : stored);
+function settle(){
+  if (!THEMES[cfg.mode]) cfg.mode = P.getMode();
+  if (!themesFor(cfg.mode).includes(cfg.theme)) cfg.theme = themesFor(cfg.mode)[0];
+  if (cfg.surface !== 'glass') cfg.surface = 'solid';
+  if (cfg.font !== 'default' && !FONTS.mono.concat(FONTS.sans).includes(cfg.font)) cfg.font = 'default';
+  if (!(cfg.size in SIZE)) cfg.size = 'default'; if (!(cfg.corner in CORNER)) cfg.corner = 'default'; if (!(cfg.density in DENSITY)) cfg.density = 'default';
+  if (cfg.accent !== 'page' && !ACCENTS[cfg.accent]) cfg.accent = 'page';
+  cfg.gutter = P.gutter ? (GUTTERS.includes(cfg.gutter) ? cfg.gutter : OWN_GUTTER) : null;
+}
+settle();
+
+/* glass: the page names which boxes are panels (they blur what is behind them) and which wrappers must stop painting an opaque fill.
+   gutter: the page gives the rules for the layout it does not ship (boxed for a full-width page, full-width for a boxed one) */
+if (P.glass || P.clear || P.gutter){
+  const st = document.createElement('style'); st.id = 'tw-dyn';
+  st.textContent = (P.glass ? `html[data-tw-surface="glass"] :is(${P.glass}){-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}` : '') +
+    (P.clear ? `html[data-tw-surface="glass"] :is(${P.clear}){background:transparent!important}` : '') + (P.gutter ? P.gutter.css : '');
+  document.head.append(st);
+}
+const applied = new Set(), loaded = new Set(); let baseAccent;
+function loadFont(name){
+  if (loaded.has(name)) return; loaded.add(name);
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + ':wght@' + (TWO_WEIGHTS.includes(name) ? '400;700' : '400;500;600;700') + '&display=swap';
+  document.head.append(l);
+}
+function apply(){
+  const c = cfg, light = c.mode === 'light', own = c.theme === 'page', glass = c.surface === 'glass';
+  applied.forEach(k => root.style.removeProperty(k)); applied.clear();
+  const put = (k, v) => { if (k && v != null){ root.style.setProperty(k, String(v)); applied.add(k); } }, putAll = o => Object.entries(o).forEach(([k, v]) => put(k, v));
+  P.setMode(c.mode);
+  root.dataset.twMode = c.mode; if (glass) root.dataset.twSurface = 'glass'; else delete root.dataset.twSurface;
+  if (P.gutter && c.gutter !== OWN_GUTTER) root.dataset.twGutter = c.gutter; else delete root.dataset.twGutter;
+  const accent = c.accent === 'page' ? null : ACCENTS[c.accent][light ? 1 : 0];
+  let chrome = P.chrome, warn = 'transparent', app = 'transparent', p = null, tokens = null; /* the palette in force and what map() made of it: both stay null while the page's own look is untouched */
+  baseAccent = P.accentOwn[c.mode] || P.accentOwn[P.modes[0]];
+  if (!own || glass){
+    p = pal(own ? P.own[c.mode] : THEMES[c.mode][c.theme]);
+    if (!p.primary) p.primary = own ? baseAccent : p.blue; /* the page's own palette lists sixteen colours: its primary is its accent */
+    p.solid = p.surf; p.mode = c.mode; p.glass = glass; app = p.app; warn = p.warn;
+    if (glass){ /* same recipe as the terminal kit: translucent surface, tinted raised/hover layers, hairlines from the text colour */
+      const t = p.text;
+      p.surf = mix(p.surf, light ? 64 : 72); p.raised = light ? 'rgba(255,255,255,.6)' : mix(t, 5); p.inset = light ? mix(t, 4) : 'rgba(0,0,0,.18)';
+      p.hover = mix(t, light ? 7 : 9); p.line = mix(t, light ? 10 : 9); p.line2 = mix(t, light ? 18 : 16);
+    }
+    putAll(tokens = P.map(p, mix));
+    put('color-scheme', c.mode);
+    chrome = { bg: glass ? mix(p.solid, 82) : p.raised, fg: p.text, dim: mix(p.text2, 62, p.dim), line: p.line2, hover: p.hover, accent: own ? P.accentOwn[c.mode] : p.primary, menu: p.solid };
+    if (!own) baseAccent = p.primary; /* a shared theme brings its own default accent: its primary */
+  }
+  const hue = accent || (own ? null : p.primary);
+  if (hue) putAll(P.accent(hue, mix, c.mode, p, tokens));
+  put('--tw-bg', chrome.bg); put('--tw-fg', chrome.fg); put('--tw-dim', chrome.dim); put('--tw-line', chrome.line); put('--tw-hover', chrome.hover);
+  put('--tw-acc', accent || chrome.accent); put('--tw-menu', chrome.menu || chrome.bg); put('--tw-app', app); put('--tw-warn', warn);
+  if (P.mono) put('--tw-font', `var(${P.mono})`);
+  if (c.font !== 'default'){
+    const mono = FONTS.mono.includes(c.font), stack = `"${c.font}",` + (mono ? 'ui-monospace,SFMono-Regular,Menlo,monospace' : 'system-ui,-apple-system,"Segoe UI",sans-serif');
+    loadFont(c.font); put(P.sans, stack); if (mono) put(P.mono, stack);
+  }
+  if (SIZE[c.size] !== 1) put('--tw-fs', SIZE[c.size]);
+  if (CORNER[c.corner] !== 1) put('--tw-r', CORNER[c.corner]);
+  if (DENSITY[c.density] !== 1) put('--tw-d', DENSITY[c.density]);
+}
+apply();
+if (linked || cfg.theme !== 'page' || cfg.surface !== 'solid' || cfg.accent !== 'page' || cfg.gutter !== OWN_GUTTER || ['font', 'size', 'corner', 'density'].some(k => cfg[k] !== 'default')) toURL();
+
+/* ---- dock ---- */
+let dock, chip, space;
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+const seg = (k, opts) => `<span class="tw-seg">${opts.map(o => `<button type="button" data-k="${k}" data-v="${o}" aria-pressed="${cfg[k] === o}">${o}</button>`).join('')}</span>`;
+const NAME = { theme: 'theme', font: 'font', size: 'size', corner: 'corners', density: 'density' };
+const sw = (hexes, b) => { const h = hexes.split(' '); return { a: '#' + h[1], b: b || '#' + (h[16] || h[13]) }; }; /* surface + primary of a palette */
+const choices = k => k === 'theme' ? themesFor(cfg.mode).map(t => t === 'page' ? { v: t, label: 'page default', sw: P.own && P.own[cfg.mode] ? sw(P.own[cfg.mode], P.accentOwn[cfg.mode]) : null } : { v: t, label: t, sw: sw(THEMES[cfg.mode][t]) })
+  : k === 'font' ? [{ v: 'default', label: 'default' }, { group: 'mono, whole page' }].concat(FONTS.mono.map(f => ({ v: f, label: f })), [{ group: 'sans' }], FONTS.sans.map(f => ({ v: f, label: f })))
+  : Object.keys({ size: SIZE, corner: CORNER, density: DENSITY }[k]).map(o => ({ v: o, label: o }));
+const pick = k => { const now = (choices(k).find(o => o.v === cfg[k]) || { label: cfg[k] }).label; return `<button type="button" class="tw-val" data-k="${k}" aria-haspopup="listbox" aria-expanded="false" aria-controls="tw-menu" aria-label="${NAME[k]}: ${esc(now)}">${esc(now)}</button>`; };
+
+/* the list of a chooser: a listbox the page draws, so it wears the active theme. Arrow keys, Home/End, typing a name, Enter, Escape */
+let menu, menuFor = null, opts = [], at = -1, typed = '', typedAt = 0;
+function setAt(i, quiet){
+  at = i; opts.forEach((o, n) => o.classList.toggle('act', n === i));
+  const o = opts[i]; if (!o) return; menu.setAttribute('aria-activedescendant', o.id);
+  if (quiet) return; /* the pointer is already on it */
+  if (o.offsetTop < menu.scrollTop + 4) menu.scrollTop = o.offsetTop - 4; else if (o.offsetTop + o.offsetHeight > menu.scrollTop + menu.clientHeight - 4) menu.scrollTop = o.offsetTop + o.offsetHeight - menu.clientHeight + 4;
+}
+function place(){ /* above the control when the dock sits at the bottom, kept inside the window */
+  const r = menuFor.getBoundingClientRect(), up = r.top > innerHeight - r.bottom;
+  menu.style.minWidth = Math.max(132, Math.round(r.width) + 18) + 'px';
+  menu.style.maxHeight = Math.max(120, Math.min(480, (up ? r.top : innerHeight - r.bottom) - 14)) + 'px';
+  menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left - 9)) + 'px';
+  menu.style.top = up ? 'auto' : r.bottom + 6 + 'px'; menu.style.bottom = up ? innerHeight - r.top + 6 + 'px' : 'auto';
+}
+function openMenu(btn){
+  closeMenu(); const k = btn.dataset.k;
+  menu.innerHTML = choices(k).map((o, i) => o.group ? `<div class="tw-grp" role="presentation">${esc(o.group)}</div>` :
+    `<div role="option" id="tw-o${i}" data-v="${esc(o.v)}" aria-selected="${cfg[k] === o.v}">${o.sw ? `<i class="tw-dot" style="--a:${o.sw.a};--b:${o.sw.b}"></i>` : ''}${esc(o.label)}</div>`).join('');
+  opts = Array.from(menu.querySelectorAll('[role="option"]')); menuFor = btn; typed = '';
+  btn.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-label', NAME[k]); menu.hidden = false; menu.scrollTop = 0;
+  place(); setAt(Math.max(0, opts.findIndex(o => o.getAttribute('aria-selected') === 'true'))); menu.focus({ preventScroll: true });
+}
+function closeMenu(refocus){
+  if (!menuFor) return; const b = menuFor; menuFor = null; menu.hidden = true;
+  if (b.isConnected){ b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus({ preventScroll: true }); }
+}
+function choose(i){ const b = menuFor, o = opts[i]; closeMenu(true); if (b && o && cfg[b.dataset.k] !== o.dataset.v) set({ [b.dataset.k]: o.dataset.v }); }
+function menuKey(e){
+  const n = opts.length, k = e.key;
+  if (k === 'ArrowDown') setAt((at + 1) % n); else if (k === 'ArrowUp') setAt((at - 1 + n) % n);
+  else if (k === 'Home' || k === 'PageUp') setAt(0); else if (k === 'End' || k === 'PageDown') setAt(n - 1);
+  else if (k === 'Enter' || k === ' ') choose(at); else if (k === 'Escape') closeMenu(true);
+  else if (k === 'Tab'){ closeMenu(true); return; } /* focus is back on the control, so Tab moves on from there */
+  else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey){ /* type a name to jump to it */
+    const t = Date.now(); typed = (t - typedAt > 700 ? '' : typed) + k.toLowerCase(); typedAt = t;
+    for (let j = 0, from = typed.length > 1 ? at : at + 1; j < n; j++){ const i = (from + j) % n; if (opts[i].textContent.trim().toLowerCase().startsWith(typed)){ setAt(i); break; } }
+  } else return;
+  e.preventDefault(); e.stopPropagation();
+}
+
+function render(){
+  if (!dock) return;
+  closeMenu();
+  const light = cfg.mode === 'light', had = document.activeElement, keep = had && dock.contains(had) ? [had.dataset.k, had.dataset.v] : null;
+  dock.innerHTML =
+    `<div class="tw-ctl">mode ${seg('mode', ['dark', 'light'])}</div>` +
+    `<div class="tw-ctl">theme ${pick('theme')}</div>` +
+    `<div class="tw-ctl">surface ${seg('surface', ['solid', 'glass'])}</div>` +
+    `<div class="tw-ctl">font ${pick('font')}</div>` +
+    `<div class="tw-ctl">size ${pick('size')}</div>` +
+    `<div class="tw-ctl">corners ${pick('corner')}</div>` +
+    `<div class="tw-ctl">density ${pick('density')}</div>` +
+    (P.gutter ? `<div class="tw-ctl">gutter ${seg('gutter', GUTTERS)}</div>` : '') +
+    `<div class="tw-ctl">accent <span class="tw-sws">${['page'].concat(Object.keys(ACCENTS)).map(a => `<button type="button" class="tw-sw" data-k="accent" data-v="${a}" title="${a === 'page' ? 'default' : a}" aria-label="${a === 'page' ? 'default' : a} accent" aria-pressed="${cfg.accent === a}" style="--c:${a === 'page' ? baseAccent : ACCENTS[a][light ? 1 : 0]}"></button>`).join('')}</span></div>` +
+    `<button type="button" class="tw-x" data-k="open" data-v="" aria-label="Hide tweaks" title="Hide tweaks">hide</button>`;
+  dock.hidden = !cfg.open; chip.hidden = !!cfg.open; if (space) space.hidden = !cfg.open;
+  if (keep){ const el = keep[1] != null ? dock.querySelector(`[data-k="${keep[0]}"][data-v="${keep[1]}"]`) : dock.querySelector(`.tw-val[data-k="${keep[0]}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+function set(patch){
+  const before = { ...cfg };
+  Object.assign(cfg, patch);
+  if (patch.mode && patch.mode !== before.mode && !('theme' in patch)) cfg.theme = cfg.theme === 'page' && P.modes.includes(cfg.mode) ? 'page' : themesFor(cfg.mode)[0];
+  settle(); apply(); render();
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+  if (inURL || Object.keys(QK).some(k => cfg[k] !== before[k])) toURL();
+  document.dispatchEvent(new CustomEvent('tweakchange', { detail: { ...cfg } }));
+  /* text, spacing, font and width changes move boxes: let the page redraw anything it sized in script */
+  if (['font', 'size', 'density', 'corner', 'gutter'].some(k => cfg[k] !== before[k])){
+    const again = () => window.dispatchEvent(new Event('resize'));
+    requestAnimationFrame(() => requestAnimationFrame(again));
+    if (cfg.font !== before.font && document.fonts) document.fonts.ready.then(() => setTimeout(again, 60));
+  }
+}
+function mount(){
+  dock = document.createElement('div'); dock.className = 'tw'; dock.id = 'tweaks'; dock.setAttribute('role', 'group'); dock.setAttribute('aria-label', 'Theme tweaks');
+  chip = document.createElement('button'); chip.type = 'button'; chip.className = 'tw-chip'; chip.textContent = 'tweaks'; chip.setAttribute('aria-label', 'Show tweaks');
+  if (P.spacer !== false){ space = document.createElement('div'); space.className = 'tw-space'; space.setAttribute('aria-hidden', 'true'); document.body.append(space); }
+  menu = document.createElement('div'); menu.className = 'tw-menu'; menu.id = 'tw-menu'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1; menu.hidden = true;
+  document.body.append(dock, chip, menu);
+  if (cfg.open == null) cfg.open = innerWidth > 720;
+  dock.addEventListener('click', e => {
+    const v = e.target.closest('.tw-val'); if (v){ if (menuFor === v) closeMenu(true); else openMenu(v); return; }
+    const b = e.target.closest('button[data-k]'); if (!b) return; set({ [b.dataset.k]: b.dataset.k === 'open' ? false : b.dataset.v }); if (b.dataset.k === 'open') chip.focus();
+  });
+  dock.addEventListener('keydown', e => { const v = e.target.closest('.tw-val'); if (v && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); openMenu(v); } });
+  menu.addEventListener('keydown', menuKey);
+  menu.addEventListener('click', e => { const o = e.target.closest('[role="option"]'); if (o) choose(opts.indexOf(o)); });
+  menu.addEventListener('pointermove', e => { const o = e.target.closest('[role="option"]'), i = opts.indexOf(o); if (o && i !== at) setAt(i, true); });
+  menu.addEventListener('focusout', e => { if (menuFor && e.relatedTarget !== menuFor && !menu.contains(e.relatedTarget)) closeMenu(); });
+  document.addEventListener('pointerdown', e => { if (menuFor && !menu.contains(e.target) && !menuFor.contains(e.target)) closeMenu(); }, true);
+  addEventListener('resize', () => closeMenu()); addEventListener('blur', () => closeMenu());
+  chip.addEventListener('click', () => { set({ open: true }); const f = dock.querySelector('button'); if (f) f.focus(); });
+  render();
+}
+if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
+})();
+</script>
+<!-- tweaks:end -->
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="m13.2 13.2 3.3 3.3"/></symbol>
+  <symbol id="i-summary" viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="13" rx="3"/><path d="M7 13V10.5M10 13V7M13 13v-4"/></symbol>
+  <symbol id="i-scope" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="3"/><path d="M10 1.8v3M10 15.2v3M1.8 10h3M15.2 10h3"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M3.5 10h13M10 3.5c2 2.2 2.8 4.3 2.8 6.5s-.8 4.3-2.8 6.5c-2-2.2-2.8-4.3-2.8-6.5s.8-4.3 2.8-6.5z"/></symbol>
+  <symbol id="i-branch" viewBox="0 0 20 20"><circle cx="6" cy="5" r="1.8"/><circle cx="6" cy="15" r="1.8"/><circle cx="14" cy="7" r="1.8"/><path d="M6 6.8v6.4M14 8.8c0 3-4 2.6-7.2 4.8"/></symbol>
+  <symbol id="i-cdn" viewBox="0 0 20 20"><rect x="3.5" y="4" width="13" height="5" rx="1.5"/><rect x="3.5" y="11" width="13" height="5" rx="1.5"/><path d="M6.5 6.5h.01M6.5 13.5h.01"/></symbol>
+  <symbol id="i-slash" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="m5.4 14.6 9.2-9.2"/></symbol>
+  <symbol id="i-term" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2.5"/><path d="m6.5 8 2.5 2-2.5 2M10.5 12.5h3"/></symbol>
+  <symbol id="i-fix" viewBox="0 0 20 20"><path d="M8 5.5h8.5M8 10h8.5M8 14.5h8.5"/><path d="m3.5 5.5 1 1 1.8-2M3.5 10l1 1 1.8-2"/><circle cx="4.7" cy="14.5" r=".9"/></symbol>
+  <symbol id="i-jobs" viewBox="0 0 20 20"><ellipse cx="10" cy="5.5" rx="6" ry="2.3"/><path d="M4 5.5v4.5c0 1.3 2.7 2.3 6 2.3s6-1 6-2.3V5.5M4 10v4.5c0 1.3 2.7 2.3 6 2.3s6-1 6-2.3V10"/></symbol>
+  <symbol id="i-down" viewBox="0 0 20 20"><path d="m5.5 8 4.5 4.5L14.5 8"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 20 20"><path d="m4.5 10.5 3.5 3.5 7.5-8"/></symbol>
+  <symbol id="i-link" viewBox="0 0 20 20"><path d="M8.5 11.5a3 3 0 0 0 4.2 0l2.6-2.6a3 3 0 0 0-4.2-4.2l-.8.8M11.5 8.5a3 3 0 0 0-4.2 0l-2.6 2.6a3 3 0 0 0 4.2 4.2l.8-.8"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.2"/><path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7 14 6M6 14l-1.3 1.3"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 20 20"><path d="M15.5 11.8A6 6 0 0 1 8.2 4.5a6 6 0 1 0 7.3 7.3z"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="5.5" height="5.5" rx="1.5"/><rect x="11" y="3.5" width="5.5" height="5.5" rx="1.5"/><rect x="3.5" y="11" width="5.5" height="5.5" rx="1.5"/><rect x="11" y="11" width="5.5" height="5.5" rx="1.5"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 20 20"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h3.2l1.6 1.8h6.2A1.5 1.5 0 0 1 17 8.3v6.2a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14.5z"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 20 20"><rect x="6.5" y="6.5" width="7" height="10" rx="3.5"/><path d="M8 6.5a2 2 0 0 1 4 0M10 9.5v7M6.5 10H3.5M16.5 10h-3M6.6 13.5l-2.6 1.6M13.4 13.5l2.6 1.6M6.8 7.6 4.5 6M13.2 7.6 15.5 6"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 20 20"><path d="M5.5 3.5h6l3 3v10h-9z"/><path d="M11.5 3.5v3h3M8 10.5h4.5M8 13.5h4.5"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 20 20"><path d="M10 3.5v9M6.5 9l3.5 3.5L13.5 9M4 14.5v1a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5v-1"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 20 20"><path d="M4 7h12M4 13h12"/></symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <button class="icon-btn narrow" type="button" id="menuBtn" aria-label="Contents" aria-expanded="false" aria-controls="side"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <a class="brand" href="#overview"><img src="../assets/gimorra-logo.png" alt="" width="30" height="30"><span>Gimorra</span><span class="crumb" id="crumb">/ Reports</span></a>
+    <nav class="links" aria-label="Views">
+      <span class="ind" aria-hidden="true"></span>
+      <a href="#overview" data-view-link="overview"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg>Overview</a>
+      <a href="#engagements" data-view-link="engagements"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>Engagements</a>
+      <a href="#findings" data-view-link="findings"><svg class="i" aria-hidden="true"><use href="#i-bug"/></svg>Findings</a>
+      <a href="#report" data-view-link="report"><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg>Reports</a>
+      <a href="#cli" data-view-link="cli"><svg class="i" aria-hidden="true"><use href="#i-term"/></svg>CLI</a>
+    </nav>
+    <span class="sp"></span>
+    <button class="icon-btn narrow" type="button" data-open-search aria-label="Search the report"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg></button>
+    <a class="icon-btn gh" href="https://github.com/j3ssie/artikit" target="_blank" rel="noopener" aria-label="Artikit on GitHub" title="Artikit on GitHub"><svg class="i" aria-hidden="true"><use href="#i-gh"/></svg></a>
+    <button class="icon-btn" type="button" id="schemeBtn" aria-label="Switch colour scheme"><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    <a class="pill" href="#cli-scan">New scan</a>
+  </div>
+</header>
+<div class="scrim" id="scrim"></div>
+
+<aside class="side" id="side" aria-label="Contents">
+  <button class="search" type="button" data-open-search><svg class="i" aria-hidden="true"><use href="#i-search"/></svg>Search<kbd>⌘K</kbd></button>
+  <nav class="views-nav" aria-label="Views"><span class="lbl">Views</span></nav>
+  <nav id="sideNav" aria-label="On this page"></nav>
+  <div class="colophon">gimorra 0.1.101-alpha</div>
+</aside>
+
+<main id="top">
+<div class="view" data-view="report" data-label="Reports">
+  <h1>Final report</h1>
+  <p class="lede">Gimorra tested <code>soylent.test</code> and the <code>platform/checkout</code> source repository for Soylent Industries from 20 to 28 November 2026. Seven findings are confirmed, each with a proof the engine replayed. The worst is a SQL injection in the admin login that reaches the database before any session exists.</p>
+  <p>Two leads from the source audit stay open and one header finding was ruled a false positive. None of the three is counted in the totals below.</p>
+
+  <section id="report-file" aria-label="Report file" style="margin-top:32px">
+    <div class="card app">
+      <span class="icon"><img src="../assets/gimorra-logo.png" alt="" width="56" height="56"></span>
+      <span class="tt"><b>Soylent Industries · soylent-source</b><small>Closed · issued 2 Dec 2026</small></span>
+      <span class="acts">
+        <button class="ghost" type="button" id="copyLink"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg><span>Copy link</span></button>
+        <button class="pill" type="button" id="printBtn">Download PDF</button>
+      </span>
+    </div>
+  </section>
+
+  <section id="summary" data-group="" data-nav="Summary" data-title="Summary">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-summary"/></svg>Summary <span class="badge">7 confirmed</span><a class="more" href="#not-counted">What isn’t counted</a></h2>
+    <div class="card">
+      <div class="sums">
+        <a href="#critical" data-sev="critical"><span class="k">Critical</span><span class="v">1</span><small>of 2 recorded</small></a>
+        <a href="#high" data-sev="high"><span class="k">High</span><span class="v">3</span><small>of 4 recorded</small></a>
+        <a href="#medium" data-sev="medium"><span class="k">Medium</span><span class="v">1</span><small>of 1 recorded</small></a>
+        <a href="#low" data-sev="low"><span class="k">Low</span><span class="v">1</span><small>of 1 recorded</small></a>
+        <a href="#info" data-sev="info"><span class="k">Info</span><span class="v">1</span><small>of 2 recorded</small></a>
+      </div>
+      <div class="split" role="img" aria-label="Ten findings recorded: seven confirmed, two open, one false positive">
+        <i data-sev="critical" style="flex:1"></i><i data-sev="high" style="flex:3"></i><i data-sev="medium" style="flex:1"></i><i data-sev="low" style="flex:1"></i><i data-sev="info" style="flex:1"></i><i class="off" style="flex:3"></i>
+      </div>
+    </div>
+    <p>Two of the seven share one cause: the admin login and the legacy login mirror on the CDN post to the same handler, so one change closes both injections. <a href="#fix-order">Fix order</a> lists the changes from the largest effect down.</p>
+  </section>
+
+  <section id="scope" data-group="" data-nav="Scope" data-title="Scope">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-scope"/></svg>Scope <span class="badge">5 assets</span><a class="more" href="#scope-file">Scope file</a></h2>
+    <div class="card rows">
+      <div><span class="glyph"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="tt"><b>www.soylent.test</b><small>Marketing site and account pages · 14 endpoints</small></span><span class="side-n">3 findings</span></div>
+      <div><span class="glyph"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="tt"><b>admin.soylent.test</b><small>Back office · login and user management · 9 endpoints</small></span><span class="side-n">1 finding</span></div>
+      <div><span class="glyph"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="tt"><b>portal.soylent.test</b><small>Supplier portal · exports and invoices · 11 endpoints</small></span><span class="side-n">2 findings</span></div>
+      <div><span class="glyph"><svg class="i" aria-hidden="true"><use href="#i-cdn"/></svg></span><span class="tt"><b>cdn.soylent.test</b><small>Static assets and the legacy login mirror · 6 endpoints</small></span><span class="side-n">2 findings</span></div>
+      <div><span class="glyph"><svg class="i" aria-hidden="true"><use href="#i-branch"/></svg></span><span class="tt"><b>git.soylent.test/platform/checkout.git</b><small>Source audit · read-only clone at the release tag</small></span><span class="side-n">2 findings</span></div>
+    </div>
+    <p id="scope-file">The run read its boundary from the scope file below. <code>pay.soylent.test</code> was out of bounds, and nothing was sent to it.</p>
+    <div class="tabbed" style="margin-top:16px">
+      <div class="tabs" role="tablist" aria-label="Scope">
+        <button role="tab"><svg class="i" aria-hidden="true"><use href="#i-term"/></svg>Command</button>
+        <button role="tab">scope.yaml</button>
+      </div>
+      <div class="code" role="tabpanel"><pre><span class="k">gimorra</span> scan <span class="f">-t</span> soylent.test <span class="f">--intensity</span> balanced \
+  <span class="f">--spend-cap-usd</span> 25 <span class="f">-p</span> "include the checkout source repository"</pre></div>
+      <div class="code" role="tabpanel"><pre><span class="k">client</span>: Soylent Industries
+<span class="k">engagement</span>: soylent-source
+<span class="k">in</span>:
+  <span class="o">-</span> "*.soylent.test"
+  <span class="o">-</span> git.soylent.test/platform/checkout.git
+<span class="k">out</span>:
+  <span class="o">-</span> pay.soylent.test       <span class="c"># payment provider, contract excludes it</span>
+<span class="k">window</span>: 2026-11-20/2026-11-28
+<span class="k">autonomy</span>: ask-before-writes</pre></div>
+    </div>
+  </section>
+
+  <section id="critical" data-group="Findings" data-nav="Critical" data-count="1" data-title="Critical findings">
+    <h2><span aria-hidden="true" class="sev sm" data-sev="critical"></span>Critical <span class="badge">1 confirmed</span><a class="more" href="#replay">How to replay</a></h2>
+
+    <details class="card find" id="f-8174063d" data-sev="critical" open>
+      <summary>
+        <span aria-hidden="true" class="sev"></span>
+        <span class="tt"><b>SQL injection in login form</b><small>admin.soylent.test · sqli · CVSS 9.8</small></span>
+        <span class="acts"><span class="pill soft"><span class="o">Proof</span><span class="x">Hide</span><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></span></span>
+      </summary>
+      <div class="body">
+        <dl class="facts">
+          <div><dt>Location</dt><dd class="m">POST /login</dd></div>
+          <div><dt>Verdict</dt><dd>boolean differential</dd></div>
+          <div><dt>Finding</dt><dd class="m">8174063d</dd></div>
+          <div><dt>Proof document</dt><dd class="m">2a71a341</dd></div>
+          <div><dt>Found</dt><dd>21 Nov 2026</dd></div>
+          <div class="w"><dt>Vector</dt><dd class="m">AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H</dd></div>
+        </dl>
+        <p>A true and a false condition in the <code>email</code> field return different pages, and the difference follows the condition, not the length of the input. The login query is assembled from the form body.</p>
+        <div class="tabbed">
+          <div class="tabs" role="tablist" aria-label="Reproduce"><button role="tab">Step 1 · true</button><button role="tab">Step 2 · false</button></div>
+          <div class="code" role="tabpanel"><pre><span class="k">curl</span> <span class="f">-i</span> <span class="f">-X</span> POST \
+  <span class="f">-d</span> 'email=qa%40example.test%27+AND+1%3D1--+-&amp;password=x' \
+  'https://admin.soylent.test/login'</pre></div>
+          <div class="code" role="tabpanel"><pre><span class="k">curl</span> <span class="f">-i</span> <span class="f">-X</span> POST \
+  <span class="f">-d</span> 'email=qa%40example.test%27+AND+1%3D2--+-&amp;password=x' \
+  'https://admin.soylent.test/login'</pre></div>
+        </div>
+        <p class="note">The proof reads nothing from the database; it only shows that the condition reaches it. Fix: bind <code>email</code> as a query parameter in the shared login handler.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="high" data-group="Findings" data-nav="High" data-count="3" data-title="High findings">
+    <h2><span aria-hidden="true" class="sev sm" data-sev="high"></span>High <span class="badge">3 confirmed</span><a class="more" href="#replay">How to replay</a></h2>
+
+    <details class="card find" id="f-358feaea" data-sev="high">
+      <summary>
+        <span aria-hidden="true" class="sev"></span>
+        <span class="tt"><b>Same injection, at the parameter that actually reaches the query</b><small>cdn.soylent.test · sqli · CVSS 8.6</small></span>
+        <span class="acts"><span class="pill soft"><span class="o">Proof</span><span class="x">Hide</span><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></span></span>
+      </summary>
+      <div class="body">
+        <dl class="facts">
+          <div><dt>Location</dt><dd class="m">POST /login</dd></div>
+          <div><dt>Verdict</dt><dd>boolean differential</dd></div>
+          <div><dt>Finding</dt><dd class="m">358feaea</dd></div>
+          <div><dt>Proof document</dt><dd class="m">de8d777e</dd></div>
+          <div><dt>Found</dt><dd>24 Nov 2026</dd></div>
+          <div class="w"><dt>Vector</dt><dd class="m">AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:N</dd></div>
+        </dl>
+        <p>The legacy login mirror on the CDN forwards its form to the same handler as <a href="#f-8174063d">8174063d</a>. The sweep first flagged the <code>password</code> field; the proof shows that <code>email</code> is the field that reaches the query.</p>
+        <div class="tabbed">
+          <div class="tabs" role="tablist" aria-label="Reproduce"><button role="tab">Step 1 · true</button><button role="tab">Step 2 · false</button></div>
+          <div class="code" role="tabpanel"><pre><span class="k">curl</span> <span class="f">-i</span> <span class="f">-X</span> POST \
+  <span class="f">-d</span> 'email=qa%40example.test%27+AND+1%3D1--+-&amp;password=x' \
+  'https://cdn.soylent.test/login'</pre></div>
+          <div class="code" role="tabpanel"><pre><span class="k">curl</span> <span class="f">-i</span> <span class="f">-X</span> POST \
+  <span class="f">-d</span> 'email=qa%40example.test%27+AND+1%3D2--+-&amp;password=x' \
+  'https://cdn.soylent.test/login'</pre></div>
+        </div>
+        <p class="note">Rated lower than the admin login because the mirror’s database account can read but not write. The same fix closes both.</p>
+      </div>
+    </details>
+
+    <details class="card find" id="f-93b850a5" data-sev="high">
+      <summary>
+        <span aria-hidden="true" class="sev"></span>
+        <span class="tt"><b>Authentication bypass on /admin</b><small>portal.soylent.test · auth-bypass · CVSS 7.5</small></span>
+        <span class="acts"><span class="pill soft"><span class="o">Proof</span><span class="x">Hide</span><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></span></span>
+      </summary>
+      <div class="body">
+        <dl class="facts">
+          <div><dt>Location</dt><dd class="m">GET /admin/users</dd></div>
+          <div><dt>Verdict</dt><dd>status:200 unauthenticated</dd></div>
+          <div><dt>Finding</dt><dd class="m">93b850a5</dd></div>
+          <div><dt>Proof document</dt><dd class="m">3cb5fdc9</dd></div>
+          <div><dt>Found</dt><dd>24 Nov 2026</dd></div>
+          <div class="w"><dt>Vector</dt><dd class="m">AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N</dd></div>
+        </dl>
+        <p>The protected marker <code>Manage users</code> is served with no session cookie at all: the authenticated and unauthenticated fetches are byte-identical. The admin router checks the session only in the UI shell; the data route beneath it is open.</p>
+        <div class="tabbed">
+          <div class="tabs" role="tablist" aria-label="Reproduce"><button role="tab">Step 1 · with session</button><button role="tab">Step 2 · without</button></div>
+          <div class="code" role="tabpanel"><pre><span class="k">curl</span> <span class="f">-i</span> \
+  <span class="f">-H</span> 'Accept: */*' \
+  <span class="f">-H</span> 'Cookie: sid=<span class="r">[REDACTED:session-value]</span>' \
+  'https://portal.soylent.test/admin/users'</pre></div>
+          <div class="code" role="tabpanel"><pre><span class="k">curl</span> <span class="f">-i</span> \
+  <span class="f">-H</span> 'Accept: */*' \
+  'https://portal.soylent.test/admin/users'</pre></div>
+        </div>
+        <p class="note"><code>admin.soylent.test</code> runs the same router, but it sits behind the office VPN and the run could not reach its data routes.</p>
+      </div>
+    </details>
+
+    <details class="card find" id="f-6f2945c7" data-sev="high">
+      <summary>
+        <span aria-hidden="true" class="sev"></span>
+        <span class="tt"><b>Connection string read through the traversal</b><small>portal.soylent.test · lfi · CVSS 7.5</small></span>
+        <span class="acts"><span class="pill soft"><span class="o">Proof</span><span class="x">Hide</span><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></span></span>
+      </summary>
+      <div class="body">
+        <dl class="facts">
+          <div><dt>Location</dt><dd class="m">GET /export?file=</dd></div>
+          <div><dt>Verdict</dt><dd>marker file returned</dd></div>
+          <div><dt>Finding</dt><dd class="m">6f2945c7</dd></div>
+          <div><dt>Proof document</dt><dd class="m">f826e26b</dd></div>
+          <div><dt>Found</dt><dd>23 Nov 2026</dd></div>
+          <div class="w"><dt>Vector</dt><dd class="m">AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N</dd></div>
+        </dl>
+        <p>The <code>file</code> parameter is joined to the export directory without being normalised, and a file outside that directory comes back. The response carried the database connection string; its password is scrubbed from the proof.</p>
+        <div class="tabbed">
+          <div class="tabs" role="tablist" aria-label="Reproduce"><button role="tab">Step 1 · control</button><button role="tab">Step 2 · traversal</button></div>
+          <div class="code" role="tabpanel"><pre><span class="k">curl</span> <span class="f">-i</span> \
+  'https://portal.soylent.test/export?file=report.pdf'</pre></div>
+          <div class="code" role="tabpanel"><pre><span class="k">curl</span> <span class="f">-i</span> <span class="f">--path-as-is</span> \
+  'https://portal.soylent.test/export?file=..%2F..%2Fconfig%2Fdatabase.yml'</pre></div>
+        </div>
+        <p class="note">Rotate the database password as well as fixing the path: it has been readable for as long as the export route has existed.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="medium" data-group="Findings" data-nav="Medium" data-count="1" data-title="Medium findings">
+    <h2><span aria-hidden="true" class="sev sm" data-sev="medium"></span>Medium <span class="badge">1 confirmed</span></h2>
+    <details class="card find" id="f-b620fd95" data-sev="medium">
+      <summary>
+        <span aria-hidden="true" class="sev"></span>
+        <span class="tt"><b>Reflected XSS on the search page</b><small>www.soylent.test · xss · CVSS 6.1</small></span>
+        <span class="acts"><span class="pill soft"><span class="o">Proof</span><span class="x">Hide</span><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></span></span>
+      </summary>
+      <div class="body">
+        <dl class="facts">
+          <div><dt>Location</dt><dd class="m">GET /search?q=</dd></div>
+          <div><dt>Verdict</dt><dd>marker runs in a real browser</dd></div>
+          <div><dt>Finding</dt><dd class="m">b620fd95</dd></div>
+          <div><dt>Proof document</dt><dd class="m">5f3e1a39</dd></div>
+          <div><dt>Found</dt><dd>28 Nov 2026</dd></div>
+          <div class="w"><dt>Vector</dt><dd class="m">AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N</dd></div>
+        </dl>
+        <p>The search term is written into the page unescaped, and a harmless marker runs when a headless browser loads it. The marker only sets a flag the proof engine reads back; nothing is sent anywhere.</p>
+        <div class="tabbed">
+          <div class="code" role="tabpanel"><pre><span class="k">curl</span> <span class="f">-i</span> \
+  'https://www.soylent.test/search?q=%3Csvg%2Fonload%3Dgmr_marker%28%29%3E'</pre></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section id="low" data-group="Findings" data-nav="Low" data-count="1" data-title="Low findings">
+    <h2><span aria-hidden="true" class="sev sm" data-sev="low"></span>Low <span class="badge">1 confirmed</span></h2>
+    <details class="card find" id="f-6abc4242" data-sev="low">
+      <summary>
+        <span aria-hidden="true" class="sev"></span>
+        <span class="tt"><b>Clickjacking on the account page</b><small>www.soylent.test · clickjacking · CVSS 4.3</small></span>
+        <span class="acts"><span class="pill soft"><span class="o">Proof</span><span class="x">Hide</span><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></span></span>
+      </summary>
+      <div class="body">
+        <dl class="facts">
+          <div><dt>Location</dt><dd class="m">GET /account</dd></div>
+          <div><dt>Verdict</dt><dd>frameable cross-origin</dd></div>
+          <div><dt>Finding</dt><dd class="m">6abc4242</dd></div>
+        </dl>
+        <p>The account page, which holds the delete-account button, renders inside a frame on another origin. It sends neither <code>X-Frame-Options</code> nor a <code>frame-ancestors</code> directive, so the header check below prints nothing.</p>
+        <div class="tabbed">
+          <div class="code" role="tabpanel"><pre><span class="k">curl</span> <span class="f">-sI</span> 'https://www.soylent.test/account' <span class="o">|</span> <span class="k">grep</span> <span class="f">-iE</span> 'x-frame-options|frame-ancestors'</pre></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section id="info" data-group="Findings" data-nav="Informational" data-count="1" data-title="Informational findings">
+    <h2><span aria-hidden="true" class="sev sm" data-sev="info"></span>Informational <span class="badge">1 confirmed</span></h2>
+    <details class="card find" id="f-85d63cbf" data-sev="info">
+      <summary>
+        <span aria-hidden="true" class="sev"></span>
+        <span class="tt"><b>Content-Security-Policy is missing</b><small>www.soylent.test · security-headers · no score</small></span>
+        <span class="acts"><span class="pill soft"><span class="o">Details</span><span class="x">Hide</span><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></span></span>
+      </summary>
+      <div class="body">
+        <p>No policy is sent on any page of the marketing site. On its own this is posture, not a flaw; it is recorded because a policy would have blunted <a href="#f-b620fd95">b620fd95</a>.</p>
+        <div class="tabbed">
+          <div class="code" role="tabpanel"><pre><span class="k">curl</span> <span class="f">-sI</span> 'https://www.soylent.test/' <span class="o">|</span> <span class="k">grep</span> <span class="f">-i</span> content-security-policy</pre></div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section id="not-counted" data-group="Findings" data-nav="Not counted" data-count="3" data-title="Not counted">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-slash"/></svg>Not counted <span class="badge">3</span></h2>
+    <p style="margin:-4px 0 16px">An open finding is a candidate, not a claim. These stay in the record so the next run starts from them.</p>
+    <div class="card rows muted">
+      <div id="f-bcadf12e" data-sev="critical"><span aria-hidden="true" class="sev"></span><span class="tt"><b>SQL built by string concatenation</b><small>src/db/orders.ts · critical if reachable · recorded from source</small></span><span class="badge">Open</span></div>
+      <div id="f-3ede84e9" data-sev="high"><span aria-hidden="true" class="sev"></span><span class="tt"><b>Hardcoded signing secret</b><small>src/auth/jwt.ts · high if live · recorded from source</small></span><span class="badge">Open</span></div>
+      <div id="f-bf0fafa8" data-sev="info"><span aria-hidden="true" class="sev"></span><span class="tt"><b>X-Frame-Options is missing</b><small>cdn.soylent.test · ruled out by the operator: the host serves only static files</small></span><span class="badge">False positive</span></div>
+    </div>
+    <p class="after">Nothing was sent to a running system for the two source leads. A scan of the checkout service would turn each into a claim or rule it out.</p>
+  </section>
+
+  <section id="replay" data-group="Proof" data-nav="Replay a finding" data-title="Replay a finding">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-term"/></svg>Replay a finding</h2>
+    <p style="margin-top:0">Every confirmed finding links to a proof document: the requests the engine sent and the responses that decided it, hash-chained to the run. Secrets were scrubbed from the commands on this page. Read the unredacted proof on the machine that proved it.</p>
+    <div class="tabbed" style="margin-top:16px">
+      <div class="tabs" role="tablist" aria-label="Replay">
+        <button role="tab"><svg class="i" aria-hidden="true"><use href="#i-term"/></svg>One finding</button>
+        <button role="tab">All confirmed</button>
+        <button role="tab">This report</button>
+      </div>
+      <div class="code" role="tabpanel"><pre><span class="k">gimorra</span> findings show 8174063d</pre></div>
+      <div class="code" role="tabpanel"><pre><span class="k">gimorra</span> findings list <span class="f">-e</span> soylent-source <span class="f">--status</span> confirmed</pre></div>
+      <div class="code" role="tabpanel"><pre><span class="k">gimorra</span> report soylent-source <span class="f">--format</span> pdf <span class="f">-o</span> soylent-final.pdf</pre></div>
+    </div>
+  </section>
+
+  <section id="fix-order" data-group="Close-out" data-nav="Fix order" data-title="Fix order">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-fix"/></svg>Fix order <span class="badge">5 changes</span></h2>
+    <div class="card rows">
+      <div><span class="num">1</span><span class="tt"><b>Bind the login query’s parameters in the shared handler</b><small>One change in the auth service closes both injections.</small><span class="ids"><a href="#f-8174063d">8174063d</a><a href="#f-358feaea">358feaea</a></span></span><span class="badge">Small</span></div>
+      <div><span class="num">2</span><span class="tt"><b>Check the session in the admin router, not only the UI shell</b><small>Move the guard to the route group so data routes inherit it.</small><span class="ids"><a href="#f-93b850a5">93b850a5</a></span></span><span class="badge">Small</span></div>
+      <div><span class="num">3</span><span class="tt"><b>Resolve export paths inside the export directory, then rotate the database password</b><small>Reject any name whose resolved path leaves the directory.</small><span class="ids"><a href="#f-6f2945c7">6f2945c7</a></span></span><span class="badge">Medium</span></div>
+      <div><span class="num">4</span><span class="tt"><b>Escape the search term in the results template</b><small>Use the template’s escaping filter instead of the raw insert.</small><span class="ids"><a href="#f-b620fd95">b620fd95</a></span></span><span class="badge">Small</span></div>
+      <div><span class="num">5</span><span class="tt"><b>Send a Content-Security-Policy with <code>frame-ancestors 'self'</code></b><small>One header on the marketing site covers both posture findings.</small><span class="ids"><a href="#f-6abc4242">6abc4242</a><a href="#f-85d63cbf">85d63cbf</a></span></span><span class="badge">Small</span></div>
+    </div>
+    <p class="after">Ask for a retest once the first three ship. The engine replays the same proofs, so a fix either flips the verdict or it doesn’t.</p>
+  </section>
+
+  <section id="jobs" data-group="Close-out" data-nav="Jobs and spend" data-title="Jobs and spend">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-jobs"/></svg>Jobs and spend <span class="badge">$12.43</span></h2>
+    <div class="card">
+      <table class="tbl">
+        <thead><tr><th>Job</th><th>Goal</th><th class="r hide-s">Turns</th><th class="r">Cost</th></tr></thead>
+        <tbody>
+          <tr><td class="m">fe43edae</td><td class="g">Enumerate subdomains and resolve them</td><td class="r hide-s">9</td><td class="r">$0.38</td></tr>
+          <tr><td class="m">5c0c5479</td><td class="g">Sweep ports and fingerprint what answers</td><td class="r hide-s">6</td><td class="r">$0.28</td></tr>
+          <tr><td class="m">ba34d2c8</td><td class="g">Crawl and scan the surface with the DAST engine</td><td class="r hide-s">11</td><td class="r">$1.06</td></tr>
+          <tr><td class="m">19fd589b</td><td class="g">Plan the engagement and deal work to specialists</td><td class="r hide-s">24</td><td class="r">$3.51</td></tr>
+          <tr><td class="m">77a5c76a</td><td class="g">Walk the authenticated surface and expand the input set</td><td class="r hide-s">18</td><td class="r">$2.43</td></tr>
+          <tr><td class="m">d56e4d25</td><td class="g">Build the authorization matrix for the API</td><td class="r hide-s">14</td><td class="r">$1.98</td></tr>
+          <tr><td class="m">3316cbf4</td><td class="g">Chase the injection leads the sweep raised</td><td class="r hide-s">21</td><td class="r">$2.79</td></tr>
+        </tbody>
+        <tfoot><tr><td></td><td>7 jobs · 43 surfaces mapped</td><td class="r hide-s">103</td><td class="r">$12.43</td></tr></tfoot>
+      </table>
+    </div>
+    <p class="after">Spend is the model cost the run recorded, against a balanced pool of $5,000 and a cap of $25.</p>
+  </section>
+
+  <nav class="pager" aria-label="Other reports">
+    <a class="prev" href="#"><small>Previous</small><b>Engagement brief · soylent-source</b></a>
+    <a class="next" href="#"><small>Next</small><b>Retest plan · January 2027</b></a>
+  </nav>
+</div>
+
+<div class="view" data-view="overview" data-label="Overview" hidden>
+  <h1>Overview</h1>
+  <p class="lede" id="ovLede"></p>
+  <p>Totals count every engagement on this workspace. A finding counts as confirmed only once the engine has replayed its proof.</p>
+
+  <section id="ov-totals" data-group="" data-nav="At a glance" data-title="At a glance">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-summary"/></svg>At a glance</h2>
+    <div class="card"><div class="sums four plain" id="ovTotals"></div></div>
+  </section>
+
+  <section id="ov-severity" data-group="" data-nav="Confirmed by severity" data-title="Confirmed by severity">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-bug"/></svg>Confirmed by severity <a class="more" href="#findings">All findings</a></h2>
+    <div class="card"><div class="sums" id="ovSev"></div></div>
+  </section>
+
+  <section id="ov-engagements" data-group="Work" data-nav="Engagements" data-title="Engagements at a glance">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg>Engagements <span class="badge" id="ovEngN"></span><a class="more" href="#engagements">All engagements</a></h2>
+    <div class="card rows" id="ovEng"></div>
+  </section>
+
+  <section id="ov-recent" data-group="Work" data-nav="Recent findings" data-title="Recent findings">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-scope"/></svg>Recent findings <a class="more" href="#findings">All findings</a></h2>
+    <div class="card rows" id="ovRecent"></div>
+  </section>
+
+  <section id="ov-spend" data-group="Work" data-nav="Spend" data-title="Spend by engagement">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-jobs"/></svg>Spend <span class="badge" id="ovSpendN"></span></h2>
+    <div class="card rows" id="ovSpend"></div>
+    <p class="after">Model cost each run recorded so far. Running engagements are still adding to theirs.</p>
+  </section>
+</div>
+
+<div class="view" data-view="engagements" data-label="Engagements" hidden>
+  <h1>Engagements</h1>
+  <p class="lede">Each engagement is one scope, one client and one run of the agent against it. Its report is written when the run closes.</p>
+  <p>Open an engagement’s findings to see what it has recorded so far, confirmed or not.</p>
+
+  <section id="eng-running" data-group="Status" data-nav="Running" data-title="Running engagements">
+    <h2><span class="badge dot st-running" style="margin:0">Running</span><a class="more" href="#cli-scan">Start another</a></h2>
+    <div id="engRunning"></div>
+  </section>
+  <section id="eng-finished" data-group="Status" data-nav="Finished" data-title="Finished engagements">
+    <h2><span class="badge dot st-done" style="margin:0">Finished</span></h2>
+    <div id="engFinished"></div>
+  </section>
+  <section id="eng-stopped" data-group="Status" data-nav="Stopped" data-title="Stopped engagements">
+    <h2><span class="badge dot st-stopped" style="margin:0">Stopped</span></h2>
+    <div id="engStopped"></div>
+    <p class="after">A stopped run keeps what it found. Resume it from the CLI with <code>gimorra scan --resume hooli-web</code>.</p>
+  </section>
+</div>
+
+<div class="view" data-view="findings" data-label="Findings" hidden>
+  <h1 id="fTitle">Findings</h1>
+  <p class="lede" id="fLede"></p>
+  <p>An open finding is a candidate, not a claim. Rows from <code>soylent-source</code> open in its report.</p>
+
+  <section id="findings-table" data-title="All findings">
+    <div class="tools">
+      <label class="field"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="fQ" type="search" placeholder="Filter by title, asset or class" aria-label="Filter findings"></label>
+      <div class="chips" id="fSev" role="group" aria-label="Severity"></div>
+    </div>
+    <div class="card">
+      <table class="tbl">
+        <thead><tr><th>Finding</th><th class="hide-s" id="fCol">Engagement</th><th>Status</th><th class="r">CVSS</th></tr></thead>
+        <tbody id="fRows"></tbody>
+        <tfoot><tr><td colspan="4" id="fFoot"></td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div class="view" data-view="cli" data-label="CLI" hidden>
+  <h1>Command line</h1>
+  <p class="lede">Everything the console does is a <code>gimorra</code> command first. Start a scan, read what it found and render the report from a terminal.</p>
+  <p>The install script is shared with each team on request, so the line below has no address in it.</p>
+
+  <section id="cli-install" data-group="" data-nav="Install" data-title="Install the CLI">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-dl"/></svg>Install <span class="badge">macOS · Linux</span></h2>
+    <div class="code"><pre><span class="k">curl</span> <span class="f">-fsSL</span> &lt;contact hello@sample.test for the demo&gt; <span class="o">|</span> <span class="k">bash</span></pre></div>
+    <p>It installs one binary into <code>~/.local/bin</code>. Check it with <code>gimorra --version</code>.</p>
+  </section>
+
+  <section id="cli-scan" data-group="Scanning" data-nav="Start a scan" data-title="Start a scan">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-term"/></svg>Start a scan</h2>
+    <div class="tabbed">
+      <div class="tabs" role="tablist" aria-label="Scan">
+        <button role="tab"><svg class="i" aria-hidden="true"><use href="#i-globe"/></svg>Web app</button>
+        <button role="tab">With a prompt</button>
+        <button role="tab">Dry run</button>
+      </div>
+      <div class="code" role="tabpanel"><pre><span class="k">gimorra</span> scan <span class="f">-t</span> app.acme.test <span class="f">--intensity</span> balanced</pre></div>
+      <div class="code" role="tabpanel"><pre><span class="k">gimorra</span> scan <span class="f">-t</span> api.initech.test <span class="f">--intensity</span> balanced \
+  <span class="f">-p</span> "focus on IDOR and broken access control"</pre></div>
+      <div class="code" role="tabpanel"><pre><span class="k">gimorra</span> scan <span class="f">-t</span> staging.globex.test:8443 <span class="f">--intensity</span> lite <span class="f">--dry-run</span></pre></div>
+    </div>
+    <p>A dry run prints the plan and the spend estimate and sends nothing. Add <code>--detach</code> to hand the run to the server and get the prompt back.</p>
+  </section>
+
+  <section id="cli-intensity" data-group="Scanning" data-nav="Intensity" data-title="Intensity">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-summary"/></svg>Intensity</h2>
+    <div class="card">
+      <table class="tbl">
+        <thead><tr><th>Level</th><th>What it does</th><th class="r">Pool</th></tr></thead>
+        <tbody>
+          <tr><td class="m">passive</td><td class="g">Reads what the target publishes. Sends no payloads.</td><td class="r">$1,250</td></tr>
+          <tr><td class="m">lite</td><td class="g">Crawls and runs the safe checks for each class.</td><td class="r">$2,500</td></tr>
+          <tr><td class="m">balanced</td><td class="g">Adds agents that chase leads and build proofs.</td><td class="r">$5,000</td></tr>
+          <tr><td class="m">aggressive</td><td class="g">Widens the surface and retries what the edge blocked.</td><td class="r">$10,000</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The pool is the most a run may spend. Cap it lower with <code>--spend-cap-usd</code>.</p>
+  </section>
+
+  <section id="cli-autonomy" data-group="Scanning" data-nav="Autonomy" data-title="Autonomy">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-scope"/></svg>Autonomy</h2>
+    <p style="margin-top:0">By default the agent asks before anything that changes state on the target. The question waits in the console until someone answers it.</p>
+    <div class="code" style="margin-top:16px"><pre><span class="k">gimorra</span> scan <span class="f">-t</span> app.acme.test <span class="f">--autonomy</span> ask-before-writes</pre></div>
+  </section>
+
+  <section id="cli-findings" data-group="Results" data-nav="Read findings" data-title="Read findings">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-bug"/></svg>Read findings</h2>
+    <div class="tabbed">
+      <div class="tabs" role="tablist" aria-label="Findings"><button role="tab">List</button><button role="tab">One finding</button></div>
+      <div class="code" role="tabpanel"><pre><span class="k">gimorra</span> findings list <span class="f">-e</span> soylent-source <span class="f">--status</span> confirmed</pre></div>
+      <div class="code" role="tabpanel"><pre><span class="k">gimorra</span> findings show 8174063d</pre></div>
+    </div>
+  </section>
+
+  <section id="cli-report" data-group="Results" data-nav="Render a report" data-title="Render a report">
+    <h2><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg>Render a report</h2>
+    <div class="tabbed">
+      <div class="tabs" role="tablist" aria-label="Report format"><button role="tab">PDF</button><button role="tab">Markdown</button><button role="tab">JSON</button></div>
+      <div class="code" role="tabpanel"><pre><span class="k">gimorra</span> report soylent-source <span class="f">--format</span> pdf <span class="f">-o</span> soylent-final.pdf</pre></div>
+      <div class="code" role="tabpanel"><pre><span class="k">gimorra</span> report soylent-source <span class="f">--format</span> md <span class="f">-o</span> soylent-final.md</pre></div>
+      <div class="code" role="tabpanel"><pre><span class="k">gimorra</span> report soylent-source <span class="f">--format</span> json <span class="o">&gt;</span> soylent-final.json</pre></div>
+    </div>
+    <p>The <a href="#report">Reports</a> tab shows the same report as a page.</p>
+  </section>
+</div>
+
+  <footer class="site">
+    <div class="f-top">
+      <div class="f-brand">
+        <a class="brand" href="#overview"><img src="../assets/gimorra-logo.png" alt="" width="30" height="30"><span>Gimorra</span></a>
+        <span>An autonomous offensive security agent. Every finding it reports comes with the proof that decided it.</span>
+      </div>
+      <div class="f-col"><span>Product</span><a href="#overview">Overview</a><a href="#engagements">Engagements</a><a href="#findings">Findings</a><a href="#cli">CLI</a></div>
+      <div class="f-col"><span>Reports</span><a href="#summary">Summary</a><a href="#critical">Findings</a><a href="#fix-order">Fix order</a><a href="#jobs">Spend</a></div>
+      <div class="f-col"><span>Elsewhere</span><a href="https://github.com/j3ssie/artikit" target="_blank" rel="noopener">GitHub</a><a href="../index.html">Artikit</a><a href="#">Contact</a></div>
+    </div>
+    <div class="f-end">
+      <span>© 2026 Gimorra sample. Every host, id and number on this page is invented.</span>
+      <a href="#top">Back to top</a>
+    </div>
+  </footer>
+</main>
+
+<dialog class="pop" id="pop" aria-label="Search the report">
+  <label class="q"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="text" placeholder="Search findings and sections" autocomplete="off" spellcheck="false" role="combobox" aria-controls="hits" aria-expanded="true"><kbd>esc</kbd></label>
+  <ul class="hits" id="hits" role="listbox"></ul>
+</dialog>
+
+<script>
+(function(){
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const root=document.documentElement,esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)'),calm=()=>RM.matches,smooth=()=>RM.matches?'auto':'smooth';
+
+/* every severity tile gets its four bars; data-sev on the tile or an ancestor lights them */
+const BARS='<i></i><i></i><i></i><i></i>';
+$$('.sev:empty').forEach(t=>t.innerHTML=BARS);
+/* the sidebar's list of views (narrow screens) is a copy of the nav's */
+const viewsNav=$('.views-nav');$$('.links a').forEach(a=>viewsNav.append(a.cloneNode(true)));
+
+/* colour scheme: the tweak dock owns the mode; without it, flip data-theme here */
+const schemeBtn=$('#schemeBtn');
+const syncScheme=()=>{const d=root.dataset.theme==='dark';schemeBtn.setAttribute('aria-label','Switch to '+(d?'light':'dark')+' scheme');schemeBtn.title=schemeBtn.getAttribute('aria-label');};
+schemeBtn.addEventListener('click',()=>{
+  const next=root.dataset.theme==='dark'?'light':'dark';
+  const flip=()=>{if(window.Tweaks)Tweaks.set({mode:next});else{root.dataset.theme=next;try{localStorage.setItem('gr-theme',next);}catch(e){}}syncScheme();};
+  if(document.startViewTransition&&!calm())document.startViewTransition(flip);else flip();
+});
+document.addEventListener('tweakchange',syncScheme);syncScheme();
+
+/* nav: a hairline once the page scrolls under it (set in the scroll frame below) */
+const navEl=$('#nav');
+
+/* tabs: wire ids, show the first panel */
+let uid=0;
+$$('.tabbed').forEach(g=>{
+  const tabs=$$(':scope > .tabs [role=tab]',g),panels=$$(':scope > [role=tabpanel]',g);
+  panels.forEach((p,i)=>{p.id='tp'+(++uid);if(tabs[i]){tabs[i].id='tb'+uid;tabs[i].setAttribute('aria-controls',p.id);p.setAttribute('aria-labelledby',tabs[i].id);tabs[i].type='button';}p.hidden=i>0&&tabs.length>0;});
+  tabs.forEach((t,i)=>{t.setAttribute('aria-selected',String(i===0));t.tabIndex=i===0?0:-1;});
+});
+function pickTab(t,focus){
+  const list=t.parentElement,g=list.parentElement;
+  $$('[role=tab]',list).forEach(x=>{const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;});
+  $$(':scope > [role=tabpanel]',g).forEach(p=>p.hidden=p.id!==t.getAttribute('aria-controls'));
+  if(focus)t.focus();
+}
+document.addEventListener('keydown',e=>{
+  const t=e.target.closest&&e.target.closest('[role=tab]');if(!t)return;
+  const all=$$('[role=tab]',t.parentElement),i=all.indexOf(t);
+  const n=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?all.length-1:null;
+  if(n==null)return;e.preventDefault();pickTab(all[(n+all.length)%all.length],true);
+});
+
+/* copy buttons on every code block */
+const ICON=id=>'<svg class="i '+(id==='copy'?'cp':'ok')+'" aria-hidden="true"><use href="#i-'+id+'"/></svg>';
+$$('.code').forEach(c=>{const b=document.createElement('button');b.type='button';b.className='copy';b.setAttribute('aria-label','Copy');b.innerHTML=ICON('copy')+ICON('check');c.append(b);});
+async function copyText(s){
+  try{await navigator.clipboard.writeText(s);return true;}catch(e){
+    const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy');}catch(_){}ta.remove();return ok;
+  }
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[role=tab]');if(t){pickTab(t);return;}
+  const c=e.target.closest('.copy');
+  if(c){if(await copyText($('pre',c.parentElement).innerText)){c.classList.add('done');c.setAttribute('aria-label','Copied');setTimeout(()=>{c.classList.remove('done');c.setAttribute('aria-label','Copy');},1400);}return;}
+  const chip=e.target.closest('[data-sev-chip]');if(chip){fstate.sev=chip.dataset.sevChip;renderFindings();return;}
+  const a=e.target.closest('a[href^="#"]');
+  if(!a){const tr=e.target.closest('tr[data-go]');if(tr)nav(tr.dataset.go);return;}
+  e.preventDefault();const h=a.getAttribute('href');if(h==='#')return;
+  if(a.dataset.setSev)fstate.sev=a.dataset.setSev;
+  if(a.hasAttribute('data-clear')){fstate.sev='all';fstate.q='';$('#fQ').value='';}
+  nav(h);
+});
+$('#copyLink').addEventListener('click',async e=>{
+  const b=e.currentTarget,l=$('span',b);
+  if(await copyText(location.href)){l.textContent='Copied';setTimeout(()=>l.textContent='Copy link',1400);}
+});
+
+/* ---- sample data: the Gimorra · Console engagements and findings ---- */
+const hex=n=>((Math.imul(n+7,2654435761)^0x70cfcbb5)>>>0).toString(16).padStart(8,'0');
+const ENG=[
+ {id:'soylent-source',target:'soylent.test',client:'Soylent Industries',status:'done',life:'Closed',phase:'Elaborate',surface:43,intensity:'balanced',jobs:'DDDDDDD',f:.9},
+ {id:'umbrella-vpn',target:'10.20.0.0/16',client:'Umbrella Corp',status:'done',life:'Reporting',phase:'Elaborate',surface:32,intensity:'lite',jobs:'DDDDDDD',f:.7},
+ {id:'initech-api',target:'api.initech.test',client:'Initech',status:'running',life:'Authorized',phase:'Attack',surface:42,intensity:'balanced',jobs:'DDDARRDDFQ',f:1.1},
+ {id:'acme-prod',target:'app.acme.test',client:'Acme Corp',status:'running',life:'Active',phase:'Attack',surface:36,intensity:'balanced',jobs:'DDDARRDDDQ',f:1.2},
+ {id:'hooli-web',target:'www.hooli.test',client:'Hooli',status:'stopped',life:'Stopped',phase:'Attack',surface:32,intensity:'aggressive',jobs:'DDDCDDFDFD',f:1},
+ {id:'globex-staging',target:'staging.globex.test:8443',client:'Globex',status:'running',life:'Active',phase:'Proof',surface:49,intensity:'lite',jobs:'DDDARRAD',f:.8}
+];
+const EK={S:'soylent-source',A:'acme-prod',H:'hooli-web',I:'initech-api',U:'umbrella-vpn',G:'globex-staging'};
+/* title, engagement, severity, status, asset, class, cvss, days ago, flag (p = recorded from source, o = decided by the operator).
+   A finding's id is hex(row index), and the report's f-<id> anchors use those ids: keep the rows in this order. */
+const RAW=[
+ ['SQL injection in login form','I','critical','confirmed','cdn.api.initech.test','sqli',9.8,8],
+ ['SQL injection in login form','S','critical','confirmed','admin.soylent.test','sqli',9.8,11],
+ ['SQL injection in login form','A','critical','confirmed','staging.acme.test','sqli',9.8,12],
+ ['Template preview runs server-side code','G','critical','confirmed','staging.globex.test:8443','ssti',9.9,5],
+ ['SQL built by string concatenation','S','critical','open','git.soylent.test/platform/checkout.git:src/db/orders.ts','sqli',0,11,'p'],
+ ['Possible SQL injection on the report filter','A','critical','open','staging.acme.test','sqli',0,10,'p'],
+ ['JWT alg=none accepted','U','critical','wontfix','10.20.0.55','jwt-forge',9.1,11,'o'],
+ ['JWT alg=none accepted','A','critical','false-positive','www.acme.test','jwt-forge',0,9,'o'],
+ ['Same injection, at the parameter that actually reaches the query','S','high','confirmed','cdn.soylent.test','sqli',8.6,8],
+ ['Authentication bypass on /admin','S','high','confirmed','portal.soylent.test','auth-bypass',7.5,8],
+ ['Authentication bypass on /admin','A','high','confirmed','staging.acme.test','auth-bypass',7.5,8],
+ ['Connection string read through the traversal','S','high','confirmed','portal.soylent.test','lfi',7.5,9],
+ ['Connection string read through the traversal','U','high','confirmed','10.20.0.80','lfi',7.5,9],
+ ['SSRF via webhook URL','A','high','confirmed','api.acme.test','ssrf',7.5,7],
+ ['XXE in the invoice importer','A','high','confirmed','api.acme.test','xxe',7.5,6],
+ ['Invoices readable across accounts','I','high','confirmed','api.initech.test','idor',8.1,4],
+ ['Operator injection in the search filter','I','high','confirmed','api.initech.test','nosql-injection',8.2,3],
+ ['Path traversal in the export download','H','high','confirmed','files.hooli.test','lfi',7.5,6],
+ ['Stored XSS in the support widget','H','high','confirmed','www.hooli.test','xss',7.1,5],
+ ['Default credentials on the VPN portal','U','high','confirmed','10.20.0.12','weak-secret',8.8,10],
+ ['Operator injection in the login body','G','high','confirmed','staging.globex.test:8443','nosql-injection',8.2,2],
+ ['Hardcoded signing secret','S','high','open','git.soylent.test/platform/checkout.git:src/auth/jwt.ts','weak-secret',0,9,'p'],
+ ['Business-logic bypass on the coupon endpoint','A','high','open','app.acme.test','business-logic',0,3],
+ ['Traversal reported twice by the sweep','H','high','superseded','files.hooli.test','lfi',0,6,'o'],
+ ['Password reset token in the Referer header','H','high','false-positive','www.hooli.test','info-leak',0,7,'o'],
+ ['Reflected XSS on the search page','S','medium','confirmed','www.soylent.test','xss',6.1,4],
+ ['Open redirect on the login return URL','H','medium','confirmed','www.hooli.test','open-redirect',5.4,4],
+ ['Local file read through the report template','G','medium','confirmed','staging.globex.test:8443','lfi',6.5,2],
+ ['Weak session secret in the staging build','I','medium','confirmed','cdn.api.initech.test','weak-secret',5.9,5],
+ ['Reflected input on the search page','A','medium','open','app.acme.test','xss',0,1],
+ ['Operator injection in the audit log filter','G','medium','open','staging.globex.test:8443','nosql-injection',0,1],
+ ['Rate limit missing on password reset','U','medium','not-pursued','10.20.0.55','business-logic',0,12,'o'],
+ ['Clickjacking on the account page','S','low','confirmed','www.soylent.test','clickjacking',4.3,7],
+ ['Session cookie without the Secure flag','U','low','confirmed','10.20.0.80','security-headers',3.1,10],
+ ['Verbose stack trace on a malformed body','H','low','open','www.hooli.test','info-leak',0,2],
+ ['Content-Security-Policy is missing','S','info','confirmed','www.soylent.test','security-headers',0,12],
+ ['Strict-Transport-Security is missing','I','info','confirmed','api.initech.test','security-headers',0,6],
+ ['Server banner names an exact build','G','info','open','staging.globex.test:8443','security-headers',0,3],
+ ['X-Frame-Options is missing','S','info','false-positive','cdn.soylent.test','security-headers',0,12,'o']
+];
+const JOB_COST=[.42,.31,1.18,3.9,2.7,2.2,3.1,5.13,.69,.36],JOB_K={D:1,R:.55,A:.55,F:.3,C:.3,Q:0};
+const F=RAW.map((r,i)=>{const id=hex(i);return {id,title:r[0],eng:EK[r[1]],sev:r[2],status:r[3],asset:r[4],cls:r[5],cvss:r[6],age:r[7],
+  hay:(r[0]+' '+r[4]+' '+r[5]+' '+id).toLowerCase(),link:document.getElementById('f-'+id)?'#f-'+id:null};});
+const count=(a,f)=>a.filter(f).length;
+ENG.forEach(e=>{
+  e.spend=e.jobs.split('').reduce((n,st,j)=>n+ +(JOB_COST[j]*e.f*JOB_K[st]).toFixed(2),0);
+  e.n=count(F,f=>f.eng===e.id);e.ok=count(F,f=>f.eng===e.id&&f.status==='confirmed');
+});
+const OK=F.filter(f=>f.status==='confirmed');
+const SEVS=['critical','high','medium','low','info'],SEV_NAME={critical:'Critical',high:'High',medium:'Medium',low:'Low',info:'Info'};
+const ST_NAME={confirmed:'Confirmed',open:'Open','false-positive':'False positive','not-pursued':'Not pursued',superseded:'Superseded',wontfix:'Won’t fix'};
+const LVL={critical:4,high:3,medium:2,low:1,info:0};
+const tile=(sev,size)=>'<span aria-hidden="true" class="sev'+(size?' '+size:'')+'" data-sev="'+sev+'">'+BARS+'</span>';
+const money=n=>'$'+n.toFixed(2);
+const WORD=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
+const word=n=>WORD[n]||String(n),Word=n=>{const w=word(n);return w.charAt(0).toUpperCase()+w.slice(1);};
+const engGlyph=e=>'<span class="glyph lg"><svg class="i" aria-hidden="true"><use href="#i-'+(/\/\d+$/.test(e.target)?'cdn':'globe')+'"/></svg></span>';
+const engBadge=e=>'<span class="badge dot st-'+e.status+'">'+(e.status==='running'?'Running':e.life)+'</span>';
+
+/* ---- overview ---- */
+(function(){
+  const spend=ENG.reduce((n,e)=>n+e.spend,0),run=count(ENG,e=>e.status==='running');
+  const newest=OK.slice().sort((a,b)=>a.age-b.age)[0];
+  $('#ovLede').innerHTML=Word(ENG.length)+' engagements across '+word(new Set(ENG.map(e=>e.client)).size)+' clients: '+word(run)+' running, '+word(count(ENG,e=>e.status==='done'))+' finished, '+word(count(ENG,e=>e.status==='stopped'))+' stopped. '+OK.length+' of '+F.length+' findings are confirmed; the newest is <a href="#findings/'+newest.eng+'">'+esc(newest.title.charAt(0).toLowerCase()+newest.title.slice(1))+'</a> on <code>'+esc(newest.asset)+'</code>.';
+  const stat=(href,k,v,s)=>'<a href="'+href+'"><span class="k">'+k+'</span><span class="v">'+v+'</span><small>'+s+'</small></a>';
+  $('#ovTotals').innerHTML=stat('#engagements','Engagements',ENG.length,run+' running')+stat('#findings','Findings',F.length,'recorded')+stat('#findings','Confirmed',OK.length,Math.round(OK.length/F.length*100)+'% of recorded')+stat('#ov-spend','Spend',money(spend),'model cost so far');
+  $('#ovSev').innerHTML=SEVS.map(s=>'<a href="#findings" data-sev="'+s+'" data-set-sev="'+s+'"><span class="k">'+SEV_NAME[s]+'</span><span class="v">'+count(OK,f=>f.sev===s)+'</span><small>of '+count(F,f=>f.sev===s)+' recorded</small></a>').join('');
+  $('#ovEngN').textContent=ENG.length;
+  $('#ovEng').innerHTML=ENG.map(e=>'<a href="#findings/'+e.id+'">'+engGlyph(e)+'<span class="tt"><b>'+esc(e.client)+' · '+e.id+'</b><small>'+esc(e.target)+' · '+e.ok+' confirmed</small></span>'+engBadge(e)+'</a>').join('');
+  $('#ovRecent').innerHTML=OK.slice().sort((a,b)=>a.age-b.age||b.cvss-a.cvss).slice(0,6).map(f=>'<a href="'+(f.link||'#findings/'+f.eng)+'">'+tile(f.sev)+'<span class="tt"><b>'+esc(f.title)+'</b><small>'+esc(f.asset)+' · '+f.eng+'</small></span><span class="side-n">'+f.age+'d ago</span></a>').join('');
+  const max=Math.max(...ENG.map(e=>e.spend));
+  $('#ovSpendN').textContent=money(spend);
+  $('#ovSpend').innerHTML=ENG.slice().sort((a,b)=>b.spend-a.spend).map(e=>'<div><span class="tt" style="flex:0 0 180px"><b>'+e.id+'</b><small>'+e.intensity+'</small></span><span class="meter" role="img" aria-label="'+money(e.spend)+'"><i style="width:'+(e.spend/max*100).toFixed(1)+'%"></i></span><span class="amt">'+money(e.spend)+'</span></div>').join('');
+})();
+
+/* ---- engagements ---- */
+(function(){
+  const card=e=>'<div class="card app">'+engGlyph(e)+'<span class="tt"><b>'+esc(e.client)+' · '+e.id+'</b><small>'+esc(e.target)+' · '+e.intensity+' · '+e.phase.toLowerCase()+' phase · '+e.surface+' surfaces · '+money(e.spend)+'</small></span><span class="acts">'
+    +'<a class="ghost" href="#findings/'+e.id+'">'+e.ok+' of '+e.n+' confirmed</a>'+(e.id==='soylent-source'?'<a class="pill" href="#report">Read report</a>':'<a class="pill soft" href="#findings/'+e.id+'">Findings</a>')+'</span></div>';
+  const BOX={running:'#engRunning',done:'#engFinished',stopped:'#engStopped'};
+  for(const st in BOX)$(BOX[st]).innerHTML=ENG.filter(e=>e.status===st).map(card).join('');
+})();
+
+/* ---- findings: one table, filtered by engagement (route), severity and text ---- */
+const fstate={eng:null,sev:'all',q:''};
+/* the engagement in scope and its findings, from the route */
+const scope=()=>{const e=ENG.find(x=>x.id===fstate.eng)||null;return {e,base:e?F.filter(f=>f.eng===e.id):F};};
+function renderFindings(){
+  const {e,base}=scope();
+  $('#fCol').textContent=e?'Found':'Engagement';
+  $('#fTitle').textContent=e?e.client+' · findings':'Findings';
+  $('#fLede').innerHTML=e?esc(e.client)+' · <code>'+esc(e.target)+'</code>. '+Word(e.ok)+' of '+e.n+' recorded findings are confirmed.'+(e.id==='soylent-source'?' Its <a href="#report">final report</a> is out.':' The run is '+(e.status==='running'?'still going.':e.life.toLowerCase()+'.'))
+    :'Every finding across the '+word(ENG.length)+' engagements. '+OK.length+' of '+F.length+' are confirmed.';
+  $('#fSev').innerHTML=['all'].concat(SEVS).map(s=>'<button type="button" data-sev-chip="'+s+'" aria-pressed="'+(fstate.sev===s)+'">'+(s==='all'?'All':SEV_NAME[s])+' <span style="color:var(--faint)">'+(s==='all'?base.length:count(base,f=>f.sev===s))+'</span></button>').join('');
+  renderRows(true);
+}
+/* typing only redraws the rows */
+function renderRows(fade){
+  const {e,base}=scope(),q=fstate.q.trim().toLowerCase();
+  const rows=base.filter(f=>(fstate.sev==='all'||f.sev===fstate.sev)&&(!q||f.hay.includes(q)));
+  $('#fRows').innerHTML=rows.length?rows.sort((a,b)=>LVL[b.sev]-LVL[a.sev]||b.cvss-a.cvss).map(f=>
+    '<tr'+(f.link?' class="go" data-go="'+f.link+'"':'')+'><td><span class="fi">'+tile(f.sev,'md')+'<span class="tt"><b>'+(f.link?'<a href="'+f.link+'" style="text-decoration:none">'+esc(f.title)+'</a>':esc(f.title))+'</b><small>'+esc(f.asset)+' · '+f.cls+' · '+f.id+'</small></span></span></td>'
+    +'<td class="hide-s m">'+(e?f.age+'d ago':'<a href="#findings/'+f.eng+'" style="color:inherit">'+f.eng+'</a>')+'</td><td class="nw"><span class="badge dot st-'+f.status+'">'+ST_NAME[f.status]+'</span></td><td class="r">'+(f.cvss||'–')+'</td></tr>'
+  ).join(''):'<tr><td class="empty" colspan="4">No findings match. <a href="#findings" data-clear>Clear the filters</a></td></tr>';
+  $('#fFoot').textContent=rows.length+' shown of '+base.length;
+  if(fade)replay([[$('#fRows'),'fade-in']]);
+}
+$('#fQ').addEventListener('input',e=>{fstate.q=e.target.value;renderRows(false);});
+
+/* ---- views and the sidebar each one gets ---- */
+const VIEWS=$$('main > .view'),NAMES=VIEWS.map(v=>v.dataset.view),sideNav=$('#sideNav'),crumb=$('#crumb');
+let cur={name:null,arg:null},links=[],secs=[],spyAt=-2;
+const sideLink=(h,label,n,on)=>'<a href="'+h+'"'+(on?' aria-current="page"':'')+'>'+esc(label)+(n!=null?' <span class="n">'+n+'</span>':'')+'</a>';
+function buildSide(){
+  let html='';
+  if(cur.name==='findings'){
+    html='<div class="grp">'+sideLink('#findings','All findings',F.length,!cur.arg)+'</div><div class="grp"><span class="lbl">Engagement</span>'+ENG.map(e=>sideLink('#findings/'+e.id,e.id,e.n,cur.arg===e.id)).join('')+'</div>';
+  }else{
+    const groups=[];
+    $$('section[data-nav]',VIEWS[NAMES.indexOf(cur.name)]).forEach(s=>{
+      let g=groups.find(x=>x.name===s.dataset.group);if(!g)groups.push(g={name:s.dataset.group,items:[]});
+      g.items.push(sideLink('#'+s.id,s.dataset.nav,s.dataset.count));
+    });
+    html=groups.map(g=>'<div class="grp">'+(g.name?'<span class="lbl">'+esc(g.name)+'</span>':'')+g.items.join('')+'</div>').join('');
+  }
+  sideNav.innerHTML=html;spyAt=-2;
+  links=cur.name==='findings'?[]:$$('a',sideNav);secs=links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));
+}
+function show(name,arg){
+  if(!NAMES.includes(name))name='report';
+  if(name==='findings'){arg=ENG.some(e=>e.id===arg)?arg:null;fstate.eng=arg;renderFindings();}else arg=null;
+  const same=cur.name===name&&cur.arg===arg;cur={name,arg};
+  if(same)return;
+  VIEWS.forEach(v=>v.hidden=v.dataset.view!==name);
+  const label=VIEWS[NAMES.indexOf(name)].dataset.label;
+  $$('[data-view-link]').forEach(a=>a.dataset.viewLink===name?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  placeInd(true);
+  crumb.textContent='/ '+label;
+  document.title=(name==='report'?'Final report · soylent-source':name==='findings'&&arg?arg+' · Findings':label)+' · Gimorra';
+  buildSide();requestAnimationFrame(spy);
+}
+/* motion between views: fade the old one out, swap, let the new one rise in. A newer click cancels an older one */
+const mainEl=$('main'),linksEl=$('.links'),ind=$('.links .ind');
+/* restart CSS animations: drop every class, one reflow, add them back */
+const replay=pairs=>{pairs.forEach(([el,c])=>el.classList.remove(c));void mainEl.offsetWidth;pairs.forEach(([el,c])=>el.classList.add(c));};
+let navTok=0;
+function placeInd(animate){
+  const a=$('.links a[aria-current]');
+  if(!a||!linksEl.offsetParent){ind.style.opacity=0;return;}
+  const w=a.offsetWidth,x=a.offsetLeft,still=!animate||calm();
+  if(still)ind.style.transition='none';
+  ind.style.width=w+'px';ind.style.transform='translateX('+x+'px)';ind.style.opacity=1;
+  if(still){void ind.offsetWidth;ind.style.transition='';}
+  linksEl.classList.add('ready');
+}
+new ResizeObserver(()=>placeInd(false)).observe(linksEl); /* first layout, web fonts, tweak size and font, breakpoints */
+function enter(tok){
+  const v=VIEWS[NAMES.indexOf(cur.name)];
+  [...v.children].slice(0,7).forEach((c,i)=>c.style.setProperty('--i',i));
+  replay([[v,'enter'],[sideNav,'enter'],[crumb,'enter'],[mainEl,'entering']]);
+  setTimeout(()=>{if(tok!==navTok)return;[v,sideNav,crumb].forEach(x=>x.classList.remove('enter'));mainEl.classList.remove('entering');},900);
+}
+function swap(name,arg,after,instant){
+  const tok=++navTok,changing=cur.name!==null&&cur.name!==name,rearg=!changing&&cur.name===name&&cur.arg!==(arg||null);
+  $$('.view.enter').forEach(x=>x.classList.remove('enter'));mainEl.classList.remove('entering');
+  if(instant||calm()||!changing){mainEl.classList.remove('leaving');show(name,arg);if(after)after(false);if(rearg&&!instant&&!calm())enter(tok);return;}
+  mainEl.classList.add('leaving');
+  setTimeout(()=>{if(tok!==navTok)return;show(name,arg);if(after)after(true);mainEl.classList.remove('leaving');enter(tok);},130);
+}
+/* every navigation goes through here: the sheet closes, history gets one entry, the router does the rest */
+function nav(h){closeNav();if(h!==location.hash&&h!=='#top')history.pushState(null,'',h);route(h);}
+/* a view name (#findings, #findings/acme-prod), #top, or the id of anything inside a view */
+function route(hash,instant){
+  const h=decodeURIComponent((hash||'').replace(/^#/,'')),[name,arg]=h.split('/');
+  if(h==='top'){scrollTo({top:0,behavior:instant?'auto':smooth()});return;}
+  if(NAMES.includes(name)){swap(name,arg,()=>scrollTo(0,0),instant);return;}
+  const el=h&&document.getElementById(h),v=el&&el.closest('.view');
+  if(v){swap(v.dataset.view,null,moved=>requestAnimationFrame(()=>reveal(el,instant||moved)),instant);return;}
+  swap(cur.name||'report',cur.arg,()=>{if(!h)scrollTo(0,0);},instant);
+}
+addEventListener('popstate',()=>route(location.hash));
+
+/* bring a section or a finding into view; open a finding on the way */
+function reveal(el,instant){
+  if(el.matches('details.find'))el.open=true;
+  el.scrollIntoView({behavior:instant?'auto':smooth(),block:'start'});
+  if(el.matches('.find, .rows > [id]')){replay([[el,'flash']]);setTimeout(()=>el.classList.remove('flash'),1200);}
+}
+
+/* one frame per scroll or resize: the nav hairline, then the sidebar marks the section on screen (written only when it changes) */
+let ticking=false;
+function spy(){
+  if(!links.length)return;let at=null;const line=innerWidth<1180?110:160;
+  secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top<line)at=i;});
+  if(at!=null&&innerHeight+scrollY>=document.documentElement.scrollHeight-4)at=secs.length-1;
+  if(at===spyAt)return;spyAt=at;
+  links.forEach((a,i)=>i===at?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
+}
+const frame=()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;navEl.classList.toggle('stuck',scrollY>4);spy();});};
+addEventListener('scroll',frame,{passive:true});addEventListener('resize',frame);
+
+/* narrow screens: the sidebar becomes a sheet */
+const menuBtn=$('#menuBtn');
+function closeNav(){document.body.classList.remove('nav-open');menuBtn.setAttribute('aria-expanded','false');}
+menuBtn.addEventListener('click',()=>{const on=document.body.classList.toggle('nav-open');menuBtn.setAttribute('aria-expanded',String(on));});
+$('#scrim').addEventListener('click',closeNav);
+route(location.hash,true);frame();
+
+/* search */
+const pop=$('#pop'),q=$('#q'),hits=$('#hits');
+const INDEX=[
+  ...$$('main section[data-title]').map(s=>({el:s,t:s.dataset.title,s:'Section · '+s.closest('.view').dataset.label,ic:$('h2 svg use',s)?$('h2 svg use',s).getAttribute('href'):null,sev:$('h2 .sev',s)?$('h2 .sev',s).dataset.sev:null})),
+  ...$$('[data-view=report] .find, [data-view=report] .rows > [id^="f-"]').map(f=>({el:f,t:$('.tt b',f).textContent,s:f.id.slice(2)+' · '+$('.tt small',f).textContent,sev:f.dataset.sev})),
+  ...ENG.map(e=>({href:'#findings/'+e.id,t:e.client+' · '+e.id,s:'Engagement · '+e.target,ic:'#i-folder'}))
+].map(x=>({...x,k:(x.t+' '+x.s).toLowerCase()}));
+let sel=0,shown=[];
+function render(){
+  const v=q.value.trim().toLowerCase();
+  shown=(v?INDEX.filter(x=>x.k.includes(v)):INDEX.filter(x=>x.s.startsWith('Section'))).slice(0,9);
+  sel=0;
+  hits.innerHTML=shown.length?shown.map((x,i)=>'<li role="option" id="h'+i+'" aria-selected="'+(i===sel)+'" data-i="'+i+'">'+(x.sev?tile(x.sev,'md'):'<span class="glyph"><svg class="i" aria-hidden="true"><use href="'+(x.ic||'#i-summary')+'"/></svg></span>')+'<span class="tt"><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span></li>').join(''):'<li class="none">Nothing matches “'+esc(q.value.trim())+'”.</li>';
+  q.setAttribute('aria-activedescendant',shown.length?'h0':'');
+}
+function select(i){sel=i;$$('li[data-i]',hits).forEach(x=>x.setAttribute('aria-selected',String(+x.dataset.i===i)));q.setAttribute('aria-activedescendant','h'+i);}
+function openSearch(){closeNav();q.value='';render();if(!pop.open)pop.showModal();q.focus();}
+function choose(i){const x=shown[i];if(!x)return;pop.close();nav(x.href||'#'+x.el.id);}
+$$('[data-open-search]').forEach(b=>b.addEventListener('click',openSearch));
+q.addEventListener('input',render);
+q.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(!shown.length)return;select((sel+(e.key==='ArrowDown'?1:-1)+shown.length)%shown.length);$('#h'+sel).scrollIntoView({block:'nearest'});}
+  else if(e.key==='Enter'){e.preventDefault();choose(sel);}
+});
+hits.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li)choose(+li.dataset.i);});
+hits.addEventListener('mouseover',e=>{const li=e.target.closest('li[data-i]');if(li&&+li.dataset.i!==sel)select(+li.dataset.i);});
+pop.addEventListener('click',e=>{if(e.target===pop)pop.close();});
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();pop.open?pop.close():openSearch();return;}
+  if(e.key==='/'&&!pop.open&&!/input|textarea|select/i.test(document.activeElement.tagName)){e.preventDefault();openSearch();}
+  if(e.key==='Escape'&&document.body.classList.contains('nav-open'))closeNav();
+});
+if(!/Mac|iPhone|iPad/.test(navigator.platform))$$('.search kbd').forEach(k=>k.textContent='Ctrl K');
+
+/* print: every finding open, then put them back */
+let wasClosed=[];
+addEventListener('beforeprint',()=>{wasClosed=$$('details.find:not([open])');wasClosed.forEach(d=>d.open=true);});
+addEventListener('afterprint',()=>{wasClosed.forEach(d=>d.open=false);wasClosed=[];});
+$('#printBtn').addEventListener('click',()=>print());
+})();
+</script>
+</body>
+</html>

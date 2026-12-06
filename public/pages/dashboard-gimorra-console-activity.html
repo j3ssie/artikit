@@ -1,0 +1,1855 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gimorra · Console · Activity (sample)</title>
+<meta name="color-scheme" content="dark light" />
+<meta name="description" content="Gimorra console sample in the Console · Activity theme: a near-black workspace console with a dashboard, engagements, findings with proofs, targets, a new-scan form and settings, all on sample data." />
+<link rel="icon" href="../assets/gimorra-logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" />
+<script>(function(){try{var t=localStorage.getItem('gca-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<!--
+  Gimorra · Console · Activity: the Gimorra · Console dashboard (same sample data, same routes) redrawn in the theme of
+  Console · Activity: near-black, quiet bordered cards, a tab bar with an underline, a blue step card, a strip and a trail.
+  Tokens are in :root and resolve through light-dark(), so the used color-scheme of :root is the only switch
+  (data-theme="light" | "dark", stored as gca-theme).
+  Routes: #dashboard (default), #engagements, #engagement/<id>/<tab>, #findings, #findings/<id>, #targets, #new-scan, #settings.
+  Charts are drawn by one card(id, options, draw) definition each and placed with <article data-card="id">.
+  Chart colours were checked on the card surface (#1c1c1c dark, #ffffff light):
+    severity  --sev-critical..--sev-info  one red, brightest (dark) or darkest (light) at critical: an ordinal ramp
+    verdict   --vd-*   confirmed green, open blue, wontfix pink, the rest grey, always with a label
+    job kind  --s1..--s4 as in Console · Activity; job status reuses --ok, --s1, --s3, --err and the grey --bar
+  Blocks: header.top (mark, workspace, waiting, search, settings, theme, GitHub, avatar) · .sheet = nav.tabs + .view × 3
+          #v-page: dashboard .split = .kpis + .grid of .card + .usage | aside.rail (waiting step card, jobs strip, recent trail)
+          #v-engagements, #v-findings: .card.logs + .rt (records table) · .drawer (one finding, its proof) · .tip · .toast
+-->
+<style>
+:root{
+  color-scheme: dark light;
+  --bg: light-dark(#ebebe9, #0d0d0d);
+  --sheet: light-dark(#f7f7f6, #161616);
+  --card: light-dark(#ffffff, #1c1c1c);
+  --raised: light-dark(#ffffff, #202020);
+  --inset: light-dark(#f2f2f0, #121212);
+  --hover: light-dark(#ececea, #262626);
+  --line: light-dark(#e3e3e0, #262626);
+  --line-2: light-dark(#d1d1cd, #343434);
+  --ink: light-dark(#171717, #ededed);
+  --ink-2: light-dark(#5b5b58, #a3a3a3);
+  --dim: light-dark(#8c8c88, #6e6e6e);
+  --ok: light-dark(#1f8a4c, #3fb871);
+  --err: light-dark(#cf3036, #ec5d5d);
+  --warn: light-dark(#a86c00, #d9a33c);
+  --dot: light-dark(#e0651f, #f07c3a);
+  --accent: #4c5ff0;
+  --accent-fg: light-dark(color-mix(in oklab, var(--accent) 86%, #000), color-mix(in oklab, var(--accent) 62%, #fff));
+  --accent-soft: color-mix(in oklab, var(--accent) 16%, transparent);
+  --focus: var(--accent-fg);
+  /* chart series: four hues in a fixed order (job kinds, the open verdict, the operator), then grey */
+  --s0: light-dark(#a6a6a2, #5a5a5a);
+  --s1: light-dark(#4357e8, #6b7cf6);
+  --s2: light-dark(#008f7a, #2fa596);
+  --s3: light-dark(#b0730f, #bd7f26);
+  --s4: light-dark(#bd468d, #d06fa8);
+  --grid: light-dark(#eeeeec, #242424);
+  --bar: light-dark(#cfcfcb, #3b3b3b);
+  --track: light-dark(#f0f0ee, #222222);
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r-sheet: 12px;
+  --r-card: 8px;
+  --r-ctl: 6px;
+  --r-pill: 999px;
+  --measure: 1530px;
+  --ease: cubic-bezier(0.22, 0.68, 0.24, 1);
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+::selection{background:color-mix(in oklab, var(--accent) 40%, transparent)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-ctl)}
+h1,h2,h3,p{margin:0}
+h2,h3{font-weight:500}
+b,strong{font-weight:500;color:var(--ink)}
+code{font-family:var(--mono);font-size:12.5px;padding:2px 6px;border-radius:4px;background:var(--inset);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--ink);white-space:nowrap}
+svg{flex:none}
+.ic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;gap:10px;height:48px;padding:0 18px}
+.mark{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:600;letter-spacing:-0.01em}
+/* a placeholder mark: swap the svg for your own */
+.mark svg{width:18px;height:18px}
+.vr{flex:none;width:1px;height:16px;background:var(--line-2)}
+.ws{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 8px;border-radius:var(--r-ctl);color:var(--ink-2);font-size:15px;cursor:pointer;transition:background 0.15s,color 0.15s;white-space:nowrap}
+.ws:hover{background:var(--hover);color:var(--ink)}
+.ws .av{display:grid;place-items:center;width:20px;height:20px;border-radius:4px;background:var(--hover);box-shadow:inset 0 0 0 1px var(--line-2);font-size:11px;color:var(--ink-2)}
+.ws .ic{width:12px;height:12px}
+.top-act{display:flex;align-items:center;gap:4px;margin-left:auto}
+.qb{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 9px;border-radius:var(--r-ctl);color:var(--ink-2);font-size:15px;cursor:pointer;white-space:nowrap;transition:background 0.15s,color 0.15s}
+.qb:hover,.qb[aria-expanded="true"]{background:var(--hover);color:var(--ink)}
+.qb.sq{width:30px;justify-content:center;padding:0}
+.qb kbd{font:inherit}
+.themebtn .moon,.themebtn[data-to="dark"] .sun{display:none}
+.themebtn[data-to="dark"] .moon{display:block}
+.avatar{display:grid;place-items:center;width:24px;height:24px;margin-left:6px;border-radius:50%;background:var(--hover);box-shadow:inset 0 0 0 1px var(--line-2);font-size:11px;color:var(--ink-2)}
+
+/* ---------- the sheet: tab bar + views ---------- */
+.sheet{min-height:calc(100vh - 56px);margin:0 8px 8px;border-radius:var(--r-sheet);background:var(--sheet);box-shadow:inset 0 0 0 1px var(--line)}
+.tabs{display:flex;align-items:center;gap:12px;height:56px;padding:0 14px 0 28px;border-bottom:1px solid var(--line)}
+.tabs nav{display:flex;align-self:stretch;gap:28px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tabs nav::-webkit-scrollbar{display:none}
+.tabs nav a{position:relative;display:flex;align-items:center;flex:none;color:var(--ink-2);font-size:15px;text-decoration:none;transition:color 0.15s}
+.tabs nav a:hover{color:var(--ink)}
+.tabs nav a[aria-current="page"]{color:var(--ink)}
+:is(.tabs nav,.subtabs) a[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:1px;background:var(--ink)}
+.tabs nav a:focus-visible{outline-offset:-2px}
+.tabs-end{display:flex;align-items:center;gap:10px;margin-left:auto}
+/* the range switch: one segmented control, the records table's status filter wears it too */
+.range{display:inline-flex;align-items:center;gap:2px;height:32px;padding:3px;border-radius:var(--r-ctl);background:var(--card);box-shadow:inset 0 0 0 1px var(--line-2)}
+.range button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:4px;font-size:13px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums;transition:color 0.15s,background 0.15s}
+.range button:hover{color:var(--ink)}
+.range button[aria-pressed="true"]{color:var(--ink);background:var(--hover);box-shadow:inset 0 0 0 1px var(--line-2)}
+.range button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:var(--r-ctl);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--ink);font-size:14px;font-weight:500;white-space:nowrap;transition:background 0.15s}
+.btn:hover{background:var(--hover)}
+.btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn.round{border-radius:var(--r-pill)}
+.btn.sm{height:32px;padding:0 12px}
+.btn .ic{width:14px;height:14px}
+.btn .chev{width:12px;height:12px;margin-right:-3px;color:var(--ink-2)}
+.btn.wide{width:100%;justify-content:center}
+.agents .glyph{display:block;width:18px;height:14px}
+.view{padding:72px 28px 64px}
+.view[hidden]{display:none}
+.wrap{max-width:var(--measure);margin-inline:auto}
+.vhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:28px}
+.vhead h1{font-size:22px;font-weight:500;letter-spacing:-0.015em}
+.vhead p{margin-top:4px;color:var(--ink-2)}
+@media (max-width:820px){.tabs .agents span{display:none}.tabs .agents{padding:0 10px}}
+@media (max-width:640px){
+  .top{gap:6px;padding:0 10px}.top-act{gap:0}#searchbtn kbd{display:none}#searchbtn{width:30px;justify-content:center;padding:0}
+}
+@media (max-width:640px){.tabs{flex-wrap:wrap;height:auto;padding:0 14px;row-gap:0}.tabs nav{height:52px;flex-basis:100%;order:0}.tabs-end{order:1;margin:0 0 12px;width:100%;justify-content:space-between}.view{padding:40px 16px 48px}.top .ver,.qb .lbl{display:none}}
+
+/* ---------- activity: layout ---------- */
+.split{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:72px;align-items:start}
+.card{background:var(--card);border-radius:var(--r-card);box-shadow:inset 0 0 0 1px var(--line)}
+
+/* ---------- activity: workspace usage ---------- */
+.usage{margin-top:64px}
+.uhead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.big{font-size:26px;font-weight:500;line-height:1.2;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.ul{margin-top:4px;color:var(--ink-2);font-size:15px}
+.ul b{font-weight:400;font-variant-numeric:tabular-nums}
+.ul b.up{color:var(--ink)}
+.uact{display:flex;align-items:center;gap:6px}
+
+/* ---------- activity: the rail ---------- */
+.rail{min-width:0;padding-top:12px}
+.rail > section + section{margin-top:28px;padding-top:28px;border-top:1px solid var(--line)}
+.rail h2{font-size:17px}
+.rsub{margin-top:4px;color:var(--ink-2);font-size:15px;font-variant-numeric:tabular-nums}
+.rsub i{font-style:normal;margin:0 6px;color:var(--dim)}
+.arrows{display:flex;gap:2px;margin-top:2px}
+.stack{position:relative;margin-top:28px;padding-top:9px}
+.stack::before{content:"";position:absolute;left:12px;right:12px;top:0;height:24px;border-radius:10px 10px 0 0;background:color-mix(in oklab, var(--accent) 52%, var(--sheet))}
+.stepcard{position:relative;display:flex;flex-direction:column;min-height:174px;padding:18px 18px 16px;border-radius:10px;background:linear-gradient(168deg, color-mix(in oklab, var(--accent) 84%, #fff), var(--accent) 70%);color:#fff;font-size:15px;box-shadow:inset 0 1px 0 rgb(255 255 255 / 0.12)}
+.stepcard .st{font-weight:500}
+.stepcard .st i{font-style:normal;margin:0 6px;opacity:0.7}
+.stepcard .sd{margin-top:2px;color:rgb(255 255 255 / 0.84);line-height:1.5}
+.stepcard ol{margin:12px 0 0;padding-left:20px;color:rgb(255 255 255 / 0.9);font-size:14px;line-height:1.6}
+.stepcard ol[hidden]{display:none}
+.stepcard .sa{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:18px}
+.stepcard .go{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.stepcard .go .ic{width:12px;height:12px;transition:transform 0.2s var(--ease)}
+.stepcard .go[aria-expanded="true"] .ic{transform:rotate(90deg)}
+.stepcard .done{all:unset;cursor:pointer;padding:4px 10px;border-radius:var(--r-pill);background:rgb(255 255 255 / 0.16);font-size:13px;font-weight:500}
+.stepcard .done:hover{background:rgb(255 255 255 / 0.24)}
+.stepcard :focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
+.stepcard .ok{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
+.rail .dismiss{margin-top:26px}
+.strip{margin-top:22px}
+.strip .fig{margin-top:0}
+.strip .lg{justify-content:flex-start;margin-top:10px}
+.audit ol{list-style:none;margin:26px 0 0;padding:0}
+.audit li{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr) auto;column-gap:4px;padding-bottom:20px}
+.audit li:last-child{padding-bottom:0}
+.audit li::before{content:"";position:absolute;left:10px;top:22px;bottom:2px;width:1px;background:var(--line-2)}
+.audit li:last-child::before{display:none}
+.audit .d{width:10px;height:10px;margin:6px 0 0 5px;border-radius:50%;background:var(--dim);box-shadow:0 0 0 3px color-mix(in oklab, var(--dim) 28%, var(--sheet))}
+.audit li.new .d{background:var(--dot);box-shadow:0 0 0 3px color-mix(in oklab, var(--dot) 30%, var(--sheet))}
+.audit .w{font-size:15px;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.audit time{color:var(--ink-2);font-size:14px;white-space:nowrap;padding-top:1px;font-variant-numeric:tabular-nums}
+.who{display:inline-flex;align-items:center;gap:8px;margin-top:6px;color:var(--ink-2);font-size:14px}
+.who i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--hover);box-shadow:inset 0 0 0 1px var(--line-2);font-style:normal;font-size:10px;color:var(--ink-2);text-transform:uppercase}
+@media (max-width:1180px){.split{grid-template-columns:minmax(0,1fr);gap:56px}.rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px}.rail > section + section{margin-top:0;padding-top:0;border-top:0}}
+
+/* ---------- stat tiles ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.kpi{display:flex;flex-direction:column;min-width:0;padding:16px 18px 14px}
+.kl{color:var(--ink-2)}
+.kv{margin-top:4px;font-size:26px;font-weight:500;line-height:1.2;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.kd{margin-top:2px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.kd b{font-weight:500}
+.kd b.good{color:var(--ok)}.kd b.flat{color:var(--ink-2)}
+.kpi svg{display:block;width:100%;height:30px;margin-top:12px;overflow:visible}
+.kpi .sl{fill:none;stroke:var(--accent-fg);stroke-width:1.5;stroke-linejoin:round}
+.kpi .sa{fill:var(--accent-soft)}
+
+/* ---------- chart cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.grid + .grid{margin-top:16px}
+.chart{position:relative;display:flex;flex-direction:column;min-width:0;padding:18px 20px 16px}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s12{grid-column:span 12}
+.ch,.rhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ch h3{font-size:15px}
+.form{margin-top:2px;font-size:13px;color:var(--dim)}
+.tb{all:unset;box-sizing:border-box;flex:none;cursor:pointer;display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:var(--r-ctl);font-size:13px;color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line-2);background:var(--raised);transition:color 0.15s,background 0.15s}
+.tb:hover{color:var(--ink);background:var(--hover)}
+.tb[aria-pressed="true"]{color:var(--ink);background:var(--hover)}
+.tb:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.fig{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:16px;border-radius:var(--r-ctl);cursor:default}
+.fig[hidden]{display:none}
+.plot{min-width:0}
+.lg{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px 16px;margin-top:12px;font-size:13px;color:var(--ink-2)}
+.lg:empty{display:none}
+.lg span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.lg b{font-weight:400;color:var(--dim);font-variant-numeric:tabular-nums}
+.sw{flex:none;width:8px;height:8px;border-radius:2px;background:var(--c)}
+.cap{margin-top:10px;font-size:13px;line-height:1.5;color:var(--dim)}
+.cap:empty{display:none}
+
+/* plot paint */
+.plate{display:block;overflow:visible;font-family:var(--sans)}
+.plate text{font-size:12px;font-variant-numeric:tabular-nums;stroke:none}
+.t1{fill:var(--ink)}.t2{fill:var(--ink-2)}.t3{fill:var(--dim)}
+.plate .tb5{font-weight:500}
+.gl{fill:none;stroke:var(--grid);shape-rendering:crispEdges}
+.base{fill:none;stroke:var(--line-2);shape-rendering:crispEdges}
+.cyc{fill:none;stroke:var(--line-2);stroke-dasharray:3 4}
+.cursor{fill:none;stroke:var(--ink-2);stroke-width:1}
+.arc{stroke:var(--card);stroke-width:2}
+.plate .t-big{font-size:22px;font-weight:500;letter-spacing:-0.02em}
+.trk{fill:var(--track)}
+.nb{fill:var(--bar)}
+.zero{fill:url(#hatch)}
+.plate .hit{fill:transparent;stroke:none}
+.plate .hov{pointer-events:none}
+.plate [data-i]{transition:opacity 0.15s}
+.fig.dim [data-i]:not(.on):not(.hit){opacity:0.4}
+
+/* table view */
+.tv{flex:1;margin-top:16px;border-radius:var(--r-ctl);background:var(--inset);box-shadow:inset 0 0 0 1px var(--line);overflow:auto;scrollbar-width:thin}
+.tv[hidden]{display:none}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{position:sticky;top:0;z-index:1;background:var(--hover);color:var(--ink-2);font-weight:500}
+tbody td{color:var(--ink-2)}
+tbody td:first-child{color:var(--ink)}
+tbody tr:last-child td{border-bottom:0}
+
+/* ---------- models table ---------- */
+.mt-wrap{margin-top:16px;border-radius:var(--r-ctl);box-shadow:inset 0 0 0 1px var(--line);overflow-x:auto;scrollbar-width:thin}
+.mt td,.mt th{padding:11px 14px}
+.mt thead th{background:transparent}
+.mt td small{margin-left:2px;color:var(--dim);font-size:12.5px}
+.mt tbody tr:hover td{background:color-mix(in oklab, var(--hover) 60%, transparent)}
+
+/* ---------- pills ---------- */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:1px 8px;border-radius:var(--r-pill);font-size:12.5px;line-height:1.6;background:var(--lit-bg,var(--hover));color:var(--lit,var(--ink-2));white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{--lit:var(--ok);--lit-bg:color-mix(in srgb, var(--ok) 13%, transparent)}
+.pill.err{--lit:var(--err);--lit-bg:color-mix(in srgb, var(--err) 13%, transparent)}
+.pill.plain::before{display:none}
+
+/* ---------- records table: search, a segmented filter, choosers, sortable columns, pages (see recordsTable in the script) ---------- */
+.logs{padding:18px 20px 16px}
+.rt{margin-top:16px}
+.rt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rt-search{display:flex;align-items:center;gap:8px;flex:1 1 200px;max-width:280px;height:32px;padding:0 11px;border-radius:var(--r-ctl);background:var(--inset);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--dim);cursor:text;transition:box-shadow 0.15s,color 0.15s}
+.rt-search:focus-within{box-shadow:inset 0 0 0 1px var(--accent-fg);color:var(--ink)}
+.rt-search svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.rt-search input{all:unset;flex:1;min-width:0;font-size:13.5px;color:var(--ink)}
+.rt-search input::placeholder{color:var(--dim)}
+.rt-search input::-webkit-search-cancel-button{display:none}
+.rt-seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.rt-seg button{flex:none}
+.rt-seg b{margin-left:6px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--dim)}
+.rt-pick{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px;border-radius:var(--r-ctl);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line-2);font-size:13px;white-space:nowrap;color:var(--ink-2);transition:color 0.15s,background 0.15s}
+.rt-pick b{max-width:18ch;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--ink)}
+.rt-pick i{width:0;height:0;margin-top:1px;border:3.5px solid transparent;border-top:4px solid currentColor;border-bottom:0}
+.rt-pick:hover,.rt-pick[aria-expanded="true"]{color:var(--ink);background:var(--hover)}
+.rt-pick.on b{color:var(--accent-fg)}
+.rt-reset{margin-left:auto}
+.rt-reset[hidden]{display:none}
+.rt-scroll{margin-top:14px;border-radius:var(--r-ctl);box-shadow:inset 0 0 0 1px var(--line);overflow-x:auto;scrollbar-width:thin}
+.rt-table th,.rt-table td{padding:10px 14px;text-align:left}
+.rt-table .num{text-align:right}
+.rt-table thead th{background:transparent;border-bottom-color:var(--line)}
+.rt-table th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:color 0.15s}
+.rt-table th.num button{flex-direction:row-reverse}
+.rt-table th button:hover,.rt-table th[aria-sort$="ending"] button{color:var(--ink)}
+.rt-table th i{width:0;height:0;border:3.5px solid transparent;border-bottom:4.5px solid currentColor;border-top:0;opacity:0;transition:opacity 0.15s}
+.rt-table th button:hover i{opacity:0.45}
+.rt-table th[aria-sort$="ending"] i{opacity:1}
+.rt-table th[aria-sort="descending"] i{transform:rotate(180deg)}
+.rt-table tbody tr:hover td{background:color-mix(in oklab, var(--hover) 60%, transparent)}
+.rt-table td b{font-weight:500;color:var(--ink);font-family:var(--mono);font-size:12.5px}
+.rt-table td small{margin-left:9px;font-size:inherit;color:var(--dim)}
+.rt-none td{padding:32px 14px;text-align:center;color:var(--dim)}
+.rt-none:hover td{background:none!important}
+.rt-clear{all:unset;cursor:pointer;margin-left:6px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--dim);text-underline-offset:3px}
+.rt-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:12px;font-size:13px;color:var(--dim)}
+.rt-pager{display:flex;align-items:center;gap:8px}
+.rt-page{min-width:6ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.rt-step{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-ctl);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--ink-2);transition:color 0.15s,background 0.15s}
+.rt-step svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rt-step:hover{color:var(--ink);background:var(--hover)}
+.rt-step:disabled{opacity:0.4;pointer-events:none}
+.rt :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rt-search input:focus-visible{outline:0}
+.rt-menu{position:fixed;z-index:70;box-sizing:border-box;min-width:150px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 16px 34px -16px rgb(0 0 0 / 0.55);font-size:13px;color:var(--ink-2);outline:0;scrollbar-width:thin;-webkit-user-select:none;user-select:none}
+.rt-menu[hidden]{display:none}
+.rt-menu [role="option"]{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:6px 10px;border-radius:var(--r-ctl);white-space:nowrap;cursor:pointer}
+.rt-menu [role="option"].act{background:var(--hover);color:var(--ink)}
+.rt-menu [role="option"][aria-selected="true"]{color:var(--accent-fg)}
+.rt-menu b{font-weight:400;font-variant-numeric:tabular-nums;color:var(--dim)}
+
+/* ---------- audit view ---------- */
+.trail{padding:22px 22px 8px}
+.trail h3{margin:6px 0 16px;font-size:13px;font-weight:500;color:var(--dim)}
+.trail h3:not(:first-child){margin-top:28px}
+.trail ol{margin:0}
+.trail .kind{margin-left:10px;vertical-align:1px}
+
+/* ---------- tooltip ---------- */
+.tip{position:fixed;left:0;top:0;z-index:60;min-width:150px;max-width:300px;padding:9px 11px;border-radius:8px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 16px 34px -16px rgb(0 0 0 / 0.55);font-size:12.5px;line-height:1.45;color:var(--ink-2);pointer-events:none;opacity:0;transition:opacity 0.12s}
+.tip.show{opacity:1}
+.tip-t{margin:0 0 6px;color:var(--dim)}
+.tip-r{display:flex;align-items:center;gap:8px}
+.tip-r+.tip-r{margin-top:3px}
+.tip-r i{flex:none;width:8px;height:8px;border-radius:2px;background:var(--c)}
+.tip-r b{order:2;margin-left:auto;padding-left:14px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* ---------- footer ---------- */
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;max-width:var(--measure);margin:0 auto;padding:22px 28px 30px;color:var(--dim);font-size:13px}
+.foot code{font-size:12px}
+
+@media (max-width:1100px){.s4,.s5,.s7{grid-column:span 12}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.s6{grid-column:span 12}.chart,.logs{padding:16px 14px 14px}.rt-search{flex-basis:100%;max-width:none}}
+@media (max-width:360px){.kpis{grid-template-columns:minmax(0,1fr)}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+@media print{.top-act,.tabs-end,.tb,.rt-bar,.rt-pager{display:none}}
+/* ---------- Gimorra: the tokens the console's data adds ---------- */
+:root{
+  /* severity is an order, so it is one red stepped in lightness: critical stands out most on either surface */
+  --sev-critical: light-dark(#9e1618, #ff8b7e);
+  --sev-high: light-dark(#bd3933, #ea7267);
+  --sev-medium: light-dark(#cf6258, #c36259);
+  --sev-low: light-dark(#d7877e, #9b554d);
+  --sev-info: light-dark(#daa8a1, #784a44);
+  /* verdicts: proven, still a candidate, set aside by an operator, and the greys for the rest */
+  --vd-ok: var(--ok);
+  --vd-open: var(--s1);
+  --vd-hold: var(--s4);
+  --vd-no: var(--s0);
+  --vd-idle: var(--bar);
+}
+.mark img{width:20px;height:20px;border-radius:5px}
+.ver{font-family:var(--mono);font-size:12px;color:var(--dim);white-space:nowrap}
+.dotw{flex:none;width:7px;height:7px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 3px color-mix(in oklab, var(--dot) 28%, transparent)}
+.waitq{color:var(--ink)}
+.waitq[hidden]{display:none}
+.lnk{all:unset;cursor:pointer;color:var(--ink);font-weight:500}
+.lnk:hover{text-decoration:underline;text-decoration-color:var(--dim);text-underline-offset:3px}
+.lnk:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
+.mono{font-family:var(--mono);font-size:12.5px}
+.note{color:var(--dim);font-size:13px;line-height:1.55}
+.btn.primary{background:var(--accent);box-shadow:none;color:#fff}
+.btn.primary:hover{background:color-mix(in oklab, var(--accent) 86%, #fff)}
+.btn.danger{color:var(--err)}
+.vhead .btn{align-self:center}
+.sechead{margin:64px 0 20px}
+.sechead h2{font-size:17px}
+
+/* the stat tiles: a sparkline where the number has days behind it, a split bar where it has parts */
+.kpi .kd{margin-bottom:12px}
+.kpi > svg{margin-top:auto}
+.kpi .kv small{margin-left:6px;font-size:13px;font-weight:400;letter-spacing:0;color:var(--dim)}
+.kseg{display:flex;gap:2px;height:6px;margin-top:auto}
+.kseg i{min-width:3px;border-radius:2px;background:var(--c)}
+.kpis.k5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.fig.go{cursor:pointer}
+
+/* the waiting step card: one parked decision at a time */
+.stepcard .sd code{background:rgb(255 255 255 / 0.14);box-shadow:none;color:#fff;white-space:normal;overflow-wrap:anywhere}
+.stepcard .yn{display:flex;gap:6px}
+.stepcard .done.solid{background:#fff;color:color-mix(in oklab, var(--accent) 80%, #000)}
+.stepcard .done.solid:hover{background:rgb(255 255 255 / 0.88)}
+.audit .w .lnk{font-weight:500}
+
+/* pills the console adds */
+.pill.acc{--lit:var(--accent-fg);--lit-bg:var(--accent-soft)}
+.pill.wait{--lit:var(--s3);--lit-bg:color-mix(in srgb, var(--s3) 14%, transparent)}
+.pill.sev{--lit:var(--ink-2)}
+.pill.sev::before{background:var(--c)}
+.pill.line{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2)}
+.pill.line::before{display:none}
+.pill + .pill{margin-left:6px}
+
+/* records tables and plain tables */
+.rt-table td.wrap{white-space:normal;min-width:220px}
+.rt-table tbody tr:has([data-find],a.lnk){cursor:pointer}
+.asset{font-family:var(--mono);font-size:12.5px;color:var(--ink-2);overflow-wrap:anywhere}
+.mt th,.mt td{text-align:left}
+.mt .num{text-align:right}
+.mt td.t{color:var(--ink);white-space:normal;min-width:200px}
+.mt td.w{white-space:normal;min-width:260px;line-height:1.5}
+.mt td.m{font-family:var(--mono);font-size:12.5px}
+.mt tr[data-find],.mt tr[data-go]{cursor:pointer}
+.pane{padding:18px 20px 16px}
+.empty{margin-top:16px;padding:32px 14px;border-radius:var(--r-ctl);box-shadow:inset 0 0 0 1px var(--line);text-align:center;color:var(--dim)}
+.empty b{display:block;margin-bottom:4px;color:var(--ink)}
+
+/* one engagement */
+.ehead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:14px}
+.ehead h1{font-size:22px;font-weight:500;letter-spacing:-0.015em;margin-right:4px}
+.ehead .sp{display:flex;align-items:center;gap:4px;margin-left:auto}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:24px;color:var(--ink-2);font-size:13.5px}
+.chips .pill + .pill{margin-left:0}
+.callout{display:flex;gap:12px;margin-bottom:24px;padding:14px 16px;border-radius:var(--r-card);background:color-mix(in oklab, var(--dot) 8%, var(--card));box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--dot) 32%, var(--line));color:var(--ink-2);font-size:14px}
+.callout .dotw{margin-top:7px}
+.callout b{display:block;margin-bottom:2px}
+.subtabs{display:flex;gap:26px;margin-bottom:28px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.subtabs::-webkit-scrollbar{display:none}
+.subtabs a{position:relative;display:flex;align-items:center;gap:7px;flex:none;padding:0 0 12px;color:var(--ink-2);font-size:14px;text-decoration:none;transition:color 0.15s}
+.subtabs a:hover,.subtabs a[aria-current="page"]{color:var(--ink)}
+.subtabs a:focus-visible{outline-offset:-2px}
+.subtabs b{font-weight:400;font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+.subtabs b.hot{color:var(--dot)}
+.lede{max-width:78ch;margin-bottom:20px;color:var(--ink-2)}
+.kvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 24px;margin-top:16px}
+.kvs span{display:block}
+.kvs span:first-child{color:var(--dim);font-size:13px}
+.kvs span:last-child{margin-top:2px;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.toc{margin-top:16px}
+.toc + .toc{margin-top:24px}
+.toc h4{margin:0 0 6px;font-size:13px;font-weight:500;color:var(--dim)}
+.toc button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:24px 112px minmax(0,1fr) auto 44px;align-items:center;gap:12px;width:100%;padding:9px 10px;border-radius:var(--r-ctl);font-size:14px;color:var(--ink);transition:background 0.15s}
+.toc button:hover{background:var(--hover)}
+.toc button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.toc .x{color:var(--dim);font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+.toc .r{text-align:right}
+.redact{color:var(--warn)}
+
+/* the finding drawer */
+.scrim{position:fixed;inset:0;z-index:49;background:rgb(0 0 0 / 0.42);opacity:0;pointer-events:none;transition:opacity 0.2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:8px;right:8px;bottom:8px;z-index:50;display:flex;flex-direction:column;width:min(560px,calc(100vw - 16px));border-radius:var(--r-sheet);background:var(--sheet);box-shadow:0 0 0 1px var(--line-2),0 24px 60px -20px rgb(0 0 0 / 0.6);transform:translateX(calc(100% + 16px));visibility:hidden;transition:transform 0.28s var(--ease),visibility 0s 0.28s}
+.drawer.open{transform:none;visibility:visible;transition:transform 0.28s var(--ease)}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px;flex:none;padding:0 14px 0 24px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--dim)}
+.db{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 32px;scrollbar-width:thin}
+.db h2{font-size:19px;line-height:1.35;letter-spacing:-0.01em}
+.db .pills{margin-top:12px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;margin:20px 0 0}
+.facts div{min-width:0}
+.facts dt{color:var(--dim);font-size:13px}
+.facts dd{margin:2px 0 0;color:var(--ink);font-size:14px;overflow-wrap:anywhere}
+.facts dd.mono{font-size:12.5px}
+.dsec{margin-top:24px;padding-top:22px;border-top:1px solid var(--line);color:var(--ink-2)}
+.dsec h3{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;font-size:14px;color:var(--ink)}
+.dsec .range{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.dsec p + p,.dsec .facts + p{margin-top:10px}
+.term{margin-top:10px;border-radius:var(--r-ctl);background:var(--inset);box-shadow:inset 0 0 0 1px var(--line)}
+.term-bar{display:flex;align-items:center;gap:10px;height:40px;padding:0 5px 0 10px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--dim)}
+.term-bar .btn{margin-left:auto}
+.term pre{margin:0;padding:12px 14px;font-family:var(--mono);font-size:12.5px;line-height:1.65;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.term pre b{font-weight:500}
+
+/* the new-scan form */
+fieldset{min-width:0;margin:0;padding:0;border:0}
+legend{padding:0;font-size:15px;font-weight:500}
+.fbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.fbar .chips{margin:0}
+.fcard{padding:22px 24px 24px}
+.fcard + .fcard{margin-top:16px}
+.fld{margin-top:22px}
+.fld + .fld{margin-top:28px}
+.fld h3{display:flex;align-items:center;gap:10px;font-size:15px}
+.fld h3 em{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line-2);font-style:normal;font-size:11px;color:var(--ink-2)}
+.in{all:unset;box-sizing:border-box;display:block;width:100%;height:38px;margin-top:12px;padding:0 12px;border-radius:var(--r-ctl);background:var(--inset);box-shadow:inset 0 0 0 1px var(--line-2);font-size:14px;color:var(--ink);transition:box-shadow 0.15s}
+.in::placeholder{color:var(--dim)}
+.in:focus{box-shadow:inset 0 0 0 1px var(--accent-fg)}
+textarea.in{height:auto;min-height:92px;padding:10px 12px;white-space:pre-wrap;line-height:1.5}
+.help{margin-top:8px;color:var(--dim);font-size:13px}
+.icards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.icard{position:relative;display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:var(--r-card);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--ink-2);font-size:13px;cursor:pointer;transition:box-shadow 0.15s,background 0.15s}
+.icard:hover{background:var(--hover)}
+.icard input{position:absolute;opacity:0;pointer-events:none}
+.icard:has(input:checked){background:color-mix(in oklab, var(--accent) 9%, var(--raised));box-shadow:inset 0 0 0 1.5px var(--accent-fg)}
+.icard:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+.icard b{display:flex;align-items:center;gap:8px;font-size:14px}
+.meter{display:flex;align-items:center;gap:3px;margin-top:auto;padding-top:6px}
+.meter i{width:14px;height:4px;border-radius:2px;background:var(--track)}
+.meter i.on{background:var(--accent-fg)}
+.meter span{margin-left:8px;color:var(--dim);font-variant-numeric:tabular-nums}
+.starters{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}
+.starters .btn{height:auto;min-height:32px;padding:6px 12px;white-space:normal;font-weight:400}
+.starters .k{margin-right:4px;color:var(--dim);font-size:13px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:16px}
+.flabel{display:block;color:var(--ink-2);font-size:13px}
+.row3 .range{margin-top:12px;height:38px}
+.row3 .range button{height:32px}
+.check{display:flex;align-items:center;gap:10px;color:var(--ink-2);font-size:14px;cursor:pointer}
+.check input{width:15px;height:15px;margin:0;accent-color:var(--accent)}
+.cmdhead{margin:28px 0 10px;color:var(--ink-2);font-size:14px}
+.cmdbox{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:var(--r-card);background:var(--inset);box-shadow:inset 0 0 0 1px var(--line)}
+.cmdbox code{all:unset;flex:1;min-width:0;font-family:var(--mono);font-size:13px;line-height:1.6;color:var(--ink-2);overflow-wrap:anywhere}
+.cmdbox code b{color:var(--ink)}
+.cmdbox .dollar{color:var(--dim)}
+
+/* settings */
+.cbody{margin-top:10px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:46px;border-bottom:1px solid var(--line);font-size:14px}
+.srow:last-child{border-bottom:0}
+.srow > span:first-child{color:var(--ink-2)}
+.srow > span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+
+/* the toast */
+.toast{position:fixed;left:50%;bottom:24px;z-index:80;max-width:calc(100vw - 32px);padding:10px 14px;border-radius:8px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 16px 34px -16px rgb(0 0 0 / 0.55);font-size:13.5px;color:var(--ink);opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity 0.18s,transform 0.18s var(--ease)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1100px){.kpis.k5{grid-template-columns:repeat(2,minmax(0,1fr))}.icards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.row3{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}.toc button{grid-template-columns:20px minmax(0,1fr) 40px}.toc button > :nth-child(2),.toc button > :nth-child(4){display:none}.fcard{padding:18px 16px 20px}.top .ver{display:none}}
+@media (max-width:640px){.ws{gap:0;padding:0 5px;font-size:0}.ws .ic{display:none}.ws .av{font-size:11px}}
+@media (max-width:480px){.icards{grid-template-columns:minmax(0,1fr)}}
+@media print{.drawer,.scrim,.toast{display:none}}
+</style>
+<!-- tweaks:start -->
+<script>
+/* how this page's tokens line up with the shared tweak palettes.
+   The page's tokens are the sixteen palette roles under other names; the grid rules, bar tracks and button fills are mixed from them, so they follow. */
+window.TWEAK_PAGE = {
+  key: 'gimorra-console-activity',
+  modes: ['dark', 'light'], /* the page ships both, through light-dark() tokens */
+  /* no data-theme yet means the page is following the system */
+  getMode: () => { const t = document.documentElement.getAttribute('data-theme'); return t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; },
+  setMode: m => { document.documentElement.setAttribute('data-theme', m); try { localStorage.setItem('gca-theme', m); } catch (e) {} },
+  sans: '--sans', mono: '--mono', scale: { r: ['--r-sheet', '--r-card', '--r-ctl'] },
+  chrome: { bg: 'var(--raised)', fg: 'var(--ink)', dim: 'var(--dim)', line: 'var(--line-2)', hover: 'var(--hover)', accent: 'var(--accent-fg)' },
+  accentOwn: { dark: '#4c5ff0', light: '#4c5ff0' },
+  /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
+  own: {
+    dark: '0d0d0d 161616 1c1c1c 121212 262626 262626 343434 ededed a3a3a3 6e6e6e 3fb871 ec5d5d d9a33c 4c5ff0 d06fa8 f07c3a',
+    light: 'ebebe9 f7f7f6 ffffff f2f2f0 ececea e3e3e0 d1d1cd 171717 5b5b58 8c8c88 1f8a4c cf3036 a86c00 4c5ff0 bd468d e0651f',
+  },
+  map: (p, mix) => ({
+    '--bg': p.app, '--sheet': p.surf, '--card': p.raised, '--raised': mix(p.hover, 35, p.raised), '--inset': p.inset, '--hover': p.hover,
+    '--line': p.line, '--line-2': p.line2, '--ink': p.text, '--ink-2': p.text2, '--dim': p.dim,
+    '--grid': mix(p.line, 70, p.raised), '--bar': p.line2, '--track': mix(p.hover, 60, p.raised),
+    /* status follows the theme; the series (--s*) and the severity ramp (--sev-*) keep the colours that were checked as a set */
+    '--ok': p.green, '--err': p.red, '--warn': p.yellow, '--dot': p.warn,
+  }),
+  /* the accent drives the waiting step card, the engagement bars, the top class, the sparklines and the focus ring */
+  accent: c => ({ '--accent': c }),
+  gutter: { own: 'boxed', css: 'html[data-tw-gutter="full-width"] :is(.wrap,.foot){max-width:none}' },
+  glass: '.tip, .rt-menu, .drawer, .toast', /* only boxes that float over other content */
+};
+</script>
+<style id="tw-css">
+/* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
+.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 6px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
+.tw[hidden],.tw-chip[hidden]{display:none}
+.tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
+.tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
+.tw button.tw-val{display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0;background:linear-gradient(45deg,transparent 50%,var(--tw-dim) 50%) calc(100% - 4px) 55%/4px 4px no-repeat,linear-gradient(135deg,var(--tw-dim) 50%,transparent 50%) 100% 55%/4px 4px no-repeat}
+.tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
+.tw-seg{display:flex;gap:2px}
+.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.72}
+.tw-seg button:hover{background:var(--tw-hover);opacity:1}
+.tw-seg button[aria-pressed="true"]{background:var(--tw-hover);color:var(--tw-acc);font-weight:700;opacity:1}
+.tw-sws{display:flex;align-items:center;gap:8px}
+.tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
+.tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
+.tw button.tw-x{margin-left:2px;padding:4px 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
+.tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
+.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px 10px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+.tw-chip:hover{color:var(--tw-acc)}
+.tw-space{height:56px}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 16px 40px -14px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.14);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu[hidden]{display:none}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"].act{background:var(--tw-hover)}
+.tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
+.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
+@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
+@media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
+/* glass surface: a soft backdrop behind translucent panels */
+html[data-tw-surface="glass"]{background:var(--tw-app)!important}
+html[data-tw-surface="glass"] body{background:transparent!important}
+html[data-tw-surface="glass"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 50% at 18% 0%,color-mix(in srgb,var(--tw-acc) 16%,transparent),transparent 70%),radial-gradient(50% 45% at 100% 100%,color-mix(in srgb,var(--tw-warn) 13%,transparent),transparent 70%)}
+</style>
+<script id="tw-js">
+/* Tweaks: mode / theme / surface / font / size / corners / density / gutter / accent. All but gutter are the terminal design system page's controls.
+   Each page describes itself in window.TWEAK_PAGE (which of its tokens mean what); everything else here is shared.
+   With every control on its default the page's own CSS is untouched.
+   The look is also written to the address as ?mode=&theme=&surface=&font=&size=&corners=&density=&gutter=&accent=, and read back from it, so a link carries it. */
+(function(){
+'use strict';
+const P = window.TWEAK_PAGE, root = document.documentElement, KEY = 'artikit-tweaks:' + P.key;
+/* palettes, in this order: */
+const ROLES = ['app','surf','raised','inset','hover','line','line2','text','text2','dim','green','red','yellow','blue','magenta','warn','primary']; /* primary: the hue a theme is known by. It is the theme's accent until the accent control picks another */
+const THEMES = {
+ "dark": {
+  "Copperplate": "14100b 1a150e 241d14 100c08 2c2418 332917 54432a ead9c0 b59c7a 77664c a4c26f e0705a d8a24a 8aa8bd c98da4 cf8236 cf8236",
+  "Midnight": "0d0d13 16161e 1d1d28 12121a 232330 2a2a38 383848 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 6f9ef1",
+  "Graphite": "101012 151517 1c1c1f 0c0c0e 232326 2a2a2e 3a3a40 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f b9c0d0",
+  "Phosphor": "060a06 0a120a 101a10 050905 152415 1c301c 2a462a b8e0b0 7aa874 4a6a46 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 78d670",
+  "Dracula": "1e1f29 282a36 343746 21222c 3c3f52 3a3d4f 4d5069 f8f8f2 a8abc7 6272a4 50fa7b ff5555 f1fa8c 8be9fd ff79c6 ffb86c bd93f9",
+  "Nord": "242933 2e3440 3b4252 272c37 434c5e 3b4252 4c566a e5e9f0 aeb8cc 616e88 a3be8c bf616a ebcb8b 81a1c1 b48ead d08770 88c0d0",
+  "Solarized Dark": "00212b 002b36 073642 001f27 0a4050 073642 586e75 93a1a1 839496 586e75 859900 dc322f b58900 268bd2 d33682 cb4b16 2aa198",
+  "Tidewatch": "0a1220 0e1728 16233a 091020 1c2c47 1e2f4a 2e4368 d7e3f2 93a8c4 54688a 4fd6be ff6b7f e5c07b 56b3fa c792ea e5a45b 4fd6be",
+  "Iris": "14121f 191627 221e35 110f1c 2a2542 2b2545 413866 e6e1f5 a79fc7 675f8a 72e0a5 ff6b9d f0c674 82aaff c792ea f0a35e a99cf5",
+  "Emberline": "0c1210 101915 18241e 0a0f0d 1f2e26 22332a 35503f d8e6dc 96ad9d 587263 7fce6f f26d4f f0a848 6db2c9 d78ab0 f08c3a f08c3a",
+  "Oceanic": "0b141f 0f1a29 172538 0a111c 1d3049 203450 31507a d9e6f5 8ea9c4 526b88 5fd39b f2708a e8c268 58a6ff bc8cff e09a4e 58a6ff",
+  "Grove": "0d130c 121a10 1a2618 0b100a 21301e 263a22 3b5a35 dde8d6 a2b797 647a5a 9ccb72 e06c5f d9b656 72aec4 c194bd d19042 9ccb72",
+  "Rosewire": "170f14 1e1319 291b23 130c10 32212b 36242e 523847 f0dfe8 bd9cab 7c6070 7fd2a0 ff5c8a e8b465 7ba6e0 e56ba8 e0955a ef6fa0",
+  "Halide": "0c0c0c 111111 1a1a1a 080808 222222 262626 3d3d3d e8e8e8 a0a0a0 606060 a9c4a9 cf9a9a c9bd9a 9ab1c4 bda4b8 c4ad8f c4ad8f"
+ },
+ "light": {
+  "Porcelain": "efece8 fbf9f6 ffffff f4f1ec e9e5df ddd8d0 c2bab0 33302b 6b655c a39c90 3d8b3d c53a3a a37414 3565c0 ad3d8d bb6a1e 3565c0",
+  "Paper": "eceff1 fafbfc ffffff f0f2f4 e4e8ec d5dade b8c0c8 2a3138 5a656e 9aa4ac 188038 c5221f a86a00 1a63d0 b8207e c26401 1a63d0",
+  "Solarized Light": "eee8d5 fdf6e3 ffffff f3edda e8e1cc ddd6c1 c0b99f 586e75 657b83 93a1a1 859900 dc322f b58900 268bd2 d33682 cb4b16 1b817a",
+  "Frost": "e8edf3 f6f9fc ffffff eef2f7 dfe7ef d0dae4 aabccd 26313c 54687a 93a5b5 2e9440 d13b45 ad7a12 3a6ec4 b8459a c47222 2b7a9e",
+  "Dawn": "f2eae8 fcf7f5 ffffff f5edeb ecdfdc e2d3cf c8b1ab 3a2d2a 75605b ab948e 2c8a44 cc3344 a86e10 3565c0 c03a7e bd6420 c2456b",
+  "Linen": "efe9dd faf6ec fffdf6 f3eee1 e8e1d0 ded5c1 bfb298 38321f 6e6650 a49a80 4c7f22 bd3e2e 976a08 2e6a9e a5498a af6a12 a4532a",
+  "Sage": "e9eee6 f6f9f3 ffffff eef3ea dfe7da d2ddcb adbfa3 2b352a 5c6c58 93a58c 347a34 c04040 9c7212 33689e 9c4a8a b06a1c 347a34",
+  "Lavender": "edeaf3 f9f7fc ffffff f2eff7 e4dfee d9d3e4 b5aacb 312b3d 655c78 a096b3 2f8a48 cc3550 a06d10 4a5ecc a63cae bb681e 6d55c9"
+ }
+};
+const ACCENTS = { cyan:['#66c7d6','#1a7f8e'], green:['#78d670','#2f8a3a'], magenta:['#ec6bb4','#b8328a'], blue:['#6f9ef1','#3565c0'], orange:['#e2953f','#b5651a'] };
+const FONTS = { mono:['JetBrains Mono','Fira Code','IBM Plex Mono','Source Code Pro','Space Mono','Inconsolata','Ubuntu Mono','Victor Mono','Red Hat Mono'], sans:['Inter','Geist','IBM Plex Sans','Hanken Grotesk','Figtree','Manrope'] };
+const TWO_WEIGHTS = ['Space Mono','Ubuntu Mono']; /* static families with only regular and bold */
+const GUTTERS = ['boxed', 'full-width'], OWN_GUTTER = P.gutter ? P.gutter.own : null; /* P.gutter: { own: which of the two the page ships, css: rules for the other, keyed on html[data-tw-gutter] } */
+const SIZE = { small:.9, default:1, large:1.12, 'x-large':1.25 }, CORNER = { sharp:0, default:1, round:1.8 }, DENSITY = P.density || { compact:.72, default:1, relaxed:1.32 }; /* P.density: a page may list its own levels, in menu order */
+const pal = s => Object.fromEntries(s.split(' ').map((h, i) => [ROLES[i], '#' + h]));
+const mix = (a, pct, b) => `color-mix(in srgb, ${a} ${pct}%, ${b || 'transparent'})`;
+
+/* ---- one pass over the page's own rules: px font sizes, radii and spacing get a multiplier that defaults to 1,
+        so nothing moves until size, corners or density is changed ---- */
+const FAMILY = [[/^font-size$/, 'fs'], [/^border-(top|bottom|start|end)-(left|right|start|end)-radius$/, 'r'], [/^(padding|margin)-(top|right|bottom|left|block-start|block-end|inline-start|inline-end)$|^(row|column)-gap$/, 'd']];
+const PX = /-?\d*\.?\d+px/g, tokens = P.scale || {};
+/* negative margins are left alone: they pull a box out to an edge whose gutter is fixed, so scaling them would overshoot */
+const scaled = (v, k) => v.replace(PX, m => parseFloat(m) > 0 ? `calc(${m}*var(--tw-${k},1))` : m);
+(function walk(rules){
+  for (const r of rules){
+    if (r instanceof CSSKeyframesRule) continue;
+    const st = r.style;
+    if (st) for (const prop of Array.from(st)){
+      const k = prop.startsWith('--') ? Object.keys(tokens).find(k => tokens[k].includes(prop)) : (FAMILY.find(f => f[0].test(prop)) || [])[1];
+      if (!k) continue;
+      const v = st.getPropertyValue(prop);
+      if (v && !v.includes('--tw-') && v.search(PX) >= 0) st.setProperty(prop, scaled(v, k), st.getPropertyPriority(prop));
+    }
+    if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+  }
+})(Array.from(document.styleSheets).flatMap(s => { try { return s.ownerNode && s.ownerNode.id === 'tw-css' ? [] : Array.from(s.cssRules); } catch (e) { return []; } }));
+
+/* ---- state ---- */
+const themesFor = m => (P.modes.includes(m) ? ['page'] : []).concat(Object.keys(THEMES[m]));
+const cfg = { mode: P.getMode(), theme: null, surface: 'solid', font: 'default', size: 'default', corner: 'default', density: 'default', gutter: OWN_GUTTER, accent: 'page', open: null };
+/* one address parameter per control. Values are matched loosely (case, spaces and dashes ignored); "default" means the page's own */
+const QK = { mode: 'mode', theme: 'theme', surface: 'surface', font: 'font', size: 'size', corner: 'corners', density: 'density', gutter: 'gutter', accent: 'accent' };
+const norm = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, ''), among = (v, list) => list.find(o => norm(o) === norm(v));
+function fromURL(){
+  let q; try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+  if (!Object.values(QK).some(name => q.has(name))) return null;
+  const g = k => q.get(QK[k]) || '', own = v => ['default', 'page', 'pagedefault'].includes(norm(v)), th = g('theme');
+  /* a link is a complete look: anything it leaves out is the default, not what this browser had saved */
+  const out = { mode: among(g('mode'), ['dark', 'light']) || (own(th) ? null : ['dark', 'light'].find(m => among(th, Object.keys(THEMES[m])))) || cfg.mode }; /* ?theme=Nord alone implies dark */
+  out.theme = own(th) ? 'page' : among(th, Object.keys(THEMES[out.mode])) || null;
+  out.surface = among(g('surface'), ['solid', 'glass']) || 'solid';
+  out.font = among(g('font'), FONTS.mono.concat(FONTS.sans)) || 'default';
+  out.size = among(g('size'), Object.keys(SIZE)) || 'default'; out.corner = among(g('corner'), Object.keys(CORNER)) || 'default'; out.density = among(g('density'), Object.keys(DENSITY)) || 'default';
+  out.accent = among(g('accent'), Object.keys(ACCENTS)) || 'page';
+  out.gutter = among(g('gutter'), GUTTERS) || (norm(g('gutter')) === 'full' ? 'full-width' : OWN_GUTTER);
+  return out;
+}
+let inURL = false;
+function toURL(){
+  try {
+    const q = new URLSearchParams(location.search);
+    for (const k in QK) if (cfg[k] != null) q.set(QK[k], cfg[k] === 'page' ? 'default' : cfg[k]);
+    history.replaceState(history.state, '', '?' + q + location.hash); inURL = true; /* the page's own #section stays */
+  } catch (e) {}
+}
+let stored = {}; try { stored = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const linked = fromURL();
+Object.assign(cfg, linked ? { ...linked, open: stored.open == null ? null : stored.open } : stored);
+function settle(){
+  if (!THEMES[cfg.mode]) cfg.mode = P.getMode();
+  if (!themesFor(cfg.mode).includes(cfg.theme)) cfg.theme = themesFor(cfg.mode)[0];
+  if (cfg.surface !== 'glass') cfg.surface = 'solid';
+  if (cfg.font !== 'default' && !FONTS.mono.concat(FONTS.sans).includes(cfg.font)) cfg.font = 'default';
+  if (!(cfg.size in SIZE)) cfg.size = 'default'; if (!(cfg.corner in CORNER)) cfg.corner = 'default'; if (!(cfg.density in DENSITY)) cfg.density = 'default';
+  if (cfg.accent !== 'page' && !ACCENTS[cfg.accent]) cfg.accent = 'page';
+  cfg.gutter = P.gutter ? (GUTTERS.includes(cfg.gutter) ? cfg.gutter : OWN_GUTTER) : null;
+}
+settle();
+
+/* glass: the page names which boxes are panels (they blur what is behind them) and which wrappers must stop painting an opaque fill.
+   gutter: the page gives the rules for the layout it does not ship (boxed for a full-width page, full-width for a boxed one) */
+if (P.glass || P.clear || P.gutter){
+  const st = document.createElement('style'); st.id = 'tw-dyn';
+  st.textContent = (P.glass ? `html[data-tw-surface="glass"] :is(${P.glass}){-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}` : '') +
+    (P.clear ? `html[data-tw-surface="glass"] :is(${P.clear}){background:transparent!important}` : '') + (P.gutter ? P.gutter.css : '');
+  document.head.append(st);
+}
+const applied = new Set(), loaded = new Set(); let baseAccent;
+function loadFont(name){
+  if (loaded.has(name)) return; loaded.add(name);
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + ':wght@' + (TWO_WEIGHTS.includes(name) ? '400;700' : '400;500;600;700') + '&display=swap';
+  document.head.append(l);
+}
+function apply(){
+  const c = cfg, light = c.mode === 'light', own = c.theme === 'page', glass = c.surface === 'glass';
+  applied.forEach(k => root.style.removeProperty(k)); applied.clear();
+  const put = (k, v) => { if (k && v != null){ root.style.setProperty(k, String(v)); applied.add(k); } }, putAll = o => Object.entries(o).forEach(([k, v]) => put(k, v));
+  P.setMode(c.mode);
+  root.dataset.twMode = c.mode; if (glass) root.dataset.twSurface = 'glass'; else delete root.dataset.twSurface;
+  if (P.gutter && c.gutter !== OWN_GUTTER) root.dataset.twGutter = c.gutter; else delete root.dataset.twGutter;
+  const accent = c.accent === 'page' ? null : ACCENTS[c.accent][light ? 1 : 0];
+  let chrome = P.chrome, warn = 'transparent', app = 'transparent', p = null, tokens = null; /* the palette in force and what map() made of it: both stay null while the page's own look is untouched */
+  baseAccent = P.accentOwn[c.mode] || P.accentOwn[P.modes[0]];
+  if (!own || glass){
+    p = pal(own ? P.own[c.mode] : THEMES[c.mode][c.theme]);
+    if (!p.primary) p.primary = own ? baseAccent : p.blue; /* the page's own palette lists sixteen colours: its primary is its accent */
+    p.solid = p.surf; p.mode = c.mode; p.glass = glass; app = p.app; warn = p.warn;
+    if (glass){ /* same recipe as the terminal kit: translucent surface, tinted raised/hover layers, hairlines from the text colour */
+      const t = p.text;
+      p.surf = mix(p.surf, light ? 64 : 72); p.raised = light ? 'rgba(255,255,255,.6)' : mix(t, 5); p.inset = light ? mix(t, 4) : 'rgba(0,0,0,.18)';
+      p.hover = mix(t, light ? 7 : 9); p.line = mix(t, light ? 10 : 9); p.line2 = mix(t, light ? 18 : 16);
+    }
+    putAll(tokens = P.map(p, mix));
+    put('color-scheme', c.mode);
+    chrome = { bg: glass ? mix(p.solid, 82) : p.raised, fg: p.text, dim: mix(p.text2, 62, p.dim), line: p.line2, hover: p.hover, accent: own ? P.accentOwn[c.mode] : p.primary, menu: p.solid };
+    if (!own) baseAccent = p.primary; /* a shared theme brings its own default accent: its primary */
+  }
+  const hue = accent || (own ? null : p.primary);
+  if (hue) putAll(P.accent(hue, mix, c.mode, p, tokens));
+  put('--tw-bg', chrome.bg); put('--tw-fg', chrome.fg); put('--tw-dim', chrome.dim); put('--tw-line', chrome.line); put('--tw-hover', chrome.hover);
+  put('--tw-acc', accent || chrome.accent); put('--tw-menu', chrome.menu || chrome.bg); put('--tw-app', app); put('--tw-warn', warn);
+  if (P.mono) put('--tw-font', `var(${P.mono})`);
+  if (c.font !== 'default'){
+    const mono = FONTS.mono.includes(c.font), stack = `"${c.font}",` + (mono ? 'ui-monospace,SFMono-Regular,Menlo,monospace' : 'system-ui,-apple-system,"Segoe UI",sans-serif');
+    loadFont(c.font); put(P.sans, stack); if (mono) put(P.mono, stack);
+  }
+  if (SIZE[c.size] !== 1) put('--tw-fs', SIZE[c.size]);
+  if (CORNER[c.corner] !== 1) put('--tw-r', CORNER[c.corner]);
+  if (DENSITY[c.density] !== 1) put('--tw-d', DENSITY[c.density]);
+}
+apply();
+if (linked || cfg.theme !== 'page' || cfg.surface !== 'solid' || cfg.accent !== 'page' || cfg.gutter !== OWN_GUTTER || ['font', 'size', 'corner', 'density'].some(k => cfg[k] !== 'default')) toURL();
+
+/* ---- dock ---- */
+let dock, chip, space;
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+const seg = (k, opts) => `<span class="tw-seg">${opts.map(o => `<button type="button" data-k="${k}" data-v="${o}" aria-pressed="${cfg[k] === o}">${o}</button>`).join('')}</span>`;
+const NAME = { theme: 'theme', font: 'font', size: 'size', corner: 'corners', density: 'density' };
+const sw = (hexes, b) => { const h = hexes.split(' '); return { a: '#' + h[1], b: b || '#' + (h[16] || h[13]) }; }; /* surface + primary of a palette */
+const choices = k => k === 'theme' ? themesFor(cfg.mode).map(t => t === 'page' ? { v: t, label: 'page default', sw: P.own && P.own[cfg.mode] ? sw(P.own[cfg.mode], P.accentOwn[cfg.mode]) : null } : { v: t, label: t, sw: sw(THEMES[cfg.mode][t]) })
+  : k === 'font' ? [{ v: 'default', label: 'default' }, { group: 'mono, whole page' }].concat(FONTS.mono.map(f => ({ v: f, label: f })), [{ group: 'sans' }], FONTS.sans.map(f => ({ v: f, label: f })))
+  : Object.keys({ size: SIZE, corner: CORNER, density: DENSITY }[k]).map(o => ({ v: o, label: o }));
+const pick = k => { const now = (choices(k).find(o => o.v === cfg[k]) || { label: cfg[k] }).label; return `<button type="button" class="tw-val" data-k="${k}" aria-haspopup="listbox" aria-expanded="false" aria-controls="tw-menu" aria-label="${NAME[k]}: ${esc(now)}">${esc(now)}</button>`; };
+
+/* the list of a chooser: a listbox the page draws, so it wears the active theme. Arrow keys, Home/End, typing a name, Enter, Escape */
+let menu, menuFor = null, opts = [], at = -1, typed = '', typedAt = 0;
+function setAt(i, quiet){
+  at = i; opts.forEach((o, n) => o.classList.toggle('act', n === i));
+  const o = opts[i]; if (!o) return; menu.setAttribute('aria-activedescendant', o.id);
+  if (quiet) return; /* the pointer is already on it */
+  if (o.offsetTop < menu.scrollTop + 4) menu.scrollTop = o.offsetTop - 4; else if (o.offsetTop + o.offsetHeight > menu.scrollTop + menu.clientHeight - 4) menu.scrollTop = o.offsetTop + o.offsetHeight - menu.clientHeight + 4;
+}
+function place(){ /* above the control when the dock sits at the bottom, kept inside the window */
+  const r = menuFor.getBoundingClientRect(), up = r.top > innerHeight - r.bottom;
+  menu.style.minWidth = Math.max(132, Math.round(r.width) + 18) + 'px';
+  menu.style.maxHeight = Math.max(120, Math.min(480, (up ? r.top : innerHeight - r.bottom) - 14)) + 'px';
+  menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left - 9)) + 'px';
+  menu.style.top = up ? 'auto' : r.bottom + 6 + 'px'; menu.style.bottom = up ? innerHeight - r.top + 6 + 'px' : 'auto';
+}
+function openMenu(btn){
+  closeMenu(); const k = btn.dataset.k;
+  menu.innerHTML = choices(k).map((o, i) => o.group ? `<div class="tw-grp" role="presentation">${esc(o.group)}</div>` :
+    `<div role="option" id="tw-o${i}" data-v="${esc(o.v)}" aria-selected="${cfg[k] === o.v}">${o.sw ? `<i class="tw-dot" style="--a:${o.sw.a};--b:${o.sw.b}"></i>` : ''}${esc(o.label)}</div>`).join('');
+  opts = Array.from(menu.querySelectorAll('[role="option"]')); menuFor = btn; typed = '';
+  btn.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-label', NAME[k]); menu.hidden = false; menu.scrollTop = 0;
+  place(); setAt(Math.max(0, opts.findIndex(o => o.getAttribute('aria-selected') === 'true'))); menu.focus({ preventScroll: true });
+}
+function closeMenu(refocus){
+  if (!menuFor) return; const b = menuFor; menuFor = null; menu.hidden = true;
+  if (b.isConnected){ b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus({ preventScroll: true }); }
+}
+function choose(i){ const b = menuFor, o = opts[i]; closeMenu(true); if (b && o && cfg[b.dataset.k] !== o.dataset.v) set({ [b.dataset.k]: o.dataset.v }); }
+function menuKey(e){
+  const n = opts.length, k = e.key;
+  if (k === 'ArrowDown') setAt((at + 1) % n); else if (k === 'ArrowUp') setAt((at - 1 + n) % n);
+  else if (k === 'Home' || k === 'PageUp') setAt(0); else if (k === 'End' || k === 'PageDown') setAt(n - 1);
+  else if (k === 'Enter' || k === ' ') choose(at); else if (k === 'Escape') closeMenu(true);
+  else if (k === 'Tab'){ closeMenu(true); return; } /* focus is back on the control, so Tab moves on from there */
+  else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey){ /* type a name to jump to it */
+    const t = Date.now(); typed = (t - typedAt > 700 ? '' : typed) + k.toLowerCase(); typedAt = t;
+    for (let j = 0, from = typed.length > 1 ? at : at + 1; j < n; j++){ const i = (from + j) % n; if (opts[i].textContent.trim().toLowerCase().startsWith(typed)){ setAt(i); break; } }
+  } else return;
+  e.preventDefault(); e.stopPropagation();
+}
+
+function render(){
+  if (!dock) return;
+  closeMenu();
+  const light = cfg.mode === 'light', had = document.activeElement, keep = had && dock.contains(had) ? [had.dataset.k, had.dataset.v] : null;
+  dock.innerHTML =
+    `<div class="tw-ctl">mode ${seg('mode', ['dark', 'light'])}</div>` +
+    `<div class="tw-ctl">theme ${pick('theme')}</div>` +
+    `<div class="tw-ctl">surface ${seg('surface', ['solid', 'glass'])}</div>` +
+    `<div class="tw-ctl">font ${pick('font')}</div>` +
+    `<div class="tw-ctl">size ${pick('size')}</div>` +
+    `<div class="tw-ctl">corners ${pick('corner')}</div>` +
+    `<div class="tw-ctl">density ${pick('density')}</div>` +
+    (P.gutter ? `<div class="tw-ctl">gutter ${seg('gutter', GUTTERS)}</div>` : '') +
+    `<div class="tw-ctl">accent <span class="tw-sws">${['page'].concat(Object.keys(ACCENTS)).map(a => `<button type="button" class="tw-sw" data-k="accent" data-v="${a}" title="${a === 'page' ? 'default' : a}" aria-label="${a === 'page' ? 'default' : a} accent" aria-pressed="${cfg.accent === a}" style="--c:${a === 'page' ? baseAccent : ACCENTS[a][light ? 1 : 0]}"></button>`).join('')}</span></div>` +
+    `<button type="button" class="tw-x" data-k="open" data-v="" aria-label="Hide tweaks" title="Hide tweaks">hide</button>`;
+  dock.hidden = !cfg.open; chip.hidden = !!cfg.open; if (space) space.hidden = !cfg.open;
+  if (keep){ const el = keep[1] != null ? dock.querySelector(`[data-k="${keep[0]}"][data-v="${keep[1]}"]`) : dock.querySelector(`.tw-val[data-k="${keep[0]}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+function set(patch){
+  const before = { ...cfg };
+  Object.assign(cfg, patch);
+  if (patch.mode && patch.mode !== before.mode && !('theme' in patch)) cfg.theme = cfg.theme === 'page' && P.modes.includes(cfg.mode) ? 'page' : themesFor(cfg.mode)[0];
+  settle(); apply(); render();
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+  if (inURL || Object.keys(QK).some(k => cfg[k] !== before[k])) toURL();
+  document.dispatchEvent(new CustomEvent('tweakchange', { detail: { ...cfg } }));
+  /* text, spacing, font and width changes move boxes: let the page redraw anything it sized in script */
+  if (['font', 'size', 'density', 'corner', 'gutter'].some(k => cfg[k] !== before[k])){
+    const again = () => window.dispatchEvent(new Event('resize'));
+    requestAnimationFrame(() => requestAnimationFrame(again));
+    if (cfg.font !== before.font && document.fonts) document.fonts.ready.then(() => setTimeout(again, 60));
+  }
+}
+function mount(){
+  dock = document.createElement('div'); dock.className = 'tw'; dock.id = 'tweaks'; dock.setAttribute('role', 'group'); dock.setAttribute('aria-label', 'Theme tweaks');
+  chip = document.createElement('button'); chip.type = 'button'; chip.className = 'tw-chip'; chip.textContent = 'tweaks'; chip.setAttribute('aria-label', 'Show tweaks');
+  if (P.spacer !== false){ space = document.createElement('div'); space.className = 'tw-space'; space.setAttribute('aria-hidden', 'true'); document.body.append(space); }
+  menu = document.createElement('div'); menu.className = 'tw-menu'; menu.id = 'tw-menu'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1; menu.hidden = true;
+  document.body.append(dock, chip, menu);
+  if (cfg.open == null) cfg.open = innerWidth > 720;
+  dock.addEventListener('click', e => {
+    const v = e.target.closest('.tw-val'); if (v){ if (menuFor === v) closeMenu(true); else openMenu(v); return; }
+    const b = e.target.closest('button[data-k]'); if (!b) return; set({ [b.dataset.k]: b.dataset.k === 'open' ? false : b.dataset.v }); if (b.dataset.k === 'open') chip.focus();
+  });
+  dock.addEventListener('keydown', e => { const v = e.target.closest('.tw-val'); if (v && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); openMenu(v); } });
+  menu.addEventListener('keydown', menuKey);
+  menu.addEventListener('click', e => { const o = e.target.closest('[role="option"]'); if (o) choose(opts.indexOf(o)); });
+  menu.addEventListener('pointermove', e => { const o = e.target.closest('[role="option"]'), i = opts.indexOf(o); if (o && i !== at) setAt(i, true); });
+  menu.addEventListener('focusout', e => { if (menuFor && e.relatedTarget !== menuFor && !menu.contains(e.relatedTarget)) closeMenu(); });
+  document.addEventListener('pointerdown', e => { if (menuFor && !menu.contains(e.target) && !menuFor.contains(e.target)) closeMenu(); }, true);
+  addEventListener('resize', () => closeMenu()); addEventListener('blur', () => closeMenu());
+  chip.addEventListener('click', () => { set({ open: true }); const f = dock.querySelector('button'); if (f) f.focus(); });
+  render();
+}
+if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
+})();
+</script>
+<!-- tweaks:end -->
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="#dashboard" aria-label="Gimorra console, dashboard"><img src="../assets/gimorra-logo.png" alt="" width="20" height="20" /><span>gimorra</span></a>
+  <span class="ver">sample data</span>
+  <span class="vr" aria-hidden="true"></span>
+  <button class="ws" type="button" data-toast="Sample console: there is one organisation." title="Sample organisation"><span class="av">S</span>Sample Security<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button>
+  <div class="top-act">
+    <a class="qb waitq" id="alertBtn" href="#engagement/acme-prod/approvals" aria-label="Decisions waiting on a person"><i class="dotw" aria-hidden="true"></i><span id="alertN">2</span><span class="lbl">&nbsp;waiting</span></a>
+    <button class="qb" type="button" id="searchbtn" title="Search findings"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg><kbd>⌘K</kbd></button>
+    <a class="qb sq" href="#settings" aria-label="Settings" title="Settings"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h6M12.5 4h1M2.5 8h1.5M8 8h5.5M2.5 12h7M13.5 12h0"/><circle cx="10.5" cy="4" r="1.6"/><circle cx="6" cy="8" r="1.6"/><circle cx="11.5" cy="12" r="1.6"/></svg></a>
+    <button class="qb sq themebtn" id="themebtn" type="button" data-to="light" aria-label="Switch to light theme" title="Switch to light theme">
+      <svg class="ic sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3.05 3.05l1.13 1.13M11.82 11.82l1.13 1.13M12.95 3.05l-1.13 1.13M4.18 11.82l-1.13 1.13"/></svg>
+      <svg class="ic moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z"/></svg>
+    </button>
+    <a class="qb sq" href="https://github.com/j3ssie/artikit" target="_blank" rel="noopener" aria-label="Artikit on GitHub" title="Artikit on GitHub"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.1c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg></a>
+    <span class="avatar" title="ops@sample.test" aria-label="Signed in as ops@sample.test">O</span>
+  </div>
+</header>
+
+<div class="sheet">
+  <div class="tabs">
+    <nav aria-label="Console">
+      <a href="#dashboard" data-tab="dashboard">Dashboard</a>
+      <a href="#engagements" data-tab="engagements">Engagements</a>
+      <a href="#findings" data-tab="findings">Findings</a>
+      <a href="#targets" data-tab="targets">Targets</a>
+      <a href="#settings" data-tab="settings">Settings</a>
+    </nav>
+    <div class="tabs-end">
+      <a class="btn round sm agents" href="#new-scan" aria-label="New scan"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15"/><circle cx="8" cy="8" r="2" fill="var(--accent-fg)" stroke="none"/></svg><span>New scan</span></a>
+    </div>
+  </div>
+
+  <!-- dashboard, one engagement, targets, new scan and settings are drawn into this view -->
+  <section class="view" id="v-page" aria-label="Console"></section>
+
+  <!-- ================= Engagements ================= -->
+  <section class="view" id="v-engagements" aria-label="Engagements" hidden>
+    <div class="wrap">
+      <header class="vhead"><div><h1>Engagements</h1><p id="eng-scope"></p></div><a class="btn sm" href="#new-scan">New scan</a></header>
+      <article class="card logs">
+        <header class="ch"><div><h3>Every engagement</h3><p class="form">table · search · filters · sort · a row opens the run</p></div></header>
+        <div id="rt-eng"></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= Findings ================= -->
+  <section class="view" id="v-findings" aria-label="Findings" hidden>
+    <div class="wrap">
+      <header class="vhead"><div><h1>Findings</h1><p id="find-scope"></p></div></header>
+      <article class="card logs">
+        <header class="ch"><div><h3>Every finding recorded</h3><p class="form">table · search · filters · sort · a row opens its proof</p></div></header>
+        <div id="rt-find"></div>
+      </article>
+    </div>
+  </section>
+</div>
+
+<footer class="foot">
+  <span>Sample console: every name and number on it is invented, and nothing it shows was sent anywhere.</span>
+  <span><code>⌘K</code> search findings · <code>Esc</code> close</span>
+</footer>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Finding" aria-hidden="true" inert>
+  <header class="dh"><span id="railId">finding</span><button class="qb sq" id="railClose" type="button" aria-label="Close finding"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M12 4 4 12M4 4l8 8"/></svg></button></header>
+  <div class="db" id="railBody"></div>
+</aside>
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="var(--track)"/><rect width="1.4" height="4" fill="var(--bar)"/></pattern></defs></svg>
+
+<script>
+'use strict';
+/* ================= DATA: the same arrays as Gimorra · Console =================
+   Engagements, findings (RAW), the job template (JT) and the parked decisions (APPR). Every number on the page is counted from them. */
+const hex = n => ((Math.imul(n + 7, 2654435761) ^ 0x70cfcbb5) >>> 0).toString(16).padStart(8, '0');
+const count = (a, fn) => a.reduce((n, x) => n + (fn(x) ? 1 : 0), 0);
+const SEV = ['critical', 'high', 'medium', 'low', 'info'];
+const VERD = [['confirmed', 'Confirmed'], ['open', 'Open'], ['false-positive', 'False positive'], ['not-pursued', 'Not pursued'], ['superseded', 'Superseded'], ['wontfix', 'Wontfix'], ['ruled-out', 'Ruled out']];
+const POOL = { passive: 1250, lite: 2500, balanced: 5000, aggressive: 10000 };
+const ENG=[
+ {id:'soylent-source',target:'soylent.test',apex:'soylent.test',client:'Soylent Industries',status:'done',life:'Closed',phase:'Elaborate',surface:43,age:12,intensity:'balanced',jobs:'DDDDDDD',f:.9},
+ {id:'umbrella-vpn',target:'10.20.0.0/16',apex:'',client:'Umbrella Corp',status:'done',life:'Reporting',phase:'Elaborate',surface:32,age:14,intensity:'lite',jobs:'DDDDDDD',f:.7},
+ {id:'initech-api',target:'api.initech.test',apex:'initech.test',client:'Initech',status:'running',life:'Authorized',phase:'Attack',surface:42,age:14,intensity:'balanced',jobs:'DDDARRDDFQ',f:1.1},
+ {id:'acme-prod',target:'app.acme.test',apex:'acme.test',client:'Acme Corp',status:'running',life:'Active',phase:'Attack',surface:36,age:14,intensity:'balanced',jobs:'DDDARRDDDQ',f:1.2},
+ {id:'hooli-web',target:'www.hooli.test',apex:'hooli.test',client:'Hooli',status:'stopped',life:'Stopped',phase:'Attack',surface:32,age:18,intensity:'aggressive',jobs:'DDDCDDFDFD',f:1},
+ {id:'globex-staging',target:'staging.globex.test:8443',apex:'globex.test',client:'Globex',status:'running',life:'Active',phase:'Proof',surface:49,age:26,intensity:'lite',jobs:'DDDARRAD',f:.8}
+];
+const EK={S:'soylent-source',A:'acme-prod',H:'hooli-web',I:'initech-api',U:'umbrella-vpn',G:'globex-staging'};
+/* title, engagement, severity, status, asset, class, cvss, days ago, flag (p = recorded from source and not a claim, o = decided by the operator) */
+const RAW=[
+ ['SQL injection in login form','I','critical','confirmed','cdn.api.initech.test','sqli',9.8,8],
+ ['SQL injection in login form','S','critical','confirmed','admin.soylent.test','sqli',9.8,11],
+ ['SQL injection in login form','A','critical','confirmed','staging.acme.test','sqli',9.8,12],
+ ['Template preview runs server-side code','G','critical','confirmed','staging.globex.test:8443','ssti',9.9,5],
+ ['SQL built by string concatenation','S','critical','open','git.soylent.test/platform/checkout.git:src/db/orders.ts','sqli',0,11,'p'],
+ ['Possible SQL injection on the report filter','A','critical','open','staging.acme.test','sqli',0,10,'p'],
+ ['JWT alg=none accepted','U','critical','wontfix','10.20.0.55','jwt-forge',9.1,11,'o'],
+ ['JWT alg=none accepted','A','critical','false-positive','www.acme.test','jwt-forge',0,9,'o'],
+ ['Same injection, at the parameter that actually reaches the query','S','high','confirmed','cdn.soylent.test','sqli',8.6,8],
+ ['Authentication bypass on /admin','S','high','confirmed','portal.soylent.test','auth-bypass',7.5,8],
+ ['Authentication bypass on /admin','A','high','confirmed','staging.acme.test','auth-bypass',7.5,8],
+ ['Connection string read through the traversal','S','high','confirmed','portal.soylent.test','lfi',7.5,9],
+ ['Connection string read through the traversal','U','high','confirmed','10.20.0.80','lfi',7.5,9],
+ ['SSRF via webhook URL','A','high','confirmed','api.acme.test','ssrf',7.5,7],
+ ['XXE in the invoice importer','A','high','confirmed','api.acme.test','xxe',7.5,6],
+ ['Invoices readable across accounts','I','high','confirmed','api.initech.test','idor',8.1,4],
+ ['Operator injection in the search filter','I','high','confirmed','api.initech.test','nosql-injection',8.2,3],
+ ['Path traversal in the export download','H','high','confirmed','files.hooli.test','lfi',7.5,6],
+ ['Stored XSS in the support widget','H','high','confirmed','www.hooli.test','xss',7.1,5],
+ ['Default credentials on the VPN portal','U','high','confirmed','10.20.0.12','weak-secret',8.8,10],
+ ['Operator injection in the login body','G','high','confirmed','staging.globex.test:8443','nosql-injection',8.2,2],
+ ['Hardcoded signing secret','S','high','open','git.soylent.test/platform/checkout.git:src/auth/jwt.ts','weak-secret',0,9,'p'],
+ ['Business-logic bypass on the coupon endpoint','A','high','open','app.acme.test','business-logic',0,3],
+ ['Traversal reported twice by the sweep','H','high','superseded','files.hooli.test','lfi',0,6,'o'],
+ ['Password reset token in the Referer header','H','high','false-positive','www.hooli.test','info-leak',0,7,'o'],
+ ['Reflected XSS on the search page','S','medium','confirmed','www.soylent.test','xss',6.1,4],
+ ['Open redirect on the login return URL','H','medium','confirmed','www.hooli.test','open-redirect',5.4,4],
+ ['Local file read through the report template','G','medium','confirmed','staging.globex.test:8443','lfi',6.5,2],
+ ['Weak session secret in the staging build','I','medium','confirmed','cdn.api.initech.test','weak-secret',5.9,5],
+ ['Reflected input on the search page','A','medium','open','app.acme.test','xss',0,1],
+ ['Operator injection in the audit log filter','G','medium','open','staging.globex.test:8443','nosql-injection',0,1],
+ ['Rate limit missing on password reset','U','medium','not-pursued','10.20.0.55','business-logic',0,12,'o'],
+ ['Clickjacking on the account page','S','low','confirmed','www.soylent.test','clickjacking',4.3,7],
+ ['Session cookie without the Secure flag','U','low','confirmed','10.20.0.80','security-headers',3.1,10],
+ ['Verbose stack trace on a malformed body','H','low','open','www.hooli.test','info-leak',0,2],
+ ['Content-Security-Policy is missing','S','info','confirmed','www.soylent.test','security-headers',0,12],
+ ['Strict-Transport-Security is missing','I','info','confirmed','api.initech.test','security-headers',0,6],
+ ['Server banner names an exact build','G','info','open','staging.globex.test:8443','security-headers',0,3],
+ ['X-Frame-Options is missing','S','info','false-positive','cdn.soylent.test','security-headers',0,12,'o']
+];
+const F=RAW.map((r,i)=>({i:i,id:hex(i),title:r[0],eng:EK[r[1]],sev:r[2],status:r[3],asset:r[4],cls:r[5],cvss:r[6],age:r[7],potential:r[8]==='p',by:r[8]==='o'?'operator':'-'}));
+const byEng=id=>F.filter(f=>f.eng===id);
+const eng=id=>ENG.find(e=>e.id===id);
+
+/* what a proof looks like, per class; <R> marks a scrubbed secret */
+const CLS={
+ sqli:{v:'AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H',verdict:'boolean differential',path:'/login',say:'A true and a false condition in the `email` field return different pages, and the difference follows the condition, not the length of the input.',note:'The login query is assembled from the form body. The proof reads nothing: it only shows that the condition reaches the database.',steps:[['POST',"curl -i -X POST \\\n  -d 'email=qa%40example.test%27+AND+1%3D1--+-&password=x' \\\n  '{u}'"],['POST',"curl -i -X POST \\\n  -d 'email=qa%40example.test%27+AND+1%3D2--+-&password=x' \\\n  '{u}'"]]},
+ 'auth-bypass':{v:'AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N',verdict:'status:200 unauthenticated',path:'/admin/users',say:'The protected marker `Manage users` is served with no session cookie at all: the authenticated and unauthenticated fetches are byte-identical.',note:'The admin router checks the session only in the UI shell; the data route beneath it is unauthenticated.',steps:[['GET',"curl -i \\\n  -H 'Accept: */*' \\\n  -H 'Cookie: sid=<R>' \\\n  '{u}'"],['GET',"curl -i \\\n  -H 'Accept: */*' \\\n  '{u}'"]]},
+ lfi:{v:'AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N',verdict:'marker file returned',path:'/export?file=report.pdf',say:'The `file` parameter is joined to the export directory without being normalised, and a marker file outside that directory comes back.',note:'Only the marker is read. The connection string named in the title is quoted from the response, with its password scrubbed.',steps:[['GET',"curl -i \\\n  '{u}'"],['GET',"curl -i --path-as-is \\\n  '{b}/export?file=..%2F..%2Fconfig%2Fdatabase.yml'"]]},
+ ssrf:{v:'AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:N/A:N',verdict:'out-of-band callback',path:'/api/webhooks/test',say:'The webhook tester fetches a URL the caller supplies. The run’s own collector received that request from the server’s address.',note:'The collector host is unique to this run, so a callback cannot come from anything else.',steps:[['POST',"curl -i -X POST \\\n  -H 'Content-Type: application/json' \\\n  -H 'Cookie: sid=<R>' \\\n  -d '{\"url\":\"https://<C>/cb\"}' \\\n  '{u}'"]]},
+ idor:{v:'AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N',verdict:'two-principal differential',path:'/api/v2/invoices/1042',say:'Account B reads an invoice that belongs to account A. A control request for an id neither account owns returns 404.',note:'The handler loads the invoice by id and never compares its owner with the session.',steps:[['GET',"curl -i \\\n  -H 'Cookie: sid=<R>' \\\n  '{u}'    # account A, the owner"],['GET',"curl -i \\\n  -H 'Cookie: sid=<R>' \\\n  '{u}'    # account B"]]},
+ xss:{v:'AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N',verdict:'marker runs in a real browser',path:'/search?q=test',say:'The search term is written into the page unescaped, and a harmless marker runs when a headless browser loads it.',note:'The marker only sets a flag the proof engine reads back. Nothing is sent anywhere.',steps:[['GET',"curl -i \\\n  '{b}/search?q=%3Csvg%2Fonload%3Dgmr_marker%28%29%3E'"]]}
+};
+const CLS_DEF={v:'AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N',verdict:'response differential',path:'/',say:'The response differs from the control in the way this class predicts, and the difference repeats on replay.',note:'Recorded by the proof engine with the request and response that show it.',steps:[['GET',"curl -i \\\n  -H 'Cookie: sid=<R>' \\\n  '{u}'"]]};
+
+/* jobs: one template list, a status string per engagement */
+const JT=[['recon','enumerate subdomains and resolve them',.42,9],['recon','sweep ports and fingerprint what answers',.31,6],['scan','crawl and scan the surface with the DAST engine',1.18,11],['agent','plan the engagement and deal work to specialists',3.9,24],['agent','walk the authenticated surface and expand the input set',2.7,18],['agent','build the authorization matrix for the API',2.2,14],['agent','chase the injection leads the sweep raised',3.1,21],['validation','re-run the proposed proofs deterministically',5.13,16],['agent','settle what the engine left open',.69,12],['agent','read the run’s own record and write the analyst notes',.36,7]];
+const JST={D:['Done','ok'],R:['Running','acc'],A:['Awaiting children','blue'],F:['Failed','err'],Q:['Queued','tan'],C:['Canceled','tan']};
+ENG.forEach((e,ei)=>{
+  e.jobList=e.jobs.split('').map((s,j)=>{
+    const t=JT[j],k=s==='Q'?0:s==='R'||s==='A'?.55:s==='F'||s==='C'?.3:1,cost=+(t[2]*e.f*k).toFixed(2);
+    return {id:hex(ei*16+j+900),kind:t[0],goal:t[1],st:s,cost:cost,tok:Math.round(cost*34),turns:Math.round(t[3]*k),cmds:Math.round(t[3]*k*.6)};
+  });
+  e.spend=e.jobList.reduce((n,j)=>n+j.cost,0);
+});
+const JOBS=ENG.flatMap(e=>e.jobList);
+const APPR=[
+ {eng:'acme-prod',kind:'question',subject:'Bash',job:'742f76e8',age:'8d',text:'May the differential be replayed as the second account, or is that account out of bounds?',yes:'Answer',no:'Refuse',did:['answered','refused'],state:''},
+ {eng:'acme-prod',kind:'action',subject:'Bash',job:'742f76e8',age:'8d',text:'curl -X DELETE https://api.acme.test/api/items/1042  (changes state, parked by the autonomy policy)',yes:'Approve',no:'Deny',did:['approved','denied'],state:''}
+];
+const waiting=id=>count(APPR,a=>!a.state&&(!id||a.eng===id));
+
+/* ================= colours and labels ================= */
+const VC = { confirmed: '--vd-ok', open: '--vd-open', wontfix: '--vd-hold', 'false-positive': '--vd-no', 'not-pursued': '--vd-idle', superseded: '--vd-idle', 'ruled-out': '--vd-idle' };
+const ST_PILL = { confirmed: 'ok', open: 'acc', wontfix: 'wait', 'false-positive': 'err' };
+const JSC = { D: '--ok', R: '--s1', A: '--s3', F: '--err', Q: '--bar', C: '--bar' };
+const JPILL = { D: 'ok', R: 'acc', A: 'wait', F: 'err' };
+const KIND = ['recon', 'scan', 'agent', 'validation'], KIND_C = { recon: '--s3', scan: '--s2', agent: '--s1', validation: '--s4' };
+const LIFE = { Closed: 'ok', Reporting: 'plain', Authorized: 'acc', Active: 'acc', Stopped: 'wait' };
+const STAT = { running: ['acc', 'running'], done: ['ok', 'finished'], stopped: ['wait', 'stopped'] };
+const PHASES = ['Recon', 'Attack', 'Proof', 'Elaborate'];
+const TRIAGE = ['open', 'confirmed', 'ruled-out', 'false-positive', 'wontfix'];
+
+/* ---------- small helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const sum = a => a.reduce((s, v) => s + v, 0);
+const NF = new Intl.NumberFormat('en-US'), fmt = n => NF.format(Math.round(n));
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const usd = v => '$' + (v >= 1000 ? fmt(v) : v.toFixed(2));
+const usdAxis = v => '$' + (v >= 1000 ? fmt(v) : +v.toFixed(2));
+const DF = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }), dl = date => DF.format(date);
+const r1 = v => Math.round(v * 10) / 10;
+const T = (x, y, s, cls = 't3', anchor = 'start') => `<text class="${cls}" x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}">${esc(s)}</text>`;
+const nice = (max, n = 4) => { const raw = Math.max(max, 1e-9) / n, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p, step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p, out = []; for (let v = 0; v < max + step - 1e-9; v += step) out.push(+v.toFixed(6)); return out; };
+/* the width of a label at the plots' 12px type, in the page's sans */
+let ctx2d; const tw = s => { ctx2d = ctx2d || document.createElement('canvas').getContext('2d'); ctx2d.font = '12px ' + getComputedStyle(document.body).fontFamily; return ctx2d.measureText(String(s)).width; };
+const tally = (list, key) => { const m = {}; list.forEach(x => { m[x[key]] = (m[x[key]] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)); };
+const BASE = Date.UTC(2026, 10, 14), dayLabel = i => dl(new Date(BASE - (11 - i) * 864e5));
+const sevPill = f => f.potential ? `<span class="pill line">potential ${f.sev}</span>` : `<span class="pill sev" style="--c:var(--sev-${f.sev})">${f.sev}</span>`;
+const stPill = f => `<span class="pill ${ST_PILL[f.status] || 'plain'}">${f.status}</span>` + (f.potential ? '<span class="pill line">not a claim</span>' : '');
+const lifePill = e => `<span class="pill ${LIFE[e.life]}">${e.life}</span>`;
+const statPill = e => `<span class="pill ${STAT[e.status][0]}">${STAT[e.status][1]}</span>`;
+const jobPill = s => `<span class="pill ${JPILL[s] || 'plain'}">${JST[s][0].toLowerCase()}</span>`;
+const chev = '<svg class="ic chev" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4"/></svg>';
+const copyIc = '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M3 10.5V3.8C3 3.1 3.6 2.5 4.3 2.5H10"/></svg>';
+
+/* ================= chart primitives (Console · Activity's, drawn the same way) ================= */
+/* rounded at the top, square on the baseline */
+const roundTop = (x, y, w, h, r) => { r = Math.min(r, w / 2, h); return `M${r1(x)} ${r1(y + h)}V${r1(y + r)}Q${r1(x)} ${r1(y)} ${r1(x + r)} ${r1(y)}H${r1(x + w - r)}Q${r1(x + w)} ${r1(y)} ${r1(x + w)} ${r1(y + r)}V${r1(y + h)}Z`; };
+
+/* a y axis drawn the reference's way: labels flush left, faint rules, a firmer baseline */
+function axes(W, H, top, o = {}) {
+  const f = o.fmt || fmt, ticks = nice(top, o.n || 4), max = ticks[ticks.length - 1], labels = ticks.map(f);
+  const m = { l: Math.ceil(Math.max(...labels.map(tw))) + 14, r: 4, t: 8, b: 26, ...o.m };
+  const x0 = m.l, x1 = W - m.r, y1 = H - m.b, y0 = m.t;
+  let body = '';
+  ticks.forEach((t, i) => { const y = Math.round(y1 - (y1 - y0) * i / (ticks.length - 1)) + .5; body += `<path class="${i ? 'gl' : 'base'}" d="M${x0} ${y}H${x1}"/>` + T(0, y + 4, labels[i]); });
+  return { body, y: v => y1 - (v / max) * (y1 - y0), x0, x1, y0, y1, max, w: x1 - x0 };
+}
+/* labels under a time axis, counted back from the latest so the last period is always named */
+function xLabels(n, x, label, y, w) {
+  const step = Math.ceil(n / Math.max(2, Math.floor(w / 70))); let s = '';
+  for (let i = n - 1; i >= 0; i -= step) s += T(x(i), y, label(i), 't3', 'middle');
+  return s;
+}
+/* stacked columns: one column per bucket, one segment per group, a 1.5px gap between segments, the top one rounded.
+   o = { fmt, tip(b, i, vals), marks: [{ i, label }] dashed rules before bucket i } */
+function stackCols(W, H, B, groups, val, o) {
+  const V = B.map((b, i) => groups.map((g, gi) => val(b, gi, i))), tot = V.map(sum);
+  const ax = axes(W, H, Math.max(...tot, 1e-9) * 1.04, { fmt: o.fmt }), n = B.length, step = ax.w / n, bw = Math.max(2, Math.min(26, step * (n > 40 ? .72 : .6)));
+  let body = ax.body; const pts = [];
+  (o.marks || []).forEach(mk => { const x = Math.round(ax.x0 + step * mk.i) + .5; body += `<path class="cyc" d="M${x} ${ax.y0 - 2}V${ax.y1}"/>` + T(x + 6, ax.y0 + 9, mk.label); });
+  B.forEach((b, i) => {
+    const cx = ax.x0 + step * (i + .5), x = cx - bw / 2, vals = V[i], last = vals.reduce((L, v, gi) => v > 0 ? gi : L, -1);
+    let y = ax.y1, s = '';
+    vals.forEach((v, gi) => {
+      if (v <= 0) return; const h = ax.y1 - ax.y(v), top = y - h;
+      s += gi === last ? `<path d="${roundTop(x, top, bw, Math.max(1, h), 2.5)}" style="fill:var(${groups[gi].c})"/>` : `<rect x="${r1(x)}" y="${r1(top + 1.5)}" width="${r1(bw)}" height="${r1(Math.max(.6, h - 1.5))}" style="fill:var(${groups[gi].c})"/>`;
+      y = top;
+    });
+    if (last < 0) s = `<rect class="zero" x="${r1(x)}" y="${ax.y1 - 3}" width="${r1(bw)}" height="3"/>`;
+    body += `<g data-i="${i}">${s}</g>`;
+    pts.push({ x: cx, y: ax.y(tot[i]), box: [x - 4, ax.y0 - 2, bw + 8, ax.y1 - ax.y0 + 4], tip: o.tip(b, i, vals) });
+  });
+  body += xLabels(n, i => ax.x0 + step * (i + .5), i => B[i].short || B[i].label, H - 7, ax.w);
+  return { body, pts, hover: 'x', dim: true };
+}
+/* ranked bars: one row per item, a bar with its value at the right. rows = [{ label, v, track, c, note, tip }]
+   track draws the whole (grey) behind the part (coloured); without it the row gets a faint full-length track */
+function rankBars(W, H, rows, o) {
+  const bar = o.bar || 8, x0 = Math.ceil(Math.max(...rows.map(r => tw(r.label)))) + 16, vw = Math.ceil(Math.max(...rows.map(r => tw(o.f(r.v) + (r.note ? '   ' + r.note : ''))))) + 14;
+  const pitch = Math.min(o.pitch || 38, (H - 8) / rows.length), max = Math.max(...rows.map(r => Math.max(r.v, r.track || 0)), 1e-9), room = W - x0 - vw - 4, pts = [];
+  let body = `<path class="base" d="M${x0 + .5} 4V${r1(4 + pitch * rows.length)}"/>`;
+  rows.forEach((r, i) => {
+    const y = 4 + pitch * (i + .5), w = r.v ? Math.max(3, (r.v / max) * room) : 0, v = o.f(r.v), by = r1(y - bar / 2), lx = x0 - 14 - tw(r.label);
+    const back = r.track != null ? `<rect class="nb" x="${x0 + 1}" y="${by}" width="${r1(Math.max(3, (r.track / max) * room))}" height="${bar}" rx="2"/>` : `<rect class="trk" x="${x0 + 1}" y="${by}" width="${r1(room + 1)}" height="${bar}" rx="2"/>`;
+    body += `<g data-i="${i}">${T(x0 - 10, y + 4, r.label, 't2', 'end')}${back}${w ? `<rect x="${x0 + 1}" y="${by}" width="${r1(w)}" height="${bar}" rx="2" style="fill:var(${r.c || o.c})"/>` : ''}${T(W - vw + 10, y + 4, v, 't1 tb5')}${r.note ? T(W - vw + 10 + tw(v) + 8, y + 4, r.note) : ''}</g><rect class="hit" data-i="${i}" y="${r1(y - pitch / 2)}" width="${W}" height="${r1(pitch)}"/>`;
+    pts.push({ x: x0 + Math.max(w, 3), y, box: [lx, y - pitch / 2 + 3, W - lx + 2, pitch - 6], tip: r.tip });
+  });
+  return { body, pts, dim: true, H: Math.ceil(8 + pitch * rows.length) };
+}
+/* one whole, split: the headline figure, one segmented bar, then a row per part. items = [{ label, v, c }] */
+function splitBar(W, H, items, head) {
+  const tot = sum(items.map(x => x.v)) || 1, on = items.filter(x => x.v).length, room = W - 2 * Math.max(0, on - 1), big = String(head.v), pts = [];
+  let body = T(0, 24, big, 't1 t-big') + T(Math.ceil(tw(big) * 22 / 12) + 8, 24, head.label, 't2') + T(W, 24, head.of, 't3', 'end'), x = 0;
+  items.forEach((it, k) => { if (!it.v) return; const w = it.v / tot * room; body += `<rect data-i="${k}" x="${r1(x)}" y="38" width="${r1(w)}" height="8" rx="2" style="fill:var(${it.c})"/>`; x += w + 2; });
+  const top = 60, pitch = Math.min(40, (H - top - 4) / items.length);
+  items.forEach((it, k) => {
+    const y = top + pitch * (k + .5), n = fmt(it.v);
+    body += `<g data-i="${k}"><rect x="0" y="${r1(y - 4)}" width="8" height="8" rx="2" style="fill:var(${it.c})"/>${T(16, y + 4, it.label, 't2')}${T(W, y + 4, n, 't1 tb5', 'end')}${T(W - tw(n) - 10, y + 4, pct(it.v, tot) + '%', 't3', 'end')}</g>`
+      + (k < items.length - 1 ? `<path class="gl" d="M0 ${Math.round(y + pitch / 2) + .5}H${W}"/>` : '') + `<rect class="hit" data-i="${k}" y="${r1(y - pitch / 2)}" width="${W}" height="${r1(pitch)}"/>`;
+    pts.push({ x: W - 60, y: y - 6, box: [-4, y - pitch / 2 + 3, W + 8, pitch - 6], tip: { t: it.label, rows: [[it.c, head.unit, n], [null, 'share', pct(it.v, tot) + '%']] } });
+  });
+  return { body, pts, dim: true, H: Math.ceil(top + pitch * items.length + 4) };
+}
+const arcPath = (cx, cy, ri, ro, a0, a1) => {
+  const p = (r, a) => `${r1(cx + r * Math.cos(a))} ${r1(cy + r * Math.sin(a))}`, big = a1 - a0 > Math.PI ? 1 : 0;
+  return `M${p(ro, a0)}A${ro} ${ro} 0 ${big} 1 ${p(ro, a1)}L${p(ri, a1)}A${ri} ${ri} 0 ${big} 0 ${p(ri, a0)}Z`;
+};
+
+/* ================= cards: card(id, options, draw) =================
+   options: { title, form, cap, h }. Place one with <article data-card="id" data-scope="engagement id">, or put data-card and data-host
+   on markup that already holds .fig/.plot/.lg (the usage block and the jobs strip).
+   draw({ W, H, list }) returns { body, legend, pts, table, hover, dim, aria, H, go }; list is the findings in scope (all, or one engagement's).
+   pts[i] = { x, y, box, hov, tip: { t, rows: [[colourToken, label, value]] } } is what hover, focus and the arrow keys read; go[i] is where a click on i leads. */
+const CARDS = {}, card = (id, o, draw) => { CARDS[id] = { id, ...o, draw }; };
+const plate = (id, span, scope) => `<article class="card chart s${span}" data-card="${id}"${scope ? ` data-scope="${scope}"` : ''}></article>`;
+const SHELL = '<header class="ch"><div><h3></h3><p class="form"></p></div><button type="button" class="tb" aria-pressed="false">table</button></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="tv" hidden></div><div class="lg"></div><p class="cap"></p>';
+const pageEl = $('#v-page'), tipEl = $('#tip');
+let live = [];
+function mountCards() {
+  live = [];
+  pageEl.querySelectorAll('[data-card]').forEach(a => {
+    const d = CARDS[a.dataset.card], sc = a.dataset.scope || '';
+    if (!$('.fig', a)) { a.innerHTML = SHELL; $('h3', a).textContent = d.title; $('.form', a).textContent = d.form; }
+    const c = { ...d, host: a.hasAttribute('data-host'), list: sc ? byEng(sc) : F, el: a, fig: $('.fig', a), plot: $('.plot', a), lg: $('.lg', a), tv: $('.tv', a), btn: $('.tb', a), capEl: $('.cap', a), cur: -1 };
+    wire(c);
+    c.fig.addEventListener('click', e => { const i = locate(c, e); if (c.out.go && i >= 0) location.hash = c.out.go[i]; });
+    c.fig.addEventListener('keydown', e => { if (e.key === 'Enter' && c.out.go && c.cur >= 0) location.hash = c.out.go[c.cur]; });
+    live.push(c);
+  });
+  redraw();
+}
+function redraw() { live.forEach(c => render(c)); live.forEach(fill); }
+function render(c, grow = 0) {
+  const shown = !c.fig.hidden, W = shown ? (c.W = Math.max(200, Math.floor(c.plot.clientWidth))) : c.W || 600, o = c.out = c.draw({ W, H: (c.h || 240) + grow, list: c.list }), H = o.H || (c.h || 240) + grow;
+  legend(c.lg, o.legend || []);
+  if (c.capEl) c.capEl.textContent = [c.cap, o.cap2].filter(Boolean).join(' ');
+  if (!shown) return table(c);
+  c.plot.innerHTML = `<svg class="plate" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${o.body}<g class="hov"></g></svg>`;
+  c.fig.setAttribute('aria-label', `${c.title}. ${o.aria || c.cap || ''} Use the arrow keys to step through the values${o.go ? ', Enter to open one' : ''}.`);
+  c.fig.classList.toggle('go', !!o.go);
+  c.cur = -1;
+}
+/* cards in one row are as tall as the tallest: a plot with room left over is drawn again to fill its panel */
+function fill(c) {
+  if (c.host || c.fig.hidden) return;
+  const room = c.fig.clientHeight - c.plot.offsetHeight;
+  if (room > 6) render(c, Math.min(200, Math.floor(room)));
+}
+function legend(el, items) {
+  if (!el) return;
+  el.replaceChildren(...items.map(it => {
+    const s = document.createElement('span'), i = document.createElement('i'); i.className = 'sw' + (it.kind ? ' ' + it.kind : ''); i.style.setProperty('--c', `var(${it.c})`);
+    s.append(i, it.label);
+    if (it.note) { const b = document.createElement('b'); b.textContent = it.note; s.append(b); }
+    return s;
+  }));
+}
+function table(c) {
+  if (!c.tv) return;
+  const t = c.out.table, el = document.createElement('table'), head = document.createElement('thead'), body = document.createElement('tbody');
+  const row = (cells, tag) => { const tr = document.createElement('tr'); cells.forEach(v => { const x = document.createElement(tag); x.textContent = v; tr.append(x); }); return tr; };
+  head.append(row(t.head, 'th')); t.rows.forEach(r => body.append(row(r, 'td'))); el.append(head, body);
+  c.tv.replaceChildren(el);
+}
+let tipFor;
+function tipShow(t, x, y) {
+  if (t !== tipFor) {
+    tipFor = t; tipEl.replaceChildren();
+    if (t.t) { const p = document.createElement('p'); p.className = 'tip-t'; p.textContent = t.t; tipEl.append(p); }
+    for (const [c, l, v] of t.rows) {
+      const r = document.createElement('div'), s = document.createElement('span'), b = document.createElement('b'); r.className = 'tip-r';
+      if (c) { const i = document.createElement('i'); i.style.setProperty('--c', `var(${c})`); r.append(i); }
+      s.textContent = l; b.textContent = v; r.append(s, b); tipEl.append(r);
+    }
+  }
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let left = x + 14, top = y - h - 12;
+  if (left + w > innerWidth - 8) left = x - w - 14; if (left < 8) left = 8; if (top < 8) top = y + 18;
+  tipEl.style.transform = `translate(${Math.round(left)}px,${Math.round(top)}px)`; tipEl.classList.add('show');
+}
+function locate(c, e) {
+  const o = c.out, pts = o.pts || []; if (!pts.length) return -1;
+  if (o.hover === 'x') { const x = e.clientX - c.plot.firstElementChild.getBoundingClientRect().left; if (x < pts[0].x - 24 || x > pts[pts.length - 1].x + 24) return -1; let b = 0; pts.forEach((p, i) => { if (Math.abs(p.x - x) < Math.abs(pts[b].x - x)) b = i; }); return b; }
+  if (o.hover === 'xy') { const r = c.plot.firstElementChild.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let b = -1, best = 400; pts.forEach((p, i) => { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < best) { best = d; b = i; } }); return b; }
+  const t = e.target.closest('[data-i]'); return t ? +t.dataset.i : -1;
+}
+function show(c, i, cx, cy) {
+  const o = c.out, p = o.pts[i]; if (!p) return;
+  if (c.cur !== i) {
+    c.fig.querySelectorAll('.on').forEach(el => el.classList.remove('on'));
+    c.fig.querySelectorAll(`[data-i="${i}"]`).forEach(el => el.classList.add('on'));
+    c.fig.classList.toggle('dim', !!o.dim);
+    const b = p.box; $('.hov', c.fig).innerHTML = p.hov || (b ? `<rect class="cursor" x="${r1(b[0])}" y="${r1(b[1])}" width="${r1(b[2])}" height="${r1(b[3])}" rx="4"/>` : '');
+    c.cur = i;
+  }
+  const r = c.plot.firstElementChild.getBoundingClientRect();
+  tipShow(p.tip, cx == null ? r.left + p.x : cx, cy == null ? r.top + p.y : cy);
+}
+function leave(c) {
+  if (c.cur < 0 && !tipEl.classList.contains('show')) return;
+  c.cur = -1; c.fig.classList.remove('dim'); c.fig.querySelectorAll('.on').forEach(el => el.classList.remove('on'));
+  const h = $('.hov', c.fig); if (h) h.innerHTML = '';
+  tipEl.classList.remove('show');
+}
+function wire(c) {
+  const f = c.fig;
+  f.addEventListener('pointermove', e => { const i = locate(c, e); if (i < 0) leave(c); else show(c, i, e.clientX, e.clientY); });
+  f.addEventListener('pointerleave', () => leave(c));
+  f.addEventListener('blur', () => leave(c));
+  f.addEventListener('keydown', e => {
+    const n = (c.out.pts || []).length, k = e.key; if (!n) return; let i = c.cur;
+    if (k === 'ArrowRight' || k === 'ArrowDown') i = i < 0 ? 0 : (i + 1) % n; else if (k === 'ArrowLeft' || k === 'ArrowUp') i = i < 0 ? n - 1 : (i - 1 + n) % n;
+    else if (k === 'Home') i = 0; else if (k === 'End') i = n - 1; else if (k === 'Escape') return leave(c); else return;
+    e.preventDefault(); show(c, i);
+  });
+  if (c.btn) c.btn.addEventListener('click', () => {
+    const on = c.btn.getAttribute('aria-pressed') !== 'true'; c.btn.setAttribute('aria-pressed', on); leave(c);
+    if (on) { c.tv.style.height = Math.max(160, c.fig.offsetHeight) + 'px'; table(c); }
+    c.fig.hidden = on; c.tv.hidden = !on; c.btn.textContent = on ? 'chart' : 'table';
+    if (!on) { render(c); fill(c); }
+  });
+}
+
+/* ================= dashboard charts ================= */
+const spendOf = list => sum(list.map(j => j.cost));
+const sevG = SEV.map(s => ({ label: s, c: '--sev-' + s }));
+card('timeline', { h: 240, title: 'Findings over time', form: 'stacked columns · last 12 days', cap: 'Every finding recorded, by the day it was found, stacked by severity with critical at the base.' }, ({ W, H, list }) => {
+  const days = Array.from({ length: 12 }, (_, d) => SEV.map(s => count(list, f => f.sev === s && f.age === 12 - d))), B = days.map((_, i) => ({ label: dayLabel(i) }));
+  const o = stackCols(W, H, B, sevG, (b, gi, i) => days[i][gi], { fmt,
+    tip: (b, i, v) => ({ t: b.label, rows: sevG.map((g, gi) => v[gi] ? [g.c, g.label, fmt(v[gi])] : null).filter(Boolean).concat([[null, 'findings', fmt(sum(v))]]) }) });
+  o.legend = sevG.map((g, gi) => ({ c: g.c, label: g.label, note: fmt(sum(days.map(d => d[gi]))) }));
+  o.table = { head: ['Day'].concat(SEV, 'Total'), rows: days.map((d, i) => [B[i].label].concat(d.map(String), String(sum(d)))) };
+  o.aria = `${list.length} findings over the last 12 days, one column a day, split by severity.`;
+  return o;
+});
+
+/* the verdict donut: the ring on the left, one row per verdict on the right (under it when narrow) */
+card('verdict', { h: 240, title: 'Verdict', form: 'donut · where every finding stands', cap: 'One whole: every finding filed, by where it stands now.' }, ({ W, H: H0, list }) => {
+  let H = H0;
+  const items = VERD.map(v => ({ label: v[1], v: count(list, f => f.status === v[0]), c: VC[v[0]] })).filter(x => x.v), all = list.length || 1, ok = count(list, f => f.status === 'confirmed');
+  const need = 16 + Math.max(...items.map(g => tw(g.label))) + 14 + tw('100%') + 10 + tw('00');
+  let R = Math.max(48, Math.min(H / 2 - 6, W * .2)); const side = W - (2 * R + 30) >= need; if (!side) R = Math.min(84, W / 2 - 4);
+  const cx = side ? R + 2 : W / 2, ri = R * .66, lx = side ? 2 * R + 30 : 0, rowH = side ? Math.min(30, (H - 8) / items.length) : 28;
+  if (!side) H = 2 * R + 20 + rowH * items.length;
+  const cy = side ? H / 2 : R + 2, listY = side ? cy - rowH * items.length / 2 : 2 * R + 18;
+  let body = '', a = -Math.PI / 2; const pts = [];
+  items.forEach((g, i) => {
+    const a1 = Math.min(a + g.v / all * Math.PI * 2, a + Math.PI * 2 - 1e-4), mid = (a + a1) / 2, y = listY + rowH * (i + .5);
+    body += `<path class="arc" data-i="${i}" d="${arcPath(cx, cy, ri, R, a, a1)}" style="fill:var(${g.c})"/>`;
+    body += `<g data-i="${i}"><rect x="${lx}" y="${r1(y - 4)}" width="8" height="8" rx="2" style="fill:var(${g.c})"/>${T(lx + 16, y + 4, g.label, 't2')}${T(W - 2, y + 4, fmt(g.v), 't1 tb5', 'end')}${T(W - 2 - tw(fmt(g.v)) - 10, y + 4, pct(g.v, all) + '%', 't3', 'end')}</g><rect class="hit" data-i="${i}" x="${lx - 6}" y="${r1(y - rowH / 2)}" width="${r1(W - lx + 6)}" height="${r1(rowH)}"/>`;
+    pts.push({ x: cx + (R + ri) / 2 * Math.cos(mid), y: cy + (R + ri) / 2 * Math.sin(mid), tip: { t: g.label, rows: [[g.c, 'findings', fmt(g.v)], [null, 'share', pct(g.v, all) + '%']] } });
+    a = a1;
+  });
+  body += T(cx, cy + 4, fmt(ok), 't1 t-big', 'middle') + T(cx, cy + 22, 'confirmed', 't3', 'middle');
+  return { body, pts, dim: true, H, table: { head: ['Verdict', 'Findings', 'Share'], rows: items.map(x => [x.label, fmt(x.v), pct(x.v, all) + '%']) },
+    aria: `${ok} of ${list.length} findings confirmed; ${items.map(x => `${x.label} ${x.v}`).join(', ')}.` };
+});
+card('severity', { h: 220, title: 'Severity', form: 'ranked bars · proven over recorded', cap: 'The coloured bar is what was proven; the grey one behind it is everything recorded at that severity.' }, ({ W, H, list }) => {
+  const rows = SEV.map(s => { const all = count(list, f => f.sev === s), ok = count(list, f => f.sev === s && f.status === 'confirmed'); return { label: s, v: ok, track: all, note: 'of ' + all, c: '--sev-' + s, tip: { t: s, rows: [['--sev-' + s, 'proven', fmt(ok)], ['--bar', 'recorded', fmt(all)]] } }; }).filter(r => r.track);
+  const o = rankBars(W, H, rows, { f: fmt, bar: 10, pitch: 36 });
+  return Object.assign(o, { legend: [{ c: '--sev-high', label: 'proven' }, { c: '--bar', label: 'recorded' }], table: { head: ['Severity', 'Proven', 'Recorded'], rows: rows.map(r => [r.label, fmt(r.v), fmt(r.track)]) }, aria: 'Proven and recorded findings per severity.' });
+});
+card('classes', { h: 220, title: 'Classes', form: 'ranked bars · top 7', cap: 'What this deployment keeps finding. The top class carries the accent.' }, ({ W, H, list }) => {
+  const all = tally(list, 'cls'), rows = all.slice(0, 7).map((c, i) => { const ok = count(list, f => f.cls === c[0] && f.status === 'confirmed'), k = i ? '--s0' : '--accent'; return { label: c[0], v: c[1], ok, note: ok + ' proven', c: k, tip: { t: c[0], rows: [[k, 'recorded', fmt(c[1])], [null, 'proven', fmt(ok)]] } }; });
+  const o = rankBars(W, H, rows, { f: fmt, pitch: 30 });
+  return Object.assign(o, { table: { head: ['Class', 'Recorded', 'Proven'], rows: rows.map(r => [r.label, fmt(r.v), fmt(r.ok)]) }, aria: `${all.length} classes; the top ${rows.length} drawn.`, cap2: all.length > 7 ? `${all.length - 7} more classes below the top 7.` : '' });
+});
+card('byeng', { h: 220, title: 'Findings by engagement', form: 'ranked bars · a row opens the run', cap: 'The bar counts every finding recorded; the note is how many of them were confirmed.' }, ({ W, H, list }) => {
+  const rows = tally(list, 'eng').map(t => { const ok = count(list, f => f.eng === t[0] && f.status === 'confirmed'); return { label: t[0], v: t[1], ok, note: ok + ' confirmed', tip: { t: t[0], rows: [['--accent', 'findings', fmt(t[1])], [null, 'confirmed', fmt(ok)], [null, 'client', eng(t[0]).client]] } }; });
+  const o = rankBars(W, H, rows, { c: '--accent', f: fmt, pitch: 32 });
+  return Object.assign(o, { go: rows.map(r => '#engagement/' + r.label), table: { head: ['Engagement', 'Findings', 'Confirmed'], rows: rows.map(r => [r.label, fmt(r.v), fmt(r.ok)]) }, aria: 'Findings per engagement.' });
+});
+card('adjudication', { h: 220, title: 'Adjudication', form: 'split bar · who decided', cap: 'Decided findings, by who settled them: the proof engine, or an operator.' }, ({ W, H, list }) => {
+  const open = count(list, f => f.status === 'open'), op = count(list, f => f.by === 'operator'), decided = list.length - open;
+  const items = [{ label: 'proof engine', v: decided - op, c: '--s2' }, { label: 'operator', v: op, c: '--s4' }, { label: 'awaiting', v: open, c: '--vd-open' }];
+  const o = splitBar(W, H, items, { v: decided, label: 'decided', of: 'of ' + list.length + ' findings', unit: 'findings' });
+  return Object.assign(o, { legend: items.map(x => ({ c: x.c, label: x.label })), table: { head: ['Decided by', 'Findings', 'Share'], rows: items.map(x => [x.label, fmt(x.v), pct(x.v, list.length) + '%']) }, aria: `${decided} of ${list.length} decided, ${op} by an operator.` });
+});
+card('eclasses', { h: 220, title: 'Classes', form: 'ranked bars · proven over recorded', cap: 'Each class this run recorded; the coloured part was proven.' }, ({ W, H, list }) => {
+  const rows = tally(list, 'cls').slice(0, 6).map(c => { const ok = count(list, f => f.cls === c[0] && f.status === 'confirmed'); return { label: c[0], v: ok, track: c[1], note: 'of ' + c[1], tip: { t: c[0], rows: [['--accent', 'proven', fmt(ok)], ['--bar', 'recorded', fmt(c[1])]] } }; });
+  if (!rows.length) return { body: T(W / 2, H / 2, 'nothing recorded', 't3', 'middle'), pts: [], table: { head: ['Class'], rows: [] } };
+  const o = rankBars(W, H, rows, { c: '--accent', f: fmt, pitch: 34 });
+  return Object.assign(o, { legend: [{ c: '--accent', label: 'proven' }, { c: '--bar', label: 'recorded' }], table: { head: ['Class', 'Proven', 'Recorded'], rows: rows.map(r => [r.label, fmt(r.v), fmt(r.track)]) }, aria: 'Proven and recorded findings per class.' });
+});
+
+/* the usage block: the big number, its line, and the spend columns, one per engagement split by the kind of job */
+card('spend', { h: 230, title: 'Spend by engagement' }, ({ W, H }) => {
+  const G = KIND.map(k => ({ label: k, c: KIND_C[k] })), cell = ENG.map(e => KIND.map(k => spendOf(e.jobList.filter(j => j.kind === k))));
+  const o = stackCols(W, H, ENG.map(e => ({ label: e.id })), G, (b, gi, i) => cell[i][gi], { fmt: usdAxis,
+    tip: (b, i, v) => ({ t: b.label, rows: G.map((g, gi) => [g.c, g.label, usd(v[gi])]).reverse().concat([[null, 'total', usd(sum(v))], [null, 'pool', '$' + fmt(POOL[ENG[i].intensity])]]) }) });
+  o.legend = G.map((g, gi) => ({ c: g.c, label: g.label, note: usd(sum(cell.map(v => v[gi]))) }));
+  o.table = { head: ['Engagement'].concat(KIND, 'Total'), rows: ENG.map((e, i) => [e.id].concat(cell[i].map(usd), usd(sum(cell[i])))) };
+  o.go = ENG.map(e => '#engagement/' + e.id + '/jobs');
+  o.aria = `Estimated spend per engagement by kind of job, ${usd(sum(cell.flat()))} in all.`;
+  return o;
+});
+
+/* the jobs strip: one bar per job, grouped by engagement, as tall as what it cost; a queued job is a hatched stub */
+card('jobstrip', { h: 76, title: 'Jobs' }, ({ W, H }) => {
+  const gap = 8, step = (W - gap * (ENG.length - 1)) / JOBS.length, bw = Math.max(2, step * .62), max = Math.max(...JOBS.map(j => j.cost), 1e-9), top = 2, base = H - 18, pts = [];
+  let body = '', x = 0, k = 0;
+  ENG.forEach(e => {
+    const x0 = x;
+    e.jobList.forEach(j => {
+      const bx = r1(x + (step - bw) / 2), h = j.cost ? Math.max(3, (j.cost / max) * (base - top)) : 0;
+      body += `<g data-i="${k}"><rect class="trk" x="${bx}" y="${top}" width="${r1(bw)}" height="${base - top}" rx="1"/>${h ? `<rect x="${bx}" y="${r1(base - h)}" width="${r1(bw)}" height="${r1(h)}" rx="1" style="fill:var(${JSC[j.st]})"/>` : `<rect class="zero" x="${bx}" y="${base - 4}" width="${r1(bw)}" height="4" rx="1"/>`}</g>`;
+      pts.push({ x: x + step / 2, y: top, box: [x + .5, 0, step - 1, base + 2], tip: { t: `${e.id} · job ${j.id}`, rows: [[JSC[j.st], JST[j.st][0].toLowerCase(), j.kind], [null, 'cost', usd(j.cost)], [null, 'turns', fmt(j.turns)]] } });
+      x += step; k++;
+    });
+    const name = e.id.split('-')[0];
+    if (tw(name) < x - x0 + gap - 4) body += T((x0 + x) / 2, H - 3, name, 't3', 'middle');
+    x += gap;
+  });
+  const st = Object.keys(JST).map(s => [s, count(JOBS, j => j.st === s)]).filter(s => s[1]);
+  return { body, pts, hover: 'x', legend: st.map(([s, n]) => ({ c: JSC[s], label: JST[s][0].toLowerCase(), note: fmt(n) })),
+    aria: `${JOBS.length} jobs across ${ENG.length} engagements, each as tall as its estimated cost and coloured by status.`,
+    table: { head: ['Engagement', 'Job', 'Kind', 'Status', 'Cost'], rows: ENG.flatMap(e => e.jobList.map(j => [e.id, j.id, j.kind, JST[j.st][0], usd(j.cost)])) } };
+});
+
+/* ================= dashboard ================= */
+const perDay = fn => Array.from({ length: 12 }, (_, d) => count(F, f => f.age === 12 - d && fn(f)));
+function spark(sp) {
+  const max = Math.max(...sp, 1e-9), n = sp.length, pts = sp.map((v, i) => `${r1(i / Math.max(1, n - 1) * 100)},${r1(28 - v / max * 26)}`);
+  return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path class="sa" d="M0,30L${pts.join('L')}L100,30Z"/><path class="sl" vector-effect="non-scaling-stroke" d="M${pts.join('L')}"/></svg>`;
+}
+const kseg = seg => `<div class="kseg" role="img" aria-label="${esc(seg.filter(s => s[1]).map(s => `${s[2]} ${s[1]}`).join(', '))}">${seg.filter(s => s[1]).map(s => `<i style="--c:var(${s[0]});flex:${s[1]}" title="${esc(s[2])} · ${esc(String(s[3] || s[1]))}"></i>`).join('')}</div>`;
+const kpiTile = t => `<article class="card kpi"><p class="kl">${t.l}</p><p class="kv">${t.v}${t.u ? `<small>${t.u}</small>` : ''}</p><p class="kd">${t.d}</p>${t.sp ? spark(t.sp) : t.seg ? kseg(t.seg) : ''}</article>`;
+const kpis = (tiles, five) => `<div class="kpis${five ? ' k5' : ''}">${tiles.map(kpiTile).join('')}</div>`;
+const kindSeg = jobs => KIND.map(k => { const v = spendOf(jobs.filter(j => j.kind === k)); return [KIND_C[k], Math.round(v * 100), k, usd(v)]; });
+const statusSeg = jobs => Object.keys(JST).map(s => [JSC[s], count(jobs, j => j.st === s), JST[s][0].toLowerCase()]);
+
+let apAt = 0;
+function pageDashboard() {
+  const proven = count(F, f => f.status === 'confirmed'), open = count(F, f => f.status === 'open'), lv = count(JOBS, j => j.st === 'R' || j.st === 'A'), queued = count(JOBS, j => j.st === 'Q');
+  const spend = spendOf(JOBS), tk = sum(JOBS.map(j => j.tok)), run = count(ENG, e => e.status === 'running'), w = waiting(), surface = sum(ENG.map(e => e.surface));
+  const recent = F.slice().sort((a, b) => a.age - b.age || a.i - b.i).slice(0, 5), week = count(F, f => f.age <= 3);
+  if (APPR[apAt].state && w) apAt = APPR.findIndex(a => !a.state);
+  const tiles = [
+    { l: 'Engagements', v: ENG.length, d: `<b class="flat">${run}</b> running`, seg: Object.keys(STAT).map(s => [s === 'running' ? '--accent' : s === 'done' ? '--ok' : '--s0', count(ENG, e => e.status === s), STAT[s][1]]) },
+    { l: 'Findings', v: F.length, d: 'candidates recorded', sp: perDay(() => true) },
+    { l: 'Proven', v: proven, d: `<b class="good">${pct(proven, F.length)}%</b> of ${F.length} candidates`, sp: perDay(f => f.status === 'confirmed') },
+    { l: 'Attack surface', v: surface, d: 'assets mapped', seg: ENG.map(e => ['--bar', e.surface, e.id]) },
+    { l: 'Jobs', v: JOBS.length, d: `<b class="flat">${lv}</b> live · ${queued} queued`, seg: statusSeg(JOBS) },
+    { l: 'Transcripts', v: count(JOBS, j => j.st !== 'Q'), d: `of ${JOBS.length} jobs`, seg: [['--s1', count(JOBS, j => j.st !== 'Q'), 'with a transcript'], ['--bar', queued, 'queued']] },
+    { l: 'Spend', v: usd(spend), u: 'est.', d: `${(tk / 1000).toFixed(2)}M tokens · 81% cached`, seg: kindSeg(JOBS) },
+    { l: 'Untriaged', v: open, d: `${F.length - open} decided`, sp: perDay(f => f.status === 'open') },
+  ];
+  return `<div class="wrap split">
+    <div class="main-col">
+      <header class="vhead"><div><h1>Dashboard</h1><p>${proven} proven of ${F.length} findings · ${ENG.length} engagements, ${run} running · last 12 days</p></div></header>
+      ${kpis(tiles)}
+      <div class="grid">${plate('timeline', 7)}${plate('verdict', 5)}</div>
+      <div class="grid">${plate('severity', 6)}${plate('classes', 6)}</div>
+      <div class="usage" data-card="spend" data-host>
+        <header class="uhead">
+          <div><p class="big">${usd(spend)}</p><p class="ul">Estimated spend · <b>${JOBS.length} jobs</b> across ${ENG.length} engagements · ${(tk / 1000).toFixed(2)}M tokens</p></div>
+          <div class="uact"><button type="button" class="tb" aria-pressed="false">table</button><a class="btn sm" href="#engagements">Engagements${chev}</a></div>
+        </header>
+        <div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="tv" hidden></div><div class="lg"></div>
+      </div>
+      <header class="sechead"><h2>Operations</h2><p class="rsub">Who did the work, and who decided.</p></header>
+      <div class="grid">${plate('byeng', 6)}${plate('adjudication', 6)}</div>
+    </div>
+
+    <aside class="rail" aria-label="Console summary">
+      <section>
+        <header class="rhead">
+          <div><h2>Waiting on you</h2><p class="rsub" id="wait-sub"></p></div>
+          <div class="arrows"><button class="qb sq" type="button" id="apprev" aria-label="Previous decision"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m4-4L3 8l4 4"/></svg></button><button class="qb sq" type="button" id="apnext" aria-label="Next decision"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button></div>
+        </header>
+        <div class="stack"><div class="stepcard" id="stepcard" aria-live="polite"></div></div>
+        <a class="btn wide dismiss" href="#engagement/acme-prod/approvals">Open approvals</a>
+      </section>
+
+      <section>
+        <header class="rhead">
+          <div><h2>Jobs</h2><p class="rsub">${JOBS.length} jobs<i>·</i>${lv} live<i>·</i>${queued} queued</p></div>
+          <a class="btn sm" href="#engagements">Details${chev}</a>
+        </header>
+        <div class="strip" data-card="jobstrip" data-host><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></div>
+      </section>
+
+      <section class="audit">
+        <header class="rhead">
+          <div><h2>Recent findings</h2><p class="rsub">${week} in the last 3 days</p></div>
+          <a class="btn sm" href="#findings">Details${chev}</a>
+        </header>
+        <ol>${recent.map((f, i) => `<li${i === 0 && f.age <= 1 ? ' class="new"' : ''}><span class="d" aria-hidden="true"></span><div><p class="w"><button type="button" class="lnk" data-find="${f.i}">${esc(f.title)}</button></p><p class="who"><i aria-hidden="true">${esc(f.eng[0])}</i>${esc(f.eng)} · ${f.sev}</p></div><time>${f.age}d ago</time></li>`).join('')}</ol>
+      </section>
+    </aside>
+  </div>`;
+}
+/* the waiting stack: one parked decision at a time, answered on the card */
+function stepcard() {
+  const el = $('#stepcard'); if (!el) return;
+  const a = APPR[apAt], n = waiting();
+  $('#wait-sub').innerHTML = n ? `${n} of ${APPR.length} open<i>·</i>${esc(a.eng)}` : `all ${APPR.length} answered`;
+  const [cmd, why] = a.kind === 'action' ? a.text.split(/\s{2}\(/) : [];
+  el.innerHTML = `<p class="st">${a.kind === 'action' ? 'Action' : 'Question'} ${APPR.indexOf(a) + 1}<i>·</i>${esc(a.subject)}</p><p class="sd">${cmd ? `<code>${esc(cmd)}</code> (${esc(why)}` : esc(a.text)}</p>`
+    + `<ol id="apctx" hidden><li>Engagement ${esc(a.eng)}</li><li>Asked by job ${esc(a.job)}</li><li>Parked ${esc(a.age)} ago by the autonomy policy</li></ol>`
+    + `<div class="sa"><button class="go" type="button" aria-expanded="false" aria-controls="apctx"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke-width="2"/></svg><span>Show context</span></button>`
+    + (a.state ? `<span class="ok"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" stroke-width="2"/></svg>${a.did[a.state === 'yes' ? 0 : 1]}</span>` : `<span class="yn"><button class="done" type="button" data-appr="${apAt}:no">${a.no}</button><button class="done solid" type="button" data-appr="${apAt}:yes">${a.yes}</button></span>`) + '</div>';
+}
+
+/* ================= engagements ================= */
+let recsE;
+const engRows = () => ENG.map(e => ({ ...e, nf: byEng(e.id).length, nj: e.jobList.length }));
+function engagementsTable() {
+  const run = count(ENG, e => e.status === 'running');
+  $('#eng-scope').textContent = `${ENG.length} engagements, ${run} running · ${count(F, f => f.status === 'confirmed')} confirmed of ${F.length} findings · ${JOBS.length} jobs`;
+  if (recsE) return;
+  recsE = recordsTable($('#rt-eng'), {
+    rows: engRows(), noun: ['engagement', 'engagements'], label: 'Every engagement', placeholder: 'Filter by id, target or client', search: ['id', 'target', 'client'], size: 10, sizes: [10, 25], sort: { key: 'age', dir: 'asc' },
+    cls: { seg: 'range', reset: 'tb' },
+    seg: { key: 'status', label: 'Status', options: ['running', 'done', 'stopped'] },
+    picks: [{ key: 'phase', label: 'Phase', options: PHASES }, { key: 'life', label: 'Lifecycle' }, { key: 'intensity', label: 'Intensity', options: Object.keys(POOL) }],
+    columns: [
+      { key: 'id', label: 'Engagement', cell: e => `<a class="lnk" href="#engagement/${e.id}">${e.id}</a><small>${esc(e.client)}</small>` },
+      { key: 'target', label: 'Target', cell: e => `<span class="mono">${esc(e.target)}</span>` },
+      { key: 'status', label: 'Status', cell: statPill },
+      { key: 'life', label: 'Lifecycle', cell: lifePill },
+      { key: 'phase', label: 'Phase', cell: e => e.phase.toLowerCase() },
+      { key: 'nf', label: 'Findings', num: true },
+      { key: 'nj', label: 'Jobs', num: true },
+      { key: 'surface', label: 'Surface', num: true },
+      { key: 'spend', label: 'Spend', num: true, cell: e => usd(e.spend) },
+      { key: 'age', label: 'Started', num: true, cell: e => e.age + 'd ago' },
+    ],
+  });
+}
+
+/* ================= one engagement ================= */
+const ETABS = [['report', 'Report'], ['findings', 'Findings'], ['jobs', 'Jobs'], ['knowledge', 'Knowledge base'], ['surface', 'Attack surface'], ['coverage', 'Coverage'], ['scope', 'Scope'], ['credentials', 'Credentials'], ['approvals', 'Approvals']];
+/* a plain table: cols = [{ h, f(row), r (numeric, right), c (t text, w wrapping, m mono) }] */
+const tbl = (cols, rows, o = {}) => rows.length
+  ? `<div class="mt-wrap"><table class="mt"><thead><tr>${cols.map(c => `<th${c.r ? ' class="num"' : ''}>${c.h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr${o.attr ? ' ' + o.attr(r) : ''}>${cols.map(c => `<td class="${[c.r ? 'num' : '', c.c || ''].join(' ').trim()}">${c.f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
+  : `<div class="empty"><b>${o.empty || 'Nothing here yet'}</b>${o.emptyHint || ''}</div>`;
+const pane = (title, form, body) => `<div class="grid"><article class="card pane s12"><header class="ch"><div><h3>${title}</h3><p class="form">${form}</p></div></header>${body}</article></div>`;
+const lede = t => `<p class="lede">${t}</p>`;
+const FC = [
+  { h: 'Finding', c: 't', f: f => `<button type="button" class="lnk" data-find="${f.i}">${esc(f.title)}</button>` },
+  { h: 'Severity', f: sevPill },
+  { h: 'Asset', c: 'w', f: f => `<span class="asset">${esc(f.asset)}</span>` },
+  { h: 'Status', f: stPill },
+  { h: 'By', f: f => f.by },
+  { h: 'Found', r: 1, f: f => f.age + 'd ago' },
+];
+function surfaceOf(e) {
+  const cidr = e.target.includes('/'), h = cidr ? '10.20.0.55' : e.target, b = 'https://' + h, n = a => count(byEng(e.id), f => f.asset.split(':')[0] === a.replace('https://', '').split('/')[0].split(':')[0]);
+  const hosts = cidr ? ['10.20.0.12', '10.20.0.55', '10.20.0.80'] : [h.replace(/:\d+$/, ''), 'auth.' + e.apex];
+  return hosts.map(x => [x, 'host', '', '', 'sweep', 'in'])
+    .concat([['cdn.thirdparty.example', 'host', '', '', 'agent', 'out'], ['analytics.vendor.example', 'host', '', '', 'agent', 'out']])
+    .concat([['/admin/users', 'role', 403, 'DAST engine · openapi:v2.json'], ['/profile', 'tab', 200, 'DAST engine · crawl'], ['/search', 'q', 200, 'DAST engine · crawl'], ['/api/v2/invoices', 'id', 200, 'DAST engine · openapi:v2.json'], ['/login', '', 200, 'DAST engine · crawl']]
+      .flatMap(p => [[b + p[0], 'endpoint', '', p[2], p[3], 'in']].concat(p[1] ? [[b + p[0], 'param', p[1], '', 'DAST engine', 'in']] : [])))
+    .concat([[h.replace(/:\d+$/, '') + ':443', 'service', '', '', 'port scan', 'in'], [h.replace(/:\d+$/, '') + ':22', 'service', '', '', 'port scan', 'in']]).map(r => r.concat(r[1] === 'host' ? n(r[0]) : 0));
+}
+function engTab(e, tab) {
+  const fs = byEng(e.id), ok = fs.filter(f => f.status === 'confirmed'), open = fs.filter(f => f.status === 'open');
+  if (tab === 'findings') return lede('Everything this run recorded. A confirmed finding has a proof the engine replayed; an open one is a candidate and not a claim.')
+    + pane('Findings', `${fs.length} recorded · a row opens its proof`, tbl(FC, fs, { attr: f => `data-find="${f.i}"` }));
+  if (tab === 'jobs') return lede('The durable queue rows: one supervisor plus the specialist children it spawned, with what each cost. One agent conversation per job.')
+    + pane('Jobs', `${e.jobList.length} rows · ${usd(e.spend)} estimated`, tbl([{ h: 'Job', c: 'm', f: j => j.id }, { h: 'Kind', f: j => j.kind }, { h: 'Goal', c: 't', f: j => esc(j.goal) }, { h: 'Status', f: j => jobPill(j.st) }, { h: 'Activity', f: j => j.cmds ? j.cmds + ' cmd' : '–' }, { h: 'Cost', r: 1, f: j => usd(j.cost) }, { h: 'Tokens', r: 1, f: j => j.tok ? j.tok + 'k' : '–' }, { h: 'Turns', r: 1, f: j => j.turns }, { h: 'Age', r: 1, f: () => e.age + 'd' }], e.jobList));
+  if (tab === 'surface') { const rows = surfaceOf(e); return lede(`Everything the run mapped, unioned across the deterministic sweep, the agent and the port scan, each scope-checked before use. Showing ${rows.length} of ${e.surface}.`)
+    + pane('Attack surface', `${rows.length} shown of ${e.surface}`, tbl([{ h: 'Asset', c: 'w', f: r => `<span class="asset">${esc(r[0])}</span>` }, { h: 'Kind', f: r => r[1] }, { h: 'Param', c: 'm', f: r => r[2] || '–' }, { h: 'Code', c: 'm', f: r => r[3] || '–' }, { h: 'Found by', f: r => r[4] }, { h: 'Findings', r: 1, f: r => r[6] }, { h: 'Scope', f: r => r[5] === 'in' ? '<span class="pill ok">in scope</span>' : '<span class="pill plain">out</span>' }], rows)); }
+  if (tab === 'coverage') { const q = e.status === 'done' ? 0 : 5; return lede('What the run tried against what, and what it queued and never got to. A coverage record is not a result: it says a check ran at a location, never that the location is clean.')
+    + kpis([{ l: 'Techniques run', v: 4, d: 'over 10 cells · 6 done · 3 skipped · 1 partial', seg: [['--ok', 6, 'done'], ['--bar', 3, 'skipped'], ['--s3', 1, 'partial']] }, { l: 'Still queued', v: q, d: 'of 9 on the worklist', seg: [['--s3', q, 'queued'], ['--ok', 9 - q, 'settled']] }, { l: 'Settled', v: 9 - q, d: 'answered by the child that took them' }, { l: 'Not pursued', v: 2, d: '2 out of scope' }])
+    + (q ? `<div class="callout"><i class="dotw" aria-hidden="true"></i><span><b>This run has unfinished work</b>${q} assets the supervisor queued and never answered. An empty findings lane is not a verdict about them: nothing looked.</span></div>` : '')
+    + pane('Coverage', 'techniques against cells', tbl([{ h: 'Technique', c: 't', f: r => r[0] }, { h: 'Cells', r: 1, f: r => r[1] }, { h: 'Done', r: 1, f: r => r[2] }, { h: 'Skipped', r: 1, f: r => r[3] }, { h: 'Partial', r: 1, f: r => r[4] }], [['authorization matrix', 4, 3, 1, 0], ['injection sweep', 3, 2, 0, 1], ['session handling', 2, 1, 1, 0], ['content discovery', 1, 0, 1, 0]])); }
+  if (tab === 'scope') { const dom = e.apex ? '*.' + e.apex : e.target; return lede('The rules deciding what this run was allowed to touch, declared and compiled, plus the authorization window and the rules of engagement that hard-block whole action classes.')
+    + pane('Authorization', '1 amendment', `<div class="kvs"><div><span>Authorized by</span><span>ciso</span></div><div><span>Valid from</span><span>${e.age}d ago</span></div><div><span>Valid to</span><span>in 16d</span></div><div><span>Artifact</span><span class="mono">${hex(e.age + 40)}${hex(e.age + 41)}</span></div></div><p class="note" style="margin-top:16px">The boundary below was amended once. Amendment is the one sanctioned path that changes scope after authorization: it takes a fresh human-signed artifact, hash-linked to the first.</p>`)
+    + pane('Scope rules', 'deny wins over every allow · an ambiguous target blocks', tbl([{ h: 'Rule', f: r => `<span class="pill ${r[0] === 'allow' ? 'ok' : 'err'}">${r[0]}</span>` }, { h: 'Pattern', c: 'm', f: r => esc(r[1]) }, { h: 'Kind', f: r => r[2] }, { h: 'Source', f: r => r[3] }], [['allow', dom, e.apex ? 'domain' : 'cidr', 'rule'], ['allow', dom, e.apex ? 'domain' : 'cidr', 'compiled'], ['deny', 'cdn.thirdparty.example', 'host', 'rule'], ['deny', 'analytics.vendor.example', 'host', 'compiled'], ['deny', '*/logout', 'path', 'rule'], ['deny', 'state-changing methods', 'action class', e.intensity === 'aggressive' ? 'rule · lifted for this run' : 'rule']])); }
+  if (tab === 'approvals') { const rows = APPR.filter(a => a.eng === e.id); return lede('Actions the autonomy policy parked on a human decision, and how each was resolved.')
+    + pane('Approvals', rows.length ? `${waiting(e.id)} waiting` : 'none parked', tbl([{ h: 'Kind', f: a => a.kind }, { h: 'Subject', c: 'm', f: a => a.subject }, { h: 'Asked', c: 'w', f: a => esc(a.text) }, { h: 'Job', c: 'm', f: a => a.job }, { h: 'Waiting', f: a => a.state ? '–' : a.age }, { h: '', r: 1, f: a => a.state ? `<span class="pill ${a.state === 'yes' ? 'ok' : 'plain'}">${a.did[a.state === 'yes' ? 0 : 1]} by you</span>` : `<button class="btn sm danger" type="button" data-appr="${APPR.indexOf(a)}:no">${a.no}</button> <button class="btn sm primary" type="button" data-appr="${APPR.indexOf(a)}:yes">${a.yes}</button>` }], rows, { empty: 'Nothing is waiting on a person', emptyHint: 'This run has not parked a tool call or escalated a question.' })); }
+  if (tab === 'knowledge') return lede('What this run learned, was handed, and had written up about it: the agent’s own notes, the scope document its boundary was read from, and any audit deliverables. Scrubbed on the way out.')
+    + pane('Knowledge base', '2 documents', tbl([{ h: 'Document', c: 't', f: r => r[0] }, { h: 'Collection', f: r => r[1] }, { h: 'Tag', f: r => `<span class="pill plain">${r[2]}</span>` }, { h: 'Says', c: 'w', f: r => r[3] }], [['Edge fingerprint', 'knowledge', 'target-intel', `A CDN fronts ${esc(e.target)} and normalises paths before the origin sees them.`], ['What did not work', 'knowledge', 'lesson', 'Time-based checks are unreliable here: the edge caches error pages for 30 seconds.']]));
+  if (tab === 'credentials') return lede('What the run was given and what it obtained: the logins behind an authenticated finding. Values are masked here; revealing them is a separate, administrator-only request.')
+    + pane('Credentials', '1 credential', tbl([{ h: 'Credential', c: 't', f: r => r[0] }, { h: 'Account', c: 'm', f: r => r[1] }, { h: 'Privilege', f: r => r[2] }, { h: 'Value', c: 'm', f: r => `<span class="redact">${r[3]}</span>` }, { h: 'Seen by', f: r => r[4] }, { h: 'Locations', r: 1, f: r => r[5] }], [['session-value as sid', 'qa@example.test', 'user', '[REDACTED:session-value]', 'transcript', 6]]));
+  /* report */
+  const lv = count(e.jobList, j => j.st === 'R' || j.st === 'A');
+  const toc = (label, list) => `<div class="toc"><h4>${label}</h4>${list.map((f, i) => `<button type="button" data-find="${f.i}"><span class="x">${i + 1}</span><span>${sevPill(f)}</span><span>${esc(f.title)}</span><span class="x">${f.cls}</span><span class="x r">${f.cvss || '–'}</span></button>`).join('')}</div>`;
+  return lede('The deliverable: confirmed findings written up, open ones quarantined.')
+    + kpis([{ l: 'Findings', v: fs.length, d: `<b class="good">${ok.length}</b> confirmed`, seg: VERD.map(v => [VC[v[0]], count(fs, f => f.status === v[0]), v[1].toLowerCase()]) },
+      { l: 'Jobs', v: e.jobList.length, d: `<b class="flat">${lv}</b> live · ${count(e.jobList, j => j.st !== 'Q')} transcripts`, seg: statusSeg(e.jobList) },
+      { l: 'Attack surface', v: e.surface, d: 'endpoints, params, hosts' },
+      { l: 'Proofs', v: ok.length, d: `hash-chained · top CVSS ${Math.max(0, ...ok.map(f => f.cvss))}`, seg: SEV.map(s => ['--sev-' + s, count(ok, f => f.sev === s), s]) },
+      { l: 'Spend', v: usd(e.spend), u: 'est.', d: `pool $${fmt(POOL[e.intensity])}`, seg: kindSeg(e.jobList) }], true)
+    + `<div class="grid">${plate('severity', 4, e.id)}${plate('verdict', 4, e.id)}${plate('eclasses', 4, e.id)}</div>`
+    + pane('Contents', `${ok.length + open.length} findings written up · a row opens its proof`, (ok.length ? toc(`confirmed · ${ok.length}`, ok) : '') + (open.length ? toc(`open · ${open.length}`, open) : '') + (ok.length + open.length ? '' : '<p class="note" style="margin-top:12px">Nothing confirmed or open in this run.</p>'));
+}
+function pageEngagement(id, tab) {
+  const e = eng(id);
+  if (!ETABS.some(t => t[0] === tab)) tab = 'report';
+  const fs = byEng(id), w = waiting(id), q = count(e.jobList, j => j.st === 'Q'), n = { findings: fs.length, jobs: e.jobList.length, knowledge: 2, surface: e.surface, credentials: 1, approvals: w };
+  return `<div class="wrap">
+    <header class="ehead"><a class="qb sq" href="#engagements" aria-label="Back to engagements"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m4-4L3 8l4 4"/></svg></a><h1>${e.id}</h1>${lifePill(e)}${statPill(e)}
+      <span class="sp">${e.status === 'running' ? '<span class="range"><button type="button" aria-pressed="false" data-switch>auto-refresh · 5s</button></span>' : ''}<button class="qb sq" type="button" data-toast="Sample console: nothing was stopped." aria-label="Stop this run" title="Stop this run"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.5"/></svg></button><button class="qb sq" type="button" data-toast="Sample console: nothing was deleted." aria-label="Delete this engagement" title="Delete this engagement"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V2.5h4v2M4 4.5l.7 9h6.6l.7-9"/></svg></button></span></header>
+    <div class="chips">${w ? `<span class="pill wait">${w} waiting on a person</span>` : ''}${q ? `<span class="pill wait">${q} queued</span>` : ''}<span class="pill plain">${esc(e.apex || e.target)}${e.apex ? ' · apex' : ' · range'}</span><span class="pill acc">claude-sonnet-5-5 +2</span><span>${esc(e.client)} · ${e.intensity} · ${e.phase.toLowerCase()} · started ${e.age}d ago</span></div>
+    ${w ? `<div class="callout"><i class="dotw" aria-hidden="true"></i><span><b>This run is blocked on a person</b>${w} decision${w > 1 ? 's are' : ' is'} parked: a tool call held for approval, or a question the supervisor escalated. Nothing below them advances until they are answered. <a href="#engagement/${id}/approvals">Open the decisions</a>.</span></div>` : ''}
+    <nav class="subtabs" aria-label="Engagement sections">${ETABS.map(t => `<a href="#engagement/${id}/${t[0]}"${t[0] === tab ? ' aria-current="page"' : ''}>${t[1]}${n[t[0]] ? `<b${(t[0] === 'approvals') && n[t[0]] ? ' class="hot"' : ''}>${n[t[0]]}</b>` : ''}</a>`).join('')}</nav>
+    ${engTab(e, tab)}
+  </div>`;
+}
+
+/* ================= findings ================= */
+let recsF;
+function findingsTable() {
+  $('#find-scope').textContent = `${F.length} recorded · ${count(F, f => f.status === 'confirmed')} confirmed · ${count(F, f => f.status === 'open')} open · a row opens its proof. Press ⌘K anywhere to search them.`;
+  if (recsF) return recsF.rows(F);
+  recsF = recordsTable($('#rt-find'), {
+    rows: F, noun: ['finding', 'findings'], label: 'Every finding recorded', placeholder: 'Filter by title, asset, class or engagement', search: ['title', 'asset', 'cls', 'eng'], size: 15, sizes: [15, 30, 50], sort: { key: 'sev', dir: 'asc' },
+    cls: { seg: 'range', reset: 'tb' },
+    seg: { key: 'sev', label: 'Severity', options: SEV },
+    picks: [{ key: 'status', label: 'Status', options: VERD.map(v => v[0]) }, { key: 'eng', label: 'Engagement', options: ENG.map(e => e.id) }, { key: 'cls', label: 'Class' }],
+    columns: [
+      { key: 'title', label: 'Finding', cls: 'wrap', cell: f => `<button type="button" class="lnk" data-find="${f.i}">${esc(f.title)}</button>` },
+      { key: 'eng', label: 'Engagement' },
+      { key: 'sev', label: 'Severity', cell: sevPill, sort: f => SEV.indexOf(f.sev) + (f.potential ? .5 : 0) },
+      { key: 'asset', label: 'Asset', cls: 'wrap', cell: f => `<span class="asset">${esc(f.asset)}</span>` },
+      { key: 'status', label: 'Status', cell: stPill },
+      { key: 'by', label: 'By' },
+      { key: 'age', label: 'Found', num: true, cell: f => f.age + 'd ago' },
+    ],
+  });
+}
+
+/* the drawer: one finding, its proof and the commands that replay it */
+const drawer = $('#drawer'), scrim = $('#scrim');
+function drawRail() {
+  const on = ui.rail != null;
+  drawer.classList.toggle('open', on); drawer.setAttribute('aria-hidden', String(!on)); drawer.inert = !on; scrim.classList.toggle('on', on);
+  if (!on) return;
+  const f = F[ui.rail], e = eng(f.eng), src = f.asset.includes('/'), t = CLS[f.cls] || CLS_DEF, b = 'https://' + f.asset, u = b + t.path;
+  const code = s => esc(s.replace(/\{u\}/g, u).replace(/\{b\}/g, b)).replace(/^curl/, '<b>curl</b>').replace(/&lt;R&gt;/g, '<span class="redact">[REDACTED:session-value]</span>').replace(/&lt;C&gt;/g, '<span class="redact">[REDACTED:collector-host]</span>');
+  const fact = (k, v, cls) => `<div><dt>${k}</dt><dd${cls ? ` class="${cls}"` : ''}>${v}</dd></div>`;
+  $('#railId').textContent = 'finding · ' + f.id;
+  let h = `<h2>${esc(f.title)}</h2><div class="pills">${sevPill(f)}${stPill(f)}</div><dl class="facts">${fact('asset', esc(f.asset), 'mono')}${fact('class', f.cls)}${f.cvss ? fact('cvss', f.cvss) : ''}${fact('engagement', `<a class="lnk" href="#engagement/${f.eng}">${f.eng}</a>`)}${fact('client', esc(e.client))}${fact('source', src ? 'source audit' : 'proof engine')}${fact('found', f.age + 'd ago')}${fact('decided by', f.by)}</dl>`;
+  if (!src) h += `<dl class="facts">${fact('location', esc(u), 'mono')}${f.cvss ? fact('vector', 'CVSS:3.1/' + t.v, 'mono') : ''}</dl>`;
+  h += `<section class="dsec"><h3>Triage</h3><div class="range" role="group" aria-label="Triage">${TRIAGE.map(s => `<button type="button" data-triage="${s}" aria-pressed="${f.status === s}">${s}</button>`).join('')}</div></section>`;
+  if (src || f.status !== 'confirmed') h += `<section class="dsec"><h3>Proof</h3><p>${src ? 'Recorded from source and not a claim. Nothing has been sent to a running system, so there is no proof to replay yet.' : 'The engine reached no verdict. This is a candidate until a proof runs: ' + esc(t.say.charAt(0).toLowerCase() + t.say.slice(1))}</p></section>`;
+  else {
+    h += `<section class="dsec"><h3>Proof</h3><dl class="facts" style="margin-top:0">${fact('verdict', t.verdict)}${fact('proves', 'vulnerability')}${fact('document', hex(f.i + 300), 'mono')}${fact('redacted', 'secrets scrubbed')}</dl><p>${esc(t.say)}</p></section>`
+      + `<section class="dsec"><h3>Reproduce · ${t.steps.length} step${t.steps.length > 1 ? 's' : ''}<button class="btn sm" type="button" data-copy="all">${copyIc}Copy all</button></h3>`
+      + t.steps.map((s, i) => `<div class="term"><div class="term-bar"><span class="pill plain">${s[0]}</span>step ${i + 1} of ${t.steps.length}<button class="btn sm" type="button" data-copy="${i}">${copyIc}Copy</button></div><pre>${code(s[1])}</pre></div>`).join('')
+      + `<p class="note" style="margin-top:12px">Secrets were scrubbed from these commands. Substitute the real values, or read the unredacted proof with <code>gimorra findings show ${f.id}</code> on the machine that proved it.</p></section>`;
+  }
+  h += `<section class="dsec"><h3>Notes</h3><p>${esc(src ? 'Flagged by the source audit. A scan of the running service would turn this into a claim or rule it out.' : t.note)}</p></section>`;
+  $('#railBody').innerHTML = h;
+}
+let railFrom = null;
+function openRail(i) {
+  if (ui.rail == null) railFrom = document.activeElement;
+  ui.rail = i; if (ui.cur.page === 'findings') history.replaceState(null, '', '#findings/' + F[i].id);
+  drawRail(); $('#railBody').scrollTop = 0; $('#railClose').focus({ preventScroll: true });
+}
+function closeRail() {
+  if (ui.rail == null) return;
+  ui.rail = null; if (ui.cur.page === 'findings') history.replaceState(null, '', '#findings');
+  drawRail(); if (railFrom && railFrom.isConnected) railFrom.focus({ preventScroll: true });
+}
+
+/* ================= targets ================= */
+function pageTargets() {
+  const rows = ENG.filter(e => e.apex);
+  return `<div class="wrap"><header class="vhead"><div><h1>Targets</h1><p>${rows.length} boards · the estate the runs contribute to and read from</p></div></header>`
+    + pane('Boards', 'a row opens the run behind it · a range such as 10.20.0.0/16 has no apex and keeps no board', tbl([
+      { h: 'Apex', c: 't', f: e => `<a class="lnk" href="#engagement/${e.id}">${e.apex}</a>` }, { h: 'Program', f: e => esc(e.client) }, { h: 'Hosts', r: 1, f: () => 7 }, { h: 'Roster', r: 1, f: () => 3 }, { h: 'Notes', r: 1, f: () => 2 }, { h: 'Runs', r: 1, f: () => 1 },
+      { h: 'Findings', r: 1, f: e => count(byEng(e.id), f => f.status === 'confirmed') },
+      { h: 'Model layers', f: e => e.status === 'done' ? '<span class="pill ok">synthesis</span><span class="pill plain">no curation</span>' : '<span class="pill plain">no synthesis</span><span class="pill plain">no curation</span>' },
+      { h: 'Last pass', r: 1, f: e => e.age + 'd ago' }], rows, { attr: e => `data-go="#engagement/${e.id}"` })) + '</div>';
+}
+
+/* ================= new scan ================= */
+const INT = [['passive', 'Recon and OSINT only: nothing is probed.', 1], ['lite', 'A first look: fewer specialists, a smaller budget.', 2], ['balanced', 'The default: the full specialist pack.', 3], ['aggressive', 'The largest budget, and the only tier that permits DoS-class traffic.', 4]];
+const STARTERS = ['focus on IDOR and broken access control', 'auth and session handling only - no port scanning', 'map the API surface first, then test what it exposes', 'report only - do not exploit anything'];
+function scanCmd() {
+  const s = ui.scan, q = t => /[^\w.:\/-]/.test(t) ? "'" + t + "'" : t;
+  return 'gimorra scan' + (s.target.trim() ? ' -t ' + q(s.target.trim()) : '') + ' --intensity ' + s.intensity + (s.autonomy !== 'unrestricted' ? ' --autonomy ' + s.autonomy : '') + (s.cap ? ' --spend-cap-usd ' + s.cap : '') + (s.prompt.trim() ? ' -p ' + JSON.stringify(s.prompt.trim()) : '') + (s.dry ? ' --dry-run' : '') + (s.detach ? ' --detach' : '');
+}
+function scanSummary() {
+  const s = ui.scan, k = POOL[s.intensity];
+  $('#scanCmd').innerHTML = '<span class="dollar">$ </span><b>gimorra scan</b>' + esc(scanCmd().slice(12));
+  $('#scanChips').innerHTML = `<span class="pill acc">intensity ${s.intensity}</span><span class="pill plain">pool $${k >= 1000 ? k / 1000 + 'k' : k}</span><span class="pill plain">autonomy ${s.autonomy}</span><span class="pill plain">${s.cap ? 'cap $' + esc(s.cap) : 'cap default'}</span>`;
+}
+function pageNewScan() {
+  const s = ui.scan;
+  return `<div class="wrap"><header class="vhead"><div><h1>New scan</h1><p>Authorized targets only · triage, then scope, then the goal supervisor</p></div></header>
+  <form id="scanForm" autocomplete="off">
+    <div class="fbar"><button class="btn primary" type="submit">Start scan</button><span class="chips" id="scanChips"></span></div>
+    <fieldset class="card fcard"><legend>Essentials</legend>
+      <div class="fld"><h3><em>1</em>What to scan</h3><input class="in" name="target" type="text" value="${esc(s.target)}" placeholder="acme.test  or  10.0.0.0/24  or  https://api.acme.test/item?id=1" aria-label="Target" spellcheck="false"><p class="help">A URL, host, domain, IP or CIDR. Leave it blank to start from the prompt alone: scope is read from the hosts the sentence names.</p></div>
+      <div class="fld"><h3><em>2</em>Intensity</h3><div class="icards" role="radiogroup" aria-label="Intensity">${INT.map(i => `<label class="icard"><input type="radio" name="intensity" value="${i[0]}"${s.intensity === i[0] ? ' checked' : ''}><b>${i[0][0].toUpperCase() + i[0].slice(1)}</b>${i[1]}<span class="meter">${[1, 2, 3, 4].map(n => `<i class="${n <= i[2] ? 'on' : ''}"></i>`).join('')}<span>$${POOL[i[0]] / 1000}k${i[0] === 'balanced' ? ' · default' : ''}</span></span></label>`).join('')}</div><p class="help">Sets the specialist pack, the budget pool and the turn caps. Everything left blank below is derived from it.</p></div>
+      <div class="fld"><h3><em>3</em>Prompt</h3><textarea class="in" name="prompt" placeholder="pentest api.acme.test - focus on IDOR and broken access control" aria-label="Prompt">${esc(s.prompt)}</textarea><div class="starters"><span class="k">Start from</span>${STARTERS.map(t => `<button class="btn sm" type="button" data-starter="${esc(t)}">${t}</button>`).join('')}</div><p class="help">Optional. Steers the goal supervisor and overrides the auto-derived brief. Prose never widens scope: only a host it names does.</p></div>
+    </fieldset>
+    <fieldset class="card fcard"><legend>Budget and autonomy</legend><div class="row3">
+      <label><span class="flabel">Spend cap, USD (--spend-cap-usd)</span><input class="in" name="cap" type="number" min="0" step="5" inputmode="decimal" value="${esc(s.cap)}" placeholder="default for the intensity"></label>
+      <div><span class="flabel" id="autoL">Autonomy (--autonomy)</span><div class="range" role="group" aria-labelledby="autoL">${['unrestricted', 'standard', 'strict'].map(v => `<button type="button" data-auto="${v}" aria-pressed="${s.autonomy === v}">${v}</button>`).join('')}</div></div>
+      <div style="display:grid;gap:10px;align-content:end"><label class="check"><input type="checkbox" name="detach"${s.detach ? ' checked' : ''}>Run in the background (--detach)</label><label class="check"><input type="checkbox" name="dry"${s.dry ? ' checked' : ''}>Read the derivation first (--dry-run)</label></div>
+    </div><p class="note" style="margin-top:16px">Unrestricted means no approval gates. Use standard or strict, and a spend cap, when the target or the budget is not yours.</p></fieldset>
+    <p class="cmdhead">What this form runs</p><div class="cmdbox"><code id="scanCmd"></code><button class="btn sm" type="button" data-copy="cmd">${copyIc}Copy</button></div>
+  </form></div>`;
+}
+
+/* ================= settings ================= */
+function pageSettings() {
+  const seg = (key, vals, cur) => `<span class="range">${vals.map(v => `<button type="button" data-pref="${key}:${v}" aria-pressed="${v === cur}">${v}</button>`).join('')}</span>`;
+  const row = (k, v) => `<div class="srow"><span>${k}</span><span>${v}</span></div>`;
+  const box = (title, form, body) => `<article class="card pane s6"><header class="ch"><div><h3>${title}</h3><p class="form">${form}</p></div></header><div class="cbody">${body}</div></article>`;
+  return `<div class="wrap"><header class="vhead"><div><h1>Settings</h1><p>Stored in this browser · sample values</p></div></header>
+    <div class="grid">${box('Appearance', 'stored in this browser only', row('mode', seg('mode', ['dark', 'light'], mode())) + row('more', '<button class="btn sm" type="button" data-opendock>Open the tweak dock</button>') + '<p class="note" style="margin-top:12px">Theme, surface, font, size, corners, density, gutter and accent are in the tweak dock at the bottom of the page. A look you pick there is written to the address, so a link carries it.</p>')
+    + box('Build', 'sample', row('version', 'gimorra 0.1.101-alpha') + row('channel', 'alpha') + row('author', '@j3ssie') + row('source', '<a class="lnk" href="https://github.com/j3ssie/artikit" target="_blank" rel="noopener">github.com/j3ssie/artikit</a>') + row('about', 'Autonomous offensive security agent'))}</div>
+    <div class="grid">${box('Runtime', 'read from the gateway', row('tier', 'Embedded') + row('orchestrator model', 'claude-opus-5-5') + row('specialist model', 'claude-sonnet-5-5') + row('autonomy default', 'unrestricted'))
+    + box('Drivers and store', 'one codebase, two tiers', row('store', 'sqlite') + row('queue', 'inproc') + row('stream', 'emitter') + row('engagements', ENG.length) + row('jobs', JOBS.length) + row('findings', F.length))}</div>
+    <p class="note" style="margin-top:16px">Configuration is file and environment driven. Drivers and the orchestrator model come from <code>~/.gimorra/configs.yaml</code> or <code>GIMORRA_*</code> variables; the switch between tiers is config only.</p></div>`;
+}
+
+/* ================= records table: recordsTable(root, options) =================
+   One table with a search box, a segmented filter, choosers, sortable columns and pages. It only writes markup and rt-* classes: the look is the page's CSS.
+   options  rows      the records, plain objects
+            columns   [{ key, label, num, cls, cell(row), sort(row) }]  cell returns the cell's HTML and sort what to order by; both default to row[key]. sort: false leaves a column unsortable
+            search    the keys the search box reads
+            seg       { key, label, options }  one filter as a row of switches, each with its count
+            picks     [{ key, label, options }]  filters as choosers; without options they list the values found in the rows
+            sort      { key, dir }   size, sizes  rows a page   noun  ['run', 'runs']   glyph  { search, prev, next } as HTML
+            cls       { search, seg, pick, reset, table, step }  class names to add, so a part can wear a control the page already has
+   Returns { rows(next) }: swap the records, keep the filters and the sort, and go back to the first page. */
+function recordsTable(root, o) {
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cols = o.columns, picks = o.picks || [], noun = o.noun || ['row', 'rows'], sizes = o.sizes || [10, 25, 50], id = 'rt' + (recordsTable.n = (recordsTable.n || 0) + 1);
+  const G = Object.assign({ search: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>', prev: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.500"/></svg>', next: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.500 4.500 4.500-4.500 4.500"/></svg>' }, o.glyph);
+  const K = o.cls || {}, cl = k => 'rt-' + k + (K[k] ? ' ' + K[k] : '');
+  const st = { q: '', seg: '', pick: {}, sort: o.sort ? { ...o.sort } : null, page: 0, size: o.size || sizes[0] };
+  let rows = o.rows;
+  const found = k => Array.from(new Set(rows.map(r => String(r[k])))).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  /* does a row pass every filter, leaving out the one whose options are being counted */
+  const pass = (r, skip) => (!st.q || o.search.some(k => String(r[k]).toLowerCase().includes(st.q)))
+    && (!o.seg || skip === o.seg.key || !st.seg || String(r[o.seg.key]) === st.seg)
+    && picks.every(p => skip === p.key || !st.pick[p.key] || String(r[p.key]) === st.pick[p.key]);
+  const tally = k => { const n = { '': 0 }; for (const r of rows) if (pass(r, k)) { n[r[k]] = (n[r[k]] || 0) + 1; n['']++; } return n; };
+  const pick = (k, label) => `<button type="button" class="${cl('pick')}" data-k="${k}" aria-haspopup="listbox" aria-expanded="false"><span>${esc(label)}</span><b></b><i aria-hidden="true"></i></button>`;
+  const nf = n => (n || 0).toLocaleString('en-US');
+  const tdc = c => [c.num ? 'num' : '', c.cls || ''].join(' ').trim();
+
+  root.classList.add('rt');
+  root.innerHTML = `<div class="rt-bar"><label class="${cl('search')}">${G.search}<input type="search" placeholder="${esc(o.placeholder || 'Filter ' + noun[1])}" aria-label="${esc(o.placeholder || 'Filter ' + noun[1])}" spellcheck="false" autocomplete="off"></label>`
+    + (o.seg ? `<div class="${cl('seg')}" role="group" aria-label="${esc(o.seg.label)}">${[''].concat(o.seg.options || found(o.seg.key)).map(v => `<button type="button" data-v="${esc(v)}" aria-pressed="${!v}">${esc(v || 'All')}<b></b></button>`).join('')}</div>` : '')
+    + picks.map(p => pick(p.key, p.label)).join('') + `<button type="button" class="${cl('reset')}" hidden>Reset</button></div>`
+    + `<div class="rt-scroll"><table class="${cl('table')}" aria-label="${esc(o.label || noun[1])}"><thead><tr>${cols.map(c => `<th scope="col"${tdc(c) ? ` class="${tdc(c)}"` : ''}${c.sort === false ? `>${esc(c.label)}` : ` aria-sort="none"><button type="button" data-k="${c.key}">${esc(c.label)}<i aria-hidden="true"></i></button>`}</th>`).join('')}</tr></thead><tbody></tbody></table></div>`
+    + `<div class="rt-foot"><span class="rt-count" role="status"></span><span class="rt-pager">${pick('#size', 'Rows')}<button type="button" class="${cl('step')}" data-d="-1" aria-label="Previous page">${G.prev}</button><span class="rt-page"></span><button type="button" class="${cl('step')}" data-d="1" aria-label="Next page">${G.next}</button></span></div>`;
+  const $ = s => root.querySelector(s), input = $('input'), body = $('tbody'), steps = root.querySelectorAll('.rt-step');
+
+  function draw() {
+    const c = st.sort && cols.find(c => c.key === st.sort.key), dir = st.sort && st.sort.dir === 'desc' ? -1 : 1, by = r => typeof c.sort === 'function' ? c.sort(r) : r[c.key];
+    const all = rows.filter(r => pass(r));
+    if (c) all.sort((a, b) => { const x = by(a), y = by(b); return dir * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })); });
+    const pages = Math.max(1, Math.ceil(all.length / st.size)); st.page = Math.max(0, Math.min(st.page, pages - 1));
+    const from = st.page * st.size, part = all.slice(from, from + st.size);
+    body.innerHTML = part.length ? part.map(r => '<tr>' + cols.map(c => `<td${tdc(c) ? ` class="${tdc(c)}"` : ''}>${c.cell ? c.cell(r) : esc(r[c.key])}</td>`).join('') + '</tr>').join('')
+      : `<tr class="rt-none"><td colspan="${cols.length}">No ${esc(noun[1])} match these filters. <button type="button" class="rt-clear">Clear filters</button></td></tr>`;
+    $('.rt-count').textContent = (all.length ? `${from + 1}–${from + part.length} of ${nf(all.length)}` : '0') + ' ' + noun[all.length === 1 ? 0 : 1] + (all.length < rows.length ? `, filtered from ${nf(rows.length)}` : '');
+    $('.rt-page').textContent = `${st.page + 1} / ${pages}`; steps[0].disabled = st.page === 0; steps[1].disabled = st.page >= pages - 1;
+    if (o.seg) { const n = tally(o.seg.key); root.querySelectorAll('.rt-seg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.v === st.seg); b.lastElementChild.textContent = nf(n[b.dataset.v]); }); }
+    root.querySelectorAll('.rt-pick').forEach(b => { const k = b.dataset.k; b.querySelector('b').textContent = k === '#size' ? st.size : st.pick[k] || 'All'; b.classList.toggle('on', k !== '#size' && !!st.pick[k]); });
+    root.querySelectorAll('th[aria-sort]').forEach(th => th.setAttribute('aria-sort', c && th.firstElementChild.dataset.k === c.key ? (dir > 0 ? 'ascending' : 'descending') : 'none'));
+    $('.rt-reset').hidden = !(st.q || st.seg || picks.some(p => st.pick[p.key]));
+  }
+
+  /* a chooser's list: a listbox the page draws, so it wears the theme and never the system's popup. Arrow keys, Home/End, typing a name, Enter, Escape */
+  const menu = document.createElement('div'); menu.className = 'rt-menu'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1; menu.hidden = true; document.body.append(menu);
+  let forBtn = null, opts = [], at = -1, typed = '', typedAt = 0;
+  const setAt = (i, quiet) => { at = i; opts.forEach((el, n) => el.classList.toggle('act', n === i)); const el = opts[i]; if (!el) return; menu.setAttribute('aria-activedescendant', el.id); if (!quiet) el.scrollIntoView({ block: 'nearest' }); };
+  function open(btn) {
+    close(); const k = btn.dataset.k, p = picks.find(p => p.key === k), n = p && tally(k), cur = p ? st.pick[k] || '' : String(st.size);
+    const list = p ? [['', 'All']].concat((p.options || found(k)).map(v => [v, v])) : sizes.map(v => [String(v), v + ' rows']);
+    menu.innerHTML = list.map(([v, label], i) => `<div role="option" id="${id}-${i}" data-v="${esc(v)}" aria-selected="${v === cur}"><span>${esc(label)}</span>${n ? `<b>${nf(n[v])}</b>` : ''}</div>`).join('');
+    opts = Array.from(menu.children); forBtn = btn; typed = ''; btn.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-label', p ? p.label : 'Rows a page'); menu.hidden = false; menu.scrollTop = 0;
+    const r = btn.getBoundingClientRect(), below = innerHeight - r.bottom, up = below < 200 && r.top > below; /* above the control only when there is no room under it */
+    menu.style.minWidth = Math.round(r.width) + 'px'; menu.style.maxHeight = Math.max(120, Math.min(340, (up ? r.top : below) - 12)) + 'px';
+    menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left)) + 'px';
+    menu.style.top = up ? 'auto' : r.bottom + 4 + 'px'; menu.style.bottom = up ? innerHeight - r.top + 4 + 'px' : 'auto';
+    setAt(Math.max(0, opts.findIndex(el => el.getAttribute('aria-selected') === 'true'))); menu.focus({ preventScroll: true });
+  }
+  function close(refocus) { if (!forBtn) return; const b = forBtn; forBtn = null; menu.hidden = true; b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus({ preventScroll: true }); }
+  function choose(i) { const b = forBtn, el = opts[i]; close(true); if (!b || !el) return; if (b.dataset.k === '#size') st.size = +el.dataset.v; else st.pick[b.dataset.k] = el.dataset.v; st.page = 0; draw(); }
+  menu.addEventListener('keydown', e => {
+    const n = opts.length, k = e.key;
+    if (k === 'ArrowDown') setAt((at + 1) % n); else if (k === 'ArrowUp') setAt((at - 1 + n) % n);
+    else if (k === 'Home' || k === 'PageUp') setAt(0); else if (k === 'End' || k === 'PageDown') setAt(n - 1);
+    else if (k === 'Enter' || k === ' ') choose(at); else if (k === 'Escape') close(true);
+    else if (k === 'Tab') { close(true); return; } /* focus is back on the control, so Tab moves on from there */
+    else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) { /* type a name to jump to it */
+      const t = Date.now(); typed = (t - typedAt > 700 ? '' : typed) + k.toLowerCase(); typedAt = t;
+      for (let j = 0, from = typed.length > 1 ? at : at + 1; j < n; j++) { const i = (from + j) % n; if (opts[i].textContent.trim().toLowerCase().startsWith(typed)) { setAt(i); break; } }
+    } else return;
+    e.preventDefault(); e.stopPropagation();
+  });
+  menu.addEventListener('click', e => { const el = e.target.closest('[role="option"]'); if (el) choose(opts.indexOf(el)); });
+  menu.addEventListener('pointermove', e => { const i = opts.indexOf(e.target.closest('[role="option"]')); if (i >= 0 && i !== at) setAt(i, true); });
+  menu.addEventListener('focusout', e => { if (forBtn && e.relatedTarget !== forBtn && !menu.contains(e.relatedTarget)) close(); });
+  document.addEventListener('pointerdown', e => { if (forBtn && !menu.contains(e.target) && !forBtn.contains(e.target)) close(); }, true);
+  addEventListener('resize', () => close()); addEventListener('scroll', e => { if (e.target !== menu) close(); }, true);
+
+  root.addEventListener('keydown', e => { const b = e.target.closest('.rt-pick'); if (b && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); open(b); } });
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.classList.contains('rt-pick')) return forBtn === b ? close(true) : open(b);
+    if (b.classList.contains('rt-step')) st.page += +b.dataset.d;
+    else {
+      if (b.closest('.rt-seg')) st.seg = b.dataset.v;
+      else if (b.closest('thead')) { const k = b.dataset.k, same = st.sort && st.sort.key === k; st.sort = { key: k, dir: same ? (st.sort.dir === 'asc' ? 'desc' : 'asc') : cols.find(c => c.key === k).num ? 'desc' : 'asc' }; } /* numbers start from the largest */
+      else if (b.matches('.rt-reset, .rt-clear')) { st.q = input.value = ''; st.seg = ''; st.pick = {}; input.focus({ preventScroll: true }); } /* the button is about to go */
+      else return;
+      st.page = 0;
+    }
+    draw();
+  });
+  input.addEventListener('input', () => { st.q = input.value.trim().toLowerCase(); st.page = 0; draw(); });
+  draw();
+  return { rows(next) { rows = next; st.page = 0; draw(); } };
+}
+
+/* ================= boot: routes, chrome, events ================= */
+const ui = { rail: null, cur: { page: '', a: '', b: '' }, scan: { target: '', intensity: 'balanced', autonomy: 'unrestricted', cap: '', prompt: '', detach: true, dry: false } };
+const PAGES = { dashboard: pageDashboard, engagements: null, engagement: pageEngagement, findings: null, targets: pageTargets, 'new-scan': pageNewScan, settings: pageSettings };
+const TITLE = { dashboard: 'Dashboard', engagements: 'Engagements', engagement: 'Engagement', findings: 'Findings', targets: 'Targets', 'new-scan': 'New scan', settings: 'Settings' };
+function syncTop() {
+  const n = waiting(), tab = ui.cur.page === 'engagement' ? 'engagements' : ui.cur.page;
+  $('#alertN').textContent = n; $('#alertBtn').hidden = !n;
+  document.querySelectorAll('.tabs nav a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+}
+function draw() {
+  const p = ui.cur.page, fn = PAGES[p];
+  tipEl.classList.remove('show');
+  $('#v-page').hidden = !fn; $('#v-engagements').hidden = p !== 'engagements'; $('#v-findings').hidden = p !== 'findings';
+  pageEl.innerHTML = fn ? fn(ui.cur.a, ui.cur.b) : '';
+  if (p === 'engagements') engagementsTable();
+  if (p === 'findings') findingsTable();
+  if (p === 'dashboard') stepcard();
+  if (p === 'new-scan') scanSummary();
+  mountCards(); drawRail(); syncTop();
+  document.title = `Gimorra · ${p === 'engagement' ? ui.cur.a : TITLE[p]}`;
+}
+function route() {
+  const p = (location.hash || '#dashboard').slice(1).split('/'), c = { page: p[0] in PAGES ? p[0] : 'dashboard', a: p[1] || '', b: p[2] || '' };
+  if (c.page === 'engagement' && !eng(c.a)) { location.replace('#engagements'); return; }
+  const find = () => { const i = F.findIndex(f => f.id === c.a); return i < 0 ? null : i; };
+  if (c.page === 'findings' && ui.cur.page === 'findings') { ui.cur = c; const i = find(); if (i == null) closeRail(); else openRail(i); return; }
+  const moved = c.page !== ui.cur.page || (c.page === 'engagement' && c.a !== ui.cur.a);
+  ui.cur = c;
+  if (c.page === 'findings') ui.rail = find(); else if (moved) ui.rail = null;
+  draw(); if (moved) scrollTo(0, 0);
+}
+/* a triage or a decision changed the data: redraw what shows it */
+function changed() {
+  if (recsF) findingsTable();
+  if (recsE) recsE.rows(engRows());
+  if (PAGES[ui.cur.page]) { const y = scrollY; draw(); scrollTo(0, y); } else syncTop();
+}
+
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
+function copy(text) { (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast('Copied.'), () => toast('Copy is blocked here. Select the text instead.')); }
+document.addEventListener('click', e => {
+  const el = s => e.target.closest(s); let b;
+  if ((b = el('[data-triage]'))) { const f = F[ui.rail], s = b.dataset.triage; f.status = s; f.by = s === 'open' ? '-' : 'operator'; if (s !== 'open') f.potential = false; drawRail(); changed(); $(`#railBody [data-triage="${s}"]`).focus(); toast(`Marked ${s}. Sample data: the change stays in this tab.`); return; }
+  if ((b = el('[data-copy]'))) { const k = b.dataset.copy; copy(k === 'cmd' ? scanCmd() : k === 'all' ? Array.from(drawer.querySelectorAll('.term pre')).map(p => p.textContent).join('\n\n') : b.closest('.term').querySelector('pre').textContent); return; }
+  if ((b = el('[data-appr]'))) {
+    const [i, v] = b.dataset.appr.split(':'); APPR[+i].state = v; changed();
+    toast(v === 'yes' ? 'Recorded. The run can advance.' : 'Refused. The run moves on without it.');
+    const f = $('#stepcard .go'); if (f) f.focus({ preventScroll: true }); return;
+  }
+  if ((b = el('#stepcard .go'))) { const open = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', open); $('#apctx').hidden = !open; $('span', b).textContent = open ? 'Hide context' : 'Show context'; return; }
+  if ((b = el('#apprev, #apnext'))) { apAt = (apAt + (b.id === 'apnext' ? 1 : -1) + APPR.length) % APPR.length; stepcard(); return; }
+  if ((b = el('[data-toast]'))) { toast(b.dataset.toast); return; }
+  if ((b = el('[data-switch]'))) { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); return; }
+  if ((b = el('[data-starter]'))) { ui.scan.prompt = b.dataset.starter; $('#scanForm').elements.prompt.value = ui.scan.prompt; scanSummary(); return; }
+  if ((b = el('[data-auto]'))) { ui.scan.autonomy = b.dataset.auto; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); scanSummary(); return; }
+  if ((b = el('[data-pref]'))) { const v = b.dataset.pref.split(':')[1]; setTheme(v); return; }
+  if ((b = el('[data-opendock]'))) { if (window.Tweaks) Tweaks.set({ open: true }); const f = document.querySelector('.tw button'); if (f) f.focus(); return; }
+  if ((b = el('[data-find]'))) { openRail(+b.dataset.find); return; }
+  if ((b = el('tr[data-go]')) && !el('a')) { location.hash = b.dataset.go; return; }
+  if ((b = el('.rt-table tbody tr')) && !el('a, button')) { const t = b.querySelector('a.lnk, [data-find]'); if (t) t.click(); }
+});
+document.addEventListener('input', e => { const t = e.target; if (t.form && t.form.id === 'scanForm') { ui.scan[t.name] = t.type === 'checkbox' ? t.checked : t.value; scanSummary(); } });
+document.addEventListener('submit', e => { e.preventDefault(); toast(ui.scan.target.trim() || ui.scan.prompt.trim() ? 'Sample console: nothing was started. The command below is what would run.' : 'Name a target or write a prompt first.'); });
+$('#railClose').addEventListener('click', closeRail);
+scrim.addEventListener('click', closeRail);
+addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); toSearch(); return; }
+  if (e.key === 'Escape' && ui.rail != null) closeRail();
+});
+/* ⌘K / Ctrl+K: the findings table's search */
+const toSearch = () => { closeRail(); if (ui.cur.page !== 'findings') location.hash = '#findings'; requestAnimationFrame(() => { const i = $('#rt-find input'); if (i) { i.focus(); i.select(); } }); };
+$('#searchbtn').addEventListener('click', toSearch);
+
+/* the theme switch: the tweak dock owns the scheme when it is on the page */
+const sysLight = matchMedia('(prefers-color-scheme: light)');
+const mode = () => document.documentElement.dataset.theme || (sysLight.matches ? 'light' : 'dark');
+function syncTheme() { const to = mode() === 'dark' ? 'light' : 'dark', b = $('#themebtn'); b.dataset.to = to; b.title = `Switch to ${to} theme`; b.setAttribute('aria-label', b.title); document.querySelectorAll('[data-pref^="mode:"]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.pref === 'mode:' + mode()))); }
+function setTheme(m) { if (window.Tweaks) Tweaks.set({ mode: m }); else { document.documentElement.dataset.theme = m; try { localStorage.setItem('gca-theme', m); } catch (e) {} } syncTheme(); }
+$('#themebtn').addEventListener('click', () => setTheme(mode() === 'dark' ? 'light' : 'dark'));
+sysLight.addEventListener('change', syncTheme);
+
+addEventListener('hashchange', route);
+let resizeTimer; addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(redraw, 120); });
+addEventListener('scroll', () => tipEl.classList.remove('show'), { passive: true });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+document.addEventListener('tweakchange', syncTheme); /* colours repaint through CSS; the dock sends a resize after a font, size or density change */
+syncTheme(); route();
+</script>
+</body>
+</html>

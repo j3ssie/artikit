@@ -1,0 +1,122 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/slides-gimorra-copperplate.html"
+        ],
+        "createdAt": "2026-12-06T06:33:19.952Z",
+        "reason": "Claude: L913/L916 are diff-row highlights (.src .add/.del) that run edge to edge with 16px side padding and no vertical padding by design, like any code diff"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/pages/slides-gimorra-copperplate.html"
+        ],
+        "createdAt": "2026-12-06T06:33:20.006Z",
+        "reason": "Claude: L913/L916 are diff-row highlights (.src .add/.del) that run edge to edge with 16px side padding and no vertical padding by design, like any code diff"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-06T10:12:46.270Z",
+        "reason": "Claude: Console · Activity deck keeps the typeface of the theme it ports (data-console-activity.html); a new face would be a redesign"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-12-06T10:12:46.585Z",
+        "reason": "Claude: the Console · Activity and Vigolium · Charts decks keep the mono face of the themes they port; a new face would be a redesign"
+      },
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "createdAt": "2026-12-06T10:12:46.815Z",
+        "reason": "Claude: Vigolium · Charts deck keeps the display face of the theme it ports (data-vigolium-charts.html); a new face would be a redesign"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+        "createdAt": "2026-12-06T10:12:47.473Z",
+        "reason": "Claude: Copperplate's --spring, ported from the Gimorra landing repo, only overshoots a 0.95 press scale on small buttons"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "pages/slides-console-activity.html"
+        ],
+        "createdAt": "2026-12-06T10:12:48.743Z",
+        "reason": "Claude: the outer 'card' is the slide itself (a page surface); a DOM check found no card nested in a card below slide level"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "public/pages/slides-console-activity.html"
+        ],
+        "createdAt": "2026-12-06T10:12:50.375Z",
+        "reason": "Claude: the outer 'card' is the slide itself (a page surface); a DOM check found no card nested in a card below slide level"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "pages/slides-gimorra-copperplate.html"
+        ],
+        "createdAt": "2026-12-06T10:12:51.356Z",
+        "reason": "Claude: the outer 'card' is the slide itself (a page surface); a DOM check found no card nested in a card below slide level"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "public/pages/slides-gimorra-copperplate.html"
+        ],
+        "createdAt": "2026-12-06T10:12:52.206Z",
+        "reason": "Claude: the outer 'card' is the slide itself (a page surface); a DOM check found no card nested in a card below slide level"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "pages/slides-gimorra-copperplate.html"
+        ],
+        "createdAt": "2026-12-06T10:12:52.689Z",
+        "reason": "Claude: Porcelain, the Copperplate world's light scheme ported from the Gimorra landing repo"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "public/pages/slides-gimorra-copperplate.html"
+        ],
+        "createdAt": "2026-12-06T10:12:53.227Z",
+        "reason": "Claude: Porcelain, the Copperplate world's light scheme ported from the Gimorra landing repo"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/slides-vigolium-charts.html"
+        ],
+        "createdAt": "2026-12-06T10:12:53.709Z",
+        "reason": "Claude: the flagged span is a diff row (.src .add/.del) that runs edge to edge like any code diff; the <mark> got a 2px box-shadow pad"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/pages/slides-vigolium-charts.html"
+        ],
+        "createdAt": "2026-12-06T10:12:54.590Z",
+        "reason": "Claude: the flagged span is a diff row (.src .add/.del) that runs edge to edge like any code diff; the <mark> got a 2px box-shadow pad"
+      }
+    ]
+  }
+}

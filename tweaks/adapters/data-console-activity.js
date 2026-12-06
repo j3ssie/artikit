@@ -21,7 +21,7 @@ window.TWEAK_PAGE = {
     /* status follows the theme; the model series (--s*) keep the colours that were checked as a set */
     '--ok': p.green, '--err': p.red, '--warn': p.yellow, '--dot': p.warn,
   }),
-  /* the accent drives the step card, the heat grid, the client and provider bars and the focus ring */
+  /* the accent drives the heat grid, the client and provider bars and the focus ring */
   accent: c => ({ '--accent': c }),
   gutter: { own: 'boxed', css: 'html[data-tw-gutter="full-width"] :is(.wrap,.foot){max-width:none}' },
   glass: '.tip, .rt-menu, .pop', /* only boxes that float over other content */

@@ -1,0 +1,1352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Console · Activity · Slides</title>
+<meta name="color-scheme" content="dark light" />
+<meta name="description" content="Sample slide deck in the Console · Activity theme: twelve 16:9 slides reviewing a month of a model gateway workspace, with charts drawn from the same seeded dataset as the data page." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='6' fill='%23161616'/%3E%3Crect x='8' y='8' width='12' height='12' rx='2' fill='none' stroke='%23ededed' stroke-width='2.4'/%3E%3Crect x='12' y='12' width='4' height='4' fill='%23ededed'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" />
+<script>(function(){try{var t=localStorage.getItem('cas-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<!--
+  Console · Activity · Slides: a twelve-slide usage review in the Console · Activity theme. The tokens, chart paint, chart helpers
+  and the seeded DATA are the data page's own, so every number here matches that page at its 30-day range.
+  Tokens are in :root and resolve through light-dark(); data-theme="light" | "dark" (stored as cas-theme) is the only switch.
+  Each slide is a 1280×720 section.slide, scaled to the window by deck() (the shared deck engine, same in every slides-* page).
+  Keys: → ← Space PageUp/PageDown Home End · G overview · N notes · F full screen. #/3 opens the third slide.
+  Blocks: main.stage > section.slide × 12 · .deck-progress · nav.deck-bar (prev, counter, next, overview, notes, theme, full screen) · .deck-notes · .tip
+  Inside a slide: header.shead (the section tabs with an underline, the range pill) · .sbody (h2 assertion headline, p.sub, then the layout) · footer.sfoot
+  Layouts: .s-title (wordmark, headline, the neutral step card) · .s-agenda (numbered sections) · .s-kpis (four stat tiles with sparklines)
+           .s-divider (a section number over the tab row) · .s-chart (one chart card: .fig/.plot and the .lg legend) · .s-two (two cards side by side)
+           .s-table (the models table) · .s-close (three next steps as cards)
+  Charts are drawn by one card(id, { host }, draw) call each, as on the data page; hover and focus read the values out.
+-->
+<style>
+:root{
+  color-scheme: dark light;
+  --bg: light-dark(#ebebe9, #0d0d0d);
+  --sheet: light-dark(#f7f7f6, #161616);
+  --card: light-dark(#ffffff, #1c1c1c);
+  --raised: light-dark(#ffffff, #202020);
+  --inset: light-dark(#f2f2f0, #121212);
+  --hover: light-dark(#ececea, #262626);
+  --line: light-dark(#e3e3e0, #262626);
+  --line-2: light-dark(#d1d1cd, #343434);
+  --ink: light-dark(#171717, #ededed);
+  --ink-2: light-dark(#5b5b58, #a3a3a3);
+  --dim: light-dark(#696966, #8e8e8e); /* the faintest text: 4.6:1 or better on --hover, the darkest surface it meets */
+  --ok: light-dark(#1d8047, #3fb871);
+  --err: light-dark(#cf3036, #ec5d5d);
+  --warn: light-dark(#a86c00, #d9a33c);
+  --accent: #4c5ff0;
+  --accent-fg: light-dark(color-mix(in oklab, var(--accent) 86%, #000), color-mix(in oklab, var(--accent) 62%, #fff));
+  --accent-soft: color-mix(in oklab, var(--accent) 16%, transparent);
+  --focus: var(--accent-fg);
+  /* chart series: the four larger models in a fixed order, then everything else */
+  --s0: light-dark(#a6a6a2, #5a5a5a);
+  --s1: light-dark(#4357e8, #6b7cf6);
+  --s2: light-dark(#008f7a, #2fa596);
+  --s3: light-dark(#b0730f, #bd7f26);
+  --s4: light-dark(#bd468d, #d06fa8);
+  --grid: light-dark(#eeeeec, #242424);
+  --bar: light-dark(#cfcfcb, #3b3b3b);
+  --track: light-dark(#f0f0ee, #222222);
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r-sheet: 12px;
+  --r-card: 8px;
+  --r-ctl: 6px;
+  --r-pill: 999px;
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+::selection{background:color-mix(in oklab, var(--accent) 40%, transparent)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-ctl)}
+h1,h2,h3,p{margin:0}
+h2,h3{font-weight:500}
+b,strong{font-weight:500;color:var(--ink)}
+code{font-family:var(--mono);font-size:12.5px;padding:2px 6px;border-radius:4px;background:var(--inset);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--ink);white-space:nowrap}
+svg{flex:none}
+.ic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.qb{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 9px;border-radius:var(--r-ctl);color:var(--ink-2);font-size:15px;cursor:pointer;white-space:nowrap;transition:background 0.15s,color 0.15s}
+.qb:hover{background:var(--hover);color:var(--ink)}
+.qb.sq{width:30px;justify-content:center;padding:0}
+.themebtn .moon,.themebtn[data-to="dark"] .sun{display:none}
+.themebtn[data-to="dark"] .moon{display:block}
+.range{display:inline-flex;align-items:center;gap:2px;height:32px;padding:3px;border-radius:var(--r-ctl);background:var(--card);box-shadow:inset 0 0 0 1px var(--line-2)}
+.range button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:4px;font-size:13px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums;transition:color 0.15s,background 0.15s}
+.range button:hover{color:var(--ink)}
+.range button[aria-pressed="true"]{color:var(--ink);background:var(--hover);box-shadow:inset 0 0 0 1px var(--line-2)}
+.range button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.card{background:var(--card);border-radius:var(--r-card);box-shadow:inset 0 0 0 1px var(--line)}
+.stack{position:relative;margin-top:28px;padding-top:9px}
+.stack::before{content:"";position:absolute;left:12px;right:12px;top:0;height:24px;border-radius:10px 10px 0 0;background:var(--hover);box-shadow:inset 0 0 0 1px var(--line)}
+.stepcard{position:relative;display:flex;flex-direction:column;min-height:174px;padding:18px 18px 16px;border-radius:10px;background:linear-gradient(168deg, light-dark(var(--raised), var(--hover)), var(--raised) 70%);color:var(--ink);font-size:15px;box-shadow:inset 0 0 0 1px var(--line-2),0 18px 36px -24px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.5))}
+.stepcard .st{font-weight:500}
+.stepcard .st i{font-style:normal;margin:0 6px;color:var(--dim)}
+.stepcard .sd{margin-top:2px;color:var(--ink-2);line-height:1.5;text-wrap:pretty}
+/* ---------- stat tiles ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.kpi{min-width:0;padding:16px 18px 14px}
+.kl{color:var(--ink-2)}
+.kv{margin-top:4px;font-size:26px;font-weight:500;line-height:1.2;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
+.kd{margin-top:2px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.kd b{font-weight:500}
+.kd b.good{color:var(--ok)}.kd b.bad{color:var(--err)}.kd b.flat{color:var(--ink-2)}
+.kpi svg{display:block;width:100%;height:30px;margin-top:12px;overflow:visible}
+.kpi .sl{fill:none;stroke:var(--accent-fg);stroke-width:1.5;stroke-linejoin:round}
+.kpi .sa{fill:var(--accent-soft)}
+
+/* ---------- chart cards ---------- */
+.chart{position:relative;display:flex;flex-direction:column;min-width:0;padding:18px 20px 16px}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ch h3{font-size:15px}
+.form{margin-top:2px;font-size:13px;color:var(--dim)}
+.fig{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:16px;border-radius:var(--r-ctl);cursor:default}
+.plot{min-width:0}
+.lg{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:6px 16px;margin-top:12px;font-size:13px;color:var(--ink-2)}
+.lg:empty{display:none}
+.lg span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.lg b{font-weight:400;color:var(--dim);font-variant-numeric:tabular-nums}
+.sw{flex:none;width:8px;height:8px;border-radius:2px;background:var(--c)}
+.sw.ln{width:12px;height:2px;border-radius:1px}
+/* plot paint */
+.plate{display:block;overflow:visible;font-family:var(--sans)}
+.plate text{font-size:12px;font-variant-numeric:tabular-nums;stroke:none}
+.t1{fill:var(--ink)}.t2{fill:var(--ink-2)}.t3{fill:var(--dim)}
+.plate .tb5{font-weight:500}
+.gl{fill:none;stroke:var(--grid);shape-rendering:crispEdges}
+.base{fill:none;stroke:var(--line-2);shape-rendering:crispEdges}
+.cyc{fill:none;stroke:var(--line-2);stroke-dasharray:3 4}
+.ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.xh{fill:none;stroke:var(--ink-2);stroke-width:1;stroke-dasharray:2 3}
+.hd{stroke:var(--card);stroke-width:2}
+.cursor{fill:none;stroke:var(--ink-2);stroke-width:1}
+.lim{fill:none;stroke:var(--ink-2);stroke-dasharray:5 4}
+.prev{fill:none;stroke:var(--s0);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.proj{fill:none;stroke-width:2;stroke-dasharray:3 5;stroke-linecap:round}
+.arc{stroke:var(--card);stroke-width:2}
+.sc{stroke:var(--card);stroke-width:.8}
+.plate .t-big{font-size:22px;font-weight:500;letter-spacing:-0.02em}
+.zero{fill:url(#hatch)}
+.plate .hit{fill:transparent;stroke:none}
+.plate .hov{pointer-events:none}
+.plate [data-i]{transition:opacity 0.15s}
+.fig.dim [data-i]:not(.on):not(.hit){opacity:0.4}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{position:sticky;top:0;z-index:1;background:var(--hover);color:var(--ink-2);font-weight:500}
+tbody td{color:var(--ink-2)}
+tbody td:first-child{color:var(--ink)}
+tbody tr:last-child td{border-bottom:0}
+.mt-wrap{margin-top:16px;border-radius:var(--r-ctl);box-shadow:inset 0 0 0 1px var(--line);overflow-x:auto;scrollbar-width:thin}
+.mt td,.mt th{padding:11px 14px}
+.mt thead th{background:transparent}
+.mt .mdl{gap:10px}
+.mt td small{margin-left:2px;color:var(--dim);font-size:12.5px}
+.mt tbody tr:hover td{background:color-mix(in oklab, var(--hover) 60%, transparent)}
+.share{display:inline-flex;align-items:center;gap:10px}
+.share i{display:block;width:72px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--v),var(--track) 0)}
+
+/* ---------- pills ---------- */
+.pill{display:inline-flex;align-items:center;gap:6px;padding:1px 8px;border-radius:var(--r-pill);font-size:12.5px;line-height:1.6;background:var(--lit-bg,var(--hover));color:var(--lit,var(--ink-2));white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{--lit:var(--ok);--lit-bg:color-mix(in srgb, var(--ok) 13%, transparent)}
+.pill.plain::before{display:none}
+.mdl{display:inline-flex;align-items:center;gap:8px}
+/* ---------- tooltip ---------- */
+.tip{position:fixed;left:0;top:0;z-index:60;min-width:150px;max-width:300px;padding:9px 11px;border-radius:8px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 16px 34px -16px rgb(0 0 0 / 0.55);font-size:12.5px;line-height:1.45;color:var(--ink-2);pointer-events:none;opacity:0;transition:opacity 0.12s}
+.tip.show{opacity:1}
+.tip-t{margin:0 0 6px;color:var(--dim)}
+.tip-r{display:flex;align-items:center;gap:8px}
+.tip-r+.tip-r{margin-top:3px}
+.tip-r i{flex:none;width:8px;height:8px;border-radius:2px;background:var(--c)}
+.tip-r b{order:2;margin-left:auto;padding-left:14px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+/* ---------- the deck: one 1280×720 stage, scaled to fit; the page's own tokens paint everything inside it.
+   The engine (deck() in the script) wraps each .slide in a .slot, scales the slots with --k and keeps room for the bar and the tweak dock (--deck-bottom). ---------- */
+html,body{height:100%}
+body{overflow:hidden}
+.stage{position:fixed;left:0;right:0;top:0;bottom:var(--deck-bottom,64px)}
+.slot{position:absolute;left:50%;top:50%;width:1280px;height:720px;pointer-events:none;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:50% 50%}
+.slide{position:absolute;inset:0;overflow:hidden;visibility:hidden;opacity:0;transition:opacity 0.24s ease,visibility 0s 0.24s}
+.slide.on{pointer-events:auto;visibility:visible;opacity:1;transition:opacity 0.24s ease}
+.slide > .notes{display:none}
+.deck-bar{position:fixed;left:50%;bottom:calc(var(--deck-dock,0px) + 12px);transform:translateX(-50%);z-index:800;display:flex;align-items:center;gap:4px}
+.deck-bar .deck-n{min-width:7ch;text-align:center;font-variant-numeric:tabular-nums}
+/* full screen (html.deck-full): the tweak dock goes, and the bar folds into a corner handle that opens on hover, focus or a tap */
+.deck-bar .deck-peek{display:none}
+html.deck-full .tw,html.deck-full .tw-chip,html.deck-full .tw-menu{display:none!important}
+html.deck-full .deck-bar{left:auto;right:12px;bottom:12px;transform:none;opacity:0.45;transition:opacity 0.2s ease}
+html.deck-full .deck-bar:is(:hover,:focus-within,.open){opacity:1}
+html.deck-full .deck-bar:not(:hover):not(:focus-within):not(.open)>:not(.deck-peek){display:none}
+html.deck-full .deck-bar .deck-peek{display:inline-flex;align-items:center;justify-content:center;order:99}
+html .deck-bar .deck-peek svg{width:15px;height:15px;fill:currentColor;stroke:none}
+/* phones: the bar spans the bottom edge, raised over the tweaks chip while the chip shows, so no control sits under it */
+@media (max-width:720px){
+  .deck-bar{left:8px;right:8px;bottom:calc(var(--deck-dock,0px) + 12px + env(safe-area-inset-bottom,0px));transform:none;justify-content:space-between;max-width:none;overflow-x:auto;scrollbar-width:none}
+  .deck-bar::-webkit-scrollbar{display:none}
+  html:not(.deck-full):has(.tw-chip:not([hidden])) .deck-bar{bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+  .deck-bar .deck-n{min-width:0;white-space:nowrap}
+}
+.deck-progress{position:fixed;left:0;right:0;top:0;z-index:801;height:2px}
+.deck-progress i{display:block;height:100%;width:var(--p,0%);transition:width 0.24s ease}
+.deck-notes{position:fixed;left:50%;bottom:calc(var(--deck-dock,0px) + 60px);transform:translateX(-50%);z-index:802;width:min(720px,calc(100vw - 32px));max-height:30vh;overflow:auto}
+.deck-notes[hidden]{display:none}
+/* overview: every slide as a 320×180 card in a scrolling grid */
+.stage.ov{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,320px);justify-content:center;align-content:start;gap:20px;padding:28px 24px}
+.stage.ov .slot{position:relative;left:auto;top:auto;width:320px;height:180px;transform:none;cursor:pointer;pointer-events:auto}
+.stage.ov .slide{visibility:visible;opacity:1;width:1280px;height:720px;transform:scale(0.25);transform-origin:0 0;pointer-events:none;transition:none}
+.stage.ov .slot:focus-visible{outline-offset:4px}
+@media (prefers-reduced-motion:reduce){.slide,.slide.on,.deck-progress i{transition:none}}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{height:auto;overflow:visible}
+  .stage{position:static}
+  .slot{position:relative;left:auto;top:auto;transform:none;break-after:page}
+  .slide{visibility:visible;opacity:1}
+  .deck-bar,.deck-progress,.deck-notes,.tw{display:none!important}
+}
+
+/* ---------- the slide frame: the data page's sheet, its tab bar and a quiet footer ---------- */
+body{background:var(--bg)}
+.slide{background:var(--sheet);border-radius:var(--r-sheet);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-size:16px}
+.shead{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:16px;height:60px;padding:0 24px 0 40px;border-bottom:1px solid var(--line)}
+.shead nav{display:flex;align-self:stretch;gap:30px}
+.shead nav span{position:relative;display:flex;align-items:center;color:var(--ink-2);font-size:15px}
+.shead nav span.on{color:var(--ink)}
+.shead nav span.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:1px;background:var(--ink)}
+.shead .range{margin-left:auto;pointer-events:none}
+.sbody{position:absolute;left:0;right:0;top:60px;bottom:46px;display:flex;flex-direction:column;padding:40px 56px 8px}
+.sfoot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:16px;height:46px;padding:0 40px;color:var(--dim);font-size:13px}
+.sfoot .mark{font-size:14px;color:var(--ink-2)}
+.sfoot .mark svg{width:14px;height:14px}
+.sfoot b{font-weight:400;font-family:var(--mono);font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.slide h2{max-width:1040px;font-size:32px;line-height:1.2;letter-spacing:-0.02em}
+.slide .sub{max-width:900px;margin-top:10px;color:var(--ink-2);font-size:17px;line-height:1.5}
+.slide .sub b{font-weight:500;font-variant-numeric:tabular-nums}
+.eyebrow{margin-bottom:12px;font-family:var(--mono);font-size:13px;color:var(--dim);letter-spacing:0.02em}
+.mark{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:600;letter-spacing:-0.01em}
+/* a placeholder mark: swap the svg for your own */
+.mark svg{width:18px;height:18px}
+
+/* chart cards on a slide: the plot fills what the card has left, so a chart is drawn to the room it is given */
+.slide .card.chart{flex:1;min-height:0;margin-top:26px;padding:20px 24px 16px}
+.slide .fig{position:relative;display:block;flex:1;min-height:0;margin-top:14px}
+.slide .plot{position:absolute;inset:0;display:flex;align-items:center}
+.slide .lg{margin-top:12px}
+
+/* title */
+.s-title .sbody{top:0;bottom:46px;flex-direction:row;align-items:stretch;gap:56px;padding:64px 64px 24px}
+.s-title .tl{flex:1;display:flex;flex-direction:column;min-width:0}
+.s-title .mark{font-size:18px}
+.s-title .mark svg{width:24px;height:24px}
+.s-title h1{margin-top:auto;font-size:54px;font-weight:500;line-height:1.08;letter-spacing:-0.03em;text-wrap:balance}
+.s-title .sub{font-size:19px;margin-top:18px}
+.s-title .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.s-title .stack{width:392px;margin-top:auto;margin-bottom:8px}
+.s-title .stepcard{min-height:250px;font-size:16px}
+.s-title .stepcard .st{font-size:15px}
+.s-title .big2{margin-top:14px;font-size:44px;font-weight:500;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
+.s-title .stepcard dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:14px 0 0;color:var(--ink-2);font-size:14px}
+.s-title .stepcard dd{margin:0;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* agenda */
+.s-agenda ol{list-style:none;counter-reset:s;flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:18px;margin:36px 0 24px;padding:0}
+.s-agenda li{position:relative;counter-increment:s;padding:26px 28px 24px 76px;border-radius:var(--r-card);background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.s-agenda li::before{content:counter(s,decimal-leading-zero);position:absolute;left:22px;top:22px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line-2);font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.s-agenda li b{display:block;font-size:22px;font-weight:500}
+.s-agenda li span{display:block;max-width:440px;margin-top:8px;color:var(--ink-2);font-size:16px;line-height:1.55}
+
+/* stat tiles */
+.s-kpis .kpis{flex:1;min-height:0;margin:36px 0 24px;gap:18px}
+.s-kpis .kpi{display:flex;flex-direction:column;padding:24px 24px 20px}
+.s-kpis .kv{margin-top:8px;font-size:44px}
+.s-kpis .kd{font-size:14px}
+.s-kpis .kpi svg{flex:1;height:auto;min-height:80px;margin-top:28px}
+.s-kpis .note{margin-top:22px;color:var(--ink-2);font-size:15px}
+
+/* section divider */
+.s-divider .sbody{justify-content:center;padding:0 96px}
+.s-divider .num{font-family:var(--mono);font-size:15px;color:var(--dim)}
+.s-divider h2{margin-top:14px;font-size:58px;line-height:1.06;letter-spacing:-0.035em;max-width:960px}
+.s-divider .sub{font-size:19px;margin-top:18px}
+.s-divider .road{display:flex;gap:36px;margin-top:56px;border-bottom:1px solid var(--line)}
+.s-divider .road span{position:relative;padding-bottom:14px;color:var(--dim);font-size:16px}
+.s-divider .road span.on{color:var(--ink)}
+.s-divider .road span.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:1px;background:var(--ink)}
+
+/* two up */
+.s-two .pair{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}
+.s-two .pair .card.chart{margin-top:0}
+
+/* table */
+.s-table .card{margin-top:26px;padding:6px 8px}
+.s-table .mt-wrap{margin:0;box-shadow:none}
+.s-table .mt{font-size:14px}
+.s-table .mt td,.s-table .mt th{padding:13px 14px}
+
+/* close */
+.s-close .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;min-height:300px;margin-top:36px}
+.s-close .steps .card{display:flex;flex-direction:column;padding:22px 22px 20px}
+.s-close .steps .card:first-child{background:linear-gradient(168deg, light-dark(var(--raised), var(--hover)), var(--raised) 70%);box-shadow:inset 0 0 0 1px var(--line-2),0 18px 36px -24px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.5))}
+.s-close .steps h3{font-size:22px;font-weight:500;line-height:1.3;letter-spacing:-0.01em}
+.s-close .steps p{margin-top:12px;color:var(--ink-2);font-size:16px;line-height:1.55}
+.s-close .steps .who{margin-top:auto;padding-top:22px}
+.who{display:inline-flex;align-items:center;gap:8px;color:var(--ink-2);font-size:14px}
+.who i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--hover);box-shadow:inset 0 0 0 1px var(--line-2);font-style:normal;font-size:10px;color:var(--ink-2);text-transform:uppercase}
+.s-close .fin{margin-top:auto;color:var(--dim);font-size:14px}
+
+/* ---------- the deck's own controls, in the data page's control style ---------- */
+.deck-bar{height:40px;padding:3px;border-radius:var(--r-ctl);background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 16px 34px -16px rgb(0 0 0 / 0.55)}
+.deck-bar .qb{height:32px}
+.deck-bar .qb[aria-pressed="true"]{background:var(--hover);color:var(--ink)}
+.deck-bar .qb:disabled{opacity:0.35;pointer-events:none}
+.deck-bar .vr{margin:0 4px}
+.deck-n{font-family:var(--mono);font-size:13px;color:var(--ink-2)}
+.deck-progress i{background:var(--accent-fg)}
+.deck-notes{padding:14px 16px;border-radius:10px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 18px 40px -16px rgb(0 0 0 / 0.55);color:var(--ink-2);font-size:14px;line-height:1.55}
+.vr{flex:none;width:1px;height:16px;background:var(--line-2)}
+.stage.ov .slot{border-radius:var(--r-card)}
+.stage.ov .slot:hover .slide{box-shadow:inset 0 0 0 4px var(--line-2)}
+.stage.ov .slot:focus-visible{outline:2px solid var(--focus)}
+.stage.ov .slot.cur .slide{box-shadow:inset 0 0 0 4px var(--accent-fg)}
+</style>
+<!-- tweaks:start -->
+<script>
+/* how this page's tokens line up with the shared tweak palettes.
+   The page's tokens are the sixteen palette roles under other names; the grid rules, bar tracks and button fills are mixed from them, so they follow. */
+window.TWEAK_PAGE = {
+  key: 'slides-console-activity',
+  modes: ['dark', 'light'], /* the page ships both, through light-dark() tokens */
+  /* no data-theme yet means the page is following the system */
+  getMode: () => { const t = document.documentElement.getAttribute('data-theme'); return t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; },
+  setMode: m => { document.documentElement.setAttribute('data-theme', m); try { localStorage.setItem('cas-theme', m); } catch (e) {} },
+  sans: '--sans', mono: '--mono', scale: { r: ['--r-sheet', '--r-card', '--r-ctl'] },
+  chrome: { bg: 'var(--raised)', fg: 'var(--ink)', dim: 'var(--dim)', line: 'var(--line-2)', hover: 'var(--hover)', accent: 'var(--accent-fg)' },
+  accentOwn: { dark: '#4c5ff0', light: '#4c5ff0' },
+  /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
+  own: {
+    dark: '0d0d0d 161616 1c1c1c 121212 262626 262626 343434 ededed a3a3a3 8e8e8e 3fb871 ec5d5d d9a33c 4c5ff0 d06fa8 f07c3a',
+    light: 'ebebe9 f7f7f6 ffffff f2f2f0 ececea e3e3e0 d1d1cd 171717 5b5b58 696966 1f8a4c cf3036 a86c00 4c5ff0 bd468d e0651f',
+  },
+  map: (p, mix) => ({
+    '--bg': p.app, '--sheet': p.surf, '--card': p.raised, '--raised': mix(p.hover, 35, p.raised), '--inset': p.inset, '--hover': p.hover,
+    '--line': p.line, '--line-2': p.line2, '--ink': p.text, '--ink-2': p.text2, '--dim': p.dim,
+    '--grid': mix(p.line, 70, p.raised), '--bar': p.line2, '--track': mix(p.hover, 60, p.raised),
+    /* status follows the theme; the model series (--s*) keep the colours that were checked as a set */
+    '--ok': p.green, '--err': p.red, '--warn': p.yellow,
+  }),
+  /* the accent drives the heat grid, the progress bar and the focus ring */
+  accent: c => ({ '--accent': c }),
+  gutter: { own: 'boxed', css: 'html[data-tw-gutter="full-width"] .slide{border-radius:0;box-shadow:none}' },
+  glass: '.tip, .deck-bar, .deck-notes', /* only boxes that float over other content */
+};
+</script>
+<style id="tw-css">
+/* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
+.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 6px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
+.tw[hidden],.tw-chip[hidden]{display:none}
+.tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
+.tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
+.tw button.tw-val{display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0;background:linear-gradient(45deg,transparent 50%,var(--tw-dim) 50%) calc(100% - 4px) 55%/4px 4px no-repeat,linear-gradient(135deg,var(--tw-dim) 50%,transparent 50%) 100% 55%/4px 4px no-repeat}
+.tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
+.tw-seg{display:flex;gap:2px}
+.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.72}
+.tw-seg button:hover{background:var(--tw-hover);opacity:1}
+.tw-seg button[aria-pressed="true"]{background:var(--tw-hover);color:var(--tw-acc);font-weight:700;opacity:1}
+.tw-sws{display:flex;align-items:center;gap:8px}
+.tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
+.tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
+.tw button.tw-x{margin-left:2px;padding:4px 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
+.tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
+.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px 10px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+.tw-chip:hover{color:var(--tw-acc)}
+.tw-space{height:56px}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 16px 40px -14px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.14);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu[hidden]{display:none}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"].act{background:var(--tw-hover)}
+.tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
+.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
+@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
+@media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
+/* glass surface: a soft backdrop behind translucent panels */
+html[data-tw-surface="glass"]{background:var(--tw-app)!important}
+html[data-tw-surface="glass"] body{background:transparent!important}
+html[data-tw-surface="glass"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 50% at 18% 0%,color-mix(in srgb,var(--tw-acc) 16%,transparent),transparent 70%),radial-gradient(50% 45% at 100% 100%,color-mix(in srgb,var(--tw-warn) 13%,transparent),transparent 70%)}
+</style>
+<script id="tw-js">
+/* Tweaks: mode / theme / surface / font / size / corners / density / gutter / accent. All but gutter are the terminal design system page's controls.
+   Each page describes itself in window.TWEAK_PAGE (which of its tokens mean what); everything else here is shared.
+   With every control on its default the page's own CSS is untouched.
+   The look is also written to the address as ?mode=&theme=&surface=&font=&size=&corners=&density=&gutter=&accent=, and read back from it, so a link carries it. */
+(function(){
+'use strict';
+const P = window.TWEAK_PAGE, root = document.documentElement, KEY = 'artikit-tweaks:' + P.key;
+/* palettes, in this order: */
+const ROLES = ['app','surf','raised','inset','hover','line','line2','text','text2','dim','green','red','yellow','blue','magenta','warn','primary']; /* primary: the hue a theme is known by. It is the theme's accent until the accent control picks another */
+const THEMES = {
+ "dark": {
+  "Copperplate": "14100b 1a150e 241d14 100c08 2c2418 332917 54432a ead9c0 b59c7a 77664c a4c26f e0705a d8a24a 8aa8bd c98da4 cf8236 cf8236",
+  "Midnight": "0d0d13 16161e 1d1d28 12121a 232330 2a2a38 383848 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 6f9ef1",
+  "Graphite": "101012 151517 1c1c1f 0c0c0e 232326 2a2a2e 3a3a40 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f b9c0d0",
+  "Phosphor": "060a06 0a120a 101a10 050905 152415 1c301c 2a462a b8e0b0 7aa874 4a6a46 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 78d670",
+  "Dracula": "1e1f29 282a36 343746 21222c 3c3f52 3a3d4f 4d5069 f8f8f2 a8abc7 6272a4 50fa7b ff5555 f1fa8c 8be9fd ff79c6 ffb86c bd93f9",
+  "Nord": "242933 2e3440 3b4252 272c37 434c5e 3b4252 4c566a e5e9f0 aeb8cc 616e88 a3be8c bf616a ebcb8b 81a1c1 b48ead d08770 88c0d0",
+  "Solarized Dark": "00212b 002b36 073642 001f27 0a4050 073642 586e75 93a1a1 839496 586e75 859900 dc322f b58900 268bd2 d33682 cb4b16 2aa198",
+  "Tidewatch": "0a1220 0e1728 16233a 091020 1c2c47 1e2f4a 2e4368 d7e3f2 93a8c4 54688a 4fd6be ff6b7f e5c07b 56b3fa c792ea e5a45b 4fd6be",
+  "Iris": "14121f 191627 221e35 110f1c 2a2542 2b2545 413866 e6e1f5 a79fc7 675f8a 72e0a5 ff6b9d f0c674 82aaff c792ea f0a35e a99cf5",
+  "Emberline": "0c1210 101915 18241e 0a0f0d 1f2e26 22332a 35503f d8e6dc 96ad9d 587263 7fce6f f26d4f f0a848 6db2c9 d78ab0 f08c3a f08c3a",
+  "Oceanic": "0b141f 0f1a29 172538 0a111c 1d3049 203450 31507a d9e6f5 8ea9c4 526b88 5fd39b f2708a e8c268 58a6ff bc8cff e09a4e 58a6ff",
+  "Grove": "0d130c 121a10 1a2618 0b100a 21301e 263a22 3b5a35 dde8d6 a2b797 647a5a 9ccb72 e06c5f d9b656 72aec4 c194bd d19042 9ccb72",
+  "Rosewire": "170f14 1e1319 291b23 130c10 32212b 36242e 523847 f0dfe8 bd9cab 7c6070 7fd2a0 ff5c8a e8b465 7ba6e0 e56ba8 e0955a ef6fa0",
+  "Halide": "0c0c0c 111111 1a1a1a 080808 222222 262626 3d3d3d e8e8e8 a0a0a0 606060 a9c4a9 cf9a9a c9bd9a 9ab1c4 bda4b8 c4ad8f c4ad8f"
+ },
+ "light": {
+  "Porcelain": "efece8 fbf9f6 ffffff f4f1ec e9e5df ddd8d0 c2bab0 33302b 6b655c a39c90 3d8b3d c53a3a a37414 3565c0 ad3d8d bb6a1e 3565c0",
+  "Paper": "eceff1 fafbfc ffffff f0f2f4 e4e8ec d5dade b8c0c8 2a3138 5a656e 9aa4ac 188038 c5221f a86a00 1a63d0 b8207e c26401 1a63d0",
+  "Solarized Light": "eee8d5 fdf6e3 ffffff f3edda e8e1cc ddd6c1 c0b99f 586e75 657b83 93a1a1 859900 dc322f b58900 268bd2 d33682 cb4b16 1b817a",
+  "Frost": "e8edf3 f6f9fc ffffff eef2f7 dfe7ef d0dae4 aabccd 26313c 54687a 93a5b5 2e9440 d13b45 ad7a12 3a6ec4 b8459a c47222 2b7a9e",
+  "Dawn": "f2eae8 fcf7f5 ffffff f5edeb ecdfdc e2d3cf c8b1ab 3a2d2a 75605b ab948e 2c8a44 cc3344 a86e10 3565c0 c03a7e bd6420 c2456b",
+  "Linen": "efe9dd faf6ec fffdf6 f3eee1 e8e1d0 ded5c1 bfb298 38321f 6e6650 a49a80 4c7f22 bd3e2e 976a08 2e6a9e a5498a af6a12 a4532a",
+  "Sage": "e9eee6 f6f9f3 ffffff eef3ea dfe7da d2ddcb adbfa3 2b352a 5c6c58 93a58c 347a34 c04040 9c7212 33689e 9c4a8a b06a1c 347a34",
+  "Lavender": "edeaf3 f9f7fc ffffff f2eff7 e4dfee d9d3e4 b5aacb 312b3d 655c78 a096b3 2f8a48 cc3550 a06d10 4a5ecc a63cae bb681e 6d55c9"
+ }
+};
+const ACCENTS = { cyan:['#66c7d6','#1a7f8e'], green:['#78d670','#2f8a3a'], magenta:['#ec6bb4','#b8328a'], blue:['#6f9ef1','#3565c0'], orange:['#e2953f','#b5651a'] };
+const FONTS = { mono:['JetBrains Mono','Fira Code','IBM Plex Mono','Source Code Pro','Space Mono','Inconsolata','Ubuntu Mono','Victor Mono','Red Hat Mono'], sans:['Inter','Geist','IBM Plex Sans','Hanken Grotesk','Figtree','Manrope'] };
+const TWO_WEIGHTS = ['Space Mono','Ubuntu Mono']; /* static families with only regular and bold */
+const GUTTERS = ['boxed', 'full-width'], OWN_GUTTER = P.gutter ? P.gutter.own : null; /* P.gutter: { own: which of the two the page ships, css: rules for the other, keyed on html[data-tw-gutter] } */
+const SIZE = { small:.9, default:1, large:1.12, 'x-large':1.25 }, CORNER = { sharp:0, default:1, round:1.8 }, DENSITY = P.density || { compact:.72, default:1, relaxed:1.32 }; /* P.density: a page may list its own levels, in menu order */
+const pal = s => Object.fromEntries(s.split(' ').map((h, i) => [ROLES[i], '#' + h]));
+const mix = (a, pct, b) => `color-mix(in srgb, ${a} ${pct}%, ${b || 'transparent'})`;
+
+/* ---- one pass over the page's own rules: px font sizes, radii and spacing get a multiplier that defaults to 1,
+        so nothing moves until size, corners or density is changed ---- */
+const FAMILY = [[/^font-size$/, 'fs'], [/^border-(top|bottom|start|end)-(left|right|start|end)-radius$/, 'r'], [/^(padding|margin)-(top|right|bottom|left|block-start|block-end|inline-start|inline-end)$|^(row|column)-gap$/, 'd']];
+const PX = /-?\d*\.?\d+px/g, tokens = P.scale || {};
+/* negative margins are left alone: they pull a box out to an edge whose gutter is fixed, so scaling them would overshoot */
+const scaled = (v, k) => v.replace(PX, m => parseFloat(m) > 0 ? `calc(${m}*var(--tw-${k},1))` : m);
+(function walk(rules){
+  for (const r of rules){
+    if (r instanceof CSSKeyframesRule) continue;
+    const st = r.style;
+    if (st) for (const prop of Array.from(st)){
+      const k = prop.startsWith('--') ? Object.keys(tokens).find(k => tokens[k].includes(prop)) : (FAMILY.find(f => f[0].test(prop)) || [])[1];
+      if (!k) continue;
+      const v = st.getPropertyValue(prop);
+      if (v && !v.includes('--tw-') && v.search(PX) >= 0) st.setProperty(prop, scaled(v, k), st.getPropertyPriority(prop));
+    }
+    if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+  }
+})(Array.from(document.styleSheets).flatMap(s => { try { return s.ownerNode && s.ownerNode.id === 'tw-css' ? [] : Array.from(s.cssRules); } catch (e) { return []; } }));
+
+/* ---- state ---- */
+const themesFor = m => (P.modes.includes(m) ? ['page'] : []).concat(Object.keys(THEMES[m]));
+const cfg = { mode: P.getMode(), theme: null, surface: 'solid', font: 'default', size: 'default', corner: 'default', density: 'default', gutter: OWN_GUTTER, accent: 'page', open: null };
+/* one address parameter per control. Values are matched loosely (case, spaces and dashes ignored); "default" means the page's own */
+const QK = { mode: 'mode', theme: 'theme', surface: 'surface', font: 'font', size: 'size', corner: 'corners', density: 'density', gutter: 'gutter', accent: 'accent' };
+const norm = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, ''), among = (v, list) => list.find(o => norm(o) === norm(v));
+function fromURL(){
+  let q; try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+  if (!Object.values(QK).some(name => q.has(name))) return null;
+  const g = k => q.get(QK[k]) || '', own = v => ['default', 'page', 'pagedefault'].includes(norm(v)), th = g('theme');
+  /* a link is a complete look: anything it leaves out is the default, not what this browser had saved */
+  const out = { mode: among(g('mode'), ['dark', 'light']) || (own(th) ? null : ['dark', 'light'].find(m => among(th, Object.keys(THEMES[m])))) || cfg.mode }; /* ?theme=Nord alone implies dark */
+  out.theme = own(th) ? 'page' : among(th, Object.keys(THEMES[out.mode])) || null;
+  out.surface = among(g('surface'), ['solid', 'glass']) || 'solid';
+  out.font = among(g('font'), FONTS.mono.concat(FONTS.sans)) || 'default';
+  out.size = among(g('size'), Object.keys(SIZE)) || 'default'; out.corner = among(g('corner'), Object.keys(CORNER)) || 'default'; out.density = among(g('density'), Object.keys(DENSITY)) || 'default';
+  out.accent = among(g('accent'), Object.keys(ACCENTS)) || 'page';
+  out.gutter = among(g('gutter'), GUTTERS) || (norm(g('gutter')) === 'full' ? 'full-width' : OWN_GUTTER);
+  return out;
+}
+let inURL = false;
+function toURL(){
+  try {
+    const q = new URLSearchParams(location.search);
+    for (const k in QK) if (cfg[k] != null) q.set(QK[k], cfg[k] === 'page' ? 'default' : cfg[k]);
+    history.replaceState(history.state, '', '?' + q + location.hash); inURL = true; /* the page's own #section stays */
+  } catch (e) {}
+}
+let stored = {}; try { stored = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const linked = fromURL();
+Object.assign(cfg, linked ? { ...linked, open: stored.open == null ? null : stored.open } : stored);
+function settle(){
+  if (!THEMES[cfg.mode]) cfg.mode = P.getMode();
+  if (!themesFor(cfg.mode).includes(cfg.theme)) cfg.theme = themesFor(cfg.mode)[0];
+  if (cfg.surface !== 'glass') cfg.surface = 'solid';
+  if (cfg.font !== 'default' && !FONTS.mono.concat(FONTS.sans).includes(cfg.font)) cfg.font = 'default';
+  if (!(cfg.size in SIZE)) cfg.size = 'default'; if (!(cfg.corner in CORNER)) cfg.corner = 'default'; if (!(cfg.density in DENSITY)) cfg.density = 'default';
+  if (cfg.accent !== 'page' && !ACCENTS[cfg.accent]) cfg.accent = 'page';
+  cfg.gutter = P.gutter ? (GUTTERS.includes(cfg.gutter) ? cfg.gutter : OWN_GUTTER) : null;
+}
+settle();
+
+/* glass: the page names which boxes are panels (they blur what is behind them) and which wrappers must stop painting an opaque fill.
+   gutter: the page gives the rules for the layout it does not ship (boxed for a full-width page, full-width for a boxed one) */
+if (P.glass || P.clear || P.gutter){
+  const st = document.createElement('style'); st.id = 'tw-dyn';
+  st.textContent = (P.glass ? `html[data-tw-surface="glass"] :is(${P.glass}){-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}` : '') +
+    (P.clear ? `html[data-tw-surface="glass"] :is(${P.clear}){background:transparent!important}` : '') + (P.gutter ? P.gutter.css : '');
+  document.head.append(st);
+}
+const applied = new Set(), loaded = new Set(); let baseAccent;
+function loadFont(name){
+  if (loaded.has(name)) return; loaded.add(name);
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + ':wght@' + (TWO_WEIGHTS.includes(name) ? '400;700' : '400;500;600;700') + '&display=swap';
+  document.head.append(l);
+}
+function apply(){
+  const c = cfg, light = c.mode === 'light', own = c.theme === 'page', glass = c.surface === 'glass';
+  applied.forEach(k => root.style.removeProperty(k)); applied.clear();
+  const put = (k, v) => { if (k && v != null){ root.style.setProperty(k, String(v)); applied.add(k); } }, putAll = o => Object.entries(o).forEach(([k, v]) => put(k, v));
+  P.setMode(c.mode);
+  root.dataset.twMode = c.mode; if (glass) root.dataset.twSurface = 'glass'; else delete root.dataset.twSurface;
+  if (P.gutter && c.gutter !== OWN_GUTTER) root.dataset.twGutter = c.gutter; else delete root.dataset.twGutter;
+  const accent = c.accent === 'page' ? null : ACCENTS[c.accent][light ? 1 : 0];
+  let chrome = P.chrome, warn = 'transparent', app = 'transparent', p = null, tokens = null; /* the palette in force and what map() made of it: both stay null while the page's own look is untouched */
+  baseAccent = P.accentOwn[c.mode] || P.accentOwn[P.modes[0]];
+  if (!own || glass){
+    p = pal(own ? P.own[c.mode] : THEMES[c.mode][c.theme]);
+    if (!p.primary) p.primary = own ? baseAccent : p.blue; /* the page's own palette lists sixteen colours: its primary is its accent */
+    p.solid = p.surf; p.mode = c.mode; p.glass = glass; app = p.app; warn = p.warn;
+    if (glass){ /* same recipe as the terminal kit: translucent surface, tinted raised/hover layers, hairlines from the text colour */
+      const t = p.text;
+      p.surf = mix(p.surf, light ? 64 : 72); p.raised = light ? 'rgba(255,255,255,.6)' : mix(t, 5); p.inset = light ? mix(t, 4) : 'rgba(0,0,0,.18)';
+      p.hover = mix(t, light ? 7 : 9); p.line = mix(t, light ? 10 : 9); p.line2 = mix(t, light ? 18 : 16);
+    }
+    putAll(tokens = P.map(p, mix));
+    put('color-scheme', c.mode);
+    chrome = { bg: glass ? mix(p.solid, 82) : p.raised, fg: p.text, dim: mix(p.text2, 62, p.dim), line: p.line2, hover: p.hover, accent: own ? P.accentOwn[c.mode] : p.primary, menu: p.solid };
+    if (!own) baseAccent = p.primary; /* a shared theme brings its own default accent: its primary */
+  }
+  const hue = accent || (own ? null : p.primary);
+  if (hue) putAll(P.accent(hue, mix, c.mode, p, tokens));
+  put('--tw-bg', chrome.bg); put('--tw-fg', chrome.fg); put('--tw-dim', chrome.dim); put('--tw-line', chrome.line); put('--tw-hover', chrome.hover);
+  put('--tw-acc', accent || chrome.accent); put('--tw-menu', chrome.menu || chrome.bg); put('--tw-app', app); put('--tw-warn', warn);
+  if (P.mono) put('--tw-font', `var(${P.mono})`);
+  if (c.font !== 'default'){
+    const mono = FONTS.mono.includes(c.font), stack = `"${c.font}",` + (mono ? 'ui-monospace,SFMono-Regular,Menlo,monospace' : 'system-ui,-apple-system,"Segoe UI",sans-serif');
+    loadFont(c.font); put(P.sans, stack); if (mono) put(P.mono, stack);
+  }
+  if (SIZE[c.size] !== 1) put('--tw-fs', SIZE[c.size]);
+  if (CORNER[c.corner] !== 1) put('--tw-r', CORNER[c.corner]);
+  if (DENSITY[c.density] !== 1) put('--tw-d', DENSITY[c.density]);
+}
+apply();
+if (linked || cfg.theme !== 'page' || cfg.surface !== 'solid' || cfg.accent !== 'page' || cfg.gutter !== OWN_GUTTER || ['font', 'size', 'corner', 'density'].some(k => cfg[k] !== 'default')) toURL();
+
+/* ---- dock ---- */
+let dock, chip, space;
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+const seg = (k, opts) => `<span class="tw-seg">${opts.map(o => `<button type="button" data-k="${k}" data-v="${o}" aria-pressed="${cfg[k] === o}">${o}</button>`).join('')}</span>`;
+const NAME = { theme: 'theme', font: 'font', size: 'size', corner: 'corners', density: 'density' };
+const sw = (hexes, b) => { const h = hexes.split(' '); return { a: '#' + h[1], b: b || '#' + (h[16] || h[13]) }; }; /* surface + primary of a palette */
+const choices = k => k === 'theme' ? themesFor(cfg.mode).map(t => t === 'page' ? { v: t, label: 'page default', sw: P.own && P.own[cfg.mode] ? sw(P.own[cfg.mode], P.accentOwn[cfg.mode]) : null } : { v: t, label: t, sw: sw(THEMES[cfg.mode][t]) })
+  : k === 'font' ? [{ v: 'default', label: 'default' }, { group: 'mono, whole page' }].concat(FONTS.mono.map(f => ({ v: f, label: f })), [{ group: 'sans' }], FONTS.sans.map(f => ({ v: f, label: f })))
+  : Object.keys({ size: SIZE, corner: CORNER, density: DENSITY }[k]).map(o => ({ v: o, label: o }));
+const pick = k => { const now = (choices(k).find(o => o.v === cfg[k]) || { label: cfg[k] }).label; return `<button type="button" class="tw-val" data-k="${k}" aria-haspopup="listbox" aria-expanded="false" aria-controls="tw-menu" aria-label="${NAME[k]}: ${esc(now)}">${esc(now)}</button>`; };
+
+/* the list of a chooser: a listbox the page draws, so it wears the active theme. Arrow keys, Home/End, typing a name, Enter, Escape */
+let menu, menuFor = null, opts = [], at = -1, typed = '', typedAt = 0;
+function setAt(i, quiet){
+  at = i; opts.forEach((o, n) => o.classList.toggle('act', n === i));
+  const o = opts[i]; if (!o) return; menu.setAttribute('aria-activedescendant', o.id);
+  if (quiet) return; /* the pointer is already on it */
+  if (o.offsetTop < menu.scrollTop + 4) menu.scrollTop = o.offsetTop - 4; else if (o.offsetTop + o.offsetHeight > menu.scrollTop + menu.clientHeight - 4) menu.scrollTop = o.offsetTop + o.offsetHeight - menu.clientHeight + 4;
+}
+function place(){ /* above the control when the dock sits at the bottom, kept inside the window */
+  const r = menuFor.getBoundingClientRect(), up = r.top > innerHeight - r.bottom;
+  menu.style.minWidth = Math.max(132, Math.round(r.width) + 18) + 'px';
+  menu.style.maxHeight = Math.max(120, Math.min(480, (up ? r.top : innerHeight - r.bottom) - 14)) + 'px';
+  menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left - 9)) + 'px';
+  menu.style.top = up ? 'auto' : r.bottom + 6 + 'px'; menu.style.bottom = up ? innerHeight - r.top + 6 + 'px' : 'auto';
+}
+function openMenu(btn){
+  closeMenu(); const k = btn.dataset.k;
+  menu.innerHTML = choices(k).map((o, i) => o.group ? `<div class="tw-grp" role="presentation">${esc(o.group)}</div>` :
+    `<div role="option" id="tw-o${i}" data-v="${esc(o.v)}" aria-selected="${cfg[k] === o.v}">${o.sw ? `<i class="tw-dot" style="--a:${o.sw.a};--b:${o.sw.b}"></i>` : ''}${esc(o.label)}</div>`).join('');
+  opts = Array.from(menu.querySelectorAll('[role="option"]')); menuFor = btn; typed = '';
+  btn.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-label', NAME[k]); menu.hidden = false; menu.scrollTop = 0;
+  place(); setAt(Math.max(0, opts.findIndex(o => o.getAttribute('aria-selected') === 'true'))); menu.focus({ preventScroll: true });
+}
+function closeMenu(refocus){
+  if (!menuFor) return; const b = menuFor; menuFor = null; menu.hidden = true;
+  if (b.isConnected){ b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus({ preventScroll: true }); }
+}
+function choose(i){ const b = menuFor, o = opts[i]; closeMenu(true); if (b && o && cfg[b.dataset.k] !== o.dataset.v) set({ [b.dataset.k]: o.dataset.v }); }
+function menuKey(e){
+  const n = opts.length, k = e.key;
+  if (k === 'ArrowDown') setAt((at + 1) % n); else if (k === 'ArrowUp') setAt((at - 1 + n) % n);
+  else if (k === 'Home' || k === 'PageUp') setAt(0); else if (k === 'End' || k === 'PageDown') setAt(n - 1);
+  else if (k === 'Enter' || k === ' ') choose(at); else if (k === 'Escape') closeMenu(true);
+  else if (k === 'Tab'){ closeMenu(true); return; } /* focus is back on the control, so Tab moves on from there */
+  else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey){ /* type a name to jump to it */
+    const t = Date.now(); typed = (t - typedAt > 700 ? '' : typed) + k.toLowerCase(); typedAt = t;
+    for (let j = 0, from = typed.length > 1 ? at : at + 1; j < n; j++){ const i = (from + j) % n; if (opts[i].textContent.trim().toLowerCase().startsWith(typed)){ setAt(i); break; } }
+  } else return;
+  e.preventDefault(); e.stopPropagation();
+}
+
+function render(){
+  if (!dock) return;
+  closeMenu();
+  const light = cfg.mode === 'light', had = document.activeElement, keep = had && dock.contains(had) ? [had.dataset.k, had.dataset.v] : null;
+  dock.innerHTML =
+    `<div class="tw-ctl">mode ${seg('mode', ['dark', 'light'])}</div>` +
+    `<div class="tw-ctl">theme ${pick('theme')}</div>` +
+    `<div class="tw-ctl">surface ${seg('surface', ['solid', 'glass'])}</div>` +
+    `<div class="tw-ctl">font ${pick('font')}</div>` +
+    `<div class="tw-ctl">size ${pick('size')}</div>` +
+    `<div class="tw-ctl">corners ${pick('corner')}</div>` +
+    `<div class="tw-ctl">density ${pick('density')}</div>` +
+    (P.gutter ? `<div class="tw-ctl">gutter ${seg('gutter', GUTTERS)}</div>` : '') +
+    `<div class="tw-ctl">accent <span class="tw-sws">${['page'].concat(Object.keys(ACCENTS)).map(a => `<button type="button" class="tw-sw" data-k="accent" data-v="${a}" title="${a === 'page' ? 'default' : a}" aria-label="${a === 'page' ? 'default' : a} accent" aria-pressed="${cfg.accent === a}" style="--c:${a === 'page' ? baseAccent : ACCENTS[a][light ? 1 : 0]}"></button>`).join('')}</span></div>` +
+    `<button type="button" class="tw-x" data-k="open" data-v="" aria-label="Hide tweaks" title="Hide tweaks">hide</button>`;
+  dock.hidden = !cfg.open; chip.hidden = !!cfg.open; if (space) space.hidden = !cfg.open;
+  if (keep){ const el = keep[1] != null ? dock.querySelector(`[data-k="${keep[0]}"][data-v="${keep[1]}"]`) : dock.querySelector(`.tw-val[data-k="${keep[0]}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+function set(patch){
+  const before = { ...cfg };
+  Object.assign(cfg, patch);
+  if (patch.mode && patch.mode !== before.mode && !('theme' in patch)) cfg.theme = cfg.theme === 'page' && P.modes.includes(cfg.mode) ? 'page' : themesFor(cfg.mode)[0];
+  settle(); apply(); render();
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+  if (inURL || Object.keys(QK).some(k => cfg[k] !== before[k])) toURL();
+  document.dispatchEvent(new CustomEvent('tweakchange', { detail: { ...cfg } }));
+  /* text, spacing, font and width changes move boxes: let the page redraw anything it sized in script */
+  if (['font', 'size', 'density', 'corner', 'gutter'].some(k => cfg[k] !== before[k])){
+    const again = () => window.dispatchEvent(new Event('resize'));
+    requestAnimationFrame(() => requestAnimationFrame(again));
+    if (cfg.font !== before.font && document.fonts) document.fonts.ready.then(() => setTimeout(again, 60));
+  }
+}
+function mount(){
+  dock = document.createElement('div'); dock.className = 'tw'; dock.id = 'tweaks'; dock.setAttribute('role', 'group'); dock.setAttribute('aria-label', 'Theme tweaks');
+  chip = document.createElement('button'); chip.type = 'button'; chip.className = 'tw-chip'; chip.textContent = 'tweaks'; chip.setAttribute('aria-label', 'Show tweaks');
+  if (P.spacer !== false){ space = document.createElement('div'); space.className = 'tw-space'; space.setAttribute('aria-hidden', 'true'); document.body.append(space); }
+  menu = document.createElement('div'); menu.className = 'tw-menu'; menu.id = 'tw-menu'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1; menu.hidden = true;
+  document.body.append(dock, chip, menu);
+  if (cfg.open == null) cfg.open = innerWidth > 720;
+  dock.addEventListener('click', e => {
+    const v = e.target.closest('.tw-val'); if (v){ if (menuFor === v) closeMenu(true); else openMenu(v); return; }
+    const b = e.target.closest('button[data-k]'); if (!b) return; set({ [b.dataset.k]: b.dataset.k === 'open' ? false : b.dataset.v }); if (b.dataset.k === 'open') chip.focus();
+  });
+  dock.addEventListener('keydown', e => { const v = e.target.closest('.tw-val'); if (v && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); openMenu(v); } });
+  menu.addEventListener('keydown', menuKey);
+  menu.addEventListener('click', e => { const o = e.target.closest('[role="option"]'); if (o) choose(opts.indexOf(o)); });
+  menu.addEventListener('pointermove', e => { const o = e.target.closest('[role="option"]'), i = opts.indexOf(o); if (o && i !== at) setAt(i, true); });
+  menu.addEventListener('focusout', e => { if (menuFor && e.relatedTarget !== menuFor && !menu.contains(e.relatedTarget)) closeMenu(); });
+  document.addEventListener('pointerdown', e => { if (menuFor && !menu.contains(e.target) && !menuFor.contains(e.target)) closeMenu(); }, true);
+  addEventListener('resize', () => closeMenu()); addEventListener('blur', () => closeMenu());
+  chip.addEventListener('click', () => { set({ open: true }); const f = dock.querySelector('button'); if (f) f.focus(); });
+  render();
+}
+if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
+})();
+</script>
+<!-- tweaks:end -->
+</head>
+<body>
+<main class="stage" id="stage" aria-label="Slides: a month of the Sandbox workspace">
+
+  <section class="slide s-title" data-title="A month of Sandbox" data-sec="0">
+    <div class="sbody">
+      <div class="tl">
+        <span class="mark"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="6.5" y="6.5" width="5" height="5" fill="currentColor"/></svg>acme</span>
+        <h1>A month of the Sandbox workspace on the model gateway</h1>
+        <p class="sub" id="t-sub"></p>
+        <div class="meta"><span class="pill plain">Usage review</span><span class="pill plain">Sandbox</span><span class="pill plain">Sample data</span></div>
+      </div>
+      <div class="stack"><div class="stepcard" id="t-card"></div></div>
+    </div>
+    <aside class="notes">Open with the one number people will remember: what the month cost. Every name and number in this deck is invented sample data.</aside>
+  </section>
+
+  <section class="slide s-agenda" data-title="Agenda" data-sec="0">
+    <div class="sbody">
+      <p class="eyebrow">Agenda</p>
+      <h2>Four parts: spend, speed, reliability, and what to change</h2>
+      <ol>
+        <li><b>Spend</b><span id="a1"></span></li>
+        <li><b>Speed</b><span>Which models answer fast, which take seconds, and when the load arrives.</span></li>
+        <li><b>Reliability</b><span id="a3"></span></li>
+        <li><b>Next</b><span>Three changes for the next billing cycle, each with an owner.</span></li>
+      </ol>
+    </div>
+    <aside class="notes">Spend first because the limit is the decision on the table; reliability is short because one day explains most of it.</aside>
+  </section>
+
+  <section class="slide s-kpis" data-title="The month in four numbers" data-sec="0">
+    <div class="sbody">
+      <h2 id="k-h"></h2>
+      <p class="sub" id="k-sub"></p>
+      <div class="kpis" id="kpis"></div>
+    </div>
+    <aside class="notes">Each tile compares the last 30 days with the 30 before; the line under it is the month day by day.</aside>
+  </section>
+
+  <section class="slide s-divider" data-title="Spend" data-sec="1">
+    <div class="sbody">
+      <p class="num">Part 1 of 4</p>
+      <h2>Where the money went</h2>
+      <p class="sub">The billing cycle against its limit, which models cost the most, and how spend moved day to day.</p>
+      <div class="road"><span class="on">Spend</span><span>Speed</span><span>Reliability</span><span>Next</span></div>
+    </div>
+    <aside class="notes">Three slides on spend; the limit decision comes at the end.</aside>
+  </section>
+
+  <section class="slide s-chart" data-title="This billing cycle" data-sec="1">
+    <div class="sbody">
+      <h2 id="c-h"></h2>
+      <p class="sub" id="c-sub"></p>
+      <article class="card chart" id="c-cycle"><header class="ch"><div><h3>This billing cycle</h3><p class="form">cumulative spend · against last cycle and the limit</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></article>
+    </div>
+    <aside class="notes">The dotted line carries this cycle’s daily average to the end of the month; it is a projection, not a forecast.</aside>
+  </section>
+
+  <section class="slide s-two" data-title="Requests against spend" data-sec="1">
+    <div class="sbody">
+      <h2 id="s-h"></h2>
+      <p class="sub">The same five groups, counted two ways over the last 30 days.</p>
+      <div class="pair">
+        <article class="card chart" id="c-req"><header class="ch"><div><h3>Share of requests</h3><p class="form">donut · requests in the range</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div></article>
+        <article class="card chart" id="c-share"><header class="ch"><div><h3>Share of spend</h3><p class="form">donut · spend in the range</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div></article>
+      </div>
+    </div>
+    <aside class="notes">Same colours on both sides: compare the pink slice left and right.</aside>
+  </section>
+
+  <section class="slide s-chart" data-title="Spend per day" data-sec="1">
+    <div class="sbody">
+      <h2 id="d-h"></h2>
+      <p class="sub" id="d-sub"></p>
+      <article class="card chart" id="c-spend"><header class="ch"><div><h3>Workspace usage</h3><p class="form">stacked columns · spend per day by model</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></article>
+    </div>
+    <aside class="notes">Weekends are the short columns; the dashed rule is where the billing cycle turned over.</aside>
+  </section>
+
+  <section class="slide s-chart" data-title="When requests arrive" data-sec="2">
+    <div class="sbody">
+      <h2 id="h-h"></h2>
+      <p class="sub">Requests by weekday and hour, UTC. Darker is busier.</p>
+      <article class="card chart" id="c-hours"><header class="ch"><div><h3>When requests arrive</h3><p class="form">heat grid · weekday × hour, UTC</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></article>
+    </div>
+    <aside class="notes">The four thin bright columns are the CI runner on its six-hourly schedule; everything else is people.</aside>
+  </section>
+
+  <section class="slide s-chart" data-title="Latency against output" data-sec="2">
+    <div class="sbody">
+      <h2>Each model keeps to its own latency band</h2>
+      <p class="sub" id="l-sub"></p>
+      <article class="card chart" id="c-scatter"><header class="ch"><div><h3>Latency against output</h3><p class="form">scatter · one dot per request, output tokens on a log scale</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></article>
+    </div>
+    <aside class="notes">Read across, not up: at the same output size the bands do not overlap, so the model choice sets the wait.</aside>
+  </section>
+
+  <section class="slide s-chart" data-title="Failed requests" data-sec="3">
+    <div class="sbody">
+      <h2 id="f-h"></h2>
+      <p class="sub" id="f-sub"></p>
+      <article class="card chart" id="c-fail"><header class="ch"><div><h3>Failed requests</h3><p class="form">stacked columns · errors and rate limits per day</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></article>
+    </div>
+    <aside class="notes">The dashed rule marks the Openrange incident: one tall day, not a trend. The steady part is rate limits, which is a capacity question, not a provider outage.</aside>
+  </section>
+
+  <section class="slide s-table" data-title="Every model" data-sec="3">
+    <div class="sbody">
+      <h2 id="m-h"></h2>
+      <p class="sub">Every model the workspace called in the last 30 days, with what it cost and how fast it answered.</p>
+      <article class="card"><div class="mt-wrap"><table class="mt" id="m-table" aria-label="Models in the last 30 days"></table></div></article>
+    </div>
+    <aside class="notes">Prices are per million tokens; the two smallest models are the grey “other” in the charts.</aside>
+  </section>
+
+  <section class="slide s-close" data-title="Next" data-sec="4">
+    <div class="sbody">
+      <h2>Three changes for the next billing cycle</h2>
+      <p class="sub" id="n-sub"></p>
+      <div class="steps" id="n-steps"></div>
+      <p class="fin">Sample deck: every name and number on it is invented, generated from a fixed seed.</p>
+    </div>
+    <aside class="notes">Ask for a decision on the limit today; the other two go to their owners.</aside>
+  </section>
+</main>
+
+<div class="deck-progress" aria-hidden="true"><i></i></div>
+<nav class="deck-bar" aria-label="Slides">
+  <button class="qb sq" type="button" data-deck="prev" aria-label="Previous slide" title="Previous slide (←)"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m4-4L3 8l4 4"/></svg></button>
+  <span class="deck-n" aria-live="polite"></span>
+  <button class="qb sq" type="button" data-deck="next" aria-label="Next slide" title="Next slide (→)"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+  <span class="vr" aria-hidden="true"></span>
+  <button class="qb sq" type="button" data-deck="overview" aria-pressed="false" aria-label="All slides" title="All slides (G)"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="5" height="4.5" rx="1"/><rect x="9" y="2.5" width="5" height="4.5" rx="1"/><rect x="2" y="9" width="5" height="4.5" rx="1"/><rect x="9" y="9" width="5" height="4.5" rx="1"/></svg></button>
+  <button class="qb sq" type="button" data-deck="notes" aria-pressed="false" aria-label="Speaker notes" title="Speaker notes (N)"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5h10M3 6.5h10M3 9.5h6"/><path d="M3 12.5h4"/></svg></button>
+  <button class="qb sq themebtn" id="themebtn" type="button" data-to="light" aria-label="Switch to light theme" title="Switch to light theme">
+    <svg class="ic sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3.05 3.05l1.13 1.13M11.82 11.82l1.13 1.13M12.95 3.05l-1.13 1.13M4.18 11.82l-1.13 1.13"/></svg>
+    <svg class="ic moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z"/></svg>
+  </button>
+  <button class="qb sq" type="button" data-deck="full" aria-label="Full screen" title="Full screen (F)"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg></button>
+</nav>
+<div class="deck-notes" hidden role="note"></div>
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="var(--track)"/><rect width="1.4" height="4" fill="var(--bar)"/></pattern></defs></svg>
+
+<script>
+'use strict';
+const DATA = (() => {
+  let a = 20261123;
+  const R = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const gauss = () => Math.sqrt(-2 * Math.log(R() || 1e-9)) * Math.cos(2 * Math.PI * R());
+  const logn = (median, sigma) => median * Math.exp(sigma * gauss());
+  const pick = w => { let x = R() * w.reduce((s, v) => s + v, 0); for (let i = 0; i < w.length; i++) if ((x -= w[i]) < 0) return i; return w.length - 1; };
+  const DAYS = 180, END = Date.UTC(2026, 10, 23), NOW = 20.7; /* the last day stops at 20:42 */
+  /* pin, pout: dollars per million input and output tokens. ms: a typical latency. c: the series token (the two small models share "other") */
+  const MODEL = [
+    { name: 'atlas-large', prov: 0, w: 22, pin: 3, pout: 15, ms: 2300, c: '--s1' },
+    { name: 'quill-coder', prov: 1, w: 30, pin: 1.2, pout: 6, ms: 1500, c: '--s2' },
+    { name: 'atlas-mini', prov: 0, w: 25, pin: .25, pout: 1.25, ms: 680, c: '--s3' },
+    { name: 'vega-reasoner', prov: 2, w: 9, pin: 5, pout: 25, ms: 6100, c: '--s4' },
+    { name: 'lumen-flash', prov: 2, w: 8, pin: .1, pout: .4, ms: 430, c: '--s0' },
+    { name: 'nimbus-7b', prov: 1, w: 6, pin: .05, pout: .2, ms: 360, c: '--s0' },
+  ];
+  const PROV = ['Northwind', 'Helix Cloud', 'Openrange'];
+  const CLIENT = [{ name: 'desktop', w: 30 }, { name: 'terminal', w: 34 }, { name: 'ci-runner', w: 14 }, { name: 'sdk', w: 12 }, { name: 'ide-plugin', w: 10 }];
+  const STATUS = ['ok', 'error', 'rate limited'];
+  /* people work the afternoon; the CI runner fires on a schedule */
+  const HD = Array.from({ length: 24 }, (_, h) => .25 + 8 * Math.exp(-(((h - 14.5) / 4.2) ** 2)));
+  const HC = Array.from({ length: 24 }, (_, h) => h % 6 === 2 ? 9 : .5);
+  const INCIDENT = DAYS - 17; /* one bad day at Openrange */
+  const reqs = [], day = [];
+  for (let d = 0; d < DAYS; d++) {
+    const date = new Date(END - (DAYS - 1 - d) * 864e5), dow = (date.getUTCDay() + 6) % 7; /* 0 is Monday */
+    const mu = (30 + 58 * d / (DAYS - 1)) * (dow > 4 ? .4 : 1) * (1 + .14 * Math.sin(d / 8.5));
+    const n = Math.max(3, Math.round(mu + gauss() * Math.sqrt(mu) * .8));
+    for (let k = 0; k < n; k++) {
+      const c = pick(CLIENT.map(x => x.w)), hour = pick(c === 2 ? HC : HD), t = d * 24 + hour + R();
+      if (d === DAYS - 1 && t - d * 24 > NOW) continue;
+      const m = pick(MODEL.map((M, i) => M.w * (i === 3 ? .3 + 1.4 * d / DAYS : 1) * (c === 2 && i === 2 ? 2.5 : 1))), M = MODEL[m];
+      /* on the incident day Openrange fails most calls, and the fallback to Helix Cloud runs into its rate limit */
+      const bad = d === INCIDENT && M.prov === 2, spill = d === INCIDENT && M.prov === 1, p = R();
+      const status = p < (bad ? .5 : .011) ? 1 : p < (bad ? .72 : spill ? .2 : .028 + (m === 3 ? .02 : 0)) ? 2 : 0;
+      const tin = Math.round(logn(c === 2 ? 16000 : 8500, .62));
+      const cache = Math.round(tin * Math.min(.92, Math.max(0, .4 + .14 * gauss() + .2 * d / DAYS)));
+      const tout = status ? 0 : Math.round(logn(m === 3 ? 2600 : 850, .7));
+      const ms = status === 2 ? Math.round(logn(110, .4)) : Math.round(logn(M.ms, .32) * (1 + tout / 5000) * (status ? 1.8 : 1));
+      const cost = status === 2 ? 0 : ((tin - cache) * M.pin + cache * M.pin * .1 + tout * M.pout) / 1e6;
+      reqs.push({ id: 'req_' + Math.floor(R() * 36 ** 8).toString(36).padStart(8, '0'), d, dow, hour, t, m, c, status, tin, cache, tout, ms, cost });
+    }
+    day.push({ d, date, dow });
+  }
+  reqs.sort((x, y) => x.t - y.t);
+  return { DAYS, END, NOW, INCIDENT, MODEL, PROV, CLIENT, STATUS, reqs, day };
+})();
+const { MODEL, PROV, CLIENT, STATUS } = DATA;
+/* the chart groups: the four larger models, then "other" */
+const GROUP = [0, 1, 2, 3].map(i => ({ label: MODEL[i].name, c: MODEL[i].c })).concat({ label: 'other', c: '--s0' });
+const groupOf = m => Math.min(m, 4);
+/* ---------- the slice every slide reads: the last 30 days, and the 30 days before them ---------- */
+function slice(N) {
+  const d0 = DATA.DAYS - N;
+  return { N, d0, days: DATA.day.slice(d0), cur: DATA.reqs.filter(r => r.d >= d0), prev: DATA.reqs.filter(r => r.d >= d0 - N && r.d < d0) };
+}
+
+/* ---------- small helpers and chart primitives (the data page's) ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const sum = a => a.reduce((s, v) => s + v, 0);
+const total = (rows, f) => rows.reduce((s, r) => s + f(r), 0);
+const quant = (a, q) => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y), i = (s.length - 1) * q; return s[Math.floor(i)] + (s[Math.ceil(i)] - s[Math.floor(i)]) * (i % 1); };
+const NF = new Intl.NumberFormat('en-US'), fmt = n => NF.format(Math.round(n));
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const rel = (a, b) => b ? (a - b) / b * 100 : 0; /* percent change from b to a */
+const usd = v => '$' + (v >= 1000 ? fmt(v) : v.toFixed(2));
+const usdAxis = v => '$' + (v >= 1000 ? fmt(v) : +v.toFixed(2));
+const tok = v => v >= 1e9 ? r1(v / 1e9) + 'B' : v >= 1e6 ? r1(v / 1e6) + 'M' : v >= 1e3 ? Math.round(v / 1e3) + 'K' : fmt(v);
+const fms = v => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1) + 's' : Math.round(v) + 'ms';
+const DF = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }), dl = date => DF.format(date);
+const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const hh = h => String(h).padStart(2, '0') + ':00';
+const r1 = v => Math.round(v * 10) / 10;
+const T = (x, y, s, cls = 't3', anchor = 'start') => `<text class="${cls}" x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}">${esc(s)}</text>`;
+const nice = (max, n = 4) => { const raw = Math.max(max, 1e-9) / n, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p, step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p, out = []; for (let v = 0; v < max + step - 1e-9; v += step) out.push(+v.toFixed(6)); return out; };
+/* the width of a label at the plots' 12px type, in the page's sans */
+let ctx2d; const tw = s => { ctx2d = ctx2d || document.createElement('canvas').getContext('2d'); ctx2d.font = '12px ' + getComputedStyle(document.body).fontFamily; return ctx2d.measureText(String(s)).width; };
+/* days when the range is short, three-day blocks when it is long */
+function buckets(S, size = S.N <= 30 ? 1 : 3) {
+  if (size === 1) return S.days.map(x => ({ label: dl(x.date), from: x.d, to: x.d }));
+  const out = [];
+  for (let to = DATA.DAYS - 1; to >= S.d0; to -= size) { const from = Math.max(S.d0, to - size + 1); out.unshift({ label: `${dl(DATA.day[from].date)} to ${dl(DATA.day[to].date)}`, short: dl(DATA.day[from].date), from, to }); }
+  return out;
+}
+const inB = (rows, b) => rows.filter(r => r.d >= b.from && r.d <= b.to);
+/* rounded at the top, square on the baseline */
+const roundTop = (x, y, w, h, r) => { r = Math.min(r, w / 2, h); return `M${r1(x)} ${r1(y + h)}V${r1(y + r)}Q${r1(x)} ${r1(y)} ${r1(x + r)} ${r1(y)}H${r1(x + w - r)}Q${r1(x + w)} ${r1(y)} ${r1(x + w)} ${r1(y + r)}V${r1(y + h)}Z`; };
+
+/* a y axis drawn the reference's way: labels flush left, faint rules, a firmer baseline */
+function axes(W, H, top, o = {}) {
+  const f = o.fmt || fmt, ticks = nice(top, o.n || 4), max = ticks[ticks.length - 1], labels = ticks.map(f);
+  const m = { l: Math.ceil(Math.max(...labels.map(tw))) + 14, r: 4, t: 8, b: 26, ...o.m };
+  const x0 = m.l, x1 = W - m.r, y1 = H - m.b, y0 = m.t;
+  let body = '';
+  ticks.forEach((t, i) => { const y = Math.round(y1 - (y1 - y0) * i / (ticks.length - 1)) + .5; body += `<path class="${i ? 'gl' : 'base'}" d="M${x0} ${y}H${x1}"/>` + T(0, y + 4, labels[i]); });
+  return { body, y: v => y1 - (v / max) * (y1 - y0), x0, x1, y0, y1, max, w: x1 - x0 };
+}
+/* labels under a time axis, counted back from the latest so the last period is always named */
+function xLabels(n, x, label, y, w) {
+  const step = Math.ceil(n / Math.max(2, Math.floor(w / 70))); let s = '';
+  for (let i = n - 1; i >= 0; i -= step) s += T(x(i), y, label(i), 't3', 'middle');
+  return s;
+}
+/* stacked columns: one column per bucket, one segment per group, a 1.5px gap between segments, the top one rounded.
+   o = { fmt, tip(b, i, vals), marks: [{ i, label }] dashed rules before bucket i } */
+function stackCols(W, H, B, groups, val, o) {
+  const V = B.map((b, i) => groups.map((g, gi) => val(b, gi, i))), tot = V.map(sum);
+  const ax = axes(W, H, Math.max(...tot, 1e-9) * 1.04, { fmt: o.fmt }), n = B.length, step = ax.w / n, bw = Math.max(2, Math.min(26, step * (n > 40 ? .72 : .6)));
+  let body = ax.body; const pts = [];
+  (o.marks || []).forEach(mk => { const x = Math.round(ax.x0 + step * mk.i) + .5; body += `<path class="cyc" d="M${x} ${ax.y0 - 2}V${ax.y1}"/>` + T(x + 6, ax.y0 + 9, mk.label); });
+  B.forEach((b, i) => {
+    const cx = ax.x0 + step * (i + .5), x = cx - bw / 2, vals = V[i], last = vals.reduce((L, v, gi) => v > 0 ? gi : L, -1);
+    let y = ax.y1, s = '';
+    vals.forEach((v, gi) => {
+      if (v <= 0) return; const h = ax.y1 - ax.y(v), top = y - h;
+      s += gi === last ? `<path d="${roundTop(x, top, bw, Math.max(1, h), 2.5)}" style="fill:var(${groups[gi].c})"/>` : `<rect x="${r1(x)}" y="${r1(top + 1.5)}" width="${r1(bw)}" height="${r1(Math.max(.6, h - 1.5))}" style="fill:var(${groups[gi].c})"/>`;
+      y = top;
+    });
+    if (last < 0) s = `<rect class="zero" x="${r1(x)}" y="${ax.y1 - 3}" width="${r1(bw)}" height="3"/>`;
+    body += `<g data-i="${i}">${s}</g>`;
+    pts.push({ x: cx, y: ax.y(tot[i]), box: [x - 4, ax.y0 - 2, bw + 8, ax.y1 - ax.y0 + 4], tip: o.tip(b, i, vals) });
+  });
+  body += xLabels(n, i => ax.x0 + step * (i + .5), i => B[i].short || B[i].label, H - 7, ax.w);
+  return { body, pts, hover: 'x', dim: true };
+}
+
+/* ================= cards: card(id, { host }, draw), as on the data page ================= */
+const cards = [], card = (id, o, draw) => cards.push({ id, ...o, draw });
+let S, N = 30;
+const tipEl = $('#tip');
+
+function mount() {
+  for (const c of cards) {
+    const a = $(c.host);
+    Object.assign(c, { fig: $('.fig', a), plot: $('.plot', a), lg: $('.lg', a), cur: -1 });
+    wire(c);
+  }
+}
+/* a card is drawn to the room its slide gives it: drawAll() sets c.h from the figure's height */
+function render(c) {
+  const W = Math.max(200, Math.floor(c.plot.clientWidth)), o = c.out = c.draw({ W, H: c.h, S }), H = o.H || c.h;
+  legend(c.lg, o.legend || []);
+  c.plot.innerHTML = `<svg class="plate" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${o.body}<g class="hov"></g></svg>`;
+  c.fig.setAttribute('aria-label', `${c.title}. ${o.aria || c.cap || ''} Use the arrow keys to step through the values.`);
+  c.cur = -1;
+}
+function legend(el, items) {
+  if (!el) return;
+  el.replaceChildren(...items.map(it => {
+    const s = document.createElement('span'), i = document.createElement('i'); i.className = 'sw' + (it.kind ? ' ' + it.kind : ''); i.style.setProperty('--c', `var(${it.c})`);
+    s.append(i, it.label);
+    if (it.note) { const b = document.createElement('b'); b.textContent = it.note; s.append(b); }
+    return s;
+  }));
+}
+let tipFor;
+function tipShow(t, x, y) {
+  if (t !== tipFor) {
+    tipFor = t; tipEl.replaceChildren();
+    if (t.t) { const p = document.createElement('p'); p.className = 'tip-t'; p.textContent = t.t; tipEl.append(p); }
+    for (const [c, l, v] of t.rows) {
+      const r = document.createElement('div'), s = document.createElement('span'), b = document.createElement('b'); r.className = 'tip-r';
+      if (c) { const i = document.createElement('i'); i.style.setProperty('--c', `var(${c})`); r.append(i); }
+      s.textContent = l; b.textContent = v; r.append(s, b); tipEl.append(r);
+    }
+  }
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let left = x + 14, top = y - h - 12;
+  if (left + w > innerWidth - 8) left = x - w - 14; if (left < 8) left = 8; if (top < 8) top = y + 18;
+  tipEl.style.transform = `translate(${Math.round(left)}px,${Math.round(top)}px)`; tipEl.classList.add('show');
+}
+function locate(c, e) {
+  const o = c.out, pts = o.pts || []; if (!pts.length) return -1;
+  if (o.hover === 'x') { const x = (e.clientX - c.plot.firstElementChild.getBoundingClientRect().left) / K(); if (x < pts[0].x - 24 || x > pts[pts.length - 1].x + 24) return -1; let b = 0; pts.forEach((p, i) => { if (Math.abs(p.x - x) < Math.abs(pts[b].x - x)) b = i; }); return b; }
+  if (o.hover === 'xy') { const r = c.plot.firstElementChild.getBoundingClientRect(), x = (e.clientX - r.left) / K(), y = (e.clientY - r.top) / K(); let b = -1, best = 400; pts.forEach((p, i) => { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < best) { best = d; b = i; } }); return b; }
+  const t = e.target.closest('[data-i]'); return t ? +t.dataset.i : -1;
+}
+function show(c, i, cx, cy) {
+  const o = c.out, p = o.pts[i]; if (!p) return;
+  if (c.cur !== i) {
+    c.fig.querySelectorAll('.on').forEach(el => el.classList.remove('on'));
+    c.fig.querySelectorAll(`[data-i="${i}"]`).forEach(el => el.classList.add('on'));
+    c.fig.classList.toggle('dim', !!o.dim);
+    const b = p.box; $('.hov', c.fig).innerHTML = p.hov || (b ? `<rect class="cursor" x="${r1(b[0])}" y="${r1(b[1])}" width="${r1(b[2])}" height="${r1(b[3])}" rx="4"/>` : '');
+    c.cur = i;
+  }
+  const r = c.plot.firstElementChild.getBoundingClientRect();
+  tipShow(p.tip, cx == null ? r.left + p.x * K() : cx, cy == null ? r.top + p.y * K() : cy);
+}
+function leave(c) {
+  if (c.cur < 0 && !tipEl.classList.contains('show')) return;
+  c.cur = -1; c.fig.classList.remove('dim'); c.fig.querySelectorAll('.on').forEach(el => el.classList.remove('on'));
+  const h = $('.hov', c.fig); if (h) h.innerHTML = '';
+  tipEl.classList.remove('show');
+}
+function wire(c) {
+  const f = c.fig;
+  f.addEventListener('pointermove', e => { const i = locate(c, e); if (i < 0) leave(c); else show(c, i, e.clientX, e.clientY); });
+  f.addEventListener('pointerleave', () => leave(c));
+  f.addEventListener('blur', () => leave(c));
+  f.addEventListener('keydown', e => {
+    const n = (c.out.pts || []).length, k = e.key; if (!n) return; let i = c.cur;
+    if (k === 'ArrowRight' || k === 'ArrowDown') i = i < 0 ? 0 : (i + 1) % n; else if (k === 'ArrowLeft' || k === 'ArrowUp') i = i < 0 ? n - 1 : (i - 1 + n) % n;
+    else if (k === 'Home') i = 0; else if (k === 'End') i = n - 1; else if (k === 'Escape') return leave(c); else return;
+    e.preventDefault(); show(c, i);
+  });
+}
+/* the stage is scaled: pointer positions come in screen pixels, plots are drawn in slide pixels */
+function K() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1; }
+
+/* ================= the billing cycle and the charts the data page draws ================= */
+const LIMIT = 60;
+const dayCost = new Array(DATA.DAYS).fill(0); for (const r of DATA.reqs) dayCost[r.d] += r.cost;
+const CYC = (() => {
+  const last = DATA.DAYS - 1, today = DATA.day[last].date, n = today.getUTCDate(), y = today.getUTCFullYear(), m = today.getUTCMonth();
+  const len = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), plen = new Date(Date.UTC(y, m, 0)).getUTCDate(), c0 = last - n + 1, p0 = c0 - plen;
+  const run = (from, k) => { let t = 0; return Array.from({ length: k }, (_, i) => (t += dayCost[from + i])); };
+  const MF = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
+  return { n, len, plen, cur: run(c0, n), prev: run(p0, plen), mon: MF.format(today), pmon: MF.format(DATA.day[p0].date), elapsed: n - 1 + DATA.NOW / 24 };
+})();
+card('cycle', { host: '#c-cycle', title: 'This billing cycle', cap: 'The dotted line carries this cycle’s daily average to the end of the month. The range switch does not move it: a cycle is a calendar month.' }, ({ W, H }) => {
+  const { n, len, plen, cur, prev, mon, pmon, elapsed } = CYC, D = Math.max(len, plen), now = cur[n - 1], rate = now / elapsed, proj = rate * len, pend = prev[plen - 1];
+  const at = d => d <= n ? cur[d - 1] : now + rate * (d - elapsed);
+  const ends = [{ y: 0, v: proj, s: `${usd(proj)} by ${mon} ${len}`, c: 't1' }, { y: 0, v: pend, s: `${pmon} ${usd(pend)}`, c: 't2' }];
+  const ax = axes(W, H, Math.max(LIMIT, proj, pend) * 1.06, { fmt: usdAxis, m: { r: Math.ceil(Math.max(...ends.map(e => tw(e.s)))) + 16 } });
+  const x = d => ax.x0 + (d - 1) / (D - 1) * ax.w, line = (a, from = 1) => a.map((v, i) => (i ? 'L' : 'M') + r1(x(i + from)) + ' ' + r1(ax.y(v))).join('');
+  let body = ax.body;
+  const ly = Math.round(ax.y(LIMIT)) + .5; body += `<path class="lim" d="M${ax.x0} ${ly}H${ax.x1}"/>` + T(ax.x0 + 6, ly - 7, `limit ${usd(LIMIT)}`, 't2');
+  body += `<path class="prev" d="${line(prev)}"/>`;
+  body += `<path class="proj" style="stroke:var(--accent)" d="M${r1(x(n))} ${r1(ax.y(now))}L${r1(x(len))} ${r1(ax.y(proj))}"/>`;
+  body += `<path class="ln" style="stroke:var(--accent)" d="${line(cur)}"/><circle cx="${r1(x(n))}" cy="${r1(ax.y(now))}" r="3.5" style="fill:var(--accent)" class="hd"/>`;
+  body += T(x(n), ax.y(now) - 10, 'today ' + usd(now), 't1 tb5', n > D - 6 ? 'end' : 'middle');
+  ends.forEach(e => { e.y = ax.y(e.v); }); ends.sort((p, q) => p.y - q.y);
+  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+  ends.forEach(e => { body += T(ax.x1 + 8, e.y + 4, e.s, e.c); });
+  (ax.w < 320 ? [1, 15, 29] : [1, 8, 15, 22, 29]).filter(d => d <= D).forEach(d => { body += T(x(d), H - 7, `${mon} ${d}`, 't3', 'middle'); });
+  const pts = Array.from({ length: D }, (_, i) => {
+    const d = i + 1, yc = d <= len ? ax.y(at(d)) : null, yp = d <= plen ? ax.y(prev[i]) : null;
+    return { x: x(d), y: Math.min(yc ?? 1e9, yp ?? 1e9), hov: `<path class="xh" d="M${r1(x(d))} ${ax.y0}V${ax.y1}"/>` + (yc != null ? `<circle class="hd" cx="${r1(x(d))}" cy="${r1(yc)}" r="4" style="fill:var(--accent)"/>` : '') + (yp != null ? `<circle class="hd" cx="${r1(x(d))}" cy="${r1(yp)}" r="4" style="fill:var(--s0)"/>` : ''),
+      tip: { t: `Day ${d} of the cycle`, rows: [['--accent', `${mon} ${d}${d > n ? ', projected' : ''}`, d <= len ? usd(at(d)) : '–'], ['--s0', `${pmon} ${d}`, d <= plen ? usd(prev[i]) : '–'], [null, 'limit', usd(LIMIT)]] } };
+  });
+  return { body, pts, hover: 'x',
+    legend: [{ c: '--accent', kind: 'ln', label: `${mon} so far`, note: usd(now) }, { c: '--s0', kind: 'ln', label: `${pmon}, last cycle`, note: usd(pend) }],
+    aria: `${usd(now)} spent so far this cycle, on course for ${usd(proj)} against a ${usd(LIMIT)} limit. Last cycle came to ${usd(pend)}.` };
+});
+const arcPath = (cx, cy, ri, ro, a0, a1) => {
+  const p = (r, a) => `${r1(cx + r * Math.cos(a))} ${r1(cy + r * Math.sin(a))}`, big = a1 - a0 > Math.PI ? 1 : 0;
+  return `M${p(ro, a0)}A${ro} ${ro} 0 ${big} 1 ${p(ro, a1)}L${p(ri, a1)}A${ri} ${ri} 0 ${big} 0 ${p(ri, a0)}Z`;
+};
+card('scatter', { host: '#c-scatter', title: 'Latency against output', cap: 'Each model keeps to its own band: vega-reasoner takes seconds where atlas-mini takes a fraction of one for the same output. Failed requests are left out.' }, ({ W, H, S }) => {
+  const ok = S.cur.filter(r => !r.status && r.tout > 0), step = Math.max(1, Math.ceil(ok.length / 900)), rows = ok.filter((r, i) => i % step === 0).sort((p, q) => p.tout - q.tout);
+  const top = quant(rows.map(r => r.ms), .99) * 1.08, ax = axes(W, H, top, { fmt: fms, m: { r: 8 } });
+  const l0 = Math.log10(Math.max(20, Math.min(...rows.map(r => r.tout)) * .8)), l1 = Math.log10(Math.max(...rows.map(r => r.tout)) * 1.15);
+  const x = v => ax.x0 + (Math.log10(v) - l0) / (l1 - l0) * ax.w, y = ms => Math.max(ax.y0, ax.y(ms));
+  let body = ax.body;
+  for (const t of [30, 100, 300, 1000, 3000, 10000, 30000]) if (Math.log10(t) > l0 && Math.log10(t) < l1) { const xx = Math.round(x(t)) + .5; body += `<path class="gl" d="M${xx} ${ax.y0}V${ax.y1}"/>` + T(xx, H - 7, tok(t), 't3', 'middle'); }
+  body += T(ax.x0 + 8, ax.y0 + 4, '↑ latency', 't3');
+  const order = rows.map((r, i) => i).sort((p, q) => groupOf(rows[q].m) - groupOf(rows[p].m)); /* "other" underneath, atlas-large on top */
+  for (const i of order) { const r = rows[i]; body += `<circle class="sc" data-i="${i}" cx="${r1(x(r.tout))}" cy="${r1(y(r.ms))}" r="2.8" style="fill:var(${GROUP[groupOf(r.m)].c})"/>`; }
+  const pts = rows.map(r => { const g = GROUP[groupOf(r.m)], px = x(r.tout), py = y(r.ms);
+    return { x: px, y: py, hov: `<circle class="hd" cx="${r1(px)}" cy="${r1(py)}" r="5" style="fill:var(${g.c})"/>`, tip: { t: `${r.id} · ${dl(DATA.day[r.d].date)} ${hh(r.hour)}`, rows: [[g.c, MODEL[r.m].name, CLIENT[r.c].name], [null, 'output', fmt(r.tout) + ' tokens'], [null, 'latency', fms(r.ms)]] } }; });
+  const by = GROUP.map((g, gi) => rows.filter(r => groupOf(r.m) === gi));
+  return { body, pts, hover: 'xy', legend: GROUP.map((g, gi) => ({ c: g.c, label: g.label, note: fmt(by[gi].length) })),
+    aria: `${fmt(rows.length)} of ${fmt(ok.length)} finished requests, latency against output tokens.` };
+});
+card('spend', { host: '#c-spend', title: 'Workspace usage' }, ({ W, H, S }) => {
+  const B = buckets(S), marks = [];
+  B.forEach((b, i) => { for (let d = b.from; d <= b.to; d++) if (DATA.day[d].date.getUTCDate() === 1 && i) marks.push({ i: i + (d - b.from) / (b.to - b.from + 1), label: 'cycle ' + DF.format(DATA.day[d].date).split(' ')[0] }); });
+  const cell = B.map(b => { const v = [0, 0, 0, 0, 0]; for (const r of inB(S.cur, b)) v[groupOf(r.m)] += r.cost; return v; });
+  const o = stackCols(W, H, B, GROUP, (b, gi, i) => cell[i][gi], { fmt: usdAxis, marks,
+    tip: (b, i, v) => ({ t: b.label, rows: GROUP.map((g, gi) => [g.c, g.label, usd(v[gi])]).reverse().concat([[null, 'total', usd(sum(v))]]) }) });
+  const all = GROUP.map((g, gi) => sum(cell.map(v => v[gi])));
+  o.legend = GROUP.map((g, gi) => ({ c: g.c, label: g.label, note: usd(all[gi]) }));
+  o.aria = `Spend per ${S.N <= 30 ? 'day' : 'three days'} by model, ${usd(sum(all))} in all.`;
+  return o;
+});
+card('failures', { host: '#c-fail', title: 'Failed requests', cap: 'The tall day is an incident at Openrange: most of its calls failed, and the fallback hit Helix Cloud’s rate limit.' }, ({ W, H, S }) => {
+  const B = buckets(S), G = [{ label: 'error', c: '--err' }, { label: 'rate limited', c: '--warn' }], cell = B.map(b => { const rs = inB(S.cur, b); return [rs.filter(r => r.status === 1).length, rs.filter(r => r.status === 2).length, rs.length]; });
+  const o = stackCols(W, H, B, G, (b, gi, i) => cell[i][gi], { fmt, marks: B.map((b, i) => b.from <= DATA.INCIDENT && b.to >= DATA.INCIDENT ? { i, label: 'Openrange incident' } : null).filter(Boolean), tip: (b, i, v) => ({ t: b.label, rows: [['--err', 'error', fmt(v[0])], ['--warn', 'rate limited', fmt(v[1])], [null, 'of all requests', (100 * (v[0] + v[1]) / Math.max(1, cell[i][2])).toFixed(1) + '%']] }) });
+  o.legend = G.map((g, gi) => ({ c: g.c, label: g.label, note: fmt(sum(cell.map(v => v[gi]))) }));
+  return o;
+});
+card('hours', { host: '#c-hours', title: 'When requests arrive', cap: 'People work the afternoon; the CI runner fires at 02:00, 08:00, 14:00 and 20:00.' }, ({ W, S }) => {
+  const g = Array.from({ length: 7 }, () => new Array(24).fill(0));
+  for (const r of S.cur) g[r.dow][r.hour]++;
+  const max = Math.max(...g.flat(), 1), lw = 34, cw = (W - lw) / 24, chh = Math.min(46, Math.max(14, cw * .9)), H = chh * 7 + 22, steps = [12, 30, 50, 72, 100], pts = [];
+  let body = '';
+  g.forEach((row, d) => {
+    body += T(0, d * chh + chh / 2 + 4, WD[d], 't3');
+    row.forEach((v, h) => {
+      const i = d * 24 + h, k = v ? Math.min(4, Math.floor(v / max * 5)) : -1, x = lw + h * cw;
+      body += `<rect data-i="${i}" x="${r1(x + 1)}" y="${r1(d * chh + 1)}" width="${r1(cw - 2)}" height="${r1(chh - 2)}" rx="2" style="fill:${k < 0 ? 'var(--track)' : `color-mix(in oklab, var(--accent) ${steps[k]}%, var(--card))`}"/>`;
+      pts.push({ x: x + cw / 2, y: d * chh, box: [x, d * chh, cw, chh], tip: { t: `${WD[d]} · ${hh(h)}`, rows: [['--accent', 'requests', fmt(v)]] } });
+    });
+  });
+  for (let h = 0; h < 24; h += 3) body += T(lw + h * cw + cw / 2, 7 * chh + 15, hh(h).slice(0, 2), 't3', 'middle');
+  return { body, pts, H, legend: [{ c: '--accent', label: 'darker is busier', note: `busiest hour ${fmt(max)}` }],
+    aria: `Requests by weekday and hour; the busiest hour had ${fmt(max)}.` };
+});
+
+/* two donuts over the same five groups: requests on one side, spend on the other, each with its own labels */
+function donut(id, title, val, f) {
+  card(id, { host: '#c-' + id, title }, ({ W, H, S }) => {
+    const v = [0, 0, 0, 0, 0], n = [0, 0, 0, 0, 0];
+    for (const r of S.cur) { v[groupOf(r.m)] += val(r); n[groupOf(r.m)]++; }
+    const all = sum(v) || 1e-9, R = Math.max(60, Math.min(H / 2 - 8, W * .19)), cx = R + 4, cy = H / 2, ri = R * .66, lx = 2 * R + 40, rowH = Math.min(40, (H - 8) / GROUP.length), listY = cy - rowH * GROUP.length / 2;
+    let body = '', a = -Math.PI / 2; const pts = [];
+    GROUP.forEach((g, i) => {
+      const a1 = a + v[i] / all * Math.PI * 2, mid = (a + a1) / 2, y = listY + rowH * (i + .5);
+      if (v[i] > 0) body += `<path class="arc" data-i="${i}" d="${arcPath(cx, cy, ri, R, a, a1)}" style="fill:var(${g.c})"/>`;
+      body += `<g data-i="${i}"><rect x="${lx}" y="${r1(y - 4)}" width="8" height="8" rx="2" style="fill:var(${g.c})"/>${T(lx + 16, y + 4, g.label, 't2')}${T(W - 2, y + 4, f(v[i]), 't1 tb5', 'end')}${T(W - 2 - tw(f(v[i])) - 12, y + 4, pct(v[i], all) + '%', 't3', 'end')}</g><rect class="hit" data-i="${i}" x="${lx - 6}" y="${r1(y - rowH / 2)}" width="${r1(W - lx + 6)}" height="${r1(rowH)}"/>`;
+      pts.push({ x: cx + (R + ri) / 2 * Math.cos(mid), y: cy + (R + ri) / 2 * Math.sin(mid), tip: { t: g.label, rows: [[g.c, title.toLowerCase(), f(v[i])], [null, 'share', pct(v[i], all) + '%'], [null, 'requests', fmt(n[i])]] } });
+      a = a1;
+    });
+    body += T(cx, cy + 6, f(all), 't1 t-big', 'middle') + T(cx, cy + 26, `last ${S.N} days`, 't3', 'middle');
+    return { body, pts, dim: true, aria: `${f(all)} in the last ${S.N} days; ${GROUP.map((g, i) => `${g.label} ${pct(v[i], all)}%`).join(', ')}.` };
+  });
+}
+donut('req', 'Requests', () => 1, fmt);
+donut('share', 'Spend', r => r.cost, usd);
+
+/* the four stat tiles, as on the data page's Usage view */
+function kpis() {
+  const B = buckets(S), per = f => B.map(b => f(inB(S.cur, b)));
+  const tk = r => r.tin + r.tout, med = rows => quant(rows.filter(r => r.status !== 2).map(r => r.ms), .5);
+  const tiles = [
+    { l: 'Requests', v: fmt(S.cur.length), d: rel(S.cur.length, S.prev.length), good: 1, sp: per(rs => rs.length) },
+    { l: 'Spend', v: usd(total(S.cur, r => r.cost)), d: rel(total(S.cur, r => r.cost), total(S.prev, r => r.cost)), good: 0, sp: per(rs => total(rs, r => r.cost)) },
+    { l: 'Tokens', v: tok(total(S.cur, tk)), d: rel(total(S.cur, tk), total(S.prev, tk)), good: 0, sp: per(rs => total(rs, tk)) },
+    { l: 'Median latency', v: fms(med(S.cur)), d: rel(med(S.cur), med(S.prev)), good: -1, sp: per(med) },
+  ];
+  $('#kpis').innerHTML = tiles.map(t => {
+    const max = Math.max(...t.sp, 1e-9), n = t.sp.length, pts = t.sp.map((v, i) => `${r1(i / Math.max(1, n - 1) * 100)},${r1(28 - v / max * 26)}`);
+    const cls = !t.good || Math.abs(t.d) < .5 ? 'flat' : (t.d > 0) === (t.good > 0) ? 'good' : 'bad';
+    return `<article class="card kpi"><p class="kl">${t.l}</p><p class="kv">${t.v}</p><p class="kd"><b class="${cls}">${t.d >= 0 ? '+' : '−'}${Math.abs(t.d).toFixed(1)}%</b> on the ${S.N} days before</p><svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path class="sa" d="M0,30L${pts.join('L')}L100,30Z"/><path class="sl" vector-effect="non-scaling-stroke" d="M${pts.join('L')}"/></svg></article>`;
+  }).join('');
+}
+/* one row per model in the slice, in MODEL order: the models table and the headlines both read it.
+   Median latency leaves out rate-limited requests (they answer in about a tenth of a second), as on the data page */
+let BYM;
+const byModel = () => MODEL.map((M, i) => { const rs = S.cur.filter(r => r.m === i); return { M, i, n: rs.length, tin: total(rs, r => r.tin), tout: total(rs, r => r.tout), ms: quant(rs.filter(r => r.status !== 2).map(r => r.ms), .5), sp: total(rs, r => r.cost) }; });
+function modelsTable() {
+  const all = S.cur.length, rows = BYM.slice().sort((p, q) => q.n - p.n);
+  $('#m-table').innerHTML = `<thead><tr><th>Model</th><th>Requests</th><th>Share</th><th>Input</th><th>Output</th><th>Median latency</th><th>Spend</th><th>Price in / out</th></tr></thead><tbody>`
+    + rows.map(r => `<tr><td><span class="mdl"><i class="sw" style="--c:var(${r.M.c})"></i>${esc(r.M.name)}<small>${esc(PROV[r.M.prov])}</small></span></td><td>${fmt(r.n)}</td><td><span class="share" style="--c:var(${r.M.c});--v:${pct(r.n, all)}%">${pct(r.n, all)}%<i></i></span></td><td>${tok(r.tin)}</td><td>${tok(r.tout)}</td><td>${fms(r.ms)}</td><td>${usd(r.sp)}</td><td>$${r.M.pin.toFixed(2)} / $${r.M.pout.toFixed(2)}</td></tr>`).join('') + '</tbody>';
+}
+
+/* ================= the words: every headline is worked out from the same data ================= */
+const mk = '<svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="6.5" y="6.5" width="5" height="5" fill="currentColor"/></svg>';
+const SECS = ['Overview', 'Spend', 'Speed', 'Reliability', 'Next'];
+const up = (a, b) => { const d = rel(a, b); return `${d >= 0 ? 'up' : 'down'} ${Math.abs(d).toFixed(0)}%`; };
+function words() {
+  const cur = S.cur, spend = total(cur, r => r.cost), pspend = total(S.prev, r => r.cost), range = `${dl(S.days[0].date)} to ${dl(S.days[S.days.length - 1].date)}`;
+  const byM = BYM;
+  const vega = byM[3], pr = pct(vega.n, cur.length), ps = pct(vega.sp, spend);
+  const { n, len, cur: cc, prev, mon, pmon, elapsed } = CYC, now = cc[n - 1], proj = now / elapsed * len, pend = prev[prev.length - 1];
+  const fails = cur.filter(r => r.status), rl = fails.filter(r => r.status === 2).length, rlH = fails.filter(r => r.status === 2 && MODEL[r.m].prov === 1).length;
+  $('#t-sub').innerHTML = `${range} · <b>${fmt(cur.length)}</b> requests from ${CLIENT.length} clients, to ${MODEL.length} models at ${PROV.length} providers.`;
+  $('#t-card').innerHTML = `<p class="st">Sandbox<i aria-hidden="true">·</i>last 30 days</p><p class="big2">${usd(spend)}</p><p class="sd">spent on the gateway, ${up(spend, pspend)} on the month before</p><dl><dt>Requests</dt><dd>${fmt(cur.length)}</dd><dt>Tokens</dt><dd>${tok(total(cur, r => r.tin + r.tout))}</dd><dt>Cycle limit</dt><dd>${usd(LIMIT)}</dd></dl>`;
+  $('#a1').textContent = `This cycle against its ${usd(LIMIT)} limit, and the model that is ${ps}% of the bill from ${pr}% of the requests.`;
+  $('#a3').textContent = `Which failures were outages and which were rate limits, and every model side by side.`;
+  $('#k-h').textContent = `Requests are ${up(cur.length, S.prev.length)} on the month before, and spend is ${up(spend, pspend)}`;
+  $('#k-sub').textContent = `Last 30 days, ${range}, against the 30 days before. The line under each number is the month, day by day.`;
+  $('#c-h').textContent = `This cycle is on course for ${usd(proj)}, ${proj > LIMIT ? 'over' : 'inside'} the ${usd(LIMIT)} limit`;
+  $('#c-sub').innerHTML = `<b>${usd(now)}</b> spent by ${mon} ${n}, with ${len - n} days to go. Last cycle, ${pmon}, came to <b>${usd(pend)}</b>.`;
+  $('#s-h').textContent = `vega-reasoner sends ${pr}% of the requests and runs up ${ps}% of the spend`;
+  const top = byM.slice().sort((a, b) => b.sp - a.sp), days = S.days.map(x => dayCost[x.d]), dmax = Math.max(...days);
+  $('#d-h').textContent = `${top[0].M.name} and ${top[1].M.name} make up ${pct(top[0].sp + top[1].sp, spend)}% of the month’s spend`;
+  $('#d-sub').innerHTML = `<b>${usd(spend)}</b> over 30 days. The most expensive day was ${dl(S.days[days.indexOf(dmax)].date)} at <b>${usd(dmax)}</b>; weekends run at under half a weekday.`;
+  const g = Array.from({ length: 7 }, () => new Array(24).fill(0)); for (const r of cur) if (r.c !== 2) g[r.dow][r.hour]++;
+  let pd = 0, ph = 0; g.forEach((row, d) => row.forEach((v, h) => { if (v > g[pd][ph]) { pd = d; ph = h; } }));
+  $('#h-h').textContent = `People peak around ${hh(ph)} on ${['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'][pd]}; the CI runner fires every six hours`;
+  $('#l-sub').innerHTML = `Median latency over the month: vega-reasoner <b>${fms(vega.ms)}</b>, atlas-large <b>${fms(byM[0].ms)}</b>, atlas-mini <b>${fms(byM[2].ms)}</b>. Rate-limited requests are left out.`;
+  $('#f-h').textContent = `${pct(rl, fails.length) >= 60 ? 'Two in three failed requests' : pct(rl, fails.length) + '% of failed requests'} were rate limits, not errors`;
+  $('#f-sub').innerHTML = `<b>${fmt(fails.length)}</b> of ${fmt(cur.length)} requests failed (${(100 * fails.length / cur.length).toFixed(1)}%). The Openrange incident on ${dl(DATA.day[DATA.INCIDENT].date)} is one tall day; ${pct(rlH, rl)}% of the rate limits came from Helix Cloud.`;
+  const most = byM.slice().sort((a, b) => b.n - a.n)[0], dear = byM.filter(x => x.n).sort((a, b) => b.sp / b.n - a.sp / a.n)[0];
+  $('#m-h').textContent = `${most.M.name} carries ${pct(most.n, cur.length)}% of requests; ${dear.M.name} costs the most per call, ${usd(dear.sp / dear.n)}`;
+  $('#n-sub').innerHTML = `On course for <b>${usd(proj)}</b> against a <b>${usd(LIMIT)}</b> limit, which decides the first.`;
+  const lim = Math.ceil(proj * 1.15 / 10) * 10;
+  $('#n-steps').innerHTML = [
+    [proj > LIMIT ? `Raise the monthly limit to ${usd(lim)}` : `Keep the ${usd(LIMIT)} monthly limit`, proj > LIMIT ? `At this cycle’s pace the workspace passes ${usd(LIMIT)} before the month ends, and requests over the cap are refused.` : `At this cycle’s pace the workspace ends the month under the cap with room to spare.`, 'ana@sample.test'],
+    ['Cap vega-reasoner per day', `It is ${ps}% of spend from ${pr}% of requests. A daily cap keeps one long session from setting the month’s bill.`, 'ana@sample.test'],
+    ['Ask Helix Cloud for rate-limit headroom', `${fmt(rl)} requests were refused for rate limits this month, ${pct(rlH, rl)}% of them at Helix Cloud, where the fallback also lands.`, 'lee@sample.test'],
+  ].map(([h, p, w]) => `<article class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p><p class="who"><i aria-hidden="true">${esc(w[0])}</i>${esc(w)}</p></article>`).join('');
+}
+/* the frame every slide shares: the section tabs on top, the mark and the page number underneath */
+function frames() {
+  const all = document.querySelectorAll('.slide'), last = DATA.day[DATA.DAYS - 1].date, first = DATA.day[DATA.DAYS - 30].date;
+  all.forEach((s, i) => {
+    const sec = +s.dataset.sec;
+    if (!s.classList.contains('s-title') && !s.classList.contains('s-divider')) s.insertAdjacentHTML('afterbegin', `<header class="shead"><nav aria-label="Sections">${SECS.map((x, j) => `<span${j === sec ? ' class="on"' : ''}>${x}</span>`).join('')}</nav><span class="range"><button type="button" tabindex="-1" aria-pressed="true">${dl(first)} – ${dl(last)}</button></span></header>`);
+    s.insertAdjacentHTML('beforeend', `<footer class="sfoot"><span class="mark">${mk}acme<span style="font-weight:400;color:var(--dim)">&nbsp;· Sandbox usage review</span></span><b>${String(i + 1).padStart(2, '0')} / ${String(all.length).padStart(2, '0')}</b></footer>`);
+  });
+}
+
+/* ================= the deck: deck(stage, options) =================
+   The same function in every slides-* page: change it in one and copy it to the others. It only moves slides and writes the bar's
+   counter, the progress width and the notes text; the look is the page's CSS (.deck-* and .slot/.slide are laid out in the deck block).
+   markup   <main class="stage" id="stage"> <section class="slide" data-title="…"> … <aside class="notes">…</aside></section> … </main>
+            <div class="deck-progress"><i></i></div>
+            <nav class="deck-bar"> [data-deck="prev|next|overview|notes|full"] buttons and <span class="deck-n"></span> </nav>
+            <div class="deck-notes" hidden></div>
+   options  onShow(slide, i)  called when a slide comes on (draw or animate its charts here); W, H the stage size (1280×720)
+   keys     → ↓ Space PageDown next · ← ↑ Shift+Space PageUp previous · Home End · G or O overview · N notes · F full screen · Esc closes
+   address  #/3 is the third slide; the address follows the deck, so a link opens on the slide it names.
+   Returns { go(i), next(), prev(), fit(), at() }. A 'slidechange' event with { i, slide } goes to document on every move. */
+function deck(stage, o = {}) {
+  const W = o.W || 1280, H = o.H || 720, root = document.documentElement;
+  const slides = Array.from(stage.querySelectorAll(':scope > .slide')), n = slides.length;
+  const slots = slides.map((s, i) => {
+    const slot = document.createElement('div'); slot.className = 'slot'; slot.dataset.i = i;
+    s.before(slot); slot.append(s); s.setAttribute('aria-roledescription', 'slide'); s.setAttribute('aria-label', `${i + 1} of ${n}: ${s.dataset.title || ''}`);
+    return slot;
+  });
+  const bar = document.querySelector('.deck-bar'), counter = bar && bar.querySelector('.deck-n'), prog = document.querySelector('.deck-progress'), notes = document.querySelector('.deck-notes');
+  /* the bar, the progress line and the notes belong outside the stage: a slide left unclosed would nest them in itself, scaled and hidden with it */
+  for (const el of [bar, prog, notes]) if (el && stage.contains(el)) document.body.append(el);
+  /* no full screen button where a page cannot go full screen (iPhone) */
+  if (bar && !document.fullscreenEnabled) bar.querySelectorAll('[data-deck="full"]').forEach(b => b.remove());
+  let at = -1, ov = false;
+  const fromHash = () => { const m = /^#\/(\d+)$/.exec(location.hash); return m ? Math.min(n, Math.max(1, +m[1])) - 1 : 0; };
+
+  /* scale the stage to the room left above the bar and the tweak dock */
+  function fit() {
+    const dock = document.querySelector('.tw'), dh = dock && getComputedStyle(dock).display !== 'none' ? dock.offsetHeight + 8 : 0;
+    root.style.setProperty('--deck-dock', dh + 'px');
+    root.style.setProperty('--deck-bottom', root.classList.contains('deck-full') ? '0px' : (bar && bar.getClientRects().length ? root.clientHeight - bar.getBoundingClientRect().top + 8 : dh) + 'px'); /* the stage ends 8px above the bar, wherever the bar sits */
+    const r = stage.getBoundingClientRect(), k = Math.min((r.width - 32) / W, (r.height - 24) / H);
+    root.style.setProperty('--k', Math.max(0.1, k).toFixed(4));
+  }
+  function go(i, quiet) {
+    i = Math.max(0, Math.min(n - 1, i));
+    if (i === at) return;
+    const was = at; at = i;
+    slides.forEach((s, j) => { s.classList.toggle('on', j === i); s.classList.toggle('past', j < i); s.inert = j !== i && !ov; s.setAttribute('aria-hidden', String(j !== i)); });
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+    if (prog) prog.style.setProperty('--p', (n > 1 ? i / (n - 1) * 100 : 100) + '%');
+    if (bar) { const p = bar.querySelector('[data-deck="prev"]'), x = bar.querySelector('[data-deck="next"]'); if (p) p.disabled = i === 0; if (x) x.disabled = i === n - 1; }
+    if (notes && !notes.hidden) showNotes();
+    if (!quiet && location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+    document.title = `${slides[i].dataset.title || ''} · ${o.title || document.title.split(' · ').pop()}`.replace(/^ · /, '');
+    if (o.onShow) o.onShow(slides[i], i, was);
+    document.dispatchEvent(new CustomEvent('slidechange', { detail: { i, slide: slides[i] } }));
+  }
+  function showNotes() { const a = slides[at].querySelector(':scope > .notes'); notes.textContent = a ? a.textContent.trim() : 'No notes on this slide.'; }
+  function overview(on = !ov) {
+    ov = on; stage.classList.toggle('ov', on); document.body.classList.toggle('deck-ov', on);
+    slides.forEach((s, j) => { s.inert = on || j !== at; });
+    slots.forEach((s, j) => { if (on) { s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-label', `Go to slide ${j + 1}: ${slides[j].dataset.title || ''}`); } else { s.removeAttribute('tabindex'); s.removeAttribute('role'); s.removeAttribute('aria-label'); } });
+    const b = bar && bar.querySelector('[data-deck="overview"]'); if (b) b.setAttribute('aria-pressed', String(on));
+    if (on) { slots[at].focus({ preventScroll: true }); slots[at].scrollIntoView({ block: 'center' }); } else fit();
+  }
+  const toggleNotes = () => { if (!notes) return; notes.hidden = !notes.hidden; if (!notes.hidden) showNotes(); const b = bar && bar.querySelector('[data-deck="notes"]'); if (b) b.setAttribute('aria-pressed', String(!notes.hidden)); };
+  const full = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (root.requestFullscreen) root.requestFullscreen().catch(() => {}); };
+
+  stage.addEventListener('click', e => { if (!ov) return; const s = e.target.closest('.slot'); if (s) { overview(false); go(+s.dataset.i); } });
+  if (bar) bar.addEventListener('click', e => {
+    const b = e.target.closest('[data-deck]'); if (!b) return; const k = b.dataset.deck;
+    if (k === 'prev') go(at - 1); else if (k === 'next') go(at + 1); else if (k === 'overview') overview(); else if (k === 'notes') toggleNotes(); else if (k === 'full') full();
+  });
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target; if (t.closest && (t.closest('input, textarea, select, [contenteditable], .tw, .tw-menu, [role="listbox"]'))) return;
+    const k = e.key;
+    if (ov) {
+      if (k === 'Escape' || k === 'g' || k === 'o') { e.preventDefault(); overview(false); return; }
+      if (k === 'Enter' || k === ' ') { const s = t.closest && t.closest('.slot'); if (s) { e.preventDefault(); overview(false); go(+s.dataset.i); } return; }
+      if (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'ArrowDown' || k === 'ArrowUp') { const s = t.closest && t.closest('.slot'), cols = Math.max(1, Math.round(stage.clientWidth / 340)), d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[k]; const j = Math.max(0, Math.min(n - 1, (s ? +s.dataset.i : at) + d)); e.preventDefault(); slots[j].focus(); slots[j].scrollIntoView({ block: 'nearest' }); }
+      return;
+    }
+    if (t.closest && t.closest('button, a, [tabindex]') && (k === ' ' || k === 'Enter')) return; /* a focused control keeps Space and Enter */
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) go(at + 1);
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) go(at - 1);
+    else if (k === 'Home') go(0); else if (k === 'End') go(n - 1);
+    else if (k === 'g' || k === 'o') overview();
+    else if (k === 'n') toggleNotes();
+    else if (k === 'f') full();
+    else if (k === 'Escape' && notes && !notes.hidden) toggleNotes();
+    else return;
+    e.preventDefault();
+  });
+  /* a horizontal swipe on a touch screen turns the page */
+  let sx = null, sy = 0;
+  stage.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && !ov) { sx = e.clientX; sy = e.clientY; } });
+  stage.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(at + (dx < 0 ? 1 : -1)); });
+  addEventListener('hashchange', () => go(fromHash(), true));
+  /* full screen: the stage takes the whole screen and the bar folds into a corner handle (the CSS hides the tweak dock) */
+  const peek = bar && document.createElement('button');
+  if (peek) {
+    const like = bar.querySelector('button');
+    peek.type = 'button'; peek.className = ((like && like.className) || '') + ' deck-peek'; peek.title = 'Slide controls';
+    peek.setAttribute('aria-label', 'Slide controls'); peek.setAttribute('aria-expanded', 'false');
+    peek.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="12.5" cy="8" r="1.4"/></svg>';
+    peek.addEventListener('click', () => peek.setAttribute('aria-expanded', String(bar.classList.toggle('open'))));
+    bar.append(peek);
+  }
+  document.addEventListener('fullscreenchange', () => {
+    root.classList.toggle('deck-full', !!document.fullscreenElement);
+    if (bar) { bar.classList.remove('open'); if (peek) peek.setAttribute('aria-expanded', 'false'); if (bar.contains(document.activeElement)) document.activeElement.blur(); }
+    requestAnimationFrame(fit);
+  });
+  let fitFr; addEventListener('resize', () => { cancelAnimationFrame(fitFr); fitFr = requestAnimationFrame(fit); });
+  document.addEventListener('tweakchange', () => requestAnimationFrame(fit));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  /* the tweak dock mounts after this runs and changes height when it wraps or hides: watch it */
+  const watch = () => { fit(); const d = document.querySelector('.tw'); if (d && window.ResizeObserver) new ResizeObserver(() => fit()).observe(d); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+  fit(); go(fromHash(), true);
+  return { go, next: () => go(at + 1), prev: () => go(at - 1), fit, at: () => at };
+}
+
+/* ================= boot ================= */
+S = slice(N); BYM = byModel();
+frames(); mount(); words(); kpis(); modelsTable();
+function drawAll() { tipEl.classList.remove('show'); for (const c of cards) { c.h = Math.max(140, Math.floor(c.fig.clientHeight)); render(c); } }
+const D = deck($('#stage'), { title: 'Console · Activity · Slides', onShow: () => { tipEl.classList.remove('show'); } });
+document.addEventListener('slidechange', e => { document.querySelectorAll('.slot').forEach(s => s.classList.toggle('cur', s.firstElementChild === e.detail.slide)); });
+document.querySelectorAll('.slot')[D.at()].classList.add('cur');
+drawAll();
+/* one redraw path. Colours are CSS variables, so a theme, mode or accent change repaints without a redraw; the dock sends a
+   resize after a font, size, density, corner or gutter change, and that is when a chart has to be laid out again */
+let resizeTimer; addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawAll, 120); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawAll);
+
+/* the theme switch: the tweak dock owns the scheme when it is on the page */
+(() => {
+  const root = document.documentElement, btn = $('#themebtn'), sys = matchMedia('(prefers-color-scheme: light)');
+  const active = () => root.dataset.theme || (sys.matches ? 'light' : 'dark');
+  const sync = () => { const to = active() === 'dark' ? 'light' : 'dark'; btn.dataset.to = to; btn.title = `Switch to ${to} theme`; btn.setAttribute('aria-label', btn.title); };
+  btn.addEventListener('click', () => {
+    const to = active() === 'dark' ? 'light' : 'dark';
+    if (window.Tweaks) Tweaks.set({ mode: to }); else { root.dataset.theme = to; try { localStorage.setItem('cas-theme', to); } catch (e) {} }
+    sync();
+  });
+  sys.addEventListener('change', sync); document.addEventListener('tweakchange', sync); sync();
+})();
+</script>
+</body>
+</html>

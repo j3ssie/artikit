@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Gimorra · Console · Copperplate (sample)</title>
-<meta name="description" content="Gimorra console sample in the Copperplate theme: dashboard plates, engagements, findings with proofs, targets, a new-scan form and settings, all on sample data." />
+<meta name="description" content="Gimorra console sample in the Copperplate theme: dashboard plates, engagements, findings with proofs, targets, a new-scan form and a settings panel, all on sample data." />
 <meta name="color-scheme" content="dark light" />
 <link rel="icon" href="../assets/gimorra-logo.png" />
 <script>(function(){try{var t=localStorage.getItem('gl-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
@@ -17,7 +17,7 @@
   Chart colours: severity --sev-*, verdict --vd-*, job status --js-*.
   Blocks: header.nav (mark, .tabs, actions, GitHub) · .phead (eyebrow, h1, .scope) · .kpis of .kpi · .grid of .card
           .card = .ch (title, form, table switch) + .fig (the plate) + .tv (its table) + .lg (legend pills) + .cap
-          .sheet (a card holding .bar + .tbl table + .tfoot) · .rail (finding drawer) · .tip · .toast
+          .sheet (a card holding .bar + .tbl table + .tfoot) · .rail (finding drawer; .rail.sets is the settings panel) · .tip · .toast
 -->
 <style>
 :root{
@@ -123,8 +123,12 @@ header.nav{position:sticky;top:0;z-index:40;background:color-mix(in oklab, var(-
 header.nav.stuck{border-bottom-color:var(--border-1)}
 .nav-inner{display:flex;align-items:center;gap:14px;min-height:calc(36px + 24px * var(--tw-d, 1))} /* 60px, shorter as the dock's density tightens */
 .mark{display:inline-flex;align-items:center;gap:10px;flex:none;color:var(--text-1);font-size:15px;letter-spacing:-0.01em;text-decoration:none}
-.mark .glyph{display:block;width:28px;height:28px;border-radius:7px;box-shadow:var(--shadow-icon);transition:transform 0.2s var(--ease)}
-.mark:hover .glyph{transform:translateY(-1px)}
+.mark .glyph{display:block;width:28px;height:28px;border-radius:7px;box-shadow:var(--shadow-icon);transition:box-shadow 0.3s ease,filter 0.3s ease}
+/* glass on hover: an accent rim glow and one band of light across the badge; nothing moves */
+.mark .gw{position:relative;display:block;flex:none}
+.mark .sheen{position:absolute;inset:0;border-radius:7px;pointer-events:none;background-image:linear-gradient(115deg,transparent 32%,rgb(255 255 255 / 0.55) 48%,rgb(255 255 255 / 0.15) 54%,transparent 66%);background-size:260% 100%;background-position:130% 0;box-shadow:inset 0 1px 0 rgb(255 255 255 / 0.45),inset 0 0 0 1px rgb(255 255 255 / 0.18);opacity:0;transition:opacity 0.25s ease,background-position 0s linear 0.25s}
+.mark:hover .sheen{opacity:1;background-position:-30% 0;transition:opacity 0.2s ease,background-position 0.8s cubic-bezier(0.22,0.68,0.24,1)}
+.mark:hover .gw .glyph{box-shadow:0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent),0 0 11px color-mix(in oklab, var(--accent) 40%, transparent);filter:brightness(1.06) saturate(1.1)}
 .ver{flex:none;padding:2px 9px;border-radius:var(--r-pill);background:var(--accent-soft);box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent);color:var(--accent-fg);font-family:var(--mono);font-size:11.5px;white-space:nowrap}
 /* the segmented pill: primary tabs, engagement tabs and every small switch on the page */
 .seg{display:inline-flex;align-items:center;gap:2px;min-width:0;max-width:100%;padding:3px;border-radius:var(--r-pill);background:var(--glass);box-shadow:var(--shadow-glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);overflow-x:auto;scrollbar-width:none}
@@ -246,7 +250,6 @@ header.nav.stuck{border-bottom-color:var(--border-1)}
 .lg .pill+.pill{margin-left:0}
 .cap{margin-top:10px;text-align:center;font-size:12px;line-height:1.5;color:var(--text-dim);text-wrap:balance}
 .cap:empty{display:none}
-.cbody{margin-top:14px}
 
 /* ---------- plates ---------- */
 .plate{display:block;overflow:visible;font-family:var(--mono)}
@@ -433,14 +436,73 @@ textarea.in{min-height:96px;resize:vertical;line-height:1.6}
 .copyblock .cmd b{font-weight:400;color:var(--accent-fg)}
 .cmdhead{margin:24px 0 8px;font-size:13px;color:var(--text-dim)}
 
-/* ---------- settings ---------- */
-.srow{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:12px;min-height:46px;padding:7px 0;border-bottom:1px solid var(--border-1);font-size:14px}
-.srow:last-child{border-bottom:0;padding-bottom:0}
-.srow>span:first-child{color:var(--text-dim)}
-.srow>span:last-child{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
-.swatches{display:flex;gap:8px}
-.swatches button{width:22px;height:22px;padding:0;border:0;border-radius:50%;background:var(--sw);box-shadow:0 0 0 1px var(--sh-ring)}
-.swatches button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--bg-terminal),0 0 0 3.5px var(--sw)}
+/* ---------- settings: a panel pulled in from the right over the page that is open, not a page ---------- */
+.sets{z-index:910;width:min(28rem,100vw)} /* above the tweak dock (900), so the footer and its reset stay in reach */
+.sets:focus{outline:0}
+.sets>header h2{margin:0;font-family:var(--sans);font-size:17px;font-weight:500;letter-spacing:-0.01em;color:var(--text-1)}
+.sets-tabs{padding:12px 16px;border-bottom:1px solid var(--border-1)}
+.sets .sb{flex:1;overflow-y:auto;padding:20px 16px 24px;display:flex;flex-direction:column;gap:28px;font-size:14px}
+.sset{display:flex;flex-direction:column;gap:14px}
+.sset>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px}
+.sset h3{margin:0;font-size:15px;font-weight:500;color:var(--text-1)}
+.sfield{display:flex;align-items:center;gap:12px}
+.sfield>span:first-child{width:4.5rem;flex:none;font-size:13px;color:var(--text-dim)}
+.sfield>div{flex:1;min-width:0;display:flex;align-items:center}
+:is(.sets-tabs,.sfield) .seg{display:flex}
+:is(.sets-tabs,.sfield) .seg>button{flex:1;justify-content:center}
+.sfield .seg{width:100%}
+.sfield .pick{width:100%}
+.sfield .pick b{max-width:none;margin-right:auto}
+/* a choice offered as a picture of itself: a palette in its own colours, a surface on the live ground, a card in its own edge */
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0;padding:6px;border-radius:10px;transition:background 0.2s,box-shadow 0.2s}
+.tile:hover{background:var(--bg-hover)}
+.tile[aria-checked="true"]{box-shadow:inset 0 0 0 1.5px var(--accent-fill)}
+.tile:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.tile>b{padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;font-size:12px;color:var(--text-dim);transition:color 0.2s}
+.tile:hover>b,.tile[aria-checked="true"]>b{color:var(--text-1)}
+.tile.mono>b{font-family:var(--mono);font-size:11px}
+.tile.mono[aria-checked="true"]>b{color:var(--accent-fg)}
+.psw{display:flex;flex-direction:column;justify-content:space-between;height:48px;padding:6px;border-radius:7px;background:var(--pg);box-shadow:inset 0 0 0 1px var(--pb)}
+.psw>span:first-child{display:flex;align-items:center;gap:4px;padding:3px 6px;border-radius:4px;background:var(--ps);box-shadow:inset 0 0 0 1px var(--pb);font-family:var(--mono);font-size:10px;font-weight:500;line-height:1;color:var(--pi)}
+.psw>span:first-child::after{content:"";flex:1;height:3px;border-radius:2px;background:var(--pi);opacity:0.35}
+.psw>span:last-child{display:flex;gap:3px;padding:0 2px}
+.psw>span:last-child i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.pview{position:relative;display:grid;place-items:center;height:40px;overflow:hidden;border-radius:7px;background:var(--bg-app);box-shadow:inset 0 0 0 1px var(--border-1)}
+.pview>i{width:50%;height:16px;border-radius:4px;background:var(--bg-terminal);box-shadow:var(--shadow-surface)}
+.pview.dots{background-image:radial-gradient(color-mix(in oklab, var(--text-1) 22%, transparent) 0.8px, transparent 1.1px);background-size:7px 7px;background-position:3px 3px}
+.pview.glow{background-image:var(--ground-glow),var(--ground-glow)}
+.pview:is(.outline,.raised,.flat)>i{height:20px;width:60%}
+.pview.outline>i{box-shadow:0 0 0 1px var(--border-2)}
+.pview.flat>i{box-shadow:none}
+.accs{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+.accs>span:first-child{display:flex;gap:8px}
+.accs button{all:unset;box-sizing:border-box;cursor:pointer;width:24px;height:24px;border-radius:50%;background:var(--c);border:3px solid var(--bg-app);box-shadow:0 0 0 1px var(--border-2);transition:box-shadow 0.2s,transform 0.2s var(--spring)}
+.accs button:active{transform:scale(0.9)}
+.accs button[aria-checked="true"]{box-shadow:0 0 0 1.5px var(--accent-fill)}
+.accs button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.accs>span:last-child{font-family:var(--mono);font-size:11px;color:var(--text-dim)}
+.sets-foot{margin:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--border-1);background:var(--bg-app)}
+.sets-foot p{margin:0;font-size:12px;color:var(--text-dim)}
+.sets-foot .btn:disabled{opacity:0.5;cursor:default}
+/* the gateway's facts: a grouped list, a value found by its row */
+.flist{margin:0;overflow:hidden;border-radius:var(--r-panel);background:var(--bg-terminal);box-shadow:var(--shadow-surface)}
+.flist>div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:10px 14px;border-top:1px solid var(--border-1)}
+.flist>div:first-child{border-top:0}
+.flist dt{flex:none;font-size:13.5px;color:var(--text-dim)}
+.flist dd{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--text-1)}
+.buildstr{display:flex;align-items:flex-start;gap:8px;padding:8px 8px 8px 14px;border-radius:var(--r-panel);background:var(--bg-inset);box-shadow:inset 0 0 0 1px var(--border-1)}
+.buildstr p{flex:1;min-width:0;margin:0;padding:4px 0;font-family:var(--mono);font-size:13px;line-height:1.4;color:var(--accent-fg);overflow-wrap:anywhere}
+.sets .note{margin:0;font-size:12px}
+/* at desk widths the dials are judged against the page behind the panel, so its click-outside layer does not dim it */
+@media (min-width:1024px){.scrim.clear{background:transparent}}
+
+/* ---------- the page ground and the card edge: the console's surface and cards dials ---------- */
+:root{--ground-glow:radial-gradient(60% 50% at 0% 0%, color-mix(in oklab, var(--accent) 9%, transparent), transparent 70%),radial-gradient(55% 45% at 100% 100%, color-mix(in oklab, var(--orange) 7%, transparent), transparent 70%)}
+html[data-gc-surface="dots"] body{background-image:radial-gradient(color-mix(in oklab, var(--text-1) 11%, transparent) 1px, transparent 1.3px);background-size:16px 16px;background-position:8px 8px}
+html[data-gc-surface="glow"] body{background-image:var(--ground-glow);background-attachment:fixed}
+html[data-gc-cards="outline"] :is(.card,.kpi,.fcard,.term,.copyblock,.flist){box-shadow:0 0 0 1px var(--border-2)}
+html[data-gc-cards="flat"] :is(.card,.kpi,.fcard,.term,.copyblock,.flist){box-shadow:none}
 
 /* ---------- tooltip, toast, footer ---------- */
 .tip{position:fixed;left:0;top:0;z-index:60;min-width:132px;max-width:300px;padding:9px 11px;border-radius:8px;background:var(--bg-raised);box-shadow:var(--shadow-surface),0 14px 30px -14px rgb(0 0 0 / 0.5);font-family:var(--mono);font-size:11.5px;line-height:1.45;color:var(--text-2);pointer-events:none;opacity:0;transition:opacity 0.12s}
@@ -822,6 +884,9 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.4A8.7 8.7 0 0 1 9.6 3.5a8.7 8.7 0 1 0 10.9 10.9z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 6h8M18 6h2M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="15" cy="6" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></symbol>
@@ -834,7 +899,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
 
 <header class="nav" id="nav">
   <div class="nav-inner">
-    <a class="mark" href="#dashboard" aria-label="Gimorra console, dashboard"><img class="glyph" src="../assets/gimorra-logo.png" alt="" width="28" height="28" /><span class="wm">gimorra</span></a>
+    <a class="mark" href="#dashboard" aria-label="Gimorra console, dashboard"><span class="gw"><img class="glyph" src="../assets/gimorra-logo.png" alt="" width="28" height="28" /><span class="sheen" aria-hidden="true"></span></span><span class="wm">gimorra</span></a>
     <span class="ver">sample data</span>
     <nav class="tabs seg" id="tabs" aria-label="Primary">
       <a href="#dashboard" data-tab="dashboard"><svg class="i" aria-hidden="true"><use href="#i-gauge"/></svg>Dashboard</a>
@@ -845,7 +910,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
     <div class="nav-act">
       <a class="btn warn sm" id="alertBtn" href="#engagement/acme-prod/approvals" aria-label="Decisions waiting on a person"><i class="dotw" aria-hidden="true"></i><span id="alertN">2</span><span class="lbl">&nbsp;waiting</span></a>
       <a class="btn accent" href="#new-scan"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg><span class="lbl">New scan</span></a>
-      <a class="iconbtn" href="#settings" aria-label="Settings" title="Settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></a>
+      <button class="iconbtn" id="setBtn" type="button" aria-label="Settings" title="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="sets"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
       <button class="iconbtn themebtn" id="themebtn" type="button" data-to="light" aria-label="Switch to light theme" title="Switch to light theme">
         <svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3.2" /><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3.05 3.05l1.13 1.13M11.82 11.82l1.13 1.13M12.95 3.05l-1.13 1.13M4.18 11.82l-1.13 1.13" /></svg>
         <svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z" /></svg>
@@ -857,7 +922,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
 </header>
 
 <main class="main" id="view">
-  <noscript><div class="phead"><p class="eyebrow">console</p><h1>Gimorra console</h1><p class="lede" style="margin-top:12px">This sample console is drawn with JavaScript. Its pages are Dashboard, Engagements, Findings, Targets, New scan and Settings.</p></div></noscript>
+  <noscript><div class="phead"><p class="eyebrow">console</p><h1>Gimorra console</h1><p class="lede" style="margin-top:12px">This sample console is drawn with JavaScript. Its pages are Dashboard, Engagements, Findings, Targets and New scan; Settings is a panel the gear opens over any of them.</p></div></noscript>
 </main>
 
 <footer>
@@ -876,6 +941,12 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
 <aside class="rail" id="rail" aria-label="Finding" aria-hidden="true">
   <header><span id="railId">finding</span><button class="iconbtn" id="railClose" type="button" aria-label="Close finding"><svg aria-hidden="true"><use href="#i-x"/></svg></button></header>
   <div class="rb" id="railBody"></div>
+</aside>
+<aside class="rail sets" id="sets" role="dialog" aria-modal="true" aria-labelledby="setsT" aria-hidden="true" tabindex="-1">
+  <header><h2 id="setsT">Settings</h2><button class="iconbtn" id="setsClose" type="button" aria-label="Close settings"><svg aria-hidden="true"><use href="#i-x"/></svg></button></header>
+  <div class="sets-tabs"><div class="seg" role="tablist" aria-label="Settings sections"><button type="button" role="tab" id="st-appearance" data-stab="appearance" aria-controls="setsBody">Appearance</button><button type="button" role="tab" id="st-gateway" data-stab="gateway" aria-controls="setsBody">Gateway</button></div></div>
+  <div class="sb" id="setsBody" role="tabpanel"></div>
+  <footer class="sets-foot" id="setsFoot"><p>Saved in this browser, and in the address.</p><button class="btn sm" type="button" id="lookReset"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg>Reset to defaults</button></footer>
 </aside>
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
 <div class="toast" id="toast" role="status"></div>
@@ -990,7 +1061,7 @@ const PHASES=['Recon','Attack','Proof','Elaborate'];
 const STAT={running:['--accent-fill','running','run'],done:['--vd-ok','finished',''],stopped:['--vd-no','stopped','']};
 
 /* ================= state ================= */
-const ui={find:{q:'',sev:'',status:'',eng:'',sort:['sev',-1],page:0},eng:{q:'',status:'',phase:'',sort:['age',1]},tgt:{sort:['age',1]},rail:null,cur:{page:'',a:'',b:''},list:null,
+const ui={find:{q:'',sev:'',status:'',eng:'',sort:['sev',-1],page:0},eng:{q:'',status:'',phase:'',sort:['age',1]},tgt:{q:'',sort:['age',1],page:0},rail:null,cur:{page:'',a:'',b:''},list:null,
   scan:{target:'',intensity:'balanced',autonomy:'unrestricted',cap:'',prompt:'',detach:true,dry:false}};
 const view=$('#view'),rail=$('#rail');
 
@@ -1361,7 +1432,7 @@ function pageFindings(){
 }
 const TRIAGE=['open','confirmed','ruled-out','false-positive','wontfix'];
 function drawRail(){
-  const on=ui.rail!=null;rail.classList.toggle('open',on);rail.setAttribute('aria-hidden',String(!on));$('#scrim').classList.toggle('on',on);
+  const on=ui.rail!=null;rail.classList.toggle('open',on);rail.setAttribute('aria-hidden',String(!on));syncScrim();
   if(!on)return;
   const f=F[ui.rail],e=eng(f.eng),src=f.asset.includes('/'),t=CLS[f.cls]||CLS_DEF,b='https://'+f.asset,u=b+t.path;
   const code=s=>esc(s.replace(/\{u\}/g,u).replace(/\{b\}/g,b)).replace(/^curl/,'<b>curl</b>').replace(/&lt;R&gt;/g,'<span class="redact">[REDACTED:session-value]</span>').replace(/&lt;C&gt;/g,'<span class="redact">[REDACTED:collector-host]</span>');
@@ -1382,6 +1453,7 @@ function drawRail(){
 }
 let railFrom=null;
 function openRail(i){
+  if(ui.sets.open)closeSets(false);
   if(ui.rail==null)railFrom=document.activeElement;
   ui.rail=i;if(ui.cur.page==='findings')history.replaceState(null,'','#findings/'+F[i].id);
   relist();drawRail();$('#railBody').scrollTop=0;$('#railClose').focus({preventScroll:true});
@@ -1392,12 +1464,20 @@ function closeRail(){
 }
 
 /* ================= targets ================= */
+/* the boards a filter keeps: every term has to match the apex or its program, so "acme prod" narrows to acme apexes under a production program */
+const tgtAll=()=>ENG.filter(e=>e.apex);
+function tgtRows(){const t=(ui.tgt.q||'').toLowerCase().split(/\s+/).filter(Boolean);return tgtAll().filter(e=>t.every(x=>(e.apex+' '+e.client).toLowerCase().includes(x)));}
 function pageTargets(){
-  const rows=ENG.filter(e=>e.apex),s=ui.tgt;ui.list=null;
+  const all=tgtAll();ui.list=tgtList;
+  return phead('Targets',[all.length+' boards','the estate the runs contribute to and read from'])
+    +'<div class="band">'+sheet(search('tgt.q',ui.tgt.q||'','Filter targets…')+'<span class="sp"><span class="pill" id="tcount">'+tgtRows().length+' shown of '+all.length+'</span></span>','<div id="list">'+tgtList()+'</div>')+'</div>';
+}
+function tgtList(){
+  const rows=tgtRows(),s=ui.tgt,all=tgtAll();
+  const c=$('#tcount');if(c)c.textContent=rows.length+' shown of '+all.length;
   const cols=[{k:'apex',h:'Apex',c:'t',f:e=>'<a href="#engagement/'+e.id+'">'+e.apex+'</a>'},{k:'client',h:'Program',c:'m',f:e=>e.client},{k:'hosts',h:'Hosts',r:1,c:'num',v:()=>7,f:()=>7},{k:'roster',h:'Roster',r:1,c:'num',v:()=>3,f:()=>3},{k:'notes',h:'Notes',r:1,c:'num',v:()=>2,f:()=>2},{k:'runs',h:'Runs',r:1,c:'num',v:()=>1,f:()=>1},
     {k:'findings',h:'Findings',r:1,c:'num',v:e=>count(byEng(e.id),f=>f.status==='confirmed'),f:e=>count(byEng(e.id),f=>f.status==='confirmed')},{k:'layers',h:'Model layers',s:false,c:'nw',f:e=>e.status==='done'?'<span class="pill ok">synthesis</span><span class="pill">no curation</span>':'<span class="pill">no synthesis</span><span class="pill">no curation</span>'},{k:'age',h:'Last pass',r:1,c:'m',f:e=>e.age+'d'}];
-  return phead('Targets',[rows.length+' boards','the estate the runs contribute to and read from'])
-    +'<div class="band">'+sheet('',dt('tgt',cols,rows,s,{link:1,attr:e=>'data-go="#engagement/'+e.id+'"'})+'<div class="tfoot"><span>'+rows.length+' boards · a range such as 10.20.0.0/16 has no apex and keeps no board</span></div>')+'</div>';
+  return dt('tgt',cols,rows,s,{link:1,attr:e=>'data-go="#engagement/'+e.id+'"',empty:'No target matches',emptyHint:'Clear the filter to see every board.'})+'<div class="tfoot"><span>'+all.length+' boards · a range such as 10.20.0.0/16 has no apex and keeps no board</span></div>';
 }
 
 /* ================= new scan ================= */
@@ -1428,20 +1508,94 @@ function pageNewScan(){
     +'<p class="cmdhead">What this form runs</p><div class="copyblock"><code class="cmd" id="scanCmd" style="background:none;border-radius:0"></code><button class="btn sm" type="button" data-copy="cmd">'+ic('copy')+'copy</button></div></form>';
 }
 
-/* ================= settings ================= */
-function pageSettings(){
-  ui.list=null;
-  const seg=(key,vals,cur)=>'<span class="seg sm">'+vals.map(v=>'<button type="button" data-pref="'+key+':'+v+'" aria-pressed="'+(v===cur)+'">'+v+'</button>').join('')+'</span>';
-  const row=(k,v)=>'<div class="srow"><span>'+k+'</span><span>'+v+'</span></div>';
-  const box=(title,form,body,span)=>'<section class="card s'+(span||6)+'"><header class="ch"><div><h3>'+title+'</h3><p class="form">'+form+'</p></div></header><div class="cbody">'+body+'</div></section>';
-  return phead('Settings',['stored in this browser','sample values'])
-    +'<div class="band"><div class="grid">'
-    +box('Appearance','stored in this browser only',row('mode',seg('mode',['dark','light'],mode()))+row('more','<button class="btn sm" type="button" data-opendock>open the tweak dock</button>')+'<p class="note" style="margin-top:12px">Theme, surface, font, size, corners, density, gutter and accent are in the tweak dock at the bottom of the page. A look you pick there is written to the address, so a link carries it.</p>')
-    +box('Build','sample',row('version','gimorra 0.1.101-alpha')+row('channel','alpha')+row('author','@j3ssie')+row('source','<a href="https://github.com/j3ssie/artikit" target="_blank" rel="noopener">github.com/j3ssie/artikit</a>')+row('about','Autonomous offensive security agent'))
-    +'</div><div class="grid">'
-    +box('Runtime','read from the gateway',row('tier','Embedded')+row('orchestrator model','claude-opus-5-5')+row('specialist model','claude-sonnet-5-5')+row('autonomy default','unrestricted'))
-    +box('Drivers and store','one codebase, two tiers',row('store','sqlite')+row('queue','inproc')+row('stream','emitter')+row('engagements',ENG.length)+row('jobs',JOBS.length)+row('findings',F.length))
-    +'</div><p class="note" style="margin-top:16px">Configuration is file and environment driven. Drivers and the orchestrator model come from <code>~/.gimorra/configs.yaml</code> or <code>GIMORRA_*</code> variables; the switch between tiers is config only.</p></div>';
+/* ================= settings: a panel over the page that is open ================= */
+/* Two tabs: Appearance is this browser's taste, Gateway is the deployment's facts. Every dial applies live, so the page
+   beside the panel is the preview. Palette, accent, font, corners and density are the tweak dock's own dials, set through
+   Tweaks.set so the two stay one state; surface and cards are this page's own, stored here. */
+const LOOK_KEY='gc-look',LOOK_OPTS={surface:['flat','dots','glow'],cards:['raised','outline','flat']}; /* the first of each is the default */
+const LOOK_DEF={surface:LOOK_OPTS.surface[0],cards:LOOK_OPTS.cards[0]};
+const TW_DEF={theme:'page',accent:'page',font:'default',corner:'default',density:'default'}; /* the dock's dials at rest */
+const look=(()=>{let v={};try{v=JSON.parse(localStorage.getItem(LOOK_KEY))||{};}catch(e){}const o={};for(const k in LOOK_OPTS)o[k]=LOOK_OPTS[k].includes(v[k])?v[k]:LOOK_DEF[k];return o;})();
+function applyLook(){root.dataset.gcSurface=look.surface;root.dataset.gcCards=look.cards;try{localStorage.setItem(LOOK_KEY,JSON.stringify(look));}catch(e){}}
+applyLook();
+const OWN_PAL={dark:'Copperplate',light:'Porcelain'}; /* the page's own schemes are these two, so the grid shows them once, as Default */
+const SET_FONTS=['JetBrains Mono','Fira Code','IBM Plex Mono','Source Code Pro','Space Mono'];
+const SET_ACC=[['page','default'],['cyan','cyan'],['green','green'],['magenta','magenta'],['blue','blue'],['orange','orange']];
+const SET_ACC_HEX={cyan:['#66c7d6','#1a7f8e'],green:['#78d670','#2f8a3a'],magenta:['#ec6bb4','#b8328a'],blue:['#6f9ef1','#3565c0'],orange:['#e2953f','#b5651a']};
+const BUILD={version:'0.1.118-alpha.2026-11-28T10:44:27.3c9e1f7a2',semver:'0.1.118-alpha',date:'2026-11-28T10:44:27',commit:'3c9e1f7a2',author:'@j3ssie',about:'Autonomous offensive security agent - hunts while you sleep'};
+ui.sets={open:false,tab:'appearance',from:null};
+const tw=()=>window.Tweaks?Tweaks.get():{mode:mode(),...TW_DEF};
+function lookCustom(){const c=tw();return Object.keys(TW_DEF).some(k=>(c[k]||TW_DEF[k])!==TW_DEF[k])||Object.keys(LOOK_DEF).some(k=>look[k]!==LOOK_DEF[k]);}
+function swatch(hex){const h=hex.split(' ').map(x=>'#'+x);return '<span class="psw" aria-hidden="true" style="--pg:'+h[0]+';--ps:'+h[1]+';--pb:'+h[5]+';--pi:'+h[7]+'"><span>Aa</span><span>'+[h[10],h[12],h[11],h[13],h[14]].map(c=>'<i style="--c:'+c+'"></i>').join('')+'</span></span>';}
+const tiles=(group,label,opts,cur,mono)=>'<div class="tiles" role="radiogroup" aria-label="'+label+'">'+opts.map(o=>'<button type="button" class="tile'+(mono?' mono':'')+'" role="radio" aria-checked="'+(o[0]===cur)+'" tabindex="'+(o[0]===cur?0:-1)+'" aria-label="'+esc(o[1])+'" data-look="'+group+':'+esc(o[0])+'">'+o[2]+'<b aria-hidden="true">'+esc(o[1])+'</b></button>').join('')+'</div>';
+const sseg=(group,label,vals,cur,lab)=>'<span class="seg sm" role="radiogroup" aria-label="'+label+'">'+vals.map(v=>'<button type="button" role="radio" aria-checked="'+(v===cur)+'" aria-pressed="'+(v===cur)+'" tabindex="'+(v===cur?0:-1)+'" data-look="'+group+':'+v+'">'+(lab?lab(v):v)+'</button>').join('')+'</span>';
+const sfield=(label,body)=>'<div class="sfield"><span>'+label+'</span><div>'+body+'</div></div>';
+const ssect=(title,aside,body)=>'<section class="sset"><div><h3>'+title+'</h3>'+(aside||'')+'</div>'+body+'</section>';
+function setsAppearance(){
+  const c=tw(),m=c.mode,th=window.Tweaks?Tweaks.themes[m]:{},cur=!c.theme||c.theme==='page'?'page':c.theme;
+  const own=(window.TWEAK_PAGE&&TWEAK_PAGE.own&&TWEAK_PAGE.own[m])||th[OWN_PAL[m]];
+  const pals=[['page','Default',swatch(own)]].concat(Object.keys(th).filter(k=>k!==OWN_PAL[m]).map(k=>[k,k,swatch(th[k])]));
+  const acc=c.accent||'page',accHex=a=>a==='page'?(window.TWEAK_PAGE?TWEAK_PAGE.accentOwn[m]:'#78d670'):SET_ACC_HEX[a][m==='light'?1:0];
+  const dens=Object.keys((window.TWEAK_PAGE&&TWEAK_PAGE.density)||{compact:1,default:1,relaxed:1});
+  ui.look={font:c.font||'default'};
+  return ssect('Theme',sseg('mode','Colour mode',['dark','light'],m,v=>ic(v==='dark'?'moon':'sun')+v),
+      tiles('theme','Palette',pals,cur)
+      +sfield('Accent','<div class="accs"><span role="radiogroup" aria-label="Accent hue">'+SET_ACC.map(a=>'<button type="button" role="radio" aria-checked="'+(a[0]===acc)+'" tabindex="'+(a[0]===acc?0:-1)+'" aria-label="'+a[1]+'" title="'+a[1]+'" style="--c:'+accHex(a[0])+'" data-look="accent:'+a[0]+'"></button>').join('')+'</span><span aria-hidden="true">'+(SET_ACC.find(a=>a[0]===acc)||SET_ACC[0])[1]+'</span></div>'))
+    +ssect('Page','',
+      sfield('Surface',tiles('surface','Page surface',LOOK_OPTS.surface.map(v=>[v,v,'<span class="pview '+v+'" aria-hidden="true"><i></i></span>']),look.surface,1))
+      +sfield('Cards',tiles('cards','Card style',LOOK_OPTS.cards.map(v=>[v,v,'<span class="pview '+v+'" aria-hidden="true"><i></i></span>']),look.cards,1)))
+    +ssect('Text and spacing','',
+      sfield('Font',pick('look.font','Monospace family',()=>[['default','page default']].concat(SET_FONTS.map(f=>[f,f])),{required:1,field:1}))
+      +sfield('Corners',sseg('corner','Corner radius',['sharp','default','round'],c.corner||'default'))
+      +sfield('Density',sseg('density','Spacing density',dens,c.density||'default')));
+}
+function setsGateway(){
+  const list=r=>'<dl class="flist">'+r.map(x=>'<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>').join('')+'</dl>';
+  const full='gimorra '+BUILD.version;
+  return ssect('Build','','<div class="buildstr"><p>'+esc(full).split('.').join('.<wbr>')+'</p><button class="iconbtn" type="button" data-copy="build" aria-label="Copy build string" title="Copy build string">'+ic('copy')+'</button></div>'
+      +list([['semver',BUILD.semver],['date',BUILD.date],['commit',BUILD.commit],['author',BUILD.author]])+'<p class="note">'+BUILD.about+'</p>')
+    +ssect('Runtime','',list([['Tier','Embedded'],['Orchestrator model','claude-opus-5-5']]))
+    +ssect('Drivers','',list([['Store','sqlite'],['Queue','inproc'],['Stream','emitter']]))
+    +ssect('Store','',list([['Engagements',ENG.length],['Jobs',JOBS.length],['Findings',F.length]]))
+    +'<p class="note">Drivers and the orchestrator model come from <code>~/.gimorra/configs.yaml</code> or <code>GIMORRA_*</code> environment variables. One codebase, two tiers: the switch is config only.</p>';
+}
+const setsEl=$('#sets');
+/* the click-outside layer serves both right-edge panels; over settings it stays clear so the page reads as the preview */
+function syncScrim(){const s=$('#scrim');s.classList.toggle('on',ui.rail!=null||ui.sets.open);s.classList.toggle('clear',ui.sets.open);}
+function drawSets(){
+  const o=ui.sets.open,t=ui.sets.tab;
+  setsEl.classList.toggle('open',o);setsEl.setAttribute('aria-hidden',String(!o));$('#setBtn').setAttribute('aria-expanded',String(o));
+  syncScrim();
+  if(!o)return;
+  setsEl.querySelectorAll('[data-stab]').forEach(b=>{const on=b.dataset.stab===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;});
+  const body=$('#setsBody');body.setAttribute('aria-labelledby','st-'+t);
+  body.innerHTML=t==='appearance'?setsAppearance():setsGateway();
+  $('#setsFoot').hidden=t!=='appearance';$('#lookReset').disabled=!lookCustom();
+}
+function openSets(){
+  if(ui.sets.open)return;
+  if(ui.rail!=null)closeRail(); /* the two panels share the right edge: one at a time */
+  ui.sets.from=document.activeElement;ui.sets.open=true;drawSets();$('#setsBody').scrollTop=0;setsEl.focus({preventScroll:true});
+}
+function closeSets(refocus){
+  if(!ui.sets.open)return;ui.sets.open=false;ddClose(false);drawSets();
+  if(refocus!==false){const b=ui.sets.from&&ui.sets.from.isConnected?ui.sets.from:$('#setBtn');b.focus({preventScroll:true});}
+}
+/* redraw in place, keeping focus on the control that was used */
+function redrawSets(){
+  if(!ui.sets.open)return;const a=document.activeElement,k=a&&setsEl.contains(a)?(a.dataset.look?'[data-look="'+a.dataset.look+'"]':a.dataset.dd?'[data-dd="'+a.dataset.dd+'"]':a.id?'#'+a.id:null):null;
+  const top=$('#setsBody').scrollTop;drawSets();$('#setsBody').scrollTop=top;
+  if(k){let n=setsEl.querySelector(k);if(!n&&a.dataset.look){n=setsEl.querySelector('[data-look^="'+a.dataset.look.split(':')[0]+':"][aria-checked="true"]');}if(n)n.focus({preventScroll:true});}
+}
+function setLook(k,v){
+  if(k==='surface'||k==='cards'){look[k]=v;applyLook();redrawSets();return;}
+  if(k==='mode'){setTheme(v);return;}
+  if(window.Tweaks)Tweaks.set({[k]:v});
+}
+function resetLook(){
+  Object.assign(look,LOOK_DEF);applyLook();
+  if(window.Tweaks)Tweaks.set(TW_DEF);else redrawSets();
+  const f=setsEl.querySelector('[data-look^="theme:"][aria-checked="true"]');if(f)f.focus({preventScroll:true});
 }
 
 /* ================= theme ================= */
@@ -1450,12 +1604,12 @@ const mode=()=>root.dataset.theme||(sysLight.matches?'light':'dark');
 function syncTheme(){const to=mode()==='dark'?'light':'dark',b=$('#themebtn'),l='Switch to '+to+' theme';b.dataset.to=to;b.setAttribute('aria-label',l);b.title=l;}
 /* the tweak dock owns the scheme when it is on the page: it sets data-theme and remembers it */
 function setTheme(m){if(window.Tweaks)Tweaks.set({mode:m});else{root.dataset.theme=m;try{localStorage.setItem('gl-theme',m);}catch(e){}}syncTheme();live.forEach(c=>leave(c));}
-document.addEventListener('tweakchange',()=>{syncTheme();if(ui.cur.page==='settings'){const a=document.activeElement&&document.activeElement.dataset.pref;draw();const nb=a&&view.querySelector('[data-pref="'+a+'"]');if(nb)nb.focus();}});
+document.addEventListener('tweakchange',()=>{syncTheme();redrawSets();});
 sysLight.addEventListener('change',()=>{if(!root.dataset.theme)syncTheme();});
-$('#themebtn').addEventListener('click',()=>{setTheme(mode()==='dark'?'light':'dark');if(ui.cur.page==='settings')draw();});
+$('#themebtn').addEventListener('click',()=>{setTheme(mode()==='dark'?'light':'dark');if(!window.Tweaks)redrawSets();});
 
 /* ================= routing ================= */
-const PAGES={dashboard:pageDashboard,engagements:pageEngagements,engagement:pageEngagement,findings:pageFindings,targets:pageTargets,'new-scan':pageNewScan,settings:pageSettings};
+const PAGES={dashboard:pageDashboard,engagements:pageEngagements,engagement:pageEngagement,findings:pageFindings,targets:pageTargets,'new-scan':pageNewScan};
 const TABOF={engagement:'engagements'};
 function relist(){const l=$('#list');if(l&&ui.list){l.innerHTML=ui.list();if(l.querySelector('[data-card]'))mountCards();}}
 function syncTop(){
@@ -1469,11 +1623,15 @@ function draw(){
   mountCards();drawRail();syncTop();
 }
 function route(){
-  const p=(location.hash||'#dashboard').slice(1).split('/'),c={page:PAGES[p[0]]?p[0]:'dashboard',a:p[1]||'',b:p[2]||''};
+  const p=(location.hash||'#dashboard').slice(1).split('/'),legacy=p[0]==='settings'; /* Settings was a page: an old link opens the panel over the dashboard */
+  if(legacy)history.replaceState(null,'','#dashboard');
+  const c={page:PAGES[p[0]]?p[0]:'dashboard',a:p[1]||'',b:p[2]||''};
   const moved=c.page!==ui.cur.page||(c.page==='engagement'&&c.a!==ui.cur.a);
   ui.cur=c;
+  if(moved)closeSets(false); /* a page change is the operator moving on from the panel too */
   if(c.page==='findings'){const i=F.findIndex(f=>f.id===c.a);ui.rail=i<0?null:i;}else if(moved)ui.rail=null;
   draw();if(moved)scrollTo(0,0);
+  if(legacy)openSets();
 }
 addEventListener('hashchange',route);
 addEventListener('scroll',()=>$('#nav').classList.toggle('stuck',scrollY>4),{passive:true});
@@ -1484,18 +1642,19 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');
 function copy(text){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast('Copied.'),()=>toast('Copy is blocked here. Select the text instead.'));}
 document.addEventListener('click',e=>{
   const el=x=>e.target.closest(x);let b;
-  if((b=el('[data-sort]'))){const s=ui[b.closest('table').dataset.table],k=b.dataset.sort;s.sort=[k,s.sort[0]===k?-s.sort[1]:1];s.page=0;ui.cur.page==='targets'?draw():relist();const nb=view.querySelector('[data-sort="'+k+'"]');if(nb)nb.focus();return;}
+  if((b=el('[data-sort]'))){const s=ui[b.closest('table').dataset.table],k=b.dataset.sort;s.sort=[k,s.sort[0]===k?-s.sort[1]:1];s.page=0;relist();const nb=view.querySelector('[data-sort="'+k+'"]');if(nb)nb.focus();return;}
   if((b=el('[data-page]'))){ui.find.page+=+b.dataset.page;relist();const nb=view.querySelector('[data-page="'+b.dataset.page+'"]');if(nb&&!nb.disabled)nb.focus();return;}
   if((b=el('[data-triage]'))){const f=F[ui.rail];f.status=b.dataset.triage;f.by=f.status==='open'?'-':'operator';if(f.status!=='open')f.potential=false;relist();drawRail();toast('Marked '+f.status+'. Sample data: the change stays in this tab.');return;}
-  if((b=el('[data-copy]'))){const k=b.dataset.copy;copy(k==='cmd'?scanCmd():k==='all'?Array.from(rail.querySelectorAll('.term pre')).map(p=>p.textContent).join('\n\n'):b.closest('.term').querySelector('pre').textContent);return;}
+  if((b=el('[data-copy]'))){const k=b.dataset.copy;copy(k==='cmd'?scanCmd():k==='build'?'gimorra '+BUILD.version:k==='all'?Array.from(rail.querySelectorAll('.term pre')).map(p=>p.textContent).join('\n\n'):b.closest('.term').querySelector('pre').textContent);return;}
   if((b=el('[data-appr]'))){const p=b.dataset.appr.split(':');APPR[+p[0]].state=p[1];draw();toast(p[1]==='yes'?'Recorded. The run can advance.':'Refused. The run moves on without it.');return;}
   if((b=el('[data-toast]'))){toast(b.dataset.toast);return;}
   if((b=el('[data-switch]'))){b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));return;}
   if((b=el('[data-starter]'))){ui.scan.prompt=b.dataset.starter;$('#scanForm').elements.prompt.value=ui.scan.prompt;scanSummary();return;}
-  if((b=el('[data-pref]'))){const i=b.dataset.pref.indexOf(':'),k=b.dataset.pref.slice(0,i),v=b.dataset.pref.slice(i+1);if(k==='mode')setTheme(v);draw();const nb=view.querySelector('[data-pref="'+k+':'+v+'"]');if(nb)nb.focus();return;}
-  if((b=el('[data-opendock]'))){if(window.Tweaks)Tweaks.set({open:true});const f=document.querySelector('.tw button');if(f)f.focus();return;}
+  if((b=el('[data-look]'))){const i=b.dataset.look.indexOf(':');setLook(b.dataset.look.slice(0,i),b.dataset.look.slice(i+1));return;}
+  if((b=el('[data-stab]'))){ui.sets.tab=b.dataset.stab;drawSets();$('#setsBody').scrollTop=0;$('#st-'+ui.sets.tab).focus();return;}
   if((b=el('[data-dd]'))){ddFor===b?ddClose(true):ddOpen(b);return;}
   if((b=el('[data-find]'))){openRail(+b.dataset.find);return;}
+  if((b=el('#setBtn'))){ui.sets.open?closeSets():openSets();return;}
   if((b=el('tr[data-go]'))&&!el('a')){location.hash=b.dataset.go;}
 });
 document.addEventListener('input',e=>{
@@ -1505,12 +1664,30 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('submit',e=>{e.preventDefault();toast(ui.scan.target.trim()||ui.scan.prompt.trim()?'Sample console: nothing was started. The command below is what would run.':'Name a target or write a prompt first.');});
 $('#railClose').addEventListener('click',closeRail);
-$('#scrim').addEventListener('click',closeRail);
+$('#scrim').addEventListener('click',()=>{ui.sets.open?closeSets():closeRail();});
+$('#setsClose').addEventListener('click',()=>closeSets());
+$('#lookReset').addEventListener('click',resetLook);
+/* the panel is modal: arrows move within a radio group or the tab strip, and Tab stays inside it */
+setsEl.addEventListener('keydown',e=>{
+  if(ddFor)return;
+  const g=e.target.closest&&e.target.closest('[role="radiogroup"],[role="tablist"]');
+  if(g&&['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key)){
+    const items=Array.from(g.querySelectorAll('[role="radio"],[role="tab"]')),i=items.indexOf(e.target);if(i<0)return;
+    e.preventDefault();const n=items[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1)+items.length)%items.length];n.focus();n.click();return;
+  }
+  if(e.key==='Tab'){
+    const f=Array.from(setsEl.querySelectorAll('button,[href],input,[tabindex="0"]')).filter(x=>!x.disabled&&x.offsetParent!==null&&!x.closest('[hidden]'));if(!f.length)return;
+    const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&(document.activeElement===first||document.activeElement===setsEl)){e.preventDefault();last.focus();}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  }
+});
 document.addEventListener('keydown',e=>{
   if(ddFor)return; /* the open listbox has the keys */
   if((e.key==='ArrowDown'||e.key==='ArrowUp')&&e.target.dataset&&e.target.dataset.dd){e.preventDefault();ddOpen(e.target);return;}
-  if(e.key==='Escape'){closeRail();return;}
+  if(e.key==='Escape'){ui.sets.open?closeSets():closeRail();return;}
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(ui.sets.open&&setsEl.contains(e.target))return; /* the panel's keys are its own */
   if(e.key==='t')$('#themebtn').click();
   if(e.key==='/'){const i=view.querySelector('.search input');if(i){e.preventDefault();i.focus();}}
 });
@@ -1536,6 +1713,7 @@ function ddChoose(i){
   const b=ddFor,x=ddRows[i];if(!b||!x)return;ddClose(true);
   const k=b.dataset.dd,p=k.split('.'),d=DD[k];if(ui[p[0]][p[1]]===x[0])return;ui[p[0]][p[1]]=x[0];
   b.querySelector('b').textContent=x[1];b.classList.toggle('on',!!x[0]&&!d.required);b.setAttribute('aria-label',d.label+': '+x[1]);
+  if(p[0]==='look'){setLook(p[1],x[0]);return;}
   if(p[0]==='scan')scanSummary();else{ui[p[0]].page=0;relist();}
 }
 ddm.addEventListener('pointermove',e=>{const o=e.target.closest('[role="option"]');if(o&&+o.dataset.i!==ddAct){ddAct=+o.dataset.i;ddMark();}});

@@ -1,0 +1,1339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gimorra · Console · Schematic (sample)</title>
+<meta name="description" content="The Gimorra console sample drawn as a behind-the-scenes schematic: a board of fourteen chart types (stacked columns, a verdict ring, a punch card, a spend treemap, a butterfly, labelled lines, ranked bars, a severity-to-verdict flow, a waffle, a scatter, a heat grid, a radar, gauges and a square wave), the job pipeline as a node graph, findings with their proofs and the engagements, all on sample data." />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0a0a0a" />
+<link rel="icon" href="../assets/gimorra-logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  Gimorra · Console · Schematic. One file, no build. The look follows a "behind the scenes" film-rig breakdown:
+  near-black panels, mono labels in spaced capitals, sans titles, one red-orange for the thing in focus and a cream for guides.
+  Views (hash routes):  #charts  #pipeline/<engagement>  #findings[/<id>]  #engagements
+  Blocks:  .panel  .lbl (spaced mono label)  .insp + .isec + .kv (inspector rows)  .fx (the ƒ mark on values the proof engine settled)
+           .node + .port (pipeline nodes)  .term (replay commands)  .tip  .toast
+  Data:    ENG, RAW, JT, APPR are the Gimorra · Console sample arrays; everything on the page is counted from them.
+-->
+<style>
+:root{
+  --bg:#0a0a0a;
+  --panel:#121212;
+  --node:#171717;
+  --inset:#0d0d0d;
+  --hover:#1e1e1e;
+  --line:#222222;
+  --line-2:#323232;
+  --ink:#ececec;
+  --ink-2:#b0b0b0;
+  --mute:#8a8a8a;
+  --dim:#6c6c6c;
+  --accent:#f0643c;
+  --cream:#e6d8b4;
+  --wy:#c9b660;
+  --wb:#7f8fe0;
+  --wg:#7cc47f;
+  --red:#e5544b;
+  --amber:#e0a040;
+  --dots:#262626;
+  --sev-critical:#f0643c;
+  --sev-high:#e8914f;
+  --sev-medium:#d6bb78;
+  --sev-low:#9b968c;
+  --sev-info:#5f5c57;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:10px;
+  --r-sm:6px;
+  --top:56px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 13px/1.45 var(--sans);-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:1.5px solid var(--accent);outline-offset:2px}
+::selection{background:color-mix(in srgb,var(--accent) 40%,transparent)}
+[hidden]{display:none!important}
+
+/* ---- top bar: wordmark, page counter, title; the four views on the right ---- */
+.top{height:var(--top);display:flex;align-items:center;gap:22px;padding:0 28px}
+.brand{font:600 17px/1 var(--sans);letter-spacing:-.015em;text-decoration:none;color:var(--ink)}
+.crumb{display:flex;align-items:baseline;gap:12px;font:400 12px/1 var(--mono);letter-spacing:.04em;color:var(--dim);white-space:nowrap}
+.crumb b{font-weight:400;color:var(--ink)}
+.cap{margin-left:auto;min-width:0;font:400 11.5px/1 var(--mono);letter-spacing:.03em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav{display:flex;gap:2px;flex:none}
+.nav a{font:400 11.5px/1 var(--mono);letter-spacing:.05em;color:var(--mute);text-decoration:none;padding:8px 10px;border-radius:var(--r-sm)}
+.nav a span{color:var(--dim);margin-right:7px}
+.nav a:is(:hover,[aria-current="page"]){color:var(--ink);background:var(--hover)}
+.nav a[aria-current="page"] span{color:var(--accent)}
+
+/* ---- shared blocks ---- */
+.view{padding:0 12px 12px}
+.panel{position:relative;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.lbl{font:400 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+.lbl span{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:2px}
+.chips button{display:inline-flex;align-items:center;gap:7px;font:400 11px/1 var(--mono);letter-spacing:.03em;color:var(--mute);background:none;border:0;padding:6px 8px;border-radius:5px}
+.chips button:is(:hover,[aria-pressed="true"]){color:var(--ink);background:var(--hover)}
+.chips i{width:5px;height:5px;border-radius:50%;background:var(--c,var(--dim))}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c,var(--dim));flex:none}
+.dot.sm{width:5px;height:5px}
+.defs{position:absolute}
+.live{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ---- inspector (the findings detail and the engagements totals) ---- */
+.insp{display:flex;flex-direction:column;overflow:auto;padding:32px 28px 26px}
+.ihead{font:400 11px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);margin-bottom:6px}
+.ihead span{color:var(--mute)}
+.isec{padding:22px 0;border-bottom:1px solid var(--line)}
+.isec:last-of-type{border-bottom:0}
+.isec h3{display:flex;align-items:center;gap:10px;margin:0 0 12px;font:500 15px/1.25 var(--sans);color:var(--ink)}
+.isec h3 .sp{margin-left:auto}
+.isec p{margin:10px 0 0;font:400 12.5px/1.55 var(--sans);color:var(--ink-2)}
+.isec h3+p{margin-top:0}
+.isec p code{font:400 11.5px var(--mono);color:var(--ink)}
+.pending{font:400 11px var(--mono);color:var(--mute)}
+.pending.on{color:var(--accent)}
+.pot{color:var(--dim)}
+.kv{margin:0}
+.kv div{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:5.5px 0;font:400 12px/1.3 var(--mono);letter-spacing:.03em}
+.kv dt{color:var(--mute);flex:none}
+.kv dd{margin:0;color:var(--ink);text-align:right;min-width:0;overflow-wrap:anywhere}
+.fx{color:var(--accent);font-style:normal;margin-right:7px}
+.ifoot{margin-top:auto;padding-top:26px;font:400 11px/1.7 var(--mono);color:var(--dim);letter-spacing:.02em}
+.ifoot code{font:inherit;color:var(--ink-2)}
+.ftitle{margin:12px 0 0;font:500 19px/1.3 var(--sans);letter-spacing:-.01em;color:var(--ink)}
+.go{display:inline-flex;align-items:center;gap:8px;font:400 11.5px/1 var(--mono);letter-spacing:.04em;color:var(--ink);background:var(--hover);border:1px solid var(--line-2);border-radius:var(--r-sm);padding:8px 11px;text-decoration:none}
+.go:hover{border-color:var(--mute)}
+.go.acc{border-color:color-mix(in srgb,var(--accent) 60%,transparent);color:var(--accent)}
+.sev{display:inline-flex;align-items:center;gap:7px}
+
+/* ---- charts: a 12-column board of panels ---- */
+.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-7{grid-column:span 7}.span-5{grid-column:span 5}.span-4{grid-column:span 4}.span-3{grid-column:span 3}
+.cpanel{padding:20px 22px 18px}
+.ch{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.clg{margin-left:auto;display:flex;gap:14px;font:400 11px/1 var(--mono);color:var(--mute)}
+.clg span{display:inline-flex;align-items:center;gap:6px}
+.cv{display:block;width:100%;overflow:visible}
+.cfoot{margin:12px 0 0;font:400 11px/1.5 var(--mono);color:var(--dim)}
+.cv [data-tip]{transition:opacity .15s}
+.cv:hover [data-tip]{opacity:.55}
+.cv:hover [data-tip]:hover{opacity:1}
+.cv .ribbon{fill-opacity:.3}
+.cv .ribbon:hover{fill-opacity:.6}
+.c-ax{font:400 10.5px var(--mono);fill:var(--dim);letter-spacing:.03em}
+.c-lab{font:400 11px var(--mono);fill:var(--ink-2);letter-spacing:.02em}
+.c-lab.acc{fill:var(--accent)}
+.c-val{font:500 11px var(--mono);fill:var(--ink)}
+.c-big{font:500 28px var(--sans);fill:var(--ink);letter-spacing:-.02em}
+.c-t{font:500 17px var(--sans);fill:var(--ink)}
+.c-grid{stroke:var(--line);stroke-width:1}
+.c-dash{fill:none;stroke:var(--cream);stroke-width:1.6;stroke-dasharray:.1 5;stroke-linecap:round}
+.c-now{stroke:var(--accent);stroke-width:1.4}
+.c-ring{fill:none;stroke:var(--line-2);stroke-width:1}
+.c-ax.hi{fill:var(--ink-2)}
+.c-lab.hi{fill:var(--ink)}
+.c-ax.mu{fill:var(--mute)}
+.n-ax{font:400 9px var(--mono);fill:var(--mute)}
+.gantt{display:block;width:100%;height:252px}
+.lead{stroke:var(--ink-2);stroke-opacity:.55;stroke-width:1}
+.pin{fill:var(--ink)}
+.kpanel{overflow:hidden}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line)}
+.kpi{padding:22px 22px 18px;background:var(--panel);min-width:0}
+.kv1{display:flex;flex-direction:column;gap:6px;margin-top:16px}
+.kv1 b{font:400 30px/1 var(--sans);letter-spacing:-.02em;color:var(--ink)}
+.kv1 span{font:400 11px/1.3 var(--mono);color:var(--mute)}
+.kspark{position:relative;height:34px;margin-top:16px}
+.kspark svg{display:block;width:100%;height:100%}
+.kdot{position:absolute;right:-3px;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--accent)}
+
+/* ---- pipeline: nodes on a dot grid ---- */
+.pipe{display:flex;flex-direction:column;height:calc(100vh - var(--top));min-height:740px;overflow:hidden;background-image:radial-gradient(circle at 1px 1px,var(--dots) 1px,transparent 1.3px);background-size:22px 22px;background-position:10px 10px}
+.phead{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:18px 22px 6px}
+.phead .ztools{margin-left:auto;display:flex;gap:2px}
+.pscroll{flex:1;min-height:0;overflow:auto;padding:12px 22px 0}
+.pfoot{display:flex;gap:18px;justify-content:space-between;padding:12px 22px 16px;font:400 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.pfoot span:last-child{letter-spacing:.04em;text-transform:none}
+.cv-size{position:relative}
+.canvas{position:absolute;left:0;top:0;transform-origin:0 0}
+.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.wire{fill:none;stroke:var(--c);stroke-width:1.4;transition:opacity .2s}
+.wire.q{stroke-dasharray:3 5;opacity:.4}
+.group{position:absolute;border:1px dashed var(--line-2);border-radius:var(--r-sm)}
+.group span{position:absolute;left:16px;top:14px;font:400 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.node{position:absolute;background:var(--node);border:1px solid var(--line-2);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.35);transition:opacity .2s,border-color .2s}
+.node:focus-visible{outline-offset:3px}
+.node>header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);font:500 14px/1 var(--sans)}
+.node>header .st{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font:400 10.5px/1 var(--mono);letter-spacing:.06em;color:var(--dim)}
+.node>header .st.run{color:var(--accent)}
+.node>header .st.wait{color:var(--cream)}
+.node>header .st.err{color:var(--red)}
+.nb{padding:10px 16px 14px}
+.node.q{border-style:dashed;opacity:.6}
+.node.out{border-color:color-mix(in srgb,var(--accent) 75%,transparent)}
+.port{position:relative;display:block;padding:6px 0;font:400 12.5px/1.1 var(--sans);color:var(--ink-2)}
+.port.o{text-align:right}
+.port i{position:absolute;top:50%;width:10px;height:10px;margin-top:-5px;border:1.5px solid var(--c);border-radius:50%;background:var(--node)}
+.port.o i{right:-22px}
+.port.n i{left:-22px}
+.kv.sm{margin-top:6px}
+.kv.sm div{gap:12px;padding:4.5px 0;font-size:11.5px;line-height:1.25;letter-spacing:.02em}
+.nprose{margin:8px 0 4px;font:400 12px/1.5 var(--sans);color:var(--ink-2)}
+.ncode{margin:8px 0 4px;font:400 11.5px/1.6 var(--mono);color:var(--ink-2);white-space:pre-wrap}
+.ncode b{font-weight:400;color:var(--ink)}
+.nbox{display:block;margin:8px 0 10px;background:var(--inset);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.nbox svg{display:block;width:100%;height:auto}
+.nbox.pad{padding:10px}
+.nbox.pad-sm{padding:6px 4px}
+.nbox .nbar{height:10px;background:var(--hover)}
+.hosts{padding:9px 11px;font:400 11px/1.65 var(--mono);color:var(--ink-2)}
+.hosts span{color:var(--dim)}
+.nlinks{margin:8px 0 2px;display:grid;gap:2px}
+.nlinks a{display:flex;align-items:center;gap:8px;padding:5px 0;font:400 12px/1.3 var(--sans);color:var(--ink-2);text-decoration:none}
+.nlinks a:hover{color:var(--ink)}
+.canvas.hl .wire:not(.hot){opacity:.1}
+.canvas.hl .node:not(.hot){opacity:.45}
+.canvas.hl .node.hot{border-color:var(--mute)}
+
+/* ---- findings: list and proof inspector ---- */
+.split{display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,30vw,520px);gap:12px;height:calc(100vh - var(--top));min-height:720px}
+.list{display:flex;flex-direction:column;overflow:hidden}
+.lhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:22px 22px 14px}
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 22px 14px;border-bottom:1px solid var(--line)}
+.search{flex:1 1 220px;max-width:340px;height:32px;padding:0 11px;background:var(--inset);border:1px solid var(--line-2);border-radius:var(--r-sm);font:400 12px/1 var(--mono);color:var(--ink)}
+.search::placeholder{color:var(--dim)}
+.sel{height:32px;padding:0 28px 0 10px;background:var(--inset) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a8a' stroke-width='1.3'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid var(--line-2);border-radius:var(--r-sm);font:400 11.5px/1 var(--mono);color:var(--ink-2);appearance:none;-webkit-appearance:none}
+.tscroll{flex:1;min-height:0;overflow:auto}
+table.ft{width:100%;border-collapse:collapse}
+.ft th{position:sticky;top:0;z-index:1;background:var(--panel);text-align:left;font:400 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ft th button{all:unset;cursor:pointer}
+.ft th button:hover{color:var(--ink)}
+.ft th button:focus-visible{outline:1.5px solid var(--accent);outline-offset:3px}
+.ft th[aria-sort] button{color:var(--ink)}
+.ft th.r,.ft td.r{text-align:right}
+.ft td{white-space:nowrap;padding:11px 14px;border-bottom:1px solid var(--line);font:400 12px/1.35 var(--mono);color:var(--ink-2);vertical-align:middle}
+.ft td:first-child,.ft th:first-child{padding-left:22px}
+.ft td:last-child,.ft th:last-child{padding-right:22px}
+.ft td.t{font:400 13px/1.35 var(--sans);color:var(--ink);white-space:normal;min-width:220px}
+.ft td.a{max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ft tbody tr{cursor:pointer}
+.ft tbody tr:hover td{background:color-mix(in srgb,var(--hover) 60%,transparent)}
+.ft tbody tr.on td{background:var(--hover)}
+.ft tbody tr.on td:first-child{box-shadow:inset 2px 0 var(--accent)}
+.ft .st-confirmed{color:var(--accent)}
+.ft .st-open{color:var(--cream)}
+.lfoot{display:flex;justify-content:space-between;padding:12px 22px;font:400 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);border-top:1px solid var(--line)}
+.empty{padding:48px 22px;font:400 12px/1.6 var(--mono);color:var(--mute)}
+.seg{display:inline-flex;gap:2px;flex-wrap:wrap}
+.seg button{font:400 11px/1 var(--mono);letter-spacing:.03em;color:var(--mute);background:none;border:1px solid transparent;border-radius:5px;padding:6px 8px;display:inline-flex;align-items:center;gap:7px}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{color:var(--ink);background:var(--hover);border-color:var(--line-2)}
+.term{margin:12px 0 0;background:var(--inset);border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden}
+.term header{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-bottom:1px solid var(--line);font:400 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.term header b{font-weight:400;color:var(--ink)}
+.term pre{margin:0;padding:12px;overflow:auto;font:400 11.5px/1.6 var(--mono);color:var(--ink-2)}
+.term pre b{font-weight:500;color:var(--ink)}
+.redact{color:var(--accent)}
+.mini{margin-left:auto;font:400 10.5px/1 var(--mono);letter-spacing:.06em;color:var(--ink-2);background:var(--hover);border:1px solid var(--line-2);border-radius:5px;padding:5px 8px}
+.mini:hover{color:var(--ink);border-color:var(--mute)}
+
+/* ---- engagements ---- */
+.erows{display:grid}
+.erow{display:grid;grid-template-columns:minmax(190px,1.3fr) 104px 96px minmax(130px,.8fr) minmax(170px,1fr) 80px 70px;align-items:center;gap:20px;padding:17px 22px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.erow:hover{background:color-mix(in srgb,var(--hover) 60%,transparent)}
+.erow.h{padding-block:12px;font:400 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.erow.h:hover{background:none}
+.erow .id{font:500 14px/1.3 var(--sans);color:var(--ink)}
+.erow .tg{display:block;margin-top:3px;font:400 11px/1.3 var(--mono);color:var(--mute)}
+.erow .m{font:400 12px/1.3 var(--mono);color:var(--ink-2)}
+.erow .r{text-align:right}
+.st-line{display:inline-flex;align-items:center;gap:8px}
+.sevbar{display:flex;height:5px;margin-top:7px;border-radius:2px;overflow:hidden;background:var(--hover);gap:1px}
+.sevbar i{background:var(--sev)}
+.strip{display:flex;gap:3px}
+.strip i{width:12px;height:10px;border-radius:2px;background:var(--c);opacity:var(--o,1)}
+.strip i.h{background:none;box-shadow:inset 0 0 0 1px var(--line-2)}
+.strip i.a{background:none;box-shadow:inset 0 0 0 1px var(--cream)}
+.split.auto{height:auto;min-height:0}
+.list.open{overflow:visible}
+.lhead.gap{padding-top:30px}
+.ask{padding:14px 0;border-bottom:1px solid var(--line)}
+.ask:last-child{border-bottom:0}
+.ask p{margin:6px 0 10px;font:400 12.5px/1.5 var(--sans);color:var(--ink)}
+.ask code{display:block;margin:6px 0 10px;padding:9px 10px;background:var(--inset);border:1px solid var(--line);border-radius:5px;font:400 11px/1.55 var(--mono);color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.ask .meta{font:400 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.ask .row{display:flex;gap:8px}
+.ask .done{font:400 11.5px/1 var(--mono);color:var(--cream)}
+
+/* ---- floating ---- */
+.tip{position:fixed;z-index:40;pointer-events:none;max-width:300px;padding:9px 11px;background:color-mix(in srgb,var(--node) 94%,transparent);border:1px solid var(--line-2);border-radius:var(--r-sm);font:400 11px/1.55 var(--mono);color:var(--ink-2);box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+.tip b{display:block;font:500 12px/1.4 var(--sans);color:var(--ink);margin-bottom:2px}
+.toast{position:fixed;z-index:50;left:50%;top:70px;transform:translate(-50%,-8px);padding:9px 14px;background:var(--node);border:1px solid var(--line-2);border-radius:var(--r-sm);font:400 11.5px/1 var(--mono);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:1180px){
+  .cap{display:none}
+  .span-8,.span-7,.span-5,.span-4,.span-3{grid-column:span 12}
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .split{grid-template-columns:minmax(0,1fr);height:auto}
+  .split .list{height:70vh}
+  .erow{grid-template-columns:minmax(170px,1.3fr) 96px minmax(120px,.8fr) 80px;}
+  .erow>:nth-child(3),.erow>:nth-child(5),.erow>:nth-child(7){display:none}
+}
+@media (max-width:720px){
+  .top{gap:14px;padding:0 16px;overflow-x:auto}
+  .crumb{display:none}
+  .nav a span{display:none}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  .live{animation:none}
+  .wire,.node,.tip,.toast{transition:none}
+}
+</style>
+<!-- tweaks:start -->
+<script>
+/* how this page's tokens line up with the shared tweak palettes.
+   The page ships a dark palette only, so every light theme comes from map(). The charts and the pipeline
+   paint with the same tokens, so a theme reaches the charts and the wires too. */
+window.TWEAK_PAGE = {
+  key: 'gimorra-console-schematic',
+  modes: ['dark'],
+  getMode: () => 'dark',
+  setMode: () => {},
+  sans: '--sans', mono: '--mono', scale: { r: ['--r', '--r-sm'] },
+  chrome: { bg: 'var(--node)', fg: 'var(--ink)', dim: 'var(--dim)', line: 'var(--line-2)', hover: 'var(--hover)', accent: 'var(--accent)' },
+  accentOwn: { dark: '#f0643c' },
+  /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
+  own: { dark: '0a0a0a 121212 171717 0d0d0d 1e1e1e 222222 323232 ececec b0b0b0 6c6c6c 7cc47f e5544b c9b660 7f8fe0 c77db0 e0a040' },
+  map: (p, mix) => ({
+    '--bg': p.app, '--panel': p.surf, '--node': p.raised, '--inset': p.inset, '--hover': p.hover,
+    '--line': p.line, '--line-2': p.line2, '--ink': p.text, '--ink-2': p.text2, '--mute': mix(p.text2, 70, p.dim), '--dim': p.dim,
+    '--dots': p.line2,
+    '--cream': mix(p.yellow, 55, p.text),
+    /* wires and node dots follow the theme's hues; the severity ramp keeps the colours that were picked as a set */
+    '--wy': p.yellow, '--wb': p.blue, '--wg': p.green, '--red': p.red, '--amber': p.warn,
+  }),
+  /* the accent is the thing in focus: proven findings, the busiest line, the output node and the ƒ marks */
+  accent: c => ({ '--accent': c }),
+  gutter: { own: 'full-width', css: 'html[data-tw-gutter="boxed"] :is(.top,.view){max-width:1680px;margin-inline:auto}' },
+  glass: '.tip, .toast', /* only boxes that float over other content */
+};
+</script>
+<style id="tw-css">
+/* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
+.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 6px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
+.tw[hidden],.tw-chip[hidden]{display:none}
+.tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
+.tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
+.tw button.tw-val{display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0;background:linear-gradient(45deg,transparent 50%,var(--tw-dim) 50%) calc(100% - 4px) 55%/4px 4px no-repeat,linear-gradient(135deg,var(--tw-dim) 50%,transparent 50%) 100% 55%/4px 4px no-repeat}
+.tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
+.tw-seg{display:flex;gap:2px}
+.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.72}
+.tw-seg button:hover{background:var(--tw-hover);opacity:1}
+.tw-seg button[aria-pressed="true"]{background:var(--tw-hover);color:var(--tw-acc);font-weight:700;opacity:1}
+.tw-sws{display:flex;align-items:center;gap:8px}
+.tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
+.tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
+.tw button.tw-x{margin-left:2px;padding:4px 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
+.tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
+.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px 10px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+.tw-chip:hover{color:var(--tw-acc)}
+.tw-space{height:56px}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 16px 40px -14px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.14);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu[hidden]{display:none}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"].act{background:var(--tw-hover)}
+.tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
+.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
+@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
+@media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
+/* glass surface: a soft backdrop behind translucent panels */
+html[data-tw-surface="glass"]{background:var(--tw-app)!important}
+html[data-tw-surface="glass"] body{background:transparent!important}
+html[data-tw-surface="glass"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 50% at 18% 0%,color-mix(in srgb,var(--tw-acc) 16%,transparent),transparent 70%),radial-gradient(50% 45% at 100% 100%,color-mix(in srgb,var(--tw-warn) 13%,transparent),transparent 70%)}
+</style>
+<script id="tw-js">
+/* Tweaks: mode / theme / surface / font / size / corners / density / gutter / accent. All but gutter are the terminal design system page's controls.
+   Each page describes itself in window.TWEAK_PAGE (which of its tokens mean what); everything else here is shared.
+   With every control on its default the page's own CSS is untouched.
+   The look is also written to the address as ?mode=&theme=&surface=&font=&size=&corners=&density=&gutter=&accent=, and read back from it, so a link carries it. */
+(function(){
+'use strict';
+const P = window.TWEAK_PAGE, root = document.documentElement, KEY = 'artikit-tweaks:' + P.key;
+/* palettes, in this order: */
+const ROLES = ['app','surf','raised','inset','hover','line','line2','text','text2','dim','green','red','yellow','blue','magenta','warn','primary']; /* primary: the hue a theme is known by. It is the theme's accent until the accent control picks another */
+const THEMES = {
+ "dark": {
+  "Copperplate": "14100b 1a150e 241d14 100c08 2c2418 332917 54432a ead9c0 b59c7a 77664c a4c26f e0705a d8a24a 8aa8bd c98da4 cf8236 cf8236",
+  "Midnight": "0d0d13 16161e 1d1d28 12121a 232330 2a2a38 383848 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 6f9ef1",
+  "Graphite": "101012 151517 1c1c1f 0c0c0e 232326 2a2a2e 3a3a40 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f b9c0d0",
+  "Phosphor": "060a06 0a120a 101a10 050905 152415 1c301c 2a462a b8e0b0 7aa874 4a6a46 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 78d670",
+  "Dracula": "1e1f29 282a36 343746 21222c 3c3f52 3a3d4f 4d5069 f8f8f2 a8abc7 6272a4 50fa7b ff5555 f1fa8c 8be9fd ff79c6 ffb86c bd93f9",
+  "Nord": "242933 2e3440 3b4252 272c37 434c5e 3b4252 4c566a e5e9f0 aeb8cc 616e88 a3be8c bf616a ebcb8b 81a1c1 b48ead d08770 88c0d0",
+  "Solarized Dark": "00212b 002b36 073642 001f27 0a4050 073642 586e75 93a1a1 839496 586e75 859900 dc322f b58900 268bd2 d33682 cb4b16 2aa198",
+  "Tidewatch": "0a1220 0e1728 16233a 091020 1c2c47 1e2f4a 2e4368 d7e3f2 93a8c4 54688a 4fd6be ff6b7f e5c07b 56b3fa c792ea e5a45b 4fd6be",
+  "Iris": "14121f 191627 221e35 110f1c 2a2542 2b2545 413866 e6e1f5 a79fc7 675f8a 72e0a5 ff6b9d f0c674 82aaff c792ea f0a35e a99cf5",
+  "Emberline": "0c1210 101915 18241e 0a0f0d 1f2e26 22332a 35503f d8e6dc 96ad9d 587263 7fce6f f26d4f f0a848 6db2c9 d78ab0 f08c3a f08c3a",
+  "Oceanic": "0b141f 0f1a29 172538 0a111c 1d3049 203450 31507a d9e6f5 8ea9c4 526b88 5fd39b f2708a e8c268 58a6ff bc8cff e09a4e 58a6ff",
+  "Grove": "0d130c 121a10 1a2618 0b100a 21301e 263a22 3b5a35 dde8d6 a2b797 647a5a 9ccb72 e06c5f d9b656 72aec4 c194bd d19042 9ccb72",
+  "Rosewire": "170f14 1e1319 291b23 130c10 32212b 36242e 523847 f0dfe8 bd9cab 7c6070 7fd2a0 ff5c8a e8b465 7ba6e0 e56ba8 e0955a ef6fa0",
+  "Halide": "0c0c0c 111111 1a1a1a 080808 222222 262626 3d3d3d e8e8e8 a0a0a0 606060 a9c4a9 cf9a9a c9bd9a 9ab1c4 bda4b8 c4ad8f c4ad8f"
+ },
+ "light": {
+  "Porcelain": "efece8 fbf9f6 ffffff f4f1ec e9e5df ddd8d0 c2bab0 33302b 6b655c a39c90 3d8b3d c53a3a a37414 3565c0 ad3d8d bb6a1e 3565c0",
+  "Paper": "eceff1 fafbfc ffffff f0f2f4 e4e8ec d5dade b8c0c8 2a3138 5a656e 9aa4ac 188038 c5221f a86a00 1a63d0 b8207e c26401 1a63d0",
+  "Solarized Light": "eee8d5 fdf6e3 ffffff f3edda e8e1cc ddd6c1 c0b99f 586e75 657b83 93a1a1 859900 dc322f b58900 268bd2 d33682 cb4b16 1b817a",
+  "Frost": "e8edf3 f6f9fc ffffff eef2f7 dfe7ef d0dae4 aabccd 26313c 54687a 93a5b5 2e9440 d13b45 ad7a12 3a6ec4 b8459a c47222 2b7a9e",
+  "Dawn": "f2eae8 fcf7f5 ffffff f5edeb ecdfdc e2d3cf c8b1ab 3a2d2a 75605b ab948e 2c8a44 cc3344 a86e10 3565c0 c03a7e bd6420 c2456b",
+  "Linen": "efe9dd faf6ec fffdf6 f3eee1 e8e1d0 ded5c1 bfb298 38321f 6e6650 a49a80 4c7f22 bd3e2e 976a08 2e6a9e a5498a af6a12 a4532a",
+  "Sage": "e9eee6 f6f9f3 ffffff eef3ea dfe7da d2ddcb adbfa3 2b352a 5c6c58 93a58c 347a34 c04040 9c7212 33689e 9c4a8a b06a1c 347a34",
+  "Lavender": "edeaf3 f9f7fc ffffff f2eff7 e4dfee d9d3e4 b5aacb 312b3d 655c78 a096b3 2f8a48 cc3550 a06d10 4a5ecc a63cae bb681e 6d55c9"
+ }
+};
+const ACCENTS = { cyan:['#66c7d6','#1a7f8e'], green:['#78d670','#2f8a3a'], magenta:['#ec6bb4','#b8328a'], blue:['#6f9ef1','#3565c0'], orange:['#e2953f','#b5651a'] };
+const FONTS = { mono:['JetBrains Mono','Fira Code','IBM Plex Mono','Source Code Pro','Space Mono','Inconsolata','Ubuntu Mono','Victor Mono','Red Hat Mono'], sans:['Inter','Geist','IBM Plex Sans','Hanken Grotesk','Figtree','Manrope'] };
+const TWO_WEIGHTS = ['Space Mono','Ubuntu Mono']; /* static families with only regular and bold */
+const GUTTERS = ['boxed', 'full-width'], OWN_GUTTER = P.gutter ? P.gutter.own : null; /* P.gutter: { own: which of the two the page ships, css: rules for the other, keyed on html[data-tw-gutter] } */
+const SIZE = { small:.9, default:1, large:1.12, 'x-large':1.25 }, CORNER = { sharp:0, default:1, round:1.8 }, DENSITY = P.density || { compact:.72, default:1, relaxed:1.32 }; /* P.density: a page may list its own levels, in menu order */
+const pal = s => Object.fromEntries(s.split(' ').map((h, i) => [ROLES[i], '#' + h]));
+const mix = (a, pct, b) => `color-mix(in srgb, ${a} ${pct}%, ${b || 'transparent'})`;
+
+/* ---- one pass over the page's own rules: px font sizes, radii and spacing get a multiplier that defaults to 1,
+        so nothing moves until size, corners or density is changed ---- */
+const FAMILY = [[/^font-size$/, 'fs'], [/^border-(top|bottom|start|end)-(left|right|start|end)-radius$/, 'r'], [/^(padding|margin)-(top|right|bottom|left|block-start|block-end|inline-start|inline-end)$|^(row|column)-gap$/, 'd']];
+const PX = /-?\d*\.?\d+px/g, tokens = P.scale || {};
+/* negative margins are left alone: they pull a box out to an edge whose gutter is fixed, so scaling them would overshoot */
+const scaled = (v, k) => v.replace(PX, m => parseFloat(m) > 0 ? `calc(${m}*var(--tw-${k},1))` : m);
+(function walk(rules){
+  for (const r of rules){
+    if (r instanceof CSSKeyframesRule) continue;
+    const st = r.style;
+    if (st) for (const prop of Array.from(st)){
+      const k = prop.startsWith('--') ? Object.keys(tokens).find(k => tokens[k].includes(prop)) : (FAMILY.find(f => f[0].test(prop)) || [])[1];
+      if (!k) continue;
+      const v = st.getPropertyValue(prop);
+      if (v && !v.includes('--tw-') && v.search(PX) >= 0) st.setProperty(prop, scaled(v, k), st.getPropertyPriority(prop));
+    }
+    if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+  }
+})(Array.from(document.styleSheets).flatMap(s => { try { return s.ownerNode && s.ownerNode.id === 'tw-css' ? [] : Array.from(s.cssRules); } catch (e) { return []; } }));
+
+/* ---- state ---- */
+const themesFor = m => (P.modes.includes(m) ? ['page'] : []).concat(Object.keys(THEMES[m]));
+const cfg = { mode: P.getMode(), theme: null, surface: 'solid', font: 'default', size: 'default', corner: 'default', density: 'default', gutter: OWN_GUTTER, accent: 'page', open: null };
+/* one address parameter per control. Values are matched loosely (case, spaces and dashes ignored); "default" means the page's own */
+const QK = { mode: 'mode', theme: 'theme', surface: 'surface', font: 'font', size: 'size', corner: 'corners', density: 'density', gutter: 'gutter', accent: 'accent' };
+const norm = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, ''), among = (v, list) => list.find(o => norm(o) === norm(v));
+function fromURL(){
+  let q; try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+  if (!Object.values(QK).some(name => q.has(name))) return null;
+  const g = k => q.get(QK[k]) || '', own = v => ['default', 'page', 'pagedefault'].includes(norm(v)), th = g('theme');
+  /* a link is a complete look: anything it leaves out is the default, not what this browser had saved */
+  const out = { mode: among(g('mode'), ['dark', 'light']) || (own(th) ? null : ['dark', 'light'].find(m => among(th, Object.keys(THEMES[m])))) || cfg.mode }; /* ?theme=Nord alone implies dark */
+  out.theme = own(th) ? 'page' : among(th, Object.keys(THEMES[out.mode])) || null;
+  out.surface = among(g('surface'), ['solid', 'glass']) || 'solid';
+  out.font = among(g('font'), FONTS.mono.concat(FONTS.sans)) || 'default';
+  out.size = among(g('size'), Object.keys(SIZE)) || 'default'; out.corner = among(g('corner'), Object.keys(CORNER)) || 'default'; out.density = among(g('density'), Object.keys(DENSITY)) || 'default';
+  out.accent = among(g('accent'), Object.keys(ACCENTS)) || 'page';
+  out.gutter = among(g('gutter'), GUTTERS) || (norm(g('gutter')) === 'full' ? 'full-width' : OWN_GUTTER);
+  return out;
+}
+let inURL = false;
+function toURL(){
+  try {
+    const q = new URLSearchParams(location.search);
+    for (const k in QK) if (cfg[k] != null) q.set(QK[k], cfg[k] === 'page' ? 'default' : cfg[k]);
+    history.replaceState(history.state, '', '?' + q + location.hash); inURL = true; /* the page's own #section stays */
+  } catch (e) {}
+}
+let stored = {}; try { stored = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const linked = fromURL();
+Object.assign(cfg, linked ? { ...linked, open: stored.open == null ? null : stored.open } : stored);
+function settle(){
+  if (!THEMES[cfg.mode]) cfg.mode = P.getMode();
+  if (!themesFor(cfg.mode).includes(cfg.theme)) cfg.theme = themesFor(cfg.mode)[0];
+  if (cfg.surface !== 'glass') cfg.surface = 'solid';
+  if (cfg.font !== 'default' && !FONTS.mono.concat(FONTS.sans).includes(cfg.font)) cfg.font = 'default';
+  if (!(cfg.size in SIZE)) cfg.size = 'default'; if (!(cfg.corner in CORNER)) cfg.corner = 'default'; if (!(cfg.density in DENSITY)) cfg.density = 'default';
+  if (cfg.accent !== 'page' && !ACCENTS[cfg.accent]) cfg.accent = 'page';
+  cfg.gutter = P.gutter ? (GUTTERS.includes(cfg.gutter) ? cfg.gutter : OWN_GUTTER) : null;
+}
+settle();
+
+/* glass: the page names which boxes are panels (they blur what is behind them) and which wrappers must stop painting an opaque fill.
+   gutter: the page gives the rules for the layout it does not ship (boxed for a full-width page, full-width for a boxed one) */
+if (P.glass || P.clear || P.gutter){
+  const st = document.createElement('style'); st.id = 'tw-dyn';
+  st.textContent = (P.glass ? `html[data-tw-surface="glass"] :is(${P.glass}){-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}` : '') +
+    (P.clear ? `html[data-tw-surface="glass"] :is(${P.clear}){background:transparent!important}` : '') + (P.gutter ? P.gutter.css : '');
+  document.head.append(st);
+}
+const applied = new Set(), loaded = new Set(); let baseAccent;
+function loadFont(name){
+  if (loaded.has(name)) return; loaded.add(name);
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + ':wght@' + (TWO_WEIGHTS.includes(name) ? '400;700' : '400;500;600;700') + '&display=swap';
+  document.head.append(l);
+}
+function apply(){
+  const c = cfg, light = c.mode === 'light', own = c.theme === 'page', glass = c.surface === 'glass';
+  applied.forEach(k => root.style.removeProperty(k)); applied.clear();
+  const put = (k, v) => { if (k && v != null){ root.style.setProperty(k, String(v)); applied.add(k); } }, putAll = o => Object.entries(o).forEach(([k, v]) => put(k, v));
+  P.setMode(c.mode);
+  root.dataset.twMode = c.mode; if (glass) root.dataset.twSurface = 'glass'; else delete root.dataset.twSurface;
+  if (P.gutter && c.gutter !== OWN_GUTTER) root.dataset.twGutter = c.gutter; else delete root.dataset.twGutter;
+  const accent = c.accent === 'page' ? null : ACCENTS[c.accent][light ? 1 : 0];
+  let chrome = P.chrome, warn = 'transparent', app = 'transparent', p = null, tokens = null; /* the palette in force and what map() made of it: both stay null while the page's own look is untouched */
+  baseAccent = P.accentOwn[c.mode] || P.accentOwn[P.modes[0]];
+  if (!own || glass){
+    p = pal(own ? P.own[c.mode] : THEMES[c.mode][c.theme]);
+    if (!p.primary) p.primary = own ? baseAccent : p.blue; /* the page's own palette lists sixteen colours: its primary is its accent */
+    p.solid = p.surf; p.mode = c.mode; p.glass = glass; app = p.app; warn = p.warn;
+    if (glass){ /* same recipe as the terminal kit: translucent surface, tinted raised/hover layers, hairlines from the text colour */
+      const t = p.text;
+      p.surf = mix(p.surf, light ? 64 : 72); p.raised = light ? 'rgba(255,255,255,.6)' : mix(t, 5); p.inset = light ? mix(t, 4) : 'rgba(0,0,0,.18)';
+      p.hover = mix(t, light ? 7 : 9); p.line = mix(t, light ? 10 : 9); p.line2 = mix(t, light ? 18 : 16);
+    }
+    putAll(tokens = P.map(p, mix));
+    put('color-scheme', c.mode);
+    chrome = { bg: glass ? mix(p.solid, 82) : p.raised, fg: p.text, dim: mix(p.text2, 62, p.dim), line: p.line2, hover: p.hover, accent: own ? P.accentOwn[c.mode] : p.primary, menu: p.solid };
+    if (!own) baseAccent = p.primary; /* a shared theme brings its own default accent: its primary */
+  }
+  const hue = accent || (own ? null : p.primary);
+  if (hue) putAll(P.accent(hue, mix, c.mode, p, tokens));
+  put('--tw-bg', chrome.bg); put('--tw-fg', chrome.fg); put('--tw-dim', chrome.dim); put('--tw-line', chrome.line); put('--tw-hover', chrome.hover);
+  put('--tw-acc', accent || chrome.accent); put('--tw-menu', chrome.menu || chrome.bg); put('--tw-app', app); put('--tw-warn', warn);
+  if (P.mono) put('--tw-font', `var(${P.mono})`);
+  if (c.font !== 'default'){
+    const mono = FONTS.mono.includes(c.font), stack = `"${c.font}",` + (mono ? 'ui-monospace,SFMono-Regular,Menlo,monospace' : 'system-ui,-apple-system,"Segoe UI",sans-serif');
+    loadFont(c.font); put(P.sans, stack); if (mono) put(P.mono, stack);
+  }
+  if (SIZE[c.size] !== 1) put('--tw-fs', SIZE[c.size]);
+  if (CORNER[c.corner] !== 1) put('--tw-r', CORNER[c.corner]);
+  if (DENSITY[c.density] !== 1) put('--tw-d', DENSITY[c.density]);
+}
+apply();
+if (linked || cfg.theme !== 'page' || cfg.surface !== 'solid' || cfg.accent !== 'page' || cfg.gutter !== OWN_GUTTER || ['font', 'size', 'corner', 'density'].some(k => cfg[k] !== 'default')) toURL();
+
+/* ---- dock ---- */
+let dock, chip, space;
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+const seg = (k, opts) => `<span class="tw-seg">${opts.map(o => `<button type="button" data-k="${k}" data-v="${o}" aria-pressed="${cfg[k] === o}">${o}</button>`).join('')}</span>`;
+const NAME = { theme: 'theme', font: 'font', size: 'size', corner: 'corners', density: 'density' };
+const sw = (hexes, b) => { const h = hexes.split(' '); return { a: '#' + h[1], b: b || '#' + (h[16] || h[13]) }; }; /* surface + primary of a palette */
+const choices = k => k === 'theme' ? themesFor(cfg.mode).map(t => t === 'page' ? { v: t, label: 'page default', sw: P.own && P.own[cfg.mode] ? sw(P.own[cfg.mode], P.accentOwn[cfg.mode]) : null } : { v: t, label: t, sw: sw(THEMES[cfg.mode][t]) })
+  : k === 'font' ? [{ v: 'default', label: 'default' }, { group: 'mono, whole page' }].concat(FONTS.mono.map(f => ({ v: f, label: f })), [{ group: 'sans' }], FONTS.sans.map(f => ({ v: f, label: f })))
+  : Object.keys({ size: SIZE, corner: CORNER, density: DENSITY }[k]).map(o => ({ v: o, label: o }));
+const pick = k => { const now = (choices(k).find(o => o.v === cfg[k]) || { label: cfg[k] }).label; return `<button type="button" class="tw-val" data-k="${k}" aria-haspopup="listbox" aria-expanded="false" aria-controls="tw-menu" aria-label="${NAME[k]}: ${esc(now)}">${esc(now)}</button>`; };
+
+/* the list of a chooser: a listbox the page draws, so it wears the active theme. Arrow keys, Home/End, typing a name, Enter, Escape */
+let menu, menuFor = null, opts = [], at = -1, typed = '', typedAt = 0;
+function setAt(i, quiet){
+  at = i; opts.forEach((o, n) => o.classList.toggle('act', n === i));
+  const o = opts[i]; if (!o) return; menu.setAttribute('aria-activedescendant', o.id);
+  if (quiet) return; /* the pointer is already on it */
+  if (o.offsetTop < menu.scrollTop + 4) menu.scrollTop = o.offsetTop - 4; else if (o.offsetTop + o.offsetHeight > menu.scrollTop + menu.clientHeight - 4) menu.scrollTop = o.offsetTop + o.offsetHeight - menu.clientHeight + 4;
+}
+function place(){ /* above the control when the dock sits at the bottom, kept inside the window */
+  const r = menuFor.getBoundingClientRect(), up = r.top > innerHeight - r.bottom;
+  menu.style.minWidth = Math.max(132, Math.round(r.width) + 18) + 'px';
+  menu.style.maxHeight = Math.max(120, Math.min(480, (up ? r.top : innerHeight - r.bottom) - 14)) + 'px';
+  menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left - 9)) + 'px';
+  menu.style.top = up ? 'auto' : r.bottom + 6 + 'px'; menu.style.bottom = up ? innerHeight - r.top + 6 + 'px' : 'auto';
+}
+function openMenu(btn){
+  closeMenu(); const k = btn.dataset.k;
+  menu.innerHTML = choices(k).map((o, i) => o.group ? `<div class="tw-grp" role="presentation">${esc(o.group)}</div>` :
+    `<div role="option" id="tw-o${i}" data-v="${esc(o.v)}" aria-selected="${cfg[k] === o.v}">${o.sw ? `<i class="tw-dot" style="--a:${o.sw.a};--b:${o.sw.b}"></i>` : ''}${esc(o.label)}</div>`).join('');
+  opts = Array.from(menu.querySelectorAll('[role="option"]')); menuFor = btn; typed = '';
+  btn.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-label', NAME[k]); menu.hidden = false; menu.scrollTop = 0;
+  place(); setAt(Math.max(0, opts.findIndex(o => o.getAttribute('aria-selected') === 'true'))); menu.focus({ preventScroll: true });
+}
+function closeMenu(refocus){
+  if (!menuFor) return; const b = menuFor; menuFor = null; menu.hidden = true;
+  if (b.isConnected){ b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus({ preventScroll: true }); }
+}
+function choose(i){ const b = menuFor, o = opts[i]; closeMenu(true); if (b && o && cfg[b.dataset.k] !== o.dataset.v) set({ [b.dataset.k]: o.dataset.v }); }
+function menuKey(e){
+  const n = opts.length, k = e.key;
+  if (k === 'ArrowDown') setAt((at + 1) % n); else if (k === 'ArrowUp') setAt((at - 1 + n) % n);
+  else if (k === 'Home' || k === 'PageUp') setAt(0); else if (k === 'End' || k === 'PageDown') setAt(n - 1);
+  else if (k === 'Enter' || k === ' ') choose(at); else if (k === 'Escape') closeMenu(true);
+  else if (k === 'Tab'){ closeMenu(true); return; } /* focus is back on the control, so Tab moves on from there */
+  else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey){ /* type a name to jump to it */
+    const t = Date.now(); typed = (t - typedAt > 700 ? '' : typed) + k.toLowerCase(); typedAt = t;
+    for (let j = 0, from = typed.length > 1 ? at : at + 1; j < n; j++){ const i = (from + j) % n; if (opts[i].textContent.trim().toLowerCase().startsWith(typed)){ setAt(i); break; } }
+  } else return;
+  e.preventDefault(); e.stopPropagation();
+}
+
+function render(){
+  if (!dock) return;
+  closeMenu();
+  const light = cfg.mode === 'light', had = document.activeElement, keep = had && dock.contains(had) ? [had.dataset.k, had.dataset.v] : null;
+  dock.innerHTML =
+    `<div class="tw-ctl">mode ${seg('mode', ['dark', 'light'])}</div>` +
+    `<div class="tw-ctl">theme ${pick('theme')}</div>` +
+    `<div class="tw-ctl">surface ${seg('surface', ['solid', 'glass'])}</div>` +
+    `<div class="tw-ctl">font ${pick('font')}</div>` +
+    `<div class="tw-ctl">size ${pick('size')}</div>` +
+    `<div class="tw-ctl">corners ${pick('corner')}</div>` +
+    `<div class="tw-ctl">density ${pick('density')}</div>` +
+    (P.gutter ? `<div class="tw-ctl">gutter ${seg('gutter', GUTTERS)}</div>` : '') +
+    `<div class="tw-ctl">accent <span class="tw-sws">${['page'].concat(Object.keys(ACCENTS)).map(a => `<button type="button" class="tw-sw" data-k="accent" data-v="${a}" title="${a === 'page' ? 'default' : a}" aria-label="${a === 'page' ? 'default' : a} accent" aria-pressed="${cfg.accent === a}" style="--c:${a === 'page' ? baseAccent : ACCENTS[a][light ? 1 : 0]}"></button>`).join('')}</span></div>` +
+    `<button type="button" class="tw-x" data-k="open" data-v="" aria-label="Hide tweaks" title="Hide tweaks">hide</button>`;
+  dock.hidden = !cfg.open; chip.hidden = !!cfg.open; if (space) space.hidden = !cfg.open;
+  if (keep){ const el = keep[1] != null ? dock.querySelector(`[data-k="${keep[0]}"][data-v="${keep[1]}"]`) : dock.querySelector(`.tw-val[data-k="${keep[0]}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+function set(patch){
+  const before = { ...cfg };
+  Object.assign(cfg, patch);
+  if (patch.mode && patch.mode !== before.mode && !('theme' in patch)) cfg.theme = cfg.theme === 'page' && P.modes.includes(cfg.mode) ? 'page' : themesFor(cfg.mode)[0];
+  settle(); apply(); render();
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+  if (inURL || Object.keys(QK).some(k => cfg[k] !== before[k])) toURL();
+  document.dispatchEvent(new CustomEvent('tweakchange', { detail: { ...cfg } }));
+  /* text, spacing, font and width changes move boxes: let the page redraw anything it sized in script */
+  if (['font', 'size', 'density', 'corner', 'gutter'].some(k => cfg[k] !== before[k])){
+    const again = () => window.dispatchEvent(new Event('resize'));
+    requestAnimationFrame(() => requestAnimationFrame(again));
+    if (cfg.font !== before.font && document.fonts) document.fonts.ready.then(() => setTimeout(again, 60));
+  }
+}
+function mount(){
+  dock = document.createElement('div'); dock.className = 'tw'; dock.id = 'tweaks'; dock.setAttribute('role', 'group'); dock.setAttribute('aria-label', 'Theme tweaks');
+  chip = document.createElement('button'); chip.type = 'button'; chip.className = 'tw-chip'; chip.textContent = 'tweaks'; chip.setAttribute('aria-label', 'Show tweaks');
+  if (P.spacer !== false){ space = document.createElement('div'); space.className = 'tw-space'; space.setAttribute('aria-hidden', 'true'); document.body.append(space); }
+  menu = document.createElement('div'); menu.className = 'tw-menu'; menu.id = 'tw-menu'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1; menu.hidden = true;
+  document.body.append(dock, chip, menu);
+  if (cfg.open == null) cfg.open = innerWidth > 720;
+  dock.addEventListener('click', e => {
+    const v = e.target.closest('.tw-val'); if (v){ if (menuFor === v) closeMenu(true); else openMenu(v); return; }
+    const b = e.target.closest('button[data-k]'); if (!b) return; set({ [b.dataset.k]: b.dataset.k === 'open' ? false : b.dataset.v }); if (b.dataset.k === 'open') chip.focus();
+  });
+  dock.addEventListener('keydown', e => { const v = e.target.closest('.tw-val'); if (v && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); openMenu(v); } });
+  menu.addEventListener('keydown', menuKey);
+  menu.addEventListener('click', e => { const o = e.target.closest('[role="option"]'); if (o) choose(opts.indexOf(o)); });
+  menu.addEventListener('pointermove', e => { const o = e.target.closest('[role="option"]'), i = opts.indexOf(o); if (o && i !== at) setAt(i, true); });
+  menu.addEventListener('focusout', e => { if (menuFor && e.relatedTarget !== menuFor && !menu.contains(e.relatedTarget)) closeMenu(); });
+  document.addEventListener('pointerdown', e => { if (menuFor && !menu.contains(e.target) && !menuFor.contains(e.target)) closeMenu(); }, true);
+  addEventListener('resize', () => closeMenu()); addEventListener('blur', () => closeMenu());
+  chip.addEventListener('click', () => { set({ open: true }); const f = dock.querySelector('button'); if (f) f.focus(); });
+  render();
+}
+if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
+})();
+</script>
+<!-- tweaks:end -->
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#charts">gimorra</a>
+  <div class="crumb"><span id="pgN">01 / 04</span><span>·</span><b id="pgT">The charts</b></div>
+  <span class="cap" id="cap">The Gimorra console, behind the scenes · sample data · local only</span>
+  <nav class="nav" aria-label="Console views">
+    <a href="#charts" data-v="charts"><span>01</span>Charts</a>
+    <a href="#pipeline" data-v="pipeline"><span>02</span>Pipeline</a>
+    <a href="#findings" data-v="findings"><span>03</span>Findings</a>
+    <a href="#engagements" data-v="engagements"><span>04</span>Engagements</a>
+  </nav>
+</header>
+
+<main>
+  <section class="view" id="v-charts" aria-label="Charts" hidden>
+    <div class="board" id="chartsGrid"></div>
+  </section>
+
+  <section class="view" id="v-pipeline" aria-label="Pipeline" hidden>
+    <div class="panel pipe">
+      <div class="phead"><span class="lbl" id="pipeLbl">Pipeline</span><div class="chips" id="pipeChips" role="group" aria-label="Engagement"></div>
+        <div class="ztools seg" role="group" aria-label="Zoom"><button type="button" data-zoom="fit" aria-pressed="true">Fit</button><button type="button" data-zoom="1" aria-pressed="false">100%</button></div></div>
+      <div class="pscroll" id="pscroll"><div class="cv-size" id="cvSize"><div class="canvas" id="canvas"></div></div></div>
+      <div class="pfoot"><span id="pipeFoot"></span><span>hover a node to trace its wires</span></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-findings" aria-label="Findings" hidden>
+    <div class="split">
+      <div class="panel list">
+        <div class="lhead"><span class="lbl" id="findLbl">Findings</span></div>
+        <div class="tools">
+          <input class="search" id="fq" type="search" placeholder="Filter title, asset, class…" aria-label="Filter findings" autocomplete="off">
+          <div class="seg" id="fsev" role="group" aria-label="Severity"></div>
+          <select class="sel" id="fst" aria-label="Status"></select>
+          <select class="sel" id="feng" aria-label="Engagement"></select>
+        </div>
+        <div class="tscroll" id="ftable"></div>
+        <div class="lfoot"><span id="fcount"></span><span>↑ ↓ moves · a row opens its proof</span></div>
+      </div>
+      <aside class="panel insp" id="fins" aria-label="Finding"></aside>
+    </div>
+  </section>
+
+  <section class="view" id="v-engagements" aria-label="Engagements" hidden>
+    <div class="split auto">
+      <div class="panel list open">
+        <div class="lhead"><span class="lbl" id="engLbl">Engagements</span></div>
+        <div class="erows" id="erows"></div>
+        <div class="lhead gap"><span class="lbl">Runs <span>· last 14 days · jobs and findings</span></span></div>
+        <svg class="gantt" id="gantt" role="img" aria-label="Every engagement on one timeline"></svg>
+      </div>
+      <aside class="panel insp" id="eins" aria-label="Totals and decisions"></aside>
+    </div>
+  </section>
+
+  <noscript><p style="padding:24px;font-family:monospace">This sample console is drawn with JavaScript. Its views are Charts, Pipeline, Findings and Engagements.</p></noscript>
+</main>
+<svg class="defs" width="0" height="0" aria-hidden="true"><defs><pattern id="hz" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.3" height="4" fill="#000" fill-opacity=".32"/></pattern></defs></svg>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s), $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hex=n=>((Math.imul(n+7,2654435761)^0x70cfcbb5)>>>0).toString(16).padStart(8,'0');
+const count=(a,fn)=>a.reduce((n,x)=>n+(fn(x)?1:0),0);
+const NF=new Intl.NumberFormat('en-US'), fmt=n=>NF.format(Math.round(n));
+const money=n=>'$'+n.toFixed(2);
+const r1=n=>Math.round(n*10)/10;
+
+/* ================= sample data: the Gimorra · Console arrays ================= */
+const SEV=['critical','high','medium','low','info'];
+const VERD=[['confirmed','Confirmed'],['open','Open'],['false-positive','False positive'],['not-pursued','Not pursued'],['superseded','Superseded'],['wontfix','Wontfix']];
+const POOL={passive:1250,lite:2500,balanced:5000,aggressive:10000};
+const ENG=[
+ {id:'soylent-source',target:'soylent.test',apex:'soylent.test',client:'Soylent Industries',status:'done',life:'Closed',phase:'Elaborate',surface:43,age:12,intensity:'balanced',jobs:'DDDDDDD',f:.9},
+ {id:'umbrella-vpn',target:'10.20.0.0/16',apex:'',client:'Umbrella Corp',status:'done',life:'Reporting',phase:'Elaborate',surface:32,age:14,intensity:'lite',jobs:'DDDDDDD',f:.7},
+ {id:'initech-api',target:'api.initech.test',apex:'initech.test',client:'Initech',status:'running',life:'Authorized',phase:'Attack',surface:42,age:14,intensity:'balanced',jobs:'DDDARRDDFQ',f:1.1},
+ {id:'acme-prod',target:'app.acme.test',apex:'acme.test',client:'Acme Corp',status:'running',life:'Active',phase:'Attack',surface:36,age:14,intensity:'balanced',jobs:'DDDARRDDDQ',f:1.2},
+ {id:'hooli-web',target:'www.hooli.test',apex:'hooli.test',client:'Hooli',status:'stopped',life:'Stopped',phase:'Attack',surface:32,age:18,intensity:'aggressive',jobs:'DDDCDDFDFD',f:1},
+ {id:'globex-staging',target:'staging.globex.test:8443',apex:'globex.test',client:'Globex',status:'running',life:'Active',phase:'Proof',surface:49,age:26,intensity:'lite',jobs:'DDDARRAD',f:.8}
+];
+const EK={S:'soylent-source',A:'acme-prod',H:'hooli-web',I:'initech-api',U:'umbrella-vpn',G:'globex-staging'};
+/* title, engagement, severity, status, asset, class, cvss, days ago, flag (p = recorded from source and not a claim, o = decided by the operator) */
+const RAW=[
+ ['SQL injection in login form','I','critical','confirmed','cdn.api.initech.test','sqli',9.8,8],
+ ['SQL injection in login form','S','critical','confirmed','admin.soylent.test','sqli',9.8,11],
+ ['SQL injection in login form','A','critical','confirmed','staging.acme.test','sqli',9.8,12],
+ ['Template preview runs server-side code','G','critical','confirmed','staging.globex.test:8443','ssti',9.9,5],
+ ['SQL built by string concatenation','S','critical','open','git.soylent.test/platform/checkout.git:src/db/orders.ts','sqli',0,11,'p'],
+ ['Possible SQL injection on the report filter','A','critical','open','staging.acme.test','sqli',0,10,'p'],
+ ['JWT alg=none accepted','U','critical','wontfix','10.20.0.55','jwt-forge',9.1,11,'o'],
+ ['JWT alg=none accepted','A','critical','false-positive','www.acme.test','jwt-forge',0,9,'o'],
+ ['Same injection, at the parameter that actually reaches the query','S','high','confirmed','cdn.soylent.test','sqli',8.6,8],
+ ['Authentication bypass on /admin','S','high','confirmed','portal.soylent.test','auth-bypass',7.5,8],
+ ['Authentication bypass on /admin','A','high','confirmed','staging.acme.test','auth-bypass',7.5,8],
+ ['Connection string read through the traversal','S','high','confirmed','portal.soylent.test','lfi',7.5,9],
+ ['Connection string read through the traversal','U','high','confirmed','10.20.0.80','lfi',7.5,9],
+ ['SSRF via webhook URL','A','high','confirmed','api.acme.test','ssrf',7.5,7],
+ ['XXE in the invoice importer','A','high','confirmed','api.acme.test','xxe',7.5,6],
+ ['Invoices readable across accounts','I','high','confirmed','api.initech.test','idor',8.1,4],
+ ['Operator injection in the search filter','I','high','confirmed','api.initech.test','nosql-injection',8.2,3],
+ ['Path traversal in the export download','H','high','confirmed','files.hooli.test','lfi',7.5,6],
+ ['Stored XSS in the support widget','H','high','confirmed','www.hooli.test','xss',7.1,5],
+ ['Default credentials on the VPN portal','U','high','confirmed','10.20.0.12','weak-secret',8.8,10],
+ ['Operator injection in the login body','G','high','confirmed','staging.globex.test:8443','nosql-injection',8.2,2],
+ ['Hardcoded signing secret','S','high','open','git.soylent.test/platform/checkout.git:src/auth/jwt.ts','weak-secret',0,9,'p'],
+ ['Business-logic bypass on the coupon endpoint','A','high','open','app.acme.test','business-logic',0,3],
+ ['Traversal reported twice by the sweep','H','high','superseded','files.hooli.test','lfi',0,6,'o'],
+ ['Password reset token in the Referer header','H','high','false-positive','www.hooli.test','info-leak',0,7,'o'],
+ ['Reflected XSS on the search page','S','medium','confirmed','www.soylent.test','xss',6.1,4],
+ ['Open redirect on the login return URL','H','medium','confirmed','www.hooli.test','open-redirect',5.4,4],
+ ['Local file read through the report template','G','medium','confirmed','staging.globex.test:8443','lfi',6.5,2],
+ ['Weak session secret in the staging build','I','medium','confirmed','cdn.api.initech.test','weak-secret',5.9,5],
+ ['Reflected input on the search page','A','medium','open','app.acme.test','xss',0,1],
+ ['Operator injection in the audit log filter','G','medium','open','staging.globex.test:8443','nosql-injection',0,1],
+ ['Rate limit missing on password reset','U','medium','not-pursued','10.20.0.55','business-logic',0,12,'o'],
+ ['Clickjacking on the account page','S','low','confirmed','www.soylent.test','clickjacking',4.3,7],
+ ['Session cookie without the Secure flag','U','low','confirmed','10.20.0.80','security-headers',3.1,10],
+ ['Verbose stack trace on a malformed body','H','low','open','www.hooli.test','info-leak',0,2],
+ ['Content-Security-Policy is missing','S','info','confirmed','www.soylent.test','security-headers',0,12],
+ ['Strict-Transport-Security is missing','I','info','confirmed','api.initech.test','security-headers',0,6],
+ ['Server banner names an exact build','G','info','open','staging.globex.test:8443','security-headers',0,3],
+ ['X-Frame-Options is missing','S','info','false-positive','cdn.soylent.test','security-headers',0,12,'o']
+];
+const F=RAW.map((r,i)=>({i:i,id:hex(i),title:r[0],eng:EK[r[1]],sev:r[2],status:r[3],asset:r[4],cls:r[5],cvss:r[6],age:r[7],potential:r[8]==='p',by:r[8]==='o'?'operator':'-'}));
+const BYE={},byEng=id=>BYE[id]||(BYE[id]=F.filter(f=>f.eng===id)); /* membership never changes; triage only edits status */
+const eng=id=>ENG.find(e=>e.id===id);
+
+/* what a proof looks like, per class; <R> marks a scrubbed secret */
+const CLS={
+ sqli:{v:'AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H',verdict:'boolean differential',path:'/login',say:'A true and a false condition in the `email` field return different pages, and the difference follows the condition, not the length of the input.',note:'The login query is assembled from the form body. The proof reads nothing: it only shows that the condition reaches the database.',steps:[['POST',"curl -i -X POST \\\n  -d 'email=qa%40example.test%27+AND+1%3D1--+-&password=x' \\\n  '{u}'"],['POST',"curl -i -X POST \\\n  -d 'email=qa%40example.test%27+AND+1%3D2--+-&password=x' \\\n  '{u}'"]]},
+ 'auth-bypass':{v:'AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N',verdict:'status:200 unauthenticated',path:'/admin/users',say:'The protected marker `Manage users` is served with no session cookie at all: the authenticated and unauthenticated fetches are byte-identical.',note:'The admin router checks the session only in the UI shell; the data route beneath it is unauthenticated.',steps:[['GET',"curl -i \\\n  -H 'Accept: */*' \\\n  -H 'Cookie: sid=<R>' \\\n  '{u}'"],['GET',"curl -i \\\n  -H 'Accept: */*' \\\n  '{u}'"]]},
+ lfi:{v:'AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N',verdict:'marker file returned',path:'/export?file=report.pdf',say:'The `file` parameter is joined to the export directory without being normalised, and a marker file outside that directory comes back.',note:'Only the marker is read. The connection string named in the title is quoted from the response, with its password scrubbed.',steps:[['GET',"curl -i \\\n  '{u}'"],['GET',"curl -i --path-as-is \\\n  '{b}/export?file=..%2F..%2Fconfig%2Fdatabase.yml'"]]},
+ ssrf:{v:'AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:N/A:N',verdict:'out-of-band callback',path:'/api/webhooks/test',say:'The webhook tester fetches a URL the caller supplies. The run’s own collector received that request from the server’s address.',note:'The collector host is unique to this run, so a callback cannot come from anything else.',steps:[['POST',"curl -i -X POST \\\n  -H 'Content-Type: application/json' \\\n  -H 'Cookie: sid=<R>' \\\n  -d '{\"url\":\"https://<C>/cb\"}' \\\n  '{u}'"]]},
+ idor:{v:'AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N',verdict:'two-principal differential',path:'/api/v2/invoices/1042',say:'Account B reads an invoice that belongs to account A. A control request for an id neither account owns returns 404.',note:'The handler loads the invoice by id and never compares its owner with the session.',steps:[['GET',"curl -i \\\n  -H 'Cookie: sid=<R>' \\\n  '{u}'    # account A, the owner"],['GET',"curl -i \\\n  -H 'Cookie: sid=<R>' \\\n  '{u}'    # account B"]]},
+ xss:{v:'AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N',verdict:'marker runs in a real browser',path:'/search?q=test',say:'The search term is written into the page unescaped, and a harmless marker runs when a headless browser loads it.',note:'The marker only sets a flag the proof engine reads back. Nothing is sent anywhere.',steps:[['GET',"curl -i \\\n  '{b}/search?q=%3Csvg%2Fonload%3Dgmr_marker%28%29%3E'"]]}
+};
+const CLS_DEF={v:'AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N',verdict:'response differential',path:'/',say:'The response differs from the control in the way this class predicts, and the difference repeats on replay.',note:'Recorded by the proof engine with the request and response that show it.',steps:[['GET',"curl -i \\\n  -H 'Cookie: sid=<R>' \\\n  '{u}'"]]};
+
+/* jobs: one template list, a status string per engagement */
+const JT=[['recon','enumerate subdomains and resolve them',.42,9],['recon','sweep ports and fingerprint what answers',.31,6],['scan','crawl and scan the surface with the DAST engine',1.18,11],['agent','plan the engagement and deal work to specialists',3.9,24],['agent','walk the authenticated surface and expand the input set',2.7,18],['agent','build the authorization matrix for the API',2.2,14],['agent','chase the injection leads the sweep raised',3.1,21],['validation','re-run the proposed proofs deterministically',5.13,16],['agent','settle what the engine left open',.69,12],['agent','read the run’s own record and write the analyst notes',.36,7]];
+ENG.forEach((e,ei)=>{
+  e.jobList=e.jobs.split('').map((s,j)=>{
+    const t=JT[j],k=s==='Q'?0:s==='R'||s==='A'?.55:s==='F'||s==='C'?.3:1,cost=+(t[2]*e.f*k).toFixed(2);
+    return {id:hex(ei*16+j+900),kind:t[0],goal:t[1],st:s,cost:cost,tok:Math.round(cost*34),turns:Math.round(t[3]*k),cmds:Math.round(t[3]*k*.6)};
+  });
+  e.spend=e.jobList.reduce((n,j)=>n+j.cost,0);
+});
+const JOBS=ENG.flatMap(e=>e.jobList);
+const APPR=[
+ {eng:'acme-prod',kind:'question',subject:'Bash',job:'742f76e8',age:'8d',text:'May the differential be replayed as the second account, or is that account out of bounds?',yes:'Answer',no:'Refuse',did:['answered','refused'],state:''},
+ {eng:'acme-prod',kind:'action',subject:'Bash',job:'742f76e8',age:'8d',text:'curl -X DELETE https://api.acme.test/api/items/1042  (changes state, parked by the autonomy policy)',yes:'Approve',no:'Deny',did:['approved','denied'],state:''}
+];
+const waiting=id=>count(APPR,a=>!a.state&&(!id||a.eng===id));
+
+/* ================= the runs, laid out in time =================
+   The timeline is the last fourteen days: x = 14 is now (Nov 14, 18:00 UTC). A finding sits at its day plus a fixed
+   offset from its id; an engagement's jobs share its span in order, so spend and live jobs are functions of t. */
+const NOW=14, BASE=Date.UTC(2026,10,14,18), DAY=864e5;
+const DF=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+const dateOf=age=>DF.format(new Date(BASE-age*DAY));
+const stamp=x=>{if(x>=NOW-1e-3)return dateOf(0)+' · now';const d=new Date(BASE-(NOW-x)*DAY);return DF.format(d)+' · '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');};
+const ago=a=>a?'−'+a+'d':'today';
+const JN=['Subdomains','Ports','DAST sweep','Planner','Surface walker','Authz matrix','Injection chaser','Proof engine','Settle','Analyst notes'];
+const KC={recon:'--wb',scan:'--wy',agent:'--amber',validation:'--wg'};
+const JWORD={D:['done',''],R:['running','run'],A:['awaiting children','wait'],F:['failed','err'],Q:['queued',''],C:['canceled','']};
+const JC={D:'--accent',R:'--accent',F:'--red',C:'--dim'}; /* A and Q are drawn as outlines, not fills */
+const STC={running:['--accent','running'],done:['--wg','finished'],stopped:['--red','stopped']};
+const VC={confirmed:'--accent',open:'--cream','false-positive':'--sev-low','not-pursued':'--dim',superseded:'--line-2',wontfix:'--amber'};
+const TRIAGE=['open','confirmed','false-positive','wontfix','not-pursued'];
+const hs=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0;};
+const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+const hostOf=a=>a.split('/')[0];
+const sevC=s=>'--sev-'+s;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const proven=f=>f.status==='confirmed';
+const bySev=(a,b)=>SEV.indexOf(a.sev)-SEV.indexOf(b.sev)||proven(b)-proven(a);
+const tally=(list,key)=>{const m={};list.forEach(x=>{m[x[key]]=(m[x[key]]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1));};
+
+F.forEach(f=>{f.t=Math.min(NOW-.04,NOW-f.age+.12+parseInt(f.id.slice(0,2),16)/255*.76);});
+ENG.forEach(e=>{
+  const fs=byEng(e.id),t0=Math.max(.25,NOW-e.age),t1=e.status==='running'?NOW-.05:Math.min(NOW-.2,Math.max(...fs.map(f=>f.t))+.5),w=(t1-t0)/e.jobList.length;
+  e.jobList.forEach((j,k)=>{j.name=JN[k];j.a=t0+w*k;j.b=j.a+w*.82;});
+});
+/* spendOf(e, t): what a run had spent by time t; a job's cost accrues evenly across its slot */
+const spendOf=(e,t)=>e.jobList.reduce((n,j)=>j.st==='Q'?n:n+j.cost*clamp((t-j.a)/(j.b-j.a),0,1),0);
+const liveAt=t=>count(JOBS,j=>j.st!=='Q'&&t>=j.a&&t<=j.b);
+/* neither depends on the panel width, so they are sampled once */
+const SPEND=ENG.map(e=>Array.from({length:71},(_,i)=>spendOf(e,i/70*NOW)));
+const LIVE=Array.from({length:281},(_,i)=>liveAt(i/280*NOW));
+const totals=()=>({proven:count(F,proven),open:count(F,f=>f.status==='open'),surface:ENG.reduce((n,e)=>n+e.surface,0),live:count(JOBS,j=>j.st==='R'||j.st==='A'),queued:count(JOBS,j=>j.st==='Q'),spend:JOBS.reduce((n,j)=>n+j.cost,0),tok:JOBS.reduce((n,j)=>n+j.tok,0)});
+
+/* the attack surface: the hosts the findings name, then plausible neighbours, up to the engagement's surface count */
+const PREF=['www','app','api','admin','portal','auth','sso','cdn','static','files','mail','vpn','docs','status','staging','dev','beta','grafana','ci','git','jira','shop','pay','assets','img','support','blog','help','metrics','logs','search','id','edge','origin','ws','media','kb','legacy','qa','uat','m','s3','lb','test','old','partners','careers','events','news','sandbox'];
+function assetsOf(e){
+  if(e._as)return e._as;
+  const own=[...new Set(byEng(e.id).map(f=>hostOf(f.asset)))];
+  const pool=e.apex?PREF.map(p=>p+'.'+e.apex):[...new Set(Array.from({length:90},(_,i)=>'10.20.'+(i%4)+'.'+((i*37+12)%250+2)))];
+  return e._as=own.concat(pool.filter(n=>!own.includes(n))).slice(0,e.surface).sort((a,b)=>hs(a+e.id)-hs(b+e.id));
+}
+
+/* ================= state and shared bits ================= */
+const ui={view:'charts',eng:'acme-prod',sel:0,zoom:'fit',f:{q:'',sev:'',st:'',eng:'',sort:['sev',1]}};
+const VIEWS={charts:{n:'01',title:'The charts',draw:drawCharts},pipeline:{n:'02',title:'The pipeline',draw:drawPipeline},findings:{n:'03',title:'The findings',draw:drawFindings},engagements:{n:'04',title:'The engagements',draw:drawEngagements}};
+const VKEYS=Object.keys(VIEWS),hrefOf=v=>'#'+v+(v==='pipeline'?'/'+ui.eng:'');
+const tip=$('#tip');let tipEl=null,tipW=0,tipH=0;
+function showTip(el,html,x,y){
+  if(el!==tipEl){tipEl=el;tip.innerHTML=html;tip.classList.add('on');tipW=tip.offsetWidth;tipH=tip.offsetHeight;}
+  tip.style.left=Math.min(innerWidth-tipW-8,x+14)+'px';tip.style.top=(y+tipH+20>innerHeight?y-tipH-12:y+16)+'px';
+}
+const hideTip=()=>{tipEl=null;tip.classList.remove('on');};
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2400);}
+function copy(text){(navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast('Copied.'),()=>toast('Copy is blocked here. Select the text instead.'));}
+const kv=(k,v,fx)=>'<div><dt>'+k+'</dt><dd>'+(fx?'<i class="fx">ƒ</i>':'')+v+'</dd></div>';
+const kvl=(rows,cls)=>'<dl class="kv'+(cls?' '+cls:'')+'">'+rows.map(r=>kv(r[0],r[1],r[2])).join('')+'</dl>';
+const sevDot=s=>'<i class="dot" style="--c:var('+sevC(s)+')"></i>';
+const sevTxt=s=>'<span class="sev">'+sevDot(s)+s+'</span>';
+function chips(el,view){
+  el.innerHTML=ENG.map(e=>'<button type="button" data-eng="'+e.id+'" aria-pressed="'+(e.id===ui.eng)+'"><i class="'+(e.status==='running'?'live':'')+'" style="--c:var('+STC[e.status][0]+')"></i>'+e.id+'</button>').join('');
+  el.onclick=ev=>{const b=ev.target.closest('[data-eng]');if(b)location.hash='#'+view+'/'+b.dataset.eng;};
+}
+/* widths are drawn from the measured panel, so one guard per observed box stops redraws that change nothing */
+const lastW=new WeakMap();
+
+/* ================= charts =================
+   One board, every chart counted from the sample arrays. A chart is chart(id, options, draw, foot): draw(W, H) returns
+   SVG markup for the panel's measured width, so text stays at its real size. Elements with data-tip get the tooltip. */
+const CHARTS=[];
+const chart=(id,o,draw,foot)=>CHARTS.push({id,...o,draw,foot});
+const pts=a=>a.map(p=>r1(p[0])+','+r1(p[1])).join(' ');
+const ln=(a,b,c)=>'<line class="'+c+'" x1="'+r1(a[0])+'" y1="'+r1(a[1])+'" x2="'+r1(b[0])+'" y2="'+r1(b[1])+'"/>';
+const trunc=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
+const tx=(x,y,s,c,a,extra)=>'<text class="'+(c||'c-ax')+'" x="'+r1(x)+'" y="'+r1(y)+'"'+(a?' text-anchor="'+a+'"':'')+(extra||'')+'>'+s+'</text>';
+const tipA=(t,d)=>' data-tip="'+esc(t)+'" data-tipd="'+esc(d||'')+'"';
+const box=(x,y,w,h,rx)=>'x="'+r1(x)+'" y="'+r1(y)+'" width="'+r1(w)+'" height="'+r1(h)+'"'+(rx?' rx="'+rx+'"':'');
+/* a fill with the shared #hz hatch laid over it: the mark for "recorded, not proven" */
+const hatched=(geo,fill,extra)=>'<rect '+geo+' style="fill:var('+fill+')"'+(extra||'')+'/><rect '+geo+' fill="url(#hz)"/>';
+const steps=(a,b,s)=>{const o=[];for(let v=a;v<=b+1e-9;v+=s)o.push(v);return o;};
+const yGrid=(x0,x1,Y,ticks,fmt)=>ticks.map(v=>ln([x0,Y(v)],[x1,Y(v)],'c-grid')+tx(x0-10,Y(v)+4,fmt?fmt(v):v,'c-ax','end')).join('');
+const xDays=(X,step,y)=>steps(0,NOW,step).map(d=>tx(X(d),y,ago(NOW-d),'c-ax',d===NOW?'end':d?'middle':'start')).join('');
+/* label widths: the mono faces run about .6em a character, times the dock's size step */
+let fsk=1;
+const tw=(s,px)=>String(s).length*px*.6*fsk;
+const lw=(list,px)=>Math.max(...list.map(s=>tw(s,px)));
+const spark=(vals,o)=>{o=o||{};const W=160,H=34,mx=Math.max(...vals,1e-9),mn=o.zero?0:Math.min(...vals),X=i=>2+i*(W-6)/(vals.length-1),Y=v=>H-3-(v-mn)/(mx-mn||1)*(H-8);
+  if(o.bars)return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+vals.map((v,i)=>'<rect '+box(2+i*(W-4)/vals.length,H-2-v/mx*(H-6),(W-4)/vals.length-4,v/mx*(H-6))+' style="fill:var(--ink-2)" fill-opacity=".55"/>').join('')+'</svg>';
+  const d=vals.map((v,i)=>(i?'L':'M')+r1(X(i))+' '+r1(Y(v))).join('');
+  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path d="'+d+'" fill="none" style="stroke:var(--ink-2)" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg><i class="kdot" style="top:'+r1(Y(vals[vals.length-1])/H*100)+'%"></i>';};
+
+function kpis(){
+  const T=totals(),days=steps(1,NOW,1),cum=fn=>days.map(d=>count(F,f=>f.t<=d&&fn(f)));
+  const tiles=[
+    ['Findings',F.length,'recorded · 14 days',spark(cum(()=>1))],
+    ['Proven',T.proven,pct(T.proven,F.length)+'% of candidates',spark(cum(proven))],
+    ['Untriaged',T.open,'waiting on a verdict',spark(cum(f=>f.status==='open'))],
+    ['Spend',money(T.spend),'all runs · cumulative',spark(days.map(d=>ENG.reduce((n,e)=>n+spendOf(e,d),0)))],
+    ['Jobs live',T.live,'of '+JOBS.length+' jobs · '+T.queued+' queued',spark(days.map(d=>liveAt(d-.5)),{zero:1})],
+    ['Surface',fmt(T.surface),'assets · per engagement',spark(ENG.map(e=>e.surface),{bars:1})]
+  ];
+  return tiles.map(t=>'<div class="kpi"><div class="lbl"><span>'+t[0]+'</span></div><div class="kv1"><b>'+t[1]+'</b><span>'+t[2]+'</span></div><div class="kspark">'+t[3]+'</div></div>').join('');
+}
+
+/* 1 · stacked columns: findings per day, by severity */
+chart('byday',{span:8,h:260,title:'Findings',sub:'by day · stacked by severity',legend:'sev'},(W,H)=>{
+  const x0=44,x1=W-8,y0=26,y1=H-30,n=NOW,cw=(x1-x0)/n,cols=Array.from({length:n},(_,i)=>{const age=n-1-i;return SEV.map(s=>F.filter(f=>f.age===age&&f.sev===s));});
+  const mx=Math.max(...cols.map(c=>c.reduce((a,b)=>a+b.length,0))),step=mx>8?4:2,top=Math.ceil(mx/step)*step,Y=v=>y1-(y1-y0)*v/top;
+  let s=yGrid(x0,x1,Y,steps(0,top,step));
+  cols.forEach((c,i)=>{const age=n-1-i,x=x0+i*cw+cw*.16,w=cw*.68;let acc=0;const tot=c.reduce((a,b)=>a+b.length,0);
+    c.slice().reverse().forEach((fs,k)=>{const sv=SEV[SEV.length-1-k];if(!fs.length)return;const ya=Y(acc+fs.length),hh=Y(acc)-ya,ok=count(fs,proven),geo=box(x,ya+.5,w,Math.max(1,hh-1));acc+=fs.length;
+      s+='<g'+tipA(dateOf(age)+' · '+sv,fs.length+' recorded, '+ok+' proven')+'>'+(ok<fs.length?hatched(geo,sevC(sv)):'<rect '+geo+' style="fill:var('+sevC(sv)+')"/>')+'</g>';});
+    if(tot)s+=tx(x+w/2,Y(tot)-7,tot,'c-val','middle');
+    if(i%2===1||i===n-1)s+=tx(x+w/2,H-10,ago(age),'c-ax','middle');});
+  return s;
+},'Hatched blocks hold a candidate that is not yet proven.');
+
+/* 2 · ring: verdicts; the legend takes the width its labels need and the ring gets the rest */
+chart('verdict',{span:4,h:260,title:'Verdicts',sub:'what the proof engine settled'},(W,H)=>{
+  const rows=VERD.map(v=>[v[0],v[1],count(F,f=>f.status===v[0])]).filter(r=>r[2]);
+  const legW=16+lw(rows.map(r=>r[1]),11)+12+tw('00',11)+10+tw('100%',10.5),lx=W-legW-4,cx=Math.min(H*.5,(lx-18)/2),cy=H/2,R=Math.min(cx-14,H*.36),C=2*Math.PI;let a=-Math.PI/2,s='';
+  s+='<circle class="c-dash" cx="'+r1(cx)+'" cy="'+r1(cy)+'" r="'+r1(R+16)+'"/><circle cx="'+r1(cx)+'" cy="'+r1(cy)+'" r="'+r1(R)+'" fill="none" style="stroke:var(--hover)" stroke-width="14"/>';
+  rows.forEach(r=>{const sw=r[2]/F.length*C,g=.035,b=a+g,e=a+sw-g,lg=e-b>Math.PI?1:0;
+    s+='<path'+tipA(r[1],r[2]+' of '+F.length+' · '+pct(r[2],F.length)+'%')+' d="M'+r1(cx+R*Math.cos(b))+' '+r1(cy+R*Math.sin(b))+'A'+r1(R)+' '+r1(R)+' 0 '+lg+' 1 '+r1(cx+R*Math.cos(e))+' '+r1(cy+R*Math.sin(e))+'" fill="none" style="stroke:var('+VC[r[0]]+')" stroke-width="14"/>';a+=sw;});
+  s+=tx(cx,cy+4,F.length,'c-big','middle')+tx(cx,cy+24,'FILED','c-ax','middle',' letter-spacing=".16em"');
+  const ly=cy-rows.length*24/2+8,cX=W-4-tw('100%',10.5)-10;
+  rows.forEach((r,i)=>{const y=ly+i*24;s+='<circle cx="'+r1(lx+4)+'" cy="'+r1(y-4)+'" r="3.5" style="fill:var('+VC[r[0]]+')"/>'+tx(lx+16,y,r[1].toLowerCase(),'c-lab')+tx(cX,y,r[2],'c-val','end')+tx(W-4,y,pct(r[2],F.length)+'%','c-ax','end');});
+  return s;
+});
+
+/* 3a · punch card: findings per engagement per day, circle area is count */
+chart('punch',{span:5,h:250,title:'Punch card',sub:'engagement × day · area is findings'},(W,H)=>{
+  const x0=lw(ENG.map(e=>e.id),11)+24,x1=W-10,y0=10,y1=H-26,n=NOW,cw=(x1-x0)/n,rh=(y1-y0)/ENG.length;
+  const cells=ENG.map(e=>Array.from({length:n},(_,i)=>byEng(e.id).filter(f=>f.age===n-1-i))),mx=Math.max(...cells.flat().map(c=>c.length)),R=(Math.min(cw,rh)/2-2)*.88;let s='';
+  ENG.forEach((e,r)=>{const y=y0+r*rh+rh/2;s+=ln([x0,y],[x1,y],'c-grid')+'<a href="#pipeline/'+e.id+'">'+tx(x0-12,y+4,e.id,'c-lab','end')+'</a>';
+    cells[r].forEach((fs,i)=>{const x=x0+i*cw+cw/2,ok=count(fs,proven);
+      s+=fs.length?'<circle'+tipA(e.id+' · '+dateOf(n-1-i),fs.length+' recorded, '+ok+' proven')+' cx="'+r1(x)+'" cy="'+r1(y)+'" r="'+r1(Math.max(3,R*Math.sqrt(fs.length/mx)))+'" style="fill:var('+(ok?'--accent':'--panel')+');stroke:var('+(ok?'--accent':'--cream')+')" stroke-width="1.4"'+(ok&&ok<fs.length?' fill-opacity=".55"':'')+'/>':'<circle cx="'+r1(x)+'" cy="'+r1(y)+'" r="1.3" style="fill:var(--line-2)"/>';});});
+  for(let i=1;i<n;i+=3)s+=tx(x0+i*cw+cw/2,H-8,ago(n-1-i),'c-ax','middle');
+  return s;
+},'Solid circles hold a proven finding; hollow ones are candidates only.');
+
+/* 3b · treemap: spend split by job kind, then engagement */
+chart('tree',{span:4,h:250,title:'Spend map',sub:'kind → engagement · area is $'},(W,H)=>{
+  const KN={agent:'agents',validation:'validation',scan:'scan',recon:'recon'},kinds=['agent','validation','scan','recon'].map(k=>({k,v:JOBS.filter(j=>j.kind===k).reduce((n,j)=>n+j.cost,0)})).filter(o=>o.v),tot=kinds.reduce((n,o)=>n+o.v,0);
+  let x=0,s='';const g=3;
+  kinds.forEach(o=>{const w=W*o.v/tot,cells=ENG.map(e=>({e,v:e.jobList.filter(j=>j.kind===o.k).reduce((n,j)=>n+j.cost,0)})).filter(c=>c.v).sort((a,b)=>b.v-a.v),head=KN[o.k]+' '+money(o.v);let y=20;
+    if(w>tw(KN[o.k],10.5)+6)s+=tx(x+2,12,w>tw(head,10.5)+10?head:KN[o.k],'c-ax hi');
+    cells.forEach(c=>{const h=(H-20)*c.v/o.v,cw=Math.max(1,w-g),ch=Math.max(1,h-g),m=money(c.v);
+      s+='<g'+tipA(KN[o.k]+' · '+c.e.id,m+' · '+pct(c.v,o.v)+'% of '+KN[o.k])+'><rect '+box(x,y,cw,ch,2)+' style="fill:var('+KC[o.k]+');stroke:var('+KC[o.k]+')" fill-opacity=".2" stroke-opacity=".55"/>'
+        +(ch>30&&cw>tw(c.e.id,11)+16?tx(x+8,y+16,c.e.id,'c-lab')+tx(x+8,y+30,m,'c-ax'):ch>16&&cw>tw(m,10.5)+12?tx(x+6,y+ch/2+4,m,'c-ax'):'')+'</g>';y+=h;});
+    x+=w;});
+  return s;
+});
+
+/* 3c · butterfly: proven to the right, the rest to the left */
+chart('fly',{span:3,h:250,title:'Proven vs not',sub:'per engagement'},(W,H)=>{
+  const rows=ENG.map(e=>{const fs=byEng(e.id),ok=count(fs,proven);return {e,ok,no:fs.length-ok};}),cx=W/2,rh=(H-26)/ENG.length,mx=Math.max(...rows.map(r=>Math.max(r.ok,r.no))),half=cx-26;
+  let s=tx(cx-8,10,'◀ not proven','c-ax','end')+tx(cx+8,10,'proven ▶','c-ax','start');
+  rows.forEach((r,i)=>{const y=22+i*rh,bh=Math.min(9,rh*.3),by=y+rh*.55,wl=half*r.no/mx,wr=half*r.ok/mx;
+    s+='<g'+tipA(r.e.id,r.ok+' proven · '+r.no+' not proven')+'>'+tx(cx,y+rh*.38,r.e.id,'c-ax hi','middle')
+      +hatched(box(cx-1-wl,by,wl,bh),'--cream',' fill-opacity=".35"')+'<rect '+box(cx+1,by,wr,bh)+' style="fill:var(--accent)"/>'+ln([cx,by-3],[cx,by+bh+3],'lead')
+      +tx(cx-wl-6,by+bh-1,r.no,'c-ax','end')+tx(cx+wr+6,by+bh-1,r.ok,'c-val','start')+'</g>';});
+  return s;
+});
+
+/* 4 · lines: cumulative spend, labelled at their ends */
+chart('spend',{span:7,h:280,title:'Spend',sub:'cumulative · per engagement'},(W,H)=>{
+  const x1=W-(20+lw(ENG.map(e=>e.id),11)+14+lw(ENG.map(e=>money(e.spend)),11)+4),x0=46,y0=18,y1=H-28,X=t=>x0+(x1-x0)*t/NOW,mx=Math.max(...ENG.map(e=>e.spend)),top=Math.ceil(mx/5)*5,Y=v=>y1-(y1-y0)*v/top;
+  let s=yGrid(x0,x1,Y,steps(0,top,5),v=>'$'+v)+steps(0,NOW,2).map(d=>tx(X(d),H-8,ago(NOW-d),'c-ax','middle')).join('');
+  const top1=ENG.reduce((a,b)=>b.spend>a.spend?b:a),ends=[];
+  ENG.forEach((e,k)=>{const hot=e===top1,ser=SPEND[k];
+    s+='<path'+tipA(e.id,money(e.spend)+' spent · '+e.intensity)+' d="M'+ser.map((v,i)=>r1(X(i/70*NOW))+' '+r1(Y(v))).join('L')+'" fill="none" style="stroke:var('+(hot?'--accent':'--ink-2')+')" stroke-opacity="'+(hot?1:.55)+'" stroke-width="'+(hot?2:1.3)+'"/>';
+    ends.push({e,y:Y(ser[70]),hot});});
+  /* end labels keep their line's height unless that would overlap the label above */
+  ends.sort((a,b)=>a.y-b.y).forEach((o,i)=>{o.ly=i?Math.max(o.y,ends[i-1].ly+17):o.y;});
+  ends.forEach(o=>{s+='<circle cx="'+r1(x1)+'" cy="'+r1(o.y)+'" r="2.6" style="fill:var('+(o.hot?'--accent':'--ink')+')"/>'+ln([x1+4,o.y],[x1+16,o.ly],'lead')+tx(x1+20,o.ly+4,o.e.id,o.hot?'c-lab acc':'c-lab')+tx(W-4,o.ly+4,money(o.e.spend),'c-val','end');});
+  return s;
+});
+
+/* 5 · ranked bars: classes */
+chart('classes',{span:5,h:280,title:'Classes',sub:'proven / recorded · top 8'},(W,H)=>{
+  const rows=tally(F,'cls').slice(0,8).map(r=>[r[0],r[1],count(F,f=>f.cls===r[0]&&proven(f))]),x0=lw(rows.map(r=>r[0]),11)+24,x1=W-56,mx=rows[0][1],rh=(H-10)/rows.length;let s='';
+  rows.forEach(([cls,n,ok],i)=>{const y=8+i*rh,by=y+rh*.22,bh=rh*.56;
+    s+='<g'+tipA(cls,ok+' proven of '+n+' recorded')+'>'+tx(x0-12,y+rh/2+4,cls,'c-lab','end')+'<rect '+box(x0,by,x1-x0,bh)+' style="fill:var(--hover)"/>'
+      +hatched(box(x0,by,(x1-x0)*n/mx,bh),'--accent',' fill-opacity=".28"')+'<rect '+box(x0,by,(x1-x0)*ok/mx,bh)+' style="fill:var(--accent)"/></g>'+tx(W-4,y+rh/2+4,'<tspan class="c-val">'+ok+'</tspan> / '+n,'c-ax','end');});
+  return s;
+});
+
+/* 6 · flow: severity to verdict */
+chart('flow',{span:8,h:290,title:'Flow',sub:'severity → verdict · ribbon width is findings'},(W,H)=>{
+  const L=SEV.map(sv=>({k:sv,n:count(F,f=>f.sev===sv)})).filter(o=>o.n),Rn=VERD.map(v=>({k:v[0],name:v[1].toLowerCase(),n:count(F,f=>f.status===v[0])})).filter(o=>o.n);
+  const xa=lw(L.map(l=>l.k),11)+24,xb=W-(22+lw(Rn.map(r=>r.name),11)+12+tw('00',11)+4),nw=10,gap=10,tot=F.length,U=(H-20-gap*5)/tot;let s='';
+  const place=(list,g)=>{let y=10;list.forEach(o=>{o.y=y;o.h=o.n*U;o.c=o.y;y+=o.h+g;});};
+  place(L,gap);place(Rn,(H-20-tot*U)/(Rn.length-1));
+  L.forEach(l=>{Rn.forEach(r=>{const n=count(F,f=>f.sev===l.k&&f.status===r.k);if(!n)return;const h=n*U,ya=l.c,yb=r.c;l.c+=h;r.c+=h;const m=(xa+nw+xb)/2;
+    s+='<path class="ribbon"'+tipA(l.k+' → '+r.name,n+' finding'+(n>1?'s':''))+' d="M'+(xa+nw)+' '+r1(ya)+'C'+r1(m)+' '+r1(ya)+' '+r1(m)+' '+r1(yb)+' '+r1(xb)+' '+r1(yb)+'V'+r1(yb+h)+'C'+r1(m)+' '+r1(yb+h)+' '+r1(m)+' '+r1(ya+h)+' '+(xa+nw)+' '+r1(ya+h)+'Z" style="fill:var('+sevC(l.k)+')"/>';});});
+  L.forEach(l=>{s+='<rect '+box(xa,l.y,nw,l.h)+' style="fill:var('+sevC(l.k)+')"/>'+tx(xa-12,l.y+l.h/2+4,l.k,'c-lab','end')+tx(xa-12,l.y+l.h/2+18,l.n,'c-ax','end');});
+  Rn.forEach(r=>{s+='<rect '+box(xb,r.y,nw,Math.max(2,r.h))+' style="fill:var('+VC[r.k]+')"/>'+tx(xb+22,r.y+r.h/2+4,r.name,'c-lab')+tx(W-4,r.y+r.h/2+4,r.n,'c-val','end');});
+  return s;
+});
+
+/* 7 · waffle: every finding, one square each; the legend wraps to the width its labels need */
+chart('waffle',{span:4,h:290,title:'Every finding',sub:'one square each · solid is proven'},(W,H)=>{
+  const leg=SEV.map(sv=>[sv,sv+' '+count(F,f=>f.sev===sv)]),slot=lw(leg.map(l=>l[1]),10.5)+22,per=Math.max(1,Math.min(leg.length,Math.floor(W/slot))),lrows=Math.ceil(leg.length/per);
+  const list=F.slice().sort(bySev),cols=8,rows=Math.ceil(list.length/cols),gp=6,c=Math.min((W-(cols-1)*gp)/cols,(H-18-16*lrows-(rows-1)*gp)/rows),ox=(W-(cols*c+(cols-1)*gp))/2;let s='';
+  list.forEach((f,i)=>{const x=ox+(i%cols)*(c+gp),y=Math.floor(i/cols)*(c+gp);
+    s+='<a href="#findings/'+f.id+'"><rect'+tipA(f.title,f.sev+' · '+f.status+' · '+f.eng)+' '+box(x,y,c,c,2)+' style="fill:var('+sevC(f.sev)+');stroke:var('+sevC(f.sev)+')" fill-opacity="'+(proven(f)?.9:.12)+'" stroke-width="1.2"/></a>';});
+  const ly=rows*(c+gp)+16,lx0=(W-Math.min(per,leg.length)*slot)/2;
+  leg.forEach(([sv,label],i)=>{const lx=lx0+(i%per)*slot,y=ly+Math.floor(i/per)*16;s+='<circle cx="'+r1(lx+4)+'" cy="'+r1(y-4)+'" r="3.5" style="fill:var('+sevC(sv)+')"/>'+tx(lx+12,y,label,'c-ax');});
+  return s;
+});
+
+/* 8 · scatter: CVSS against age */
+chart('cvss',{span:7,h:260,title:'CVSS',sub:'against age · proven findings with a score'},(W,H)=>{
+  const x0=40,x1=W-(10+tw('critical 9.0',11)+6),y0=14,y1=H-30,X=a=>x0+(x1-x0)*(12-a)/12,Y=v=>y1-(y1-y0)*(v-2)/8;
+  let s=yGrid(x0,x1,Y,[2,4,6,8,10]);
+  [[9,'critical'],[7,'high']].forEach(t=>{s+=ln([x0,Y(t[0])],[x1,Y(t[0])],'c-dash')+tx(x1+10,Y(t[0])+4,t[1]+' '+t[0].toFixed(1),'c-lab');});
+  steps(0,12,2).forEach(a=>{s+=tx(X(a),H-8,ago(a),'c-ax','middle');});
+  F.filter(f=>f.cvss).forEach(f=>{const j=(parseInt(f.id.slice(2,4),16)/255-.5)*.7;
+    s+='<circle'+tipA(f.title,'cvss '+f.cvss+' · '+f.sev+' · '+f.eng)+' cx="'+r1(X(f.age+j))+'" cy="'+r1(Y(f.cvss)+j*6)+'" r="5.5" style="fill:var('+sevC(f.sev)+');stroke:var(--panel)" stroke-width="1.5"'+(proven(f)?'':' fill-opacity=".35"')+'/>';});
+  return s;
+});
+
+/* 9 · heat grid: engagement × severity */
+chart('heat',{span:5,h:260,title:'Severity × engagement',sub:'findings per cell'},(W,H)=>{
+  const x0=lw(ENG.map(e=>e.id),11)+24,y0=22,cw=(W-x0)/5,rh=(H-y0)/ENG.length;
+  const grid=ENG.map(e=>SEV.map(sv=>{const fs=byEng(e.id).filter(f=>f.sev===sv);return [fs.length,count(fs,proven)];})),mx=Math.max(...grid.flat().map(c=>c[0]));
+  let s=SEV.map((sv,i)=>tx(x0+i*cw+cw/2,12,sv,'c-ax','middle')).join('');
+  ENG.forEach((e,r)=>{s+=tx(x0-12,y0+r*rh+rh/2+4,e.id,'c-lab','end');
+    SEV.forEach((sv,i)=>{const [n,ok]=grid[r][i];
+      s+='<rect'+tipA(e.id+' · '+sv,n+' recorded, '+ok+' proven')+' '+box(x0+i*cw+2,y0+r*rh+2,cw-4,rh-4,3)+' style="fill:var('+(n?sevC(sv):'--hover')+')" fill-opacity="'+(n?.14+.7*n/mx:1)+'"/>'+tx(x0+i*cw+cw/2,y0+r*rh+rh/2+4,n||'·',n?'c-val':'c-ax','middle');});});
+  return s;
+});
+
+/* 10 · radar: coverage per class; the radius leaves room for the widest label */
+chart('radar',{span:4,h:290,title:'Coverage',sub:'per class · share of the busiest'},(W,H)=>{
+  const cls=tally(F,'cls').slice(0,8).map(c=>[c[0],c[1],count(F,f=>f.cls===c[0]&&proven(f))]),n=cls.length,cx=W/2,cy=H/2+4,R=Math.max(30,Math.min(W/2-lw(cls.map(c=>c[0]),10.5)-16,H/2-26)),mx=cls[0][1];
+  const P=(i,v)=>{const a=-Math.PI/2+i/n*Math.PI*2;return [cx+Math.cos(a)*R*v,cy+Math.sin(a)*R*v];};
+  let s=[.25,.5,.75,1].map(k=>'<polygon class="c-ring" points="'+pts(cls.map((c,i)=>P(i,k)))+'"/>').join('');
+  cls.forEach((c,i)=>{const e=P(i,1),l=P(i,1.12);s+=ln([cx,cy],e,'c-grid')+tx(l[0],l[1]+4,c[0],'c-ax',Math.abs(l[0]-cx)<8?'middle':l[0]>cx?'start':'end');});
+  const ok=cls.map((c,i)=>P(i,c[2]/mx));
+  s+='<polygon points="'+pts(cls.map((c,i)=>P(i,c[1]/mx)))+'" class="c-dash"/><polygon points="'+pts(ok)+'" style="fill:var(--accent);stroke:var(--accent)" fill-opacity=".16" stroke-width="1.6"/>';
+  ok.forEach((p,i)=>{s+='<circle'+tipA(cls[i][0],cls[i][2]+' proven of '+cls[i][1])+' cx="'+r1(p[0])+'" cy="'+r1(p[1])+'" r="3.2" style="fill:var(--accent)"/>';});
+  return s;
+},'The filled shape is proven, the dotted line is everything recorded.');
+
+/* 11 · gauges: proof rate per engagement */
+chart('gauges',{span:4,h:290,title:'Proof rate',sub:'proven of recorded · per engagement'},(W,H)=>{
+  const cols=3,cw=W/cols,rh=H/2,R=Math.min(cw/2-16,rh/2-4);let s='';
+  ENG.forEach((e,i)=>{const fs=byEng(e.id),ok=count(fs,proven),v=fs.length?ok/fs.length:0,cx=(i%cols)*cw+cw/2,cy=Math.floor(i/cols)*rh+rh*.58;
+    const arc=(a0,a1)=>'M'+r1(cx+R*Math.cos(a0))+' '+r1(cy+R*Math.sin(a0))+'A'+r1(R)+' '+r1(R)+' 0 0 1 '+r1(cx+R*Math.cos(a1))+' '+r1(cy+R*Math.sin(a1));
+    s+='<g'+tipA(e.id,ok+' proven of '+fs.length+' recorded')+'><path d="'+arc(Math.PI,2*Math.PI)+'" fill="none" style="stroke:var(--hover)" stroke-width="7"/>'+(v?'<path d="'+arc(Math.PI,Math.PI+Math.PI*v)+'" fill="none" style="stroke:var(--accent)" stroke-width="7"/>':'')
+      +tx(cx,cy-4,pct(ok,fs.length)+'%','c-t','middle')+tx(cx,cy+18,e.id,'c-ax','middle')+tx(cx,cy+32,ok+' of '+fs.length,'c-ax mu','middle')+'</g>';});
+  return s;
+});
+
+/* 12 · steps: jobs at work across all runs; the path only turns where the count changes */
+chart('live',{span:4,h:290,title:'Jobs at work',sub:'all runs · square wave'},(W,H)=>{
+  const x0=30,x1=W-8,y0=24,y1=H-28,N=LIVE.length-1,X=i=>x0+(x1-x0)*i/N,mx=Math.max(...LIVE),Y=k=>y1-(y1-y0)*k/mx;
+  let d='M'+x0+' '+r1(Y(LIVE[0]));
+  LIVE.forEach((k,i)=>{if(i&&k!==LIVE[i-1])d+='H'+r1(X(i))+'V'+r1(Y(k));});
+  d+='H'+x1;
+  const pk=LIVE.indexOf(mx),px=X(pk);
+  return yGrid(x0+2,x1,Y,steps(0,mx,2))+'<path d="'+d+'V'+y1+'H'+x0+'Z" style="fill:var(--accent)" fill-opacity=".1"/><path d="'+d+'V'+y1+'H'+x0+'Z" fill="url(#hz)"/><path d="'+d+'" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/>'
+    +'<circle class="pin" cx="'+r1(px)+'" cy="'+r1(Y(mx))+'" r="2.6"/>'+tx(px+8,Y(mx)-6,'peak '+mx,'c-lab')+xDays(t=>x0+(x1-x0)*t/NOW,4,H-8);
+});
+
+let CEL=null;
+function mountCharts(){
+  if(CEL)return;
+  $('#chartsGrid').innerHTML='<section class="panel kpanel span-12"><div class="kpis" id="kpis"></div></section>'+CHARTS.map(c=>'<section class="panel cpanel span-'+c.span+'"><header class="ch"><span class="lbl">'+c.title+' <span>· '+c.sub+'</span></span>'+(c.legend==='sev'?'<span class="clg">'+SEV.map(s=>'<span>'+sevDot(s)+s+'</span>').join('')+'</span>':'')+'</header><svg class="cv" data-chart="'+c.id+'" style="height:'+c.h+'px" role="img" aria-label="'+esc(c.title+', '+c.sub)+'"></svg>'+(c.foot?'<p class="cfoot">'+c.foot+'</p>':'')+'</section>').join('');
+  CEL=CHARTS.map(c=>$('[data-chart="'+c.id+'"]'));
+}
+function drawCharts(){
+  mountCharts();
+  fsk=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tw-fs'))||1;
+  $('#kpis').innerHTML=kpis(); /* triage changes the counts, so the tiles are redrawn with the charts */
+  const ws=CEL.map(el=>el.clientWidth); /* every read before any write: one layout, not twelve */
+  CHARTS.forEach((c,i)=>{if(!ws[i])return;CEL[i].setAttribute('viewBox','0 0 '+ws[i]+' '+c.h);CEL[i].innerHTML=c.draw(ws[i],c.h);});
+  lastW.set($('#chartsGrid'),Math.round($('#chartsGrid').clientWidth));
+}
+$('#chartsGrid').addEventListener('mousemove',ev=>{const t=ev.target.closest('[data-tip]');if(!t){hideTip();return;}showTip(t,'<b>'+esc(t.dataset.tip)+'</b>'+esc(t.dataset.tipd),ev.clientX,ev.clientY);});
+$('#chartsGrid').addEventListener('mouseleave',hideTip);
+
+/* ================= pipeline: the engagement's jobs as nodes =================
+   Each node names its column; x comes from the column widths. y is the lowest a node may sit: layout() stacks a
+   column top-down from the nodes' measured heights, so a taller node pushes the ones below it. */
+const PCOLS=[{w:250},{w:262},{w:272},{w:262,group:'Per specialist'},{w:272},{w:256}],PGAP=56;
+let x_=24;PCOLS.forEach(c=>{c.x=x_;x_+=c.w+PGAP;});
+const CW=x_-PGAP+24;
+const PN=[
+ {id:'scope',col:0,y:24,title:'Scope',c:'--red',word:'policy',outs:[['target','Target','wy'],['rules','Rules','wn']]},
+ {id:'budget',col:0,y:600,title:'Budget',c:'--red',word:'pool',outs:[['pool','Pool','wn']]},
+ {id:'subs',j:0,col:1,y:24,ins:[['apex','Apex','wy']],outs:[['hosts','Hosts','wy']]},
+ {id:'ports',j:1,col:1,y:360,ins:[['hosts','Hosts','wy']],outs:[['svc','Services','wy']]},
+ {id:'dast',j:2,col:1,y:640,ins:[['hosts','Hosts','wy']],outs:[['leads','Leads','wb']]},
+ {id:'plan',j:3,col:2,y:250,ins:[['scope','Scope','wn'],['svc','Services','wy'],['leads','Leads','wb'],['pool','Budget','wn']],outs:[['work','Work','wb']]},
+ {id:'walk',j:4,col:3,y:60,ins:[['work','Work','wb']],outs:[['cand','Candidates','wg']]},
+ {id:'authz',j:5,col:3,y:330,ins:[['work','Work','wb']],outs:[['cand','Candidates','wg']]},
+ {id:'inj',j:6,col:3,y:650,ins:[['work','Work','wb'],['leads','Leads','wb']],outs:[['cand','Candidates','wg']]},
+ {id:'proof',j:7,col:4,y:150,ins:[['cand','Candidates','wg']],outs:[['proven','Proven','wg'],['open','Left open','wn']]},
+ {id:'settle',j:8,col:4,y:620,ins:[['open','Left open','wn']],outs:[['verd','Verdicts','wg']]},
+ {id:'report',col:5,y:40,title:'Report',c:'--accent',word:'output',out:1,ins:[['proven','Proven','wg'],['verd','Verdicts','wg'],['notes','Notes','cream']]},
+ {id:'notes',j:9,col:5,y:680,ins:[['rec','Record','wg']],outs:[['notes','Notes','cream']]}
+];
+const WIRES=[['scope.target','subs.apex'],['scope.rules','plan.scope'],['subs.hosts','ports.hosts'],['subs.hosts','dast.hosts'],['ports.svc','plan.svc'],['dast.leads','plan.leads'],['budget.pool','plan.pool'],['plan.work','walk.work'],['plan.work','authz.work'],['plan.work','inj.work'],['dast.leads','inj.leads'],['walk.cand','proof.cand'],['authz.cand','proof.cand'],['inj.cand','proof.cand'],['proof.proven','report.proven'],['proof.open','settle.open'],['settle.verd','report.verd'],['settle.verd','notes.rec'],['notes.notes','report.notes']];
+const port=(p,dir)=>'<span class="port '+dir+'" data-p="'+p[0]+'" style="--c:var(--'+p[2]+')"><i></i>'+p[1]+'</span>';
+function nodeBody(n,e){
+  const fs=byEng(e.id),R=rng(hs(e.id+n.id)),A=assetsOf(e),j=n.j!=null?e.jobList[n.j]:null;
+  const jobRows=j?kvl([['Cost · tokens',money(j.cost)+' · '+fmt(j.tok)+'k'],['Turns · commands',j.turns+' · '+j.cmds]],'sm'):'';
+  switch(n.id){
+    case 'scope':return kvl([['Target',esc(e.target)],['Allow',e.apex?'*.'+e.apex:esc(e.target)],['Deny',e.apex?'pay.'+e.apex:'10.20.9.0/24'],['Autonomy','unrestricted']],'sm')+'<p class="nprose">Deny wins over every allow. An ambiguous target blocks the run.</p>';
+    case 'budget':{const k=POOL[e.intensity];let x=0;const segs=e.jobList.filter(j=>j.cost).map(j=>{const w=j.cost/k*230*8,s='<rect '+box(x,0,Math.max(1,w-1),10)+' style="fill:var('+KC[j.kind]+')"/>';x+=w;return s;}).join('');
+      return '<span class="nbox pad"><svg class="nbar" viewBox="0 0 230 10" preserveAspectRatio="none">'+segs+'</svg></span>'+kvl([['Pool','$'+fmt(k)],['Spent',money(e.spend)],['Cap','pool default']],'sm')+'<p class="nprose">The bar is drawn 8× so the spend shows.</p>';}
+    case 'subs':return '<span class="nbox hosts">'+A.slice(0,5).map(esc).join('<br>')+'<br><span>+ '+(A.length-5)+' more · '+A.length+' resolved</span></span>'+jobRows;
+    case 'ports':{let s='';for(let r=0;r<5;r++)for(let c=0;c<18;c++){const v=R();s+='<rect '+box(4+c*12.6,4+r*12.6,10,10,1)+' style="fill:var('+(v>.82?'--wy':'--line-2')+')" fill-opacity="'+(v>.82?r1(.5+v*.5):.6)+'"/>';}
+      return '<span class="nbox"><svg viewBox="0 0 234 70">'+s+'</svg></span>'+kvl([['Open services',Math.round(e.surface*1.6)]],'sm')+jobRows;}
+    case 'dast':{let s='';for(let i=0;i<32;i++){const v=.15+R()*.85;s+='<rect '+box(4+i*7.1,56-v*50,5,v*50)+' style="fill:var(--wb)" fill-opacity=".7"/>';}
+      return '<span class="nbox"><svg viewBox="0 0 234 60">'+s+'</svg></span>'+kvl([['Requests',fmt(e.surface*412)],['Leads',fs.length]],'sm')+jobRows;}
+    case 'plan':return '<p class="nprose">Plans the engagement and deals work to three specialists, each with a slice of the $'+fmt(POOL[e.intensity])+' pool.</p>'+jobRows;
+    case 'walk':return '<p class="nprose">Walks the authenticated surface and widens the input set the others test.</p>'+jobRows;
+    case 'authz':{let s='';['anon','user A','user B','admin'].forEach((p,r)=>{s+='<text class="n-ax" x="4" y="'+(15+r*16)+'">'+p+'</text>';for(let c=0;c<8;c++){const v=R(),leak=r===2&&c===(hs(e.id)%8)||v>.94;s+='<rect '+box(60+c*21,5+r*16,17,12,1.5)+' style="fill:var('+(leak?'--accent':v>(r===3?.1:r===0?.75:.4)?'--line-2':'--inset')+');stroke:var(--line-2)" stroke-width=".6"/>';}});
+      return '<span class="nbox pad-sm"><svg viewBox="0 0 234 70">'+s+'</svg></span><p class="nprose">Four principals against eight routes. A lit cell is a read that should have been refused.</p>'+jobRows;}
+    case 'inj':return '<p class="ncode">email=qa@…<b>\' AND 1=1-- -</b>\nemail=qa@…<b>\' AND 1=2-- -</b></p><p class="nprose">Two requests that differ only in the condition.</p>'+jobRows;
+    case 'proof':return '<span class="nbox"><svg viewBox="0 0 234 72"><text class="n-ax" x="6" y="12">true</text><text class="n-ax" x="6" y="66">false</text><path d="M34 60H58V14H92V60H124V14H158V60H190V14H226" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/><path d="M34 60H226" style="stroke:var(--line-2)" stroke-dasharray="2 3"/></svg></span>'
+        +kvl([['Replayed',count(fs,proven)],['Verdict','boolean differential'],['Repeats','3 of 3']],'sm')+jobRows;
+    case 'settle':return '<p class="ncode"><b>verdict</b> = differential ∧ replay</p><p class="nprose">Settles what the engine left open: '+count(fs,f=>f.status==='open')+' candidates still wait on a person or a rerun.</p>'+jobRows;
+    case 'notes':return '<p class="nprose">Reads the run’s own record and writes the analyst notes.</p>'+jobRows;
+    case 'report':{const top=fs.slice().sort((a,b)=>proven(b)-proven(a)||SEV.indexOf(a.sev)-SEV.indexOf(b.sev)).slice(0,4);
+      return '<div class="nlinks">'+top.map(f=>'<a href="#findings/'+f.id+'">'+sevDot(f.sev)+esc(trunc(f.title,30))+'</a>').join('')+'</div>'
+        +kvl([['Proven',count(fs,proven)+' of '+fs.length],['Top CVSS',Math.max(0,...fs.map(f=>f.cvss))||'-']],'sm')+'<p class="nprose">Every claim carries the request and response that prove it. Secrets are scrubbed.</p>';}
+  }
+  return jobRows;
+}
+let pipeFor=null,CH=1000,hlId=null;
+function drawPipeline(){
+  const e=eng(ui.eng),cv=$('#canvas');
+  chips($('#pipeChips'),'pipeline');
+  $('#pipeLbl').innerHTML='Pipeline <span>· '+e.id+'</span>';
+  $('#pipeFoot').textContent='Jobs · '+e.id+' · '+e.jobList.length+' jobs · '+money(e.spend)+' spent';
+  if(pipeFor!==e.id){
+    pipeFor=e.id;hlId=null;
+    const gc=PCOLS.find(c=>c.group);
+    cv.style.width=CW+'px';
+    cv.innerHTML='<div class="group" style="left:'+(gc.x-24)+'px;width:'+(gc.w+48)+'px"><span>'+gc.group+'</span></div><svg class="wires" id="wires"></svg>'
+      +PN.map(n=>{const j=n.j!=null?e.jobList[n.j]:null,w=j?JWORD[j.st]:[n.word,''],c=j?KC[j.kind]:n.c,col=PCOLS[n.col],name=j?j.name:n.title;
+        return '<article class="node'+(n.out?' out':'')+(j&&j.st==='Q'?' q':'')+'" data-n="'+n.id+'" tabindex="0" style="left:'+col.x+'px;width:'+col.w+'px" aria-label="'+name+', '+w[0]+'">'
+          +'<header><i class="dot" style="--c:var('+c+')"></i>'+name+'<span class="st '+w[1]+'">'+(j&&j.st==='R'?'<i class="dot sm live" style="--c:var(--accent)"></i>':'')+w[0]+'</span></header>'
+          +'<div class="nb">'+(n.outs||[]).map(p=>port(p,'o')).join('')+nodeBody(n,e)+(n.ins||[]).map(p=>port(p,'n')).join('')+'</div></article>';}).join('');
+  }
+  relayoutPipe();
+}
+/* stack each column from the measured heights (read them all first, then place) */
+function layout(){
+  const cv=$('#canvas'),els=PN.map(n=>$('[data-n="'+n.id+'"]',cv)),hts=els.map(el=>el.offsetHeight),bottom={};let maxB=0;
+  PN.forEach((n,i)=>{const b=bottom[n.col],y=Math.max(n.y,b==null?0:b+36);els[i].style.top=y+'px';bottom[n.col]=y+hts[i];maxB=Math.max(maxB,y+hts[i]);});
+  CH=maxB+28;cv.style.height=CH+'px';$('.group',cv).style.height=(CH-28)+'px';
+}
+function wire(){
+  const cv=$('#canvas'),pos=el=>{let x=0,y=0,n=el;while(n&&n!==cv){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent;}return [x+el.offsetWidth/2,y+el.offsetHeight/2];};
+  const e=eng(ui.eng),jobOf=id=>{const n=PN.find(n=>n.id===id);return n.j!=null?e.jobList[n.j]:null;};
+  $('#wires').innerHTML=WIRES.map(w=>{
+    const [an,ap]=w[0].split('.'),[bn,bp]=w[1].split('.'),A=$('[data-n="'+an+'"] .port.o[data-p="'+ap+'"] i',cv),B=$('[data-n="'+bn+'"] .port.n[data-p="'+bp+'"] i',cv);
+    if(!A||!B)return '';
+    const a=pos(A),b=pos(B),dx=Math.max(50,Math.abs(b[0]-a[0])*.5),ja=jobOf(an),jb=jobOf(bn),q=(ja&&ja.st==='Q')||(jb&&jb.st==='Q');
+    return '<path class="wire'+(q?' q':'')+'" data-a="'+an+'" data-b="'+bn+'" style="--c:'+A.parentNode.style.getPropertyValue('--c')+'" d="M'+r1(a[0]+5)+' '+r1(a[1])+'C'+r1(a[0]+dx)+' '+r1(a[1])+' '+r1(b[0]-dx)+' '+r1(b[1])+' '+r1(b[0]-5)+' '+r1(b[1])+'"/>';
+  }).join('');
+}
+function fit(){
+  const sc=$('#pscroll'),cv=$('#canvas'),bx=$('#cvSize'),s=ui.zoom==='fit'?clamp((sc.clientWidth-44)/CW,.5,1):1;
+  cv.style.transform='scale('+s+')';bx.style.width=CW*s+'px';bx.style.height=CH*s+'px';
+  lastW.set(sc,Math.round(sc.clientWidth));
+}
+/* node heights follow the font, its size and the density, so any of those changing re-runs the stack and the wires */
+function relayoutPipe(){if(pipeFor){layout();wire();fit();}}
+function hl(id){
+  if(id===hlId)return;hlId=id;
+  const cv=$('#canvas'),hot=new Set([id]);
+  cv.classList.toggle('hl',!!id);
+  $$('.wire',cv).forEach(w=>{const on=!!id&&(w.dataset.a===id||w.dataset.b===id);w.classList.toggle('hot',on);if(on){hot.add(w.dataset.a);hot.add(w.dataset.b);}});
+  $$('.node',cv).forEach(x=>x.classList.toggle('hot',!!id&&hot.has(x.dataset.n)));
+}
+const nodeId=t=>{const n=t.closest&&t.closest('.node');return n?n.dataset.n:null;};
+$('#canvas').addEventListener('mouseover',ev=>hl(nodeId(ev.target)));
+$('#canvas').addEventListener('mouseleave',()=>hl(null));
+$('#canvas').addEventListener('focusin',ev=>hl(nodeId(ev.target)));
+$('#canvas').addEventListener('focusout',()=>hl(null));
+$('.phead .ztools').addEventListener('click',ev=>{const b=ev.target.closest('[data-zoom]');if(!b)return;ui.zoom=b.dataset.zoom;$$('[data-zoom]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fit();});
+
+/* ================= findings ================= */
+const FCOLS=[
+ {k:'title',h:'Finding',c:'t',f:f=>esc(f.title)},
+ {k:'eng',h:'Engagement',f:f=>f.eng},
+ {k:'sev',h:'Severity',v:f=>SEV.indexOf(f.sev)+(f.potential?.5:0),f:f=>sevTxt(f.sev)+(f.potential?' <span class="pot">potential</span>':'')},
+ {k:'status',h:'Status',f:f=>'<span class="st-'+f.status+'">'+f.status+'</span>'},
+ {k:'asset',h:'Asset',c:'a',f:f=>esc(f.asset)},
+ {k:'age',h:'Found',r:1,f:f=>f.age+'d ago'}
+];
+function findRows(){
+  const s=ui.f,q=s.q.toLowerCase();
+  const rows=F.filter(f=>(!q||(f.title+' '+f.asset+' '+f.cls+' '+f.eng).toLowerCase().includes(q))&&(!s.sev||f.sev===s.sev)&&(!s.st||f.status===s.st)&&(!s.eng||f.eng===s.eng));
+  const c=FCOLS.find(c=>c.k===s.sort[0]),v=c.v||(f=>f[c.k]);
+  return rows.sort((a,b)=>{const x=v(a),y=v(b);return (x>y?1:x<y?-1:0)*s.sort[1]||a.age-b.age;});
+}
+function drawFindList(){
+  const rows=findRows(),s=ui.f;
+  $('#findLbl').innerHTML='Findings <span>· '+F.length+' recorded · '+count(F,proven)+' proven</span>';
+  $('#fcount').textContent=rows.length+' of '+F.length+' shown';
+  if(!rows.length){$('#ftable').innerHTML='<p class="empty">Nothing matches these filters. Clear one to see more.</p>';return;}
+  $('#ftable').innerHTML='<table class="ft"><thead><tr>'+FCOLS.map(c=>'<th class="'+(c.r?'r':'')+'"'+(c.k===s.sort[0]?' aria-sort="'+(s.sort[1]>0?'ascending':'descending')+'"':'')+'><button type="button" data-sort="'+c.k+'">'+c.h+(c.k===s.sort[0]?(s.sort[1]>0?' ↑':' ↓'):'')+'</button></th>').join('')+'</tr></thead><tbody>'
+    +rows.map(f=>'<tr data-i="'+f.i+'" tabindex="0"'+(f.i===ui.sel?' class="on" aria-selected="true"':'')+'>'+FCOLS.map(c=>'<td class="'+(c.c||'')+(c.r?' r':'')+'">'+c.f(f)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function drawFinding(){
+  const f=F[ui.sel],e=eng(f.eng),src=f.asset.includes('/'),t=CLS[f.cls]||CLS_DEF,b='https://'+f.asset,u=b+t.path;
+  const code=s=>esc(s.replace(/\{u\}/g,u).replace(/\{b\}/g,b)).replace(/^curl/,'<b>curl</b>').replace(/&lt;R&gt;/g,'<span class="redact">[REDACTED:session]</span>').replace(/&lt;C&gt;/g,'<span class="redact">[REDACTED:collector]</span>');
+  let h='<div class="ihead">Finding <span>· '+f.id+'</span></div><h2 class="ftitle">'+esc(f.title)+'</h2>';
+  h+='<section class="isec"><h3>Finding</h3>'+kvl([['Severity',sevTxt(f.sev)+(f.potential?' · potential':'')],['Status',f.status]].concat(f.cvss?[['CVSS',f.cvss]]:[],[['Class',f.cls],['Asset',esc(f.asset)],['Engagement','<a href="#pipeline/'+f.eng+'">'+f.eng+'</a>'],['Client',esc(e.client)],['Source',src?'source audit':'proof engine'],['Found',stamp(f.t)],['Decided by',f.by]]))+'</section>';
+  if(src||!proven(f))h+='<section class="isec"><h3>Proof</h3><p>'+(src?'Recorded from source and not a claim. Nothing has been sent to a running system, so there is no proof to replay yet.':'The engine reached no verdict. This is a candidate until a proof runs: '+esc(t.say.charAt(0).toLowerCase()+t.say.slice(1)))+'</p></section>';
+  else{
+    h+='<section class="isec"><h3>Proof</h3>'+kvl([['Verdict',t.verdict,1],['Vector','CVSS:3.1/'+t.v],['Location',esc(u)],['Document',hex(f.i+300)]])+'<p>'+esc(t.say)+'</p></section>';
+    h+='<section class="isec"><h3>Reproduce · '+t.steps.length+' step'+(t.steps.length>1?'s':'')+'<button class="mini sp" type="button" data-copy="all">Copy all</button></h3>'
+      +t.steps.map((s,i)=>'<div class="term"><header><b>'+s[0]+'</b>step '+(i+1)+' of '+t.steps.length+'<button class="mini" type="button" data-copy="'+i+'">Copy</button></header><pre>'+code(s[1])+'</pre></div>').join('')
+      +'<p>Secrets are scrubbed. Read the unredacted proof with <code>gimorra findings show '+f.id+'</code> on the machine that proved it.</p></section>';
+  }
+  h+='<section class="isec"><h3>Triage</h3><div class="seg" role="group" aria-label="Triage">'+TRIAGE.map(s=>'<button type="button" data-triage="'+s+'" aria-pressed="'+(f.status===s)+'">'+s+'</button>').join('')+'</div><p>'+esc(src?'Flagged by the source audit. A scan of the running service would turn this into a claim or rule it out.':t.note)+'</p></section>';
+  h+='<p class="ifoot"><i class="fx">ƒ</i>settled by the proof engine, not by the agent that proposed it.<br>Triage here is sample-only and resets on reload.</p>';
+  $('#fins').innerHTML=h;$('#fins').scrollTop=0;
+}
+function drawFindings(){drawFindList();drawFinding();const tr=$('#ftable tr.on');if(tr)tr.scrollIntoView({block:'nearest'});}
+function initFindFilters(){
+  $('#fsev').innerHTML='<button type="button" data-sev="" aria-pressed="true">all</button>'+SEV.map(s=>'<button type="button" data-sev="'+s+'" aria-pressed="false">'+sevDot(s)+s+'</button>').join('');
+  $('#fst').innerHTML='<option value="">Status · any</option>'+VERD.map(v=>'<option value="'+v[0]+'">'+v[1]+'</option>').join('');
+  $('#feng').innerHTML='<option value="">Engagement · any</option>'+ENG.map(e=>'<option value="'+e.id+'">'+e.id+'</option>').join('');
+  $('#fq').addEventListener('input',ev=>{ui.f.q=ev.target.value;drawFindList();});
+  $('#fst').addEventListener('change',ev=>{ui.f.st=ev.target.value;drawFindList();});
+  $('#feng').addEventListener('change',ev=>{ui.f.eng=ev.target.value;drawFindList();});
+  $('#fsev').addEventListener('click',ev=>{const b=ev.target.closest('[data-sev]');if(!b)return;ui.f.sev=b.dataset.sev;$$('#fsev button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawFindList();});
+  $('#ftable').addEventListener('click',ev=>{
+    const s=ev.target.closest('[data-sort]');
+    if(s){const k=s.dataset.sort;ui.f.sort=[k,ui.f.sort[0]===k?-ui.f.sort[1]:1];drawFindList();return;}
+    const tr=ev.target.closest('tr[data-i]');if(tr)pick(+tr.dataset.i,false);
+  });
+  $('#ftable').addEventListener('keydown',ev=>{
+    const tr=ev.target.closest('tr[data-i]');if(!tr)return;
+    if(ev.key==='Enter'){pick(+tr.dataset.i,true);return;}
+    const sib=ev.key==='ArrowDown'?tr.nextElementSibling:ev.key==='ArrowUp'?tr.previousElementSibling:null;
+    if(sib){ev.preventDefault();pick(+sib.dataset.i,true);}
+  });
+  $('#fins').addEventListener('click',ev=>{
+    /* copy what is on screen: the commands as rendered, redaction labels included */
+    const c=ev.target.closest('[data-copy]');
+    if(c){const pre=$$('#fins pre').map(p=>p.textContent);copy(c.dataset.copy==='all'?pre.join('\n\n'):pre[+c.dataset.copy]);return;}
+    const t=ev.target.closest('[data-triage]');
+    if(t){const f=F[ui.sel];if(f.status===t.dataset.triage)return;f.status=t.dataset.triage;f.by='operator';drawFindList();drawFinding();toast('Marked '+f.status+'.');}
+  });
+}
+function pick(i,focus){
+  ui.sel=i;history.replaceState(null,'','#findings/'+F[i].id);
+  $$('#ftable tr.on').forEach(x=>{x.classList.remove('on');x.removeAttribute('aria-selected');});
+  const tr=$('#ftable tr[data-i="'+i+'"]');if(tr){tr.classList.add('on');tr.setAttribute('aria-selected','true');if(focus){tr.focus({preventScroll:true});tr.scrollIntoView({block:'nearest'});}}
+  drawFinding();
+}
+
+/* ================= engagements ================= */
+const jobMark=j=>j.st==='Q'?'h':j.st==='A'?'a':(j.st==='R'?'live':'');
+function drawEngagements(){
+  $('#engLbl').innerHTML='Engagements <span>· '+ENG.length+' · '+count(ENG,e=>e.status==='running')+' running</span>';
+  $('#erows').innerHTML='<div class="erow h"><span>Engagement</span><span>Status</span><span>Phase</span><span>Findings</span><span>Jobs</span><span class="r">Spend</span><span class="r">Started</span></div>'
+    +ENG.map(e=>{const fs=byEng(e.id),sp=SEV.map(s=>count(fs,f=>f.sev===s));
+      return '<a class="erow" href="#pipeline/'+e.id+'"><span><span class="id">'+e.id+'</span><span class="tg">'+esc(e.target)+' · '+esc(e.client)+'</span></span>'
+        +'<span class="m st-line"><i class="dot'+(e.status==='running'?' live':'')+'" style="--c:var('+STC[e.status][0]+')"></i>'+STC[e.status][1]+'</span>'
+        +'<span class="m">'+e.phase+'</span>'
+        +'<span class="m">'+count(fs,proven)+' proven / '+fs.length+'<span class="sevbar">'+SEV.map((s,i)=>sp[i]?'<i style="--sev:var('+sevC(s)+');flex:'+sp[i]+'"></i>':'').join('')+'</span></span>'
+        +'<span class="strip" role="img" aria-label="'+e.jobList.map(j=>j.name+' '+JWORD[j.st][0]).join(', ')+'">'+e.jobList.map(j=>'<i class="'+jobMark(j)+'"'+(JC[j.st]?' style="--c:var('+JC[j.st]+')"':'')+'></i>').join('')+'</span>'
+        +'<span class="m r">'+money(e.spend)+'</span><span class="m r">'+e.age+'d</span></a>';}).join('');
+  drawGantt();drawTotals();
+}
+/* every run on one timeline */
+function drawGantt(){
+  const g=$('#gantt'),W=g.clientWidth,H=g.clientHeight;if(!W)return;
+  lastW.set(g,Math.round(W));
+  const x0=lw(ENG.map(e=>e.id),11)+40,x1=W-28,X=t=>x0+(x1-x0)*t/NOW;
+  let s=steps(0,NOW,1).map(d=>ln([X(d),26],[X(d),H-10],'c-grid')).join('')+xDays(X,2,14);
+  ENG.forEach((e,i)=>{const y=44+i*35;
+    s+='<a href="#pipeline/'+e.id+'">'+tx(22,y+4,e.id,'c-lab hi')+'</a>';
+    e.jobList.forEach(j=>{const geo=box(X(j.a),y-4,Math.max(3,X(j.b)-X(j.a)),9,1.5);
+      s+=JC[j.st]?hatched(geo,JC[j.st]):'<rect '+geo+' fill="none" style="stroke:var('+(j.st==='A'?'--cream':'--line-2')+')"/>';});
+    byEng(e.id).forEach(f=>{s+='<circle cx="'+r1(X(f.t))+'" cy="'+(y-12)+'" r="2.6" style="fill:var('+(proven(f)?'--accent':'--ink')+')"/>';});
+  });
+  g.setAttribute('viewBox','0 0 '+W+' '+H);g.innerHTML=s+ln([X(NOW),22],[X(NOW),H-10],'c-now');
+}
+function drawTotals(){
+  const T=totals(),w=waiting();
+  $('#eins').innerHTML='<div class="ihead">Console <span>· all engagements</span></div>'
+    +'<section class="isec"><h3>Totals</h3>'+kvl([['Engagements',ENG.length],['Running',count(ENG,e=>e.status==='running')],['Findings',F.length],['Proven',T.proven],['Untriaged',T.open],['Attack surface',fmt(T.surface)+' assets'],['Jobs',JOBS.length+' · '+T.live+' live'],['Spend',money(T.spend)],['Tokens',(T.tok/1000).toFixed(2)+'M · 81% cached']])+'</section>'
+    +'<section class="isec"><h3>Decisions<span class="sp pending'+(w?' on':'')+'">'+w+' waiting</span></h3>'+APPR.map((a,i)=>'<div class="ask"><div class="meta">'+a.eng+' · '+a.kind+' · job '+a.job+' · '+a.age+'</div>'+(a.kind==='action'?'<code>'+esc(a.text)+'</code>':'<p>'+esc(a.text)+'</p>')
+      +(a.state?'<span class="done">'+a.state+'</span>':'<div class="row"><button class="go acc" type="button" data-ask="'+i+'" data-yes="1">'+a.yes+'</button><button class="go" type="button" data-ask="'+i+'">'+a.no+'</button></div>')+'</div>').join('')+'</section>'
+    +'<p class="ifoot">Parked by the autonomy policy until a person answers.<br>Answers here are sample-only and reset on reload.</p>';
+}
+$('#eins').addEventListener('click',ev=>{const b=ev.target.closest('[data-ask]');if(!b)return;const a=APPR[+b.dataset.ask];a.state=a.did[b.dataset.yes?0:1];drawTotals();toast(a.state.charAt(0).toUpperCase()+a.state.slice(1)+'.');});
+
+/* ================= routes ================= */
+function route(){
+  const [v0,a]=location.hash.slice(1).split('/'),v=VIEWS[v0]?v0:'charts';
+  if(v==='pipeline'&&a&&eng(a))ui.eng=a;
+  if(v==='findings'&&a){const i=F.findIndex(f=>f.id===a);if(i>=0)ui.sel=i;}
+  ui.view=v;hideTip();
+  $$('.view').forEach(s=>{s.hidden=s.id!=='v-'+v;});
+  $$('.nav a').forEach(x=>{const k=x.dataset.v;if(k===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');x.href=hrefOf(k);});
+  $('#pgN').textContent=VIEWS[v].n+' / '+String(VKEYS.length).padStart(2,'0');$('#pgT').textContent=VIEWS[v].title;
+  document.title='Gimorra · Console · Schematic · '+VIEWS[v].title.replace('The ','');
+  VIEWS[v].draw();
+}
+addEventListener('hashchange',route);
+addEventListener('keydown',ev=>{
+  if(ev.metaKey||ev.ctrlKey||ev.altKey||/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName))return;
+  const v=VKEYS[+ev.key-1];if(v)location.hash=hrefOf(v);
+});
+/* a box redraws only when its own width changed; hidden views report 0 and are skipped */
+const RO_DRAW={chartsGrid:drawCharts,pscroll:fit,gantt:drawGantt};
+const ro=new ResizeObserver(es=>es.forEach(en=>{const w=Math.round(en.contentRect.width);if(!w||lastW.get(en.target)===w)return;lastW.set(en.target,w);RO_DRAW[en.target.id]();}));
+Object.keys(RO_DRAW).forEach(id=>ro.observe($('#'+id)));
+/* the tweak dock fires resize after a font, size or density change: widths stay, text and node heights move */
+addEventListener('resize',()=>{if(ui.view==='charts')drawCharts();else if(ui.view==='pipeline')relayoutPipe();else if(ui.view==='engagements')drawGantt();});
+if(document.fonts)document.fonts.ready.then(()=>{if(ui.view==='pipeline')relayoutPipe();});
+initFindFilters();
+route();
+})();
+</script>
+</body>
+</html>

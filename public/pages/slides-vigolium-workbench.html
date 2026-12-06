@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigolium · Workbench · Slides</title>
+<meta name="description" content="Sample slide deck in the Vigolium Workbench theme: a twelve-slide scan review of the workbench's own sample data, with text-mode charts, a request and response, a findings table and next steps, in dark and light schemes.">
+<meta name="theme-color" content="#1c1b19">
+<link rel="icon" href="../assets/vigolium-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+<script>(function(){try{var t=localStorage.getItem('vgs-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<!--
+  Vigolium · Workbench · Slides: a slide deck in the theme of dashboard-vigolium-workbench.html, telling the story of that
+  page's own sample data (HOSTS, REC_RAW, FINDINGS, SCANS and the dashboard's counts are copied from it unchanged).
+  Each slide is 1280×720 and scaled to fit by deck() (the same function in every slides-* page). The script puts the
+  workbench footer on every slide (brand, section, page); there is no header or nav, so the body runs to the top edge.
+  Every chart is text, drawn the way the Workbench and Vigolium · Text charts draw: full blocks for bars, eighth blocks for
+  columns, shade characters for heat; the confidence ring is the one SVG, as on the dashboard. Charts are laid out again
+  on resize and when the tweak dock changes the font or the size, since they count characters.
+  Tokens are in the two html[data-theme] blocks. Series colours were checked as sets on both grounds:
+    --sev-critical..--sev-info   severity        --s-2xx..--s-5xx   status class      --c-*   confidence
+  Blocks:  .slide = .sb (the slide's body) · footer.sf (section and page; not on the title slide)
+  Layouts: .s-title (title + server facts) · .s-agenda (dotted contents) · .s-num (six stat tiles) · .s-div (section divider)
+           .s-chart (headline + .row2 of .panel) · .s-two (two-up comparison) · .s-http (request and response wells)
+           .s-table (table.simple) · .s-close (checklist + scan history)
+  Deck:    .deck-progress · nav.deck-bar (bracket buttons, counter, light/dark) · .deck-notes (N) · overview (G)
+-->
+<style>
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#1c1b19; --surface:#272520; --text:#fce8c3; --muted:#a29182; --border:#2e2b26; --well:#141310;
+  --accent:#7fd962; --secondary:#68a8e4; --tertiary:#e8943a; --success:#98bc37; --error:#f14841; --warn:#f2c55c; --cyan:#2be4d0;
+  --mark:#7fd962;
+  --sev-critical:#e53935; --sev-high:#f08a2b; --sev-medium:#ffd54f; --sev-low:#938377; --sev-info:#68a8e4;
+  --s-2xx:#98bc37; --s-3xx:#2be4d0; --s-4xx:#f0c674; --s-5xx:#ef2f27;
+  --c-certain:#98bc37; --c-firm:#68a8e4; --c-tentative:#f0c674;
+}
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f6edda; --surface:#ede4d1; --text:#005661; --muted:#4b6364; --border:#bbc3c4; --well:#e4dac5;
+  --accent:#0066a5; --secondary:#00598f; --tertiary:#964f08; --success:#007a47; --error:#bb4017; --warn:#896408; --cyan:#007584;
+  --mark:#00935a;
+  --sev-critical:#c62828; --sev-high:#c56621; --sev-medium:#8a6d00; --sev-low:#738383; --sev-info:#0078c8;
+  --s-2xx:#00935a; --s-3xx:#0078c8; --s-4xx:#aa7700; --s-5xx:#c62828;
+  --c-certain:#00935a; --c-firm:#0078c8; --c-tentative:#aa7700; /* every series mark holds 3:1 on the cream slide */
+}
+:root{
+  --mono:"JetBrains Mono","Fira Code","Cascadia Code",ui-monospace,Menlo,Consolas,monospace;
+  --dim:color-mix(in srgb,var(--muted) 50%,var(--bg));
+  --soft:color-mix(in srgb,var(--text) 55%,var(--muted));
+  --hairline:color-mix(in srgb,var(--border) 90%,transparent);
+  /* corners: square. Only the tweak dock's "round" setting (--tw-r above 1) turns them on */
+  --r:calc(6px * max(0, var(--tw-r, 1) - 1));
+}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:18px}
+body{margin:0;background:var(--well);color:var(--text);font-family:var(--mono);font-size:13.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,ul{margin:0;font:inherit}
+ol,ul{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+::selection{background:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--text)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.muted{color:var(--muted)}.soft{color:var(--soft)}.acc{color:var(--accent)}.sec{color:var(--secondary)}
+.ok{color:var(--success)}.err{color:var(--error)}.b{font-weight:700}.up{text-transform:uppercase}
+/* palette colour used as text keeps its hue; its lightness is clamped per scheme so it holds 4.5:1 on either ground */
+.ink{color:var(--c)}
+@supports (color: oklch(from red l c h)){
+  .ink{color:oklch(from var(--c) max(l, .66) c h)}
+  html[data-theme="light"] .ink{color:oklch(from var(--c) min(l, .49) min(c, .13) h)}
+}
+
+/* ── one slide: the workbench chrome around a body ── */
+.slide{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--border);border-radius:var(--r);color:var(--text);font-size:16px;line-height:1.5}
+html[data-tw-surface="glass"] .slide{background:var(--surface)}
+.sb{flex:1;min-height:0;display:flex;flex-direction:column;gap:20px;padding:44px 48px 26px}
+.sf{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:40px;padding:0 48px 4px;font-size:12px;color:var(--muted);white-space:nowrap}
+.sf .pg{font-variant-numeric:tabular-nums}
+.kick{color:var(--muted);font-size:15px}
+.kick b{color:var(--tertiary);font-weight:400}
+.hl{font-size:31px;font-weight:700;line-height:1.25;color:var(--text);text-wrap:balance;max-width:34em}
+.lede{color:var(--soft);font-size:17px;line-height:1.55;max-width:66em;text-wrap:pretty}
+
+/* ── hover: the tooltip, the marks it reads and what lights up ── */
+.wtip{position:fixed;left:0;top:0;z-index:900;min-width:200px;max-width:360px;padding:9px 12px 10px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text);font-family:var(--mono);font-size:12.5px;line-height:1.55;box-shadow:0 12px 28px -14px rgba(0,0,0,.65);pointer-events:none;opacity:0;transition:opacity .1s}
+.wtip.show{opacity:1}
+.wtip .tt{display:flex;align-items:center;gap:8px;margin-bottom:5px;color:var(--text);font-weight:700}
+.wtip .tt i{flex:none;width:9px;height:9px;border-radius:calc(var(--r) / 3);background:var(--c)}
+.wtip .r{display:flex;justify-content:space-between;gap:18px}
+.wtip .r span{color:var(--muted)}
+.wtip .r b{font-weight:400;text-align:right;overflow-wrap:anywhere}
+.wtip .nt{margin-top:7px;padding-top:6px;border-top:1px dashed var(--border);color:var(--soft)}
+[data-tip]{transition:opacity .12s,filter .12s}
+.hov [data-tip]:not(.hot){opacity:.38}
+span.hot{filter:brightness(1.22) saturate(1.1)}
+circle.hot{stroke-width:20px}
+.panel{transition:border-color .15s}
+.panel:hover{border-color:color-mix(in srgb,var(--accent) 32%,var(--hairline))}
+.panel.hot{border-color:var(--accent)}
+table.simple tbody tr{cursor:default}
+table.simple tbody tr.hot td{background:color-mix(in srgb,var(--accent) 12%,var(--bg))}
+table.simple tbody tr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.hist li{cursor:default;transition:background-color .12s}
+.hist li.hot{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+.ag a{display:flex;align-items:baseline;gap:18px;transition:color .15s}
+.ag a:hover .t b,.ag a:focus-visible .t b{color:var(--accent)}
+.todo li{cursor:pointer;border-radius:var(--r)}
+.todo li:hover .bx{color:var(--text)}
+.todo li.done .bx{color:var(--success)}
+.todo li.done .w b{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--dim)}
+
+/* ── panels and text charts ── */
+.panel{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid var(--hairline);border-radius:var(--r);background:var(--bg);padding:16px 18px}
+html[data-tw-surface="glass"] .panel{background:transparent}
+.panel .title{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--accent);font-size:15px;font-weight:700;text-transform:uppercase}
+.panel .tag{margin-left:auto;border:1px solid var(--border);border-radius:var(--r);padding:0 6px;color:var(--secondary);font-size:12px;font-weight:400;text-transform:none;white-space:nowrap}
+.panel .sub{margin-bottom:6px;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase}
+.panel .read{margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);color:var(--muted);font-size:13px}
+.panel .read b{color:var(--text);font-weight:400}
+.row2{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.row2.wide{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.tx{min-width:0;font-size:16px}
+.tx pre{margin:0;font:inherit;line-height:1.5;white-space:pre;overflow:hidden}
+/* joined rows overlap a hair, so their last glyphs may hang below the box: clip the width only */
+.tx pre.join{overflow-x:clip;overflow-y:visible;line-height:var(--join,normal)}
+.tx pre.airy{line-height:2.1}
+.tx.sm{font-size:14px}
+.tx.lg{font-size:18px}
+.tx.lg pre.airy{line-height:2.3}
+.tx.fill{flex:1;min-height:0}
+.tx.mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+.tx.mid pre.airy{line-height:2.9}
+
+/* ── title ── */
+.s-title .sb{justify-content:center;gap:0;padding-bottom:44px}
+.s-title .tt{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:64px;align-items:end}
+.s-title .kick{display:flex;align-items:center;gap:10px}
+.s-title .kick img{width:22px;height:22px;border-radius:calc(var(--r) / 2);object-fit:cover}
+.s-title .big{margin-top:26px;font-size:52px;font-weight:700;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.s-title .big em{font-style:normal;color:var(--accent)}
+.s-title .lede{margin-top:24px}
+.s-title .tags{margin-top:28px;color:var(--muted);font-size:14px}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 20px;margin:0;padding-left:24px;border-left:1px solid var(--border);font-size:14px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;color:var(--soft);white-space:nowrap}
+
+/* ── agenda ── */
+.s-agenda .ag{display:flex;flex-direction:column;gap:22px;margin-top:22px;max-width:1000px}
+.ag li{display:flex;align-items:baseline;gap:18px;font-size:24px}
+.ag .n{color:var(--tertiary)}
+.ag .t b{color:var(--text)}
+.ag .t span{color:var(--muted)}
+.ag .dots{flex:1;min-width:40px;border-bottom:2px dotted var(--dim);transform:translateY(-6px)}
+.ag .p{color:var(--secondary);font-variant-numeric:tabular-nums}
+
+/* ── headline numbers ── */
+.tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:14px}
+.tile .k{color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase}
+.tile .v{margin-top:2px;font-size:52px;font-weight:700;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
+.tile .v small{margin-left:6px;font-size:22px;font-weight:400;color:var(--muted)}
+.tile .d{margin-top:auto;padding-top:10px;color:var(--muted);font-size:14px}
+.tile .d b{color:var(--soft);font-weight:400}
+.tile .tx{margin-top:10px}
+
+/* ── section divider ── */
+.s-div .sb{justify-content:center;gap:0}
+.s-div .num{color:color-mix(in srgb,var(--muted) 72%,var(--bg));font-size:150px;font-weight:700;line-height:.9}
+.s-div .name{margin-top:14px;color:var(--accent);font-size:68px;font-weight:700;line-height:1}
+.s-div .rule{margin-top:28px;color:var(--border);font-size:16px;white-space:pre;overflow:hidden}
+.s-div .lede{margin-top:22px;font-size:20px}
+.s-div .dv{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:56px;align-items:end}
+.s-div .inpart{border-left:1px solid var(--border);padding:4px 0 6px 28px;font-size:17px}
+.s-div .inpart .sub{margin-bottom:14px;color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase}
+.s-div .inpart li{display:grid;grid-template-columns:3ch minmax(0,1fr);gap:12px;padding:7px 0}
+.s-div .inpart li span:first-child{color:var(--tertiary)}
+.s-div .inpart li b{font-weight:400;color:var(--muted)}
+
+/* ── callouts ── */
+.call{display:flex;flex-direction:column;gap:10px}
+.call .id{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px}
+.call .sv{border:1px solid currentColor;padding:0 6px;font-weight:700;text-transform:uppercase}
+.call .what{font-size:22px;font-weight:700;line-height:1.3}
+.call .at{color:var(--secondary);font-size:14px;word-break:break-all}
+.call .fix{margin-top:6px;color:var(--soft);font-size:15px}
+.call .fix li::before{content:"- ";color:var(--accent)}
+.big-n{font-size:46px;font-weight:700;line-height:1;color:var(--accent)}
+.big-n small{margin-left:8px;font-size:16px;font-weight:400;color:var(--muted)}
+.mods{margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);color:var(--muted);font-size:13px;line-height:1.7}
+.mods b{color:var(--soft);font-weight:400}
+.slow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.slow .panel{padding:12px 16px}
+.slow .ms{font-size:30px;font-weight:700;line-height:1.1}
+.slow .pa{margin-top:4px;color:var(--soft);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 18px;margin-bottom:10px;color:var(--soft);font-size:13px}
+.lgd i{font-style:normal;margin-right:6px}
+.lgd b{font-weight:400;color:var(--muted)}
+
+/* ── request and response ── */
+.well{flex:1;min-height:0;margin:0;overflow:auto;scrollbar-width:thin;padding:12px 14px;border:1px solid var(--hairline);border-radius:var(--r);background:var(--well);color:var(--text);font:inherit;font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-all}
+.well .hn{color:var(--secondary)}
+.well .proto{color:var(--muted)}
+.well mark{background:color-mix(in srgb,var(--error) 18%,transparent);color:inherit}
+.dhdr{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;font-size:14px}
+.dhdr .t{color:var(--accent);font-weight:700}
+
+/* ── tables ── */
+table.simple{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
+table.simple th{padding:7px 12px;border-bottom:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:400;text-align:left;text-transform:uppercase;white-space:nowrap}
+table.simple td{padding:6px 12px;border-bottom:1px solid color-mix(in srgb,var(--border) 50%,transparent);white-space:nowrap}
+table.simple tbody tr:nth-child(odd) td{background:color-mix(in srgb,var(--surface) 25%,var(--bg))}
+html[data-tw-surface="glass"] table.simple tbody tr:nth-child(odd) td{background:color-mix(in srgb,var(--text) 4%,transparent)}
+table.simple td.d{max-width:360px;overflow:hidden;text-overflow:ellipsis}
+table.simple td.at{max-width:270px;overflow:hidden;text-overflow:ellipsis;color:var(--secondary)}
+table.simple .r{text-align:right}
+
+/* ── close ── */
+.todo{display:flex;flex-direction:column;gap:14px;font-size:17px}
+.todo li{display:grid;grid-template-columns:4ch minmax(0,1fr);gap:8px}
+.todo .bx{color:var(--accent)}
+.todo .w b{font-weight:700}
+.todo .w span{display:block;color:var(--muted);font-size:14px}
+.hist li{display:grid;grid-template-columns:11ch minmax(0,1fr) 9ch 3ch;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid color-mix(in srgb,var(--border) 50%,transparent);font-size:14px}
+.hist li:last-child{border-bottom:0}
+.hist .r{text-align:right;color:var(--soft)}
+.hist small{display:block;color:var(--muted);font-size:12px}
+.hist .bk{white-space:pre;line-height:var(--join,normal)}
+.keys{margin-top:auto;color:var(--muted);font-size:14px}
+.keys b{color:var(--soft);font-weight:400}
+
+/* ── the deck's own controls, in the workbench's bracket style ── */
+.stage{background:transparent}
+.slot{border-radius:var(--r)}
+.deck-bar{padding:3px 8px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);color:var(--muted);font-size:12px;box-shadow:0 12px 28px -14px rgba(0,0,0,.55)}
+html[data-theme="light"] .deck-bar{box-shadow:0 12px 28px -14px rgba(0,0,0,.25)}
+.deck-bar button{padding:3px 4px;color:var(--muted);white-space:nowrap;transition:color .15s,text-shadow .18s}
+.deck-bar button:hover{color:var(--accent);text-shadow:0 0 6px color-mix(in srgb,currentColor 55%,transparent)}
+.deck-bar button[aria-pressed="true"]{color:var(--accent);font-weight:700}
+.deck-bar button:disabled{opacity:.35;pointer-events:none}
+.deck-bar .deck-n{color:var(--text);padding:0 6px}
+.deck-bar .sep{color:var(--border)}
+@media (max-width:720px){.deck-bar{padding:3px 4px;font-size:11px}.deck-bar button{padding:6px 2px}}
+@media (max-width:360px){.deck-bar{gap:0;padding:3px 2px}.deck-bar .sep{display:none}.deck-bar .deck-n{padding:0 2px}} /* the labels keep 11px; the room comes from the gaps */
+.deck-progress{background:color-mix(in srgb,var(--border) 60%,transparent)}
+.deck-progress i{background:var(--accent)}
+.deck-notes{padding:10px 14px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--soft);font-size:13px;line-height:1.6;box-shadow:0 12px 28px -14px rgba(0,0,0,.55)}
+.deck-notes::before{content:"// notes  ";color:var(--tertiary)}
+.stage.ov .slot{outline:1px solid var(--border)}
+.stage.ov .slot:hover{outline-color:var(--accent)}
+
+/* ── the deck (deck.css, the same in every slides-* page) ── */
+/* ---------- the deck: one 1280×720 stage, scaled to fit; the page's own tokens paint everything inside it.
+   The engine (deck() in the script) wraps each .slide in a .slot, scales the slots with --k and keeps room for the bar and the tweak dock (--deck-bottom). ---------- */
+html,body{height:100%}
+body{overflow:hidden}
+.stage{position:fixed;left:0;right:0;top:0;bottom:var(--deck-bottom,64px)}
+.slot{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:50% 50%;pointer-events:none}
+.slide{position:absolute;inset:0;overflow:hidden;visibility:hidden;opacity:0;transition:opacity 0.24s ease,visibility 0s 0.24s}
+.slide.on{pointer-events:auto;visibility:visible;opacity:1;transition:opacity 0.24s ease}
+.slide > .notes{display:none}
+.deck-bar{position:fixed;left:50%;bottom:calc(var(--deck-dock,0px) + 12px);transform:translateX(-50%);z-index:800;display:flex;align-items:center;gap:4px}
+.deck-bar .deck-n{min-width:7ch;text-align:center;font-variant-numeric:tabular-nums}
+/* full screen (html.deck-full): the tweak dock goes, and the bar folds into a corner handle that opens on hover, focus or a tap */
+.deck-bar .deck-peek{display:none}
+html.deck-full .tw,html.deck-full .tw-chip,html.deck-full .tw-menu{display:none!important}
+html.deck-full .deck-bar{left:auto;right:12px;bottom:12px;transform:none;opacity:0.45;transition:opacity 0.2s ease}
+html.deck-full .deck-bar:is(:hover,:focus-within,.open){opacity:1}
+html.deck-full .deck-bar:not(:hover):not(:focus-within):not(.open)>:not(.deck-peek){display:none}
+html.deck-full .deck-bar .deck-peek{display:inline-flex;align-items:center;justify-content:center;order:99}
+html .deck-bar .deck-peek svg{width:15px;height:15px;fill:currentColor;stroke:none}
+/* phones: the bar spans the bottom edge, raised over the tweaks chip while the chip shows, so no control sits under it */
+@media (max-width:720px){
+  .deck-bar{left:8px;right:8px;bottom:calc(var(--deck-dock,0px) + 12px + env(safe-area-inset-bottom,0px));transform:none;justify-content:space-between;max-width:none;overflow-x:auto;scrollbar-width:none}
+  .deck-bar::-webkit-scrollbar{display:none}
+  html:not(.deck-full):has(.tw-chip:not([hidden])) .deck-bar{bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+  .deck-bar .deck-n{min-width:0;white-space:nowrap}
+}
+.deck-progress{position:fixed;left:0;right:0;top:0;z-index:801;height:2px}
+.deck-progress i{display:block;height:100%;width:var(--p,0%);transition:width 0.24s ease}
+.deck-notes{position:fixed;left:50%;bottom:calc(var(--deck-dock,0px) + 60px);transform:translateX(-50%);z-index:802;width:min(720px,calc(100vw - 32px));max-height:30vh;overflow:auto}
+.deck-notes[hidden]{display:none}
+/* overview: every slide as a 320×180 card in a scrolling grid */
+.stage.ov{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,320px);justify-content:center;align-content:start;gap:20px;padding:28px 24px}
+.stage.ov .slot{position:relative;left:auto;top:auto;width:320px;height:180px;transform:none;cursor:pointer;pointer-events:auto}
+.stage.ov .slide{visibility:visible;opacity:1;width:1280px;height:720px;transform:scale(0.25);transform-origin:0 0;pointer-events:none;transition:none}
+.stage.ov .slot:focus-visible{outline-offset:4px}
+@media (prefers-reduced-motion:reduce){.slide,.slide.on,.deck-progress i{transition:none}}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{height:auto;overflow:visible}
+  .stage{position:static}
+  .slot{position:relative;left:auto;top:auto;transform:none;break-after:page}
+  .slide{visibility:visible;opacity:1}
+  .deck-bar,.deck-progress,.deck-notes,.tw{display:none!important}
+}
+.donutwrap{display:flex;align-items:center;gap:22px;flex:1;min-height:0}
+.donutwrap .tx{flex:1}
+[data-chart="latency"]{flex:1;min-height:0}
+html[data-tw-surface="glass"] .deck-bar{background:var(--surface)}
+</style>
+<!-- tweaks:start -->
+<script>
+/* how this deck's tokens line up with the shared tweak palettes: the same roles as Vigolium · Text charts, the same theme */
+window.TWEAK_PAGE = {
+  key: 'slides-vigolium-workbench',
+  modes: ['dark', 'light'], /* the page ships its own palette for both */
+  getMode: () => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
+  setMode: m => { document.documentElement.dataset.theme = m; try { localStorage.setItem('vgs-theme', m); } catch (e) {} },
+  /* the deck is all mono: a mono font from the dock replaces --mono, a sans one is not applied (it would break the character grid the charts are drawn on).
+     A font or size change re-lays every text chart, since they count characters */
+  mono: '--mono',
+  /* no scale.r: --r reads the dock's --tw-r itself, so corners stay square on "default" and "sharp" and only "round" turns them on */
+  chrome: { bg: 'var(--surface)', fg: 'var(--text)', dim: 'var(--muted)', line: 'var(--border)', hover: 'color-mix(in srgb, var(--text) 9%, transparent)', accent: 'var(--accent)' },
+  accentOwn: { dark: '#7fd962', light: '#0066a5' },
+  /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
+  own: {
+    dark: '1c1b19 1c1b19 272520 141310 2e2b26 2e2b26 3a362f fce8c3 c9b79a 938377 98bc37 f14841 f2c55c 68a8e4 ff5c8f e8943a',
+    light: 'f6edda f6edda ede4d1 e4dac5 e4dac5 bbc3c4 a9b3b4 005661 2d6a70 546b6b 007a47 bb4017 896408 00598f a03070 964f08',
+  },
+  /* the slide, the chrome and the letterbox follow the theme; the severity, status and confidence series keep the colours checked for the mode */
+  map: (p, mix) => {
+    /* the two chrome hues beside the accent are the palette's blue and orange. Where the theme's primary sits on one of them, the next hue along stands in */
+    const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), near = (a, b) => rgb(a).reduce((s, v, i) => s + Math.abs(v - rgb(b)[i]), 0) < 84;
+    const far = (list, ...taken) => list.find(c => !taken.some(t => near(c, t))) || list[0];
+    const second = far([p.blue, p.magenta, p.green], p.primary), third = far([p.warn, p.yellow, p.magenta, p.green], p.primary, second);
+    return {
+      '--bg': p.glass ? 'transparent' : p.app, '--surface': p.raised, '--well': p.inset, '--border': p.line2,
+      '--text': p.text, '--muted': mix(p.text2, 78, p.dim),
+      '--secondary': second, '--tertiary': third, '--success': p.green, '--error': p.red, '--warn': p.yellow,
+    };
+  },
+  accent: c => ({ '--accent': c }),
+  glass: '.slide, .deck-bar, .deck-notes', /* the slides float on the ground, and so do the bar and the notes */
+};
+</script>
+<style id="tw-css">
+/* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
+.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 6px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
+.tw[hidden],.tw-chip[hidden]{display:none}
+.tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
+.tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
+.tw button.tw-val{display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0;background:linear-gradient(45deg,transparent 50%,var(--tw-dim) 50%) calc(100% - 4px) 55%/4px 4px no-repeat,linear-gradient(135deg,var(--tw-dim) 50%,transparent 50%) 100% 55%/4px 4px no-repeat}
+.tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
+.tw-seg{display:flex;gap:2px}
+.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.72}
+.tw-seg button:hover{background:var(--tw-hover);opacity:1}
+.tw-seg button[aria-pressed="true"]{background:var(--tw-hover);color:var(--tw-acc);font-weight:700;opacity:1}
+.tw-sws{display:flex;align-items:center;gap:8px}
+.tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
+.tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
+.tw button.tw-x{margin-left:2px;padding:4px 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
+.tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
+.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px 10px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+.tw-chip:hover{color:var(--tw-acc)}
+.tw-space{height:56px}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 16px 40px -14px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.14);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu[hidden]{display:none}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"].act{background:var(--tw-hover)}
+.tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
+.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
+@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
+@media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
+/* glass surface: a soft backdrop behind translucent panels */
+html[data-tw-surface="glass"]{background:var(--tw-app)!important}
+html[data-tw-surface="glass"] body{background:transparent!important}
+html[data-tw-surface="glass"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 50% at 18% 0%,color-mix(in srgb,var(--tw-acc) 16%,transparent),transparent 70%),radial-gradient(50% 45% at 100% 100%,color-mix(in srgb,var(--tw-warn) 13%,transparent),transparent 70%)}
+</style>
+<script id="tw-js">
+/* Tweaks: mode / theme / surface / font / size / corners / density / gutter / accent. All but gutter are the terminal design system page's controls.
+   Each page describes itself in window.TWEAK_PAGE (which of its tokens mean what); everything else here is shared.
+   With every control on its default the page's own CSS is untouched.
+   The look is also written to the address as ?mode=&theme=&surface=&font=&size=&corners=&density=&gutter=&accent=, and read back from it, so a link carries it. */
+(function(){
+'use strict';
+const P = window.TWEAK_PAGE, root = document.documentElement, KEY = 'artikit-tweaks:' + P.key;
+/* palettes, in this order: */
+const ROLES = ['app','surf','raised','inset','hover','line','line2','text','text2','dim','green','red','yellow','blue','magenta','warn','primary']; /* primary: the hue a theme is known by. It is the theme's accent until the accent control picks another */
+const THEMES = {
+ "dark": {
+  "Copperplate": "14100b 1a150e 241d14 100c08 2c2418 332917 54432a ead9c0 b59c7a 77664c a4c26f e0705a d8a24a 8aa8bd c98da4 cf8236 cf8236",
+  "Midnight": "0d0d13 16161e 1d1d28 12121a 232330 2a2a38 383848 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 6f9ef1",
+  "Graphite": "101012 151517 1c1c1f 0c0c0e 232326 2a2a2e 3a3a40 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f b9c0d0",
+  "Phosphor": "060a06 0a120a 101a10 050905 152415 1c301c 2a462a b8e0b0 7aa874 4a6a46 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 78d670",
+  "Dracula": "1e1f29 282a36 343746 21222c 3c3f52 3a3d4f 4d5069 f8f8f2 a8abc7 6272a4 50fa7b ff5555 f1fa8c 8be9fd ff79c6 ffb86c bd93f9",
+  "Nord": "242933 2e3440 3b4252 272c37 434c5e 3b4252 4c566a e5e9f0 aeb8cc 616e88 a3be8c bf616a ebcb8b 81a1c1 b48ead d08770 88c0d0",
+  "Solarized Dark": "00212b 002b36 073642 001f27 0a4050 073642 586e75 93a1a1 839496 586e75 859900 dc322f b58900 268bd2 d33682 cb4b16 2aa198",
+  "Tidewatch": "0a1220 0e1728 16233a 091020 1c2c47 1e2f4a 2e4368 d7e3f2 93a8c4 54688a 4fd6be ff6b7f e5c07b 56b3fa c792ea e5a45b 4fd6be",
+  "Iris": "14121f 191627 221e35 110f1c 2a2542 2b2545 413866 e6e1f5 a79fc7 675f8a 72e0a5 ff6b9d f0c674 82aaff c792ea f0a35e a99cf5",
+  "Emberline": "0c1210 101915 18241e 0a0f0d 1f2e26 22332a 35503f d8e6dc 96ad9d 587263 7fce6f f26d4f f0a848 6db2c9 d78ab0 f08c3a f08c3a",
+  "Oceanic": "0b141f 0f1a29 172538 0a111c 1d3049 203450 31507a d9e6f5 8ea9c4 526b88 5fd39b f2708a e8c268 58a6ff bc8cff e09a4e 58a6ff",
+  "Grove": "0d130c 121a10 1a2618 0b100a 21301e 263a22 3b5a35 dde8d6 a2b797 647a5a 9ccb72 e06c5f d9b656 72aec4 c194bd d19042 9ccb72",
+  "Rosewire": "170f14 1e1319 291b23 130c10 32212b 36242e 523847 f0dfe8 bd9cab 7c6070 7fd2a0 ff5c8a e8b465 7ba6e0 e56ba8 e0955a ef6fa0",
+  "Halide": "0c0c0c 111111 1a1a1a 080808 222222 262626 3d3d3d e8e8e8 a0a0a0 606060 a9c4a9 cf9a9a c9bd9a 9ab1c4 bda4b8 c4ad8f c4ad8f"
+ },
+ "light": {
+  "Porcelain": "efece8 fbf9f6 ffffff f4f1ec e9e5df ddd8d0 c2bab0 33302b 6b655c a39c90 3d8b3d c53a3a a37414 3565c0 ad3d8d bb6a1e 3565c0",
+  "Paper": "eceff1 fafbfc ffffff f0f2f4 e4e8ec d5dade b8c0c8 2a3138 5a656e 9aa4ac 188038 c5221f a86a00 1a63d0 b8207e c26401 1a63d0",
+  "Solarized Light": "eee8d5 fdf6e3 ffffff f3edda e8e1cc ddd6c1 c0b99f 586e75 657b83 93a1a1 859900 dc322f b58900 268bd2 d33682 cb4b16 1b817a",
+  "Frost": "e8edf3 f6f9fc ffffff eef2f7 dfe7ef d0dae4 aabccd 26313c 54687a 93a5b5 2e9440 d13b45 ad7a12 3a6ec4 b8459a c47222 2b7a9e",
+  "Dawn": "f2eae8 fcf7f5 ffffff f5edeb ecdfdc e2d3cf c8b1ab 3a2d2a 75605b ab948e 2c8a44 cc3344 a86e10 3565c0 c03a7e bd6420 c2456b",
+  "Linen": "efe9dd faf6ec fffdf6 f3eee1 e8e1d0 ded5c1 bfb298 38321f 6e6650 a49a80 4c7f22 bd3e2e 976a08 2e6a9e a5498a af6a12 a4532a",
+  "Sage": "e9eee6 f6f9f3 ffffff eef3ea dfe7da d2ddcb adbfa3 2b352a 5c6c58 93a58c 347a34 c04040 9c7212 33689e 9c4a8a b06a1c 347a34",
+  "Lavender": "edeaf3 f9f7fc ffffff f2eff7 e4dfee d9d3e4 b5aacb 312b3d 655c78 a096b3 2f8a48 cc3550 a06d10 4a5ecc a63cae bb681e 6d55c9"
+ }
+};
+const ACCENTS = { cyan:['#66c7d6','#1a7f8e'], green:['#78d670','#2f8a3a'], magenta:['#ec6bb4','#b8328a'], blue:['#6f9ef1','#3565c0'], orange:['#e2953f','#b5651a'] };
+const FONTS = { mono:['JetBrains Mono','Fira Code','IBM Plex Mono','Source Code Pro','Space Mono','Inconsolata','Ubuntu Mono','Victor Mono','Red Hat Mono'], sans:['Inter','Geist','IBM Plex Sans','Hanken Grotesk','Figtree','Manrope'] };
+const TWO_WEIGHTS = ['Space Mono','Ubuntu Mono']; /* static families with only regular and bold */
+const GUTTERS = ['boxed', 'full-width'], OWN_GUTTER = P.gutter ? P.gutter.own : null; /* P.gutter: { own: which of the two the page ships, css: rules for the other, keyed on html[data-tw-gutter] } */
+const SIZE = { small:.9, default:1, large:1.12, 'x-large':1.25 }, CORNER = { sharp:0, default:1, round:1.8 }, DENSITY = P.density || { compact:.72, default:1, relaxed:1.32 }; /* P.density: a page may list its own levels, in menu order */
+const pal = s => Object.fromEntries(s.split(' ').map((h, i) => [ROLES[i], '#' + h]));
+const mix = (a, pct, b) => `color-mix(in srgb, ${a} ${pct}%, ${b || 'transparent'})`;
+
+/* ---- one pass over the page's own rules: px font sizes, radii and spacing get a multiplier that defaults to 1,
+        so nothing moves until size, corners or density is changed ---- */
+const FAMILY = [[/^font-size$/, 'fs'], [/^border-(top|bottom|start|end)-(left|right|start|end)-radius$/, 'r'], [/^(padding|margin)-(top|right|bottom|left|block-start|block-end|inline-start|inline-end)$|^(row|column)-gap$/, 'd']];
+const PX = /-?\d*\.?\d+px/g, tokens = P.scale || {};
+/* negative margins are left alone: they pull a box out to an edge whose gutter is fixed, so scaling them would overshoot */
+const scaled = (v, k) => v.replace(PX, m => parseFloat(m) > 0 ? `calc(${m}*var(--tw-${k},1))` : m);
+(function walk(rules){
+  for (const r of rules){
+    if (r instanceof CSSKeyframesRule) continue;
+    const st = r.style;
+    if (st) for (const prop of Array.from(st)){
+      const k = prop.startsWith('--') ? Object.keys(tokens).find(k => tokens[k].includes(prop)) : (FAMILY.find(f => f[0].test(prop)) || [])[1];
+      if (!k) continue;
+      const v = st.getPropertyValue(prop);
+      if (v && !v.includes('--tw-') && v.search(PX) >= 0) st.setProperty(prop, scaled(v, k), st.getPropertyPriority(prop));
+    }
+    if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+  }
+})(Array.from(document.styleSheets).flatMap(s => { try { return s.ownerNode && s.ownerNode.id === 'tw-css' ? [] : Array.from(s.cssRules); } catch (e) { return []; } }));
+
+/* ---- state ---- */
+const themesFor = m => (P.modes.includes(m) ? ['page'] : []).concat(Object.keys(THEMES[m]));
+const cfg = { mode: P.getMode(), theme: null, surface: 'solid', font: 'default', size: 'default', corner: 'default', density: 'default', gutter: OWN_GUTTER, accent: 'page', open: null };
+/* one address parameter per control. Values are matched loosely (case, spaces and dashes ignored); "default" means the page's own */
+const QK = { mode: 'mode', theme: 'theme', surface: 'surface', font: 'font', size: 'size', corner: 'corners', density: 'density', gutter: 'gutter', accent: 'accent' };
+const norm = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, ''), among = (v, list) => list.find(o => norm(o) === norm(v));
+function fromURL(){
+  let q; try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+  if (!Object.values(QK).some(name => q.has(name))) return null;
+  const g = k => q.get(QK[k]) || '', own = v => ['default', 'page', 'pagedefault'].includes(norm(v)), th = g('theme');
+  /* a link is a complete look: anything it leaves out is the default, not what this browser had saved */
+  const out = { mode: among(g('mode'), ['dark', 'light']) || (own(th) ? null : ['dark', 'light'].find(m => among(th, Object.keys(THEMES[m])))) || cfg.mode }; /* ?theme=Nord alone implies dark */
+  out.theme = own(th) ? 'page' : among(th, Object.keys(THEMES[out.mode])) || null;
+  out.surface = among(g('surface'), ['solid', 'glass']) || 'solid';
+  out.font = among(g('font'), FONTS.mono.concat(FONTS.sans)) || 'default';
+  out.size = among(g('size'), Object.keys(SIZE)) || 'default'; out.corner = among(g('corner'), Object.keys(CORNER)) || 'default'; out.density = among(g('density'), Object.keys(DENSITY)) || 'default';
+  out.accent = among(g('accent'), Object.keys(ACCENTS)) || 'page';
+  out.gutter = among(g('gutter'), GUTTERS) || (norm(g('gutter')) === 'full' ? 'full-width' : OWN_GUTTER);
+  return out;
+}
+let inURL = false;
+function toURL(){
+  try {
+    const q = new URLSearchParams(location.search);
+    for (const k in QK) if (cfg[k] != null) q.set(QK[k], cfg[k] === 'page' ? 'default' : cfg[k]);
+    history.replaceState(history.state, '', '?' + q + location.hash); inURL = true; /* the page's own #section stays */
+  } catch (e) {}
+}
+let stored = {}; try { stored = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const linked = fromURL();
+Object.assign(cfg, linked ? { ...linked, open: stored.open == null ? null : stored.open } : stored);
+function settle(){
+  if (!THEMES[cfg.mode]) cfg.mode = P.getMode();
+  if (!themesFor(cfg.mode).includes(cfg.theme)) cfg.theme = themesFor(cfg.mode)[0];
+  if (cfg.surface !== 'glass') cfg.surface = 'solid';
+  if (cfg.font !== 'default' && !FONTS.mono.concat(FONTS.sans).includes(cfg.font)) cfg.font = 'default';
+  if (!(cfg.size in SIZE)) cfg.size = 'default'; if (!(cfg.corner in CORNER)) cfg.corner = 'default'; if (!(cfg.density in DENSITY)) cfg.density = 'default';
+  if (cfg.accent !== 'page' && !ACCENTS[cfg.accent]) cfg.accent = 'page';
+  cfg.gutter = P.gutter ? (GUTTERS.includes(cfg.gutter) ? cfg.gutter : OWN_GUTTER) : null;
+}
+settle();
+
+/* glass: the page names which boxes are panels (they blur what is behind them) and which wrappers must stop painting an opaque fill.
+   gutter: the page gives the rules for the layout it does not ship (boxed for a full-width page, full-width for a boxed one) */
+if (P.glass || P.clear || P.gutter){
+  const st = document.createElement('style'); st.id = 'tw-dyn';
+  st.textContent = (P.glass ? `html[data-tw-surface="glass"] :is(${P.glass}){-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}` : '') +
+    (P.clear ? `html[data-tw-surface="glass"] :is(${P.clear}){background:transparent!important}` : '') + (P.gutter ? P.gutter.css : '');
+  document.head.append(st);
+}
+const applied = new Set(), loaded = new Set(); let baseAccent;
+function loadFont(name){
+  if (loaded.has(name)) return; loaded.add(name);
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + ':wght@' + (TWO_WEIGHTS.includes(name) ? '400;700' : '400;500;600;700') + '&display=swap';
+  document.head.append(l);
+}
+function apply(){
+  const c = cfg, light = c.mode === 'light', own = c.theme === 'page', glass = c.surface === 'glass';
+  applied.forEach(k => root.style.removeProperty(k)); applied.clear();
+  const put = (k, v) => { if (k && v != null){ root.style.setProperty(k, String(v)); applied.add(k); } }, putAll = o => Object.entries(o).forEach(([k, v]) => put(k, v));
+  P.setMode(c.mode);
+  root.dataset.twMode = c.mode; if (glass) root.dataset.twSurface = 'glass'; else delete root.dataset.twSurface;
+  if (P.gutter && c.gutter !== OWN_GUTTER) root.dataset.twGutter = c.gutter; else delete root.dataset.twGutter;
+  const accent = c.accent === 'page' ? null : ACCENTS[c.accent][light ? 1 : 0];
+  let chrome = P.chrome, warn = 'transparent', app = 'transparent', p = null, tokens = null; /* the palette in force and what map() made of it: both stay null while the page's own look is untouched */
+  baseAccent = P.accentOwn[c.mode] || P.accentOwn[P.modes[0]];
+  if (!own || glass){
+    p = pal(own ? P.own[c.mode] : THEMES[c.mode][c.theme]);
+    if (!p.primary) p.primary = own ? baseAccent : p.blue; /* the page's own palette lists sixteen colours: its primary is its accent */
+    p.solid = p.surf; p.mode = c.mode; p.glass = glass; app = p.app; warn = p.warn;
+    if (glass){ /* same recipe as the terminal kit: translucent surface, tinted raised/hover layers, hairlines from the text colour */
+      const t = p.text;
+      p.surf = mix(p.surf, light ? 64 : 72); p.raised = light ? 'rgba(255,255,255,.6)' : mix(t, 5); p.inset = light ? mix(t, 4) : 'rgba(0,0,0,.18)';
+      p.hover = mix(t, light ? 7 : 9); p.line = mix(t, light ? 10 : 9); p.line2 = mix(t, light ? 18 : 16);
+    }
+    putAll(tokens = P.map(p, mix));
+    put('color-scheme', c.mode);
+    chrome = { bg: glass ? mix(p.solid, 82) : p.raised, fg: p.text, dim: mix(p.text2, 62, p.dim), line: p.line2, hover: p.hover, accent: own ? P.accentOwn[c.mode] : p.primary, menu: p.solid };
+    if (!own) baseAccent = p.primary; /* a shared theme brings its own default accent: its primary */
+  }
+  const hue = accent || (own ? null : p.primary);
+  if (hue) putAll(P.accent(hue, mix, c.mode, p, tokens));
+  put('--tw-bg', chrome.bg); put('--tw-fg', chrome.fg); put('--tw-dim', chrome.dim); put('--tw-line', chrome.line); put('--tw-hover', chrome.hover);
+  put('--tw-acc', accent || chrome.accent); put('--tw-menu', chrome.menu || chrome.bg); put('--tw-app', app); put('--tw-warn', warn);
+  if (P.mono) put('--tw-font', `var(${P.mono})`);
+  if (c.font !== 'default'){
+    const mono = FONTS.mono.includes(c.font), stack = `"${c.font}",` + (mono ? 'ui-monospace,SFMono-Regular,Menlo,monospace' : 'system-ui,-apple-system,"Segoe UI",sans-serif');
+    loadFont(c.font); put(P.sans, stack); if (mono) put(P.mono, stack);
+  }
+  if (SIZE[c.size] !== 1) put('--tw-fs', SIZE[c.size]);
+  if (CORNER[c.corner] !== 1) put('--tw-r', CORNER[c.corner]);
+  if (DENSITY[c.density] !== 1) put('--tw-d', DENSITY[c.density]);
+}
+apply();
+if (linked || cfg.theme !== 'page' || cfg.surface !== 'solid' || cfg.accent !== 'page' || cfg.gutter !== OWN_GUTTER || ['font', 'size', 'corner', 'density'].some(k => cfg[k] !== 'default')) toURL();
+
+/* ---- dock ---- */
+let dock, chip, space;
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+const seg = (k, opts) => `<span class="tw-seg">${opts.map(o => `<button type="button" data-k="${k}" data-v="${o}" aria-pressed="${cfg[k] === o}">${o}</button>`).join('')}</span>`;
+const NAME = { theme: 'theme', font: 'font', size: 'size', corner: 'corners', density: 'density' };
+const sw = (hexes, b) => { const h = hexes.split(' '); return { a: '#' + h[1], b: b || '#' + (h[16] || h[13]) }; }; /* surface + primary of a palette */
+const choices = k => k === 'theme' ? themesFor(cfg.mode).map(t => t === 'page' ? { v: t, label: 'page default', sw: P.own && P.own[cfg.mode] ? sw(P.own[cfg.mode], P.accentOwn[cfg.mode]) : null } : { v: t, label: t, sw: sw(THEMES[cfg.mode][t]) })
+  : k === 'font' ? [{ v: 'default', label: 'default' }, { group: 'mono, whole page' }].concat(FONTS.mono.map(f => ({ v: f, label: f })), [{ group: 'sans' }], FONTS.sans.map(f => ({ v: f, label: f })))
+  : Object.keys({ size: SIZE, corner: CORNER, density: DENSITY }[k]).map(o => ({ v: o, label: o }));
+const pick = k => { const now = (choices(k).find(o => o.v === cfg[k]) || { label: cfg[k] }).label; return `<button type="button" class="tw-val" data-k="${k}" aria-haspopup="listbox" aria-expanded="false" aria-controls="tw-menu" aria-label="${NAME[k]}: ${esc(now)}">${esc(now)}</button>`; };
+
+/* the list of a chooser: a listbox the page draws, so it wears the active theme. Arrow keys, Home/End, typing a name, Enter, Escape */
+let menu, menuFor = null, opts = [], at = -1, typed = '', typedAt = 0;
+function setAt(i, quiet){
+  at = i; opts.forEach((o, n) => o.classList.toggle('act', n === i));
+  const o = opts[i]; if (!o) return; menu.setAttribute('aria-activedescendant', o.id);
+  if (quiet) return; /* the pointer is already on it */
+  if (o.offsetTop < menu.scrollTop + 4) menu.scrollTop = o.offsetTop - 4; else if (o.offsetTop + o.offsetHeight > menu.scrollTop + menu.clientHeight - 4) menu.scrollTop = o.offsetTop + o.offsetHeight - menu.clientHeight + 4;
+}
+function place(){ /* above the control when the dock sits at the bottom, kept inside the window */
+  const r = menuFor.getBoundingClientRect(), up = r.top > innerHeight - r.bottom;
+  menu.style.minWidth = Math.max(132, Math.round(r.width) + 18) + 'px';
+  menu.style.maxHeight = Math.max(120, Math.min(480, (up ? r.top : innerHeight - r.bottom) - 14)) + 'px';
+  menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left - 9)) + 'px';
+  menu.style.top = up ? 'auto' : r.bottom + 6 + 'px'; menu.style.bottom = up ? innerHeight - r.top + 6 + 'px' : 'auto';
+}
+function openMenu(btn){
+  closeMenu(); const k = btn.dataset.k;
+  menu.innerHTML = choices(k).map((o, i) => o.group ? `<div class="tw-grp" role="presentation">${esc(o.group)}</div>` :
+    `<div role="option" id="tw-o${i}" data-v="${esc(o.v)}" aria-selected="${cfg[k] === o.v}">${o.sw ? `<i class="tw-dot" style="--a:${o.sw.a};--b:${o.sw.b}"></i>` : ''}${esc(o.label)}</div>`).join('');
+  opts = Array.from(menu.querySelectorAll('[role="option"]')); menuFor = btn; typed = '';
+  btn.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-label', NAME[k]); menu.hidden = false; menu.scrollTop = 0;
+  place(); setAt(Math.max(0, opts.findIndex(o => o.getAttribute('aria-selected') === 'true'))); menu.focus({ preventScroll: true });
+}
+function closeMenu(refocus){
+  if (!menuFor) return; const b = menuFor; menuFor = null; menu.hidden = true;
+  if (b.isConnected){ b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus({ preventScroll: true }); }
+}
+function choose(i){ const b = menuFor, o = opts[i]; closeMenu(true); if (b && o && cfg[b.dataset.k] !== o.dataset.v) set({ [b.dataset.k]: o.dataset.v }); }
+function menuKey(e){
+  const n = opts.length, k = e.key;
+  if (k === 'ArrowDown') setAt((at + 1) % n); else if (k === 'ArrowUp') setAt((at - 1 + n) % n);
+  else if (k === 'Home' || k === 'PageUp') setAt(0); else if (k === 'End' || k === 'PageDown') setAt(n - 1);
+  else if (k === 'Enter' || k === ' ') choose(at); else if (k === 'Escape') closeMenu(true);
+  else if (k === 'Tab'){ closeMenu(true); return; } /* focus is back on the control, so Tab moves on from there */
+  else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey){ /* type a name to jump to it */
+    const t = Date.now(); typed = (t - typedAt > 700 ? '' : typed) + k.toLowerCase(); typedAt = t;
+    for (let j = 0, from = typed.length > 1 ? at : at + 1; j < n; j++){ const i = (from + j) % n; if (opts[i].textContent.trim().toLowerCase().startsWith(typed)){ setAt(i); break; } }
+  } else return;
+  e.preventDefault(); e.stopPropagation();
+}
+
+function render(){
+  if (!dock) return;
+  closeMenu();
+  const light = cfg.mode === 'light', had = document.activeElement, keep = had && dock.contains(had) ? [had.dataset.k, had.dataset.v] : null;
+  dock.innerHTML =
+    `<div class="tw-ctl">mode ${seg('mode', ['dark', 'light'])}</div>` +
+    `<div class="tw-ctl">theme ${pick('theme')}</div>` +
+    `<div class="tw-ctl">surface ${seg('surface', ['solid', 'glass'])}</div>` +
+    `<div class="tw-ctl">font ${pick('font')}</div>` +
+    `<div class="tw-ctl">size ${pick('size')}</div>` +
+    `<div class="tw-ctl">corners ${pick('corner')}</div>` +
+    `<div class="tw-ctl">density ${pick('density')}</div>` +
+    (P.gutter ? `<div class="tw-ctl">gutter ${seg('gutter', GUTTERS)}</div>` : '') +
+    `<div class="tw-ctl">accent <span class="tw-sws">${['page'].concat(Object.keys(ACCENTS)).map(a => `<button type="button" class="tw-sw" data-k="accent" data-v="${a}" title="${a === 'page' ? 'default' : a}" aria-label="${a === 'page' ? 'default' : a} accent" aria-pressed="${cfg.accent === a}" style="--c:${a === 'page' ? baseAccent : ACCENTS[a][light ? 1 : 0]}"></button>`).join('')}</span></div>` +
+    `<button type="button" class="tw-x" data-k="open" data-v="" aria-label="Hide tweaks" title="Hide tweaks">hide</button>`;
+  dock.hidden = !cfg.open; chip.hidden = !!cfg.open; if (space) space.hidden = !cfg.open;
+  if (keep){ const el = keep[1] != null ? dock.querySelector(`[data-k="${keep[0]}"][data-v="${keep[1]}"]`) : dock.querySelector(`.tw-val[data-k="${keep[0]}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+function set(patch){
+  const before = { ...cfg };
+  Object.assign(cfg, patch);
+  if (patch.mode && patch.mode !== before.mode && !('theme' in patch)) cfg.theme = cfg.theme === 'page' && P.modes.includes(cfg.mode) ? 'page' : themesFor(cfg.mode)[0];
+  settle(); apply(); render();
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+  if (inURL || Object.keys(QK).some(k => cfg[k] !== before[k])) toURL();
+  document.dispatchEvent(new CustomEvent('tweakchange', { detail: { ...cfg } }));
+  /* text, spacing, font and width changes move boxes: let the page redraw anything it sized in script */
+  if (['font', 'size', 'density', 'corner', 'gutter'].some(k => cfg[k] !== before[k])){
+    const again = () => window.dispatchEvent(new Event('resize'));
+    requestAnimationFrame(() => requestAnimationFrame(again));
+    if (cfg.font !== before.font && document.fonts) document.fonts.ready.then(() => setTimeout(again, 60));
+  }
+}
+function mount(){
+  dock = document.createElement('div'); dock.className = 'tw'; dock.id = 'tweaks'; dock.setAttribute('role', 'group'); dock.setAttribute('aria-label', 'Theme tweaks');
+  chip = document.createElement('button'); chip.type = 'button'; chip.className = 'tw-chip'; chip.textContent = 'tweaks'; chip.setAttribute('aria-label', 'Show tweaks');
+  if (P.spacer !== false){ space = document.createElement('div'); space.className = 'tw-space'; space.setAttribute('aria-hidden', 'true'); document.body.append(space); }
+  menu = document.createElement('div'); menu.className = 'tw-menu'; menu.id = 'tw-menu'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1; menu.hidden = true;
+  document.body.append(dock, chip, menu);
+  if (cfg.open == null) cfg.open = innerWidth > 720;
+  dock.addEventListener('click', e => {
+    const v = e.target.closest('.tw-val'); if (v){ if (menuFor === v) closeMenu(true); else openMenu(v); return; }
+    const b = e.target.closest('button[data-k]'); if (!b) return; set({ [b.dataset.k]: b.dataset.k === 'open' ? false : b.dataset.v }); if (b.dataset.k === 'open') chip.focus();
+  });
+  dock.addEventListener('keydown', e => { const v = e.target.closest('.tw-val'); if (v && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); openMenu(v); } });
+  menu.addEventListener('keydown', menuKey);
+  menu.addEventListener('click', e => { const o = e.target.closest('[role="option"]'); if (o) choose(opts.indexOf(o)); });
+  menu.addEventListener('pointermove', e => { const o = e.target.closest('[role="option"]'), i = opts.indexOf(o); if (o && i !== at) setAt(i, true); });
+  menu.addEventListener('focusout', e => { if (menuFor && e.relatedTarget !== menuFor && !menu.contains(e.relatedTarget)) closeMenu(); });
+  document.addEventListener('pointerdown', e => { if (menuFor && !menu.contains(e.target) && !menuFor.contains(e.target)) closeMenu(); }, true);
+  addEventListener('resize', () => closeMenu()); addEventListener('blur', () => closeMenu());
+  chip.addEventListener('click', () => { set({ open: true }); const f = dock.querySelector('button'); if (f) f.focus(); });
+  render();
+}
+if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
+})();
+</script>
+<!-- tweaks:end -->
+</head>
+<body>
+<main class="stage" id="stage" aria-label="Scan review, slides">
+
+  <!-- 01 · title -->
+  <section class="slide s-title" data-title="Scan review" data-sect="review">
+    <div class="sb">
+      <div class="tt">
+        <div>
+          <p class="kick"><img src="../assets/vigolium-logo.png" alt="" width="22" height="22">Vigolium workbench · scan review · 2026-11-11</p>
+          <h1 class="big">What the workbench found on <em>acme-web</em>, and what to fix first</h1>
+          <p class="lede">15 findings from 1,284 HTTP records across four hosts. Every name, host and number in this deck is invented sample data.</p>
+          <p class="tags">project acme-web · scan nightly-audit · modules 42/58 · 12 slides, G for all</p>
+        </div>
+        <dl class="kv">
+          <dt>version</dt><dd>v0.9.3</dd>
+          <dt>uptime</dt><dd>3d 4h 12m</dd>
+          <dt>records</dt><dd>1,284</dd>
+          <dt>commit</dt><dd>a1b2c3d</dd>
+          <dt>proxy</dt><dd>127.0.0.1:8080</dd>
+          <dt>scan_id</dt><dd>c4f1a9e2</dd>
+        </dl>
+      </div>
+    </div>
+    <aside class="notes">This is a review of one day on acme-web, read straight from the workbench. All of it is sample data; the order of the deck is numbers, findings, traffic, then the fix list.</aside>
+  </section>
+
+  <!-- 02 · agenda -->
+  <section class="slide s-agenda" data-title="Agenda" data-sect="review">
+    <div class="sb">
+      <h2 class="hl">Four parts, ten minutes, one list of fixes at the end</h2>
+      <ol class="ag">
+        <li><a href="#/3"><span class="n">01</span><span class="t"><b>numbers</b> <span>· what one day produced</span></span><span class="dots"></span><span class="p">03</span></a></li>
+        <li><a href="#/4"><span class="n">02</span><span class="t"><b>findings</b> <span>· severity, kind, and how they were found</span></span><span class="dots"></span><span class="p">04</span></a></li>
+        <li><a href="#/8"><span class="n">03</span><span class="t"><b>traffic</b> <span>· status codes, latency, one failing call</span></span><span class="dots"></span><span class="p">08</span></a></li>
+        <li><a href="#/11"><span class="n">04</span><span class="t"><b>fixes</b> <span>· the list, in the order to do it</span></span><span class="dots"></span><span class="p">11</span></a></li>
+      </ol>
+      <p class="keys"><b>keys</b> ← → step · <b>G</b> all slides · <b>N</b> notes · <b>F</b> full screen · <b>T</b> light or dark</p>
+    </div>
+    <aside class="notes">Say up front that the deck ends with an ordered fix list, so the charts are read as evidence for it.</aside>
+  </section>
+
+  <!-- 03 · headline numbers -->
+  <section class="slide s-num" data-title="The numbers" data-sect="review">
+    <div class="sb">
+      <h2 class="hl">15 findings from 1,284 records; 3 of them need action this week</h2>
+      <div class="tiles">
+        <div class="panel tile"><p class="k">findings</p><p class="v" data-n="findings"></p><div class="tx" data-chart="tileSev"></div><p class="d" data-n="findingsD"></p></div>
+        <div class="panel tile"><p class="k">crit/high</p><p class="v ink" style="--c:var(--sev-critical)" data-n="crithigh"></p><div class="tx" data-chart="tileCrit"></div><p class="d">tls-expiry · mixed-content · broken-links</p></div>
+        <div class="panel tile"><p class="k">http records</p><p class="v">1,284</p><div class="tx" data-chart="tileStatus"></div><p class="d"><b>1,021</b> 2xx · <b>263</b> not</p></div>
+        <div class="panel tile"><p class="k">modules</p><p class="v">42<small>/ 58</small></p><div class="tx" data-chart="tileModules"></div><p class="d"><b>24/31</b> active · <b>18/27</b> passive</p></div>
+        <div class="panel tile"><p class="k">scans</p><p class="v">14</p><div class="tx" data-chart="tileScans"></div><p class="d"><span class="ok">1 running</span> · 12 completed · <span class="err">1 failed</span></p></div>
+        <div class="panel tile"><p class="k">oast</p><p class="v">7<small>callbacks</small></p><div class="tx" data-chart="tileOast"></div><p class="d">out-of-band interactions logged</p></div>
+      </div>
+    </div>
+    <aside class="notes">The three that need action this week are the critical certificate and the two highs. The rest are hygiene and can follow in one change.</aside>
+  </section>
+
+  <!-- 04 · section divider -->
+  <section class="slide s-div" data-title="Findings" data-sect="findings">
+    <div class="sb">
+      <div class="dv">
+        <div>
+          <p class="num">02</p>
+          <h2 class="name">FINDINGS</h2>
+        </div>
+        <div class="inpart"><p class="sub">in this part</p><ol><li><span>05</span><span>severity <b>· one critical</b></span></li><li><span>06</span><span>kind <b>· headers lead</b></span></li><li><span>07</span><span>passive and active <b>· who found it</b></span></li></ol></div>
+      </div>
+      <p class="rule" data-rule aria-hidden="true"></p>
+      <p class="lede">What the scan found, how bad it is, and how it was found.</p>
+    </div>
+    <aside class="notes">Section two: the fifteen findings. Three charts, one claim each.</aside>
+  </section>
+
+  <!-- 05 · severity -->
+  <section class="slide s-chart" data-title="Severity" data-sect="findings">
+    <div class="sb">
+      <h2 class="hl">One critical: the TLS certificate expires in 6 days</h2>
+      <div class="row2 wide">
+        <div class="panel"><h3 class="title">severity distribution<span class="tag">block bars · 15 findings</span></h3><div class="tx lg mid" data-chart="sevBars"></div><p class="read" data-n="sevRead"></p></div>
+        <div class="panel call" data-n="critical"></div>
+      </div>
+    </div>
+    <aside class="notes">The critical is operational, not an exploit: the leaf certificate runs out on 17 November. Renewing it is the first item on the fix list.</aside>
+  </section>
+
+  <!-- 06 · kind -->
+  <section class="slide s-chart" data-title="By tag" data-sect="findings">
+    <div class="sb">
+      <h2 class="hl">Missing headers are a third of what the scan found</h2>
+      <div class="row2 wide">
+        <div class="panel"><h3 class="title">findings by tag<span class="tag">a finding can carry two tags</span></h3><div class="tx" data-chart="tags"></div><p class="read"><b>headers</b> covers HSTS, CSP, X-Frame-Options, CORS and the server banner: one config change.</p></div>
+        <div class="panel"><h3 class="title">by confidence</h3><div class="donutwrap" data-chart-svg="conf"></div><p class="read" data-n="confRead"></p></div>
+      </div>
+    </div>
+    <aside class="notes">Five of fifteen findings are header problems, which one nginx change closes. Most findings are certain, so this is not a pile of guesses.</aside>
+  </section>
+
+  <!-- 07 · two-up -->
+  <section class="slide s-two" data-title="Passive and active" data-sect="findings">
+    <div class="sb">
+      <h2 class="hl">Passive checks found 12 of 15, but the active three include the critical</h2>
+      <div class="row2">
+        <div class="panel" data-two="passive"><h3 class="title">passive<span class="tag">read the traffic</span></h3><p class="big-n" data-n="passiveN"></p><div class="tx" data-chart="passive"></div><p class="mods" data-n="passiveMods"></p></div>
+        <div class="panel" data-two="active"><h3 class="title">active<span class="tag">sent requests</span></h3><p class="big-n" data-n="activeN"></p><div class="tx" data-chart="active"></div><p class="mods" data-n="activeMods"></p></div>
+      </div>
+    </div>
+    <aside class="notes">The bars share one scale, so the two sides compare directly. Passive modules cost nothing to run; the active ones are the ones that caught the certificate and the broken link.</aside>
+  </section>
+
+  <!-- 08 · status -->
+  <section class="slide s-chart" data-title="Status codes" data-sect="traffic">
+    <div class="sb">
+      <h2 class="hl">One response in five is not a 2xx, and every 5xx comes from the API</h2>
+      <div class="row2">
+        <div class="panel"><h3 class="title">by status code<span class="tag">all 1,284 records</span></h3><div class="tx lg" data-chart="statusShare"></div><p class="read"><b>263</b> of 1,284 responses were 3xx, 4xx or 5xx: 20.5%.</p></div>
+        <div class="panel"><h3 class="title">host × status<span class="tag">26 sampled records</span></h3><div class="tx fill" data-chart="heat"></div><p class="read">Shade is the count in the cell. Both <b>5xx</b> responses are on <b>api</b>.</p></div>
+      </div>
+    </div>
+    <aside class="notes">The left chart is the whole project; the right is the 26 records shown in the HTTP records view. The API host is the only one returning server errors.</aside>
+  </section>
+
+  <!-- 09 · latency -->
+  <section class="slide s-chart" data-title="Latency" data-sect="traffic">
+    <div class="sb">
+      <h2 class="hl">Three API calls take 2–4 s; the rest of the site answers in under 400 ms</h2>
+      <div class="panel" style="flex:1"><h3 class="title">response time per request<span class="tag">26 records · 09:41 to 09:44 · coloured by status class</span></h3><div class="lgd" data-n="latLegend"></div><div class="tx" data-chart="latency"></div></div>
+      <div class="slow" data-n="slow"></div>
+    </div>
+    <aside class="notes">One column per request in the order they were captured. The three tall ones are all on the API host, and two of them failed.</aside>
+  </section>
+
+  <!-- 10 · request and response -->
+  <section class="slide s-http" data-title="One failing call" data-sect="traffic">
+    <div class="sb">
+      <h2 class="hl">The inventory endpoint gives up after 4 s with a 503</h2>
+      <div class="row2">
+        <div class="panel"><div class="dhdr"><span class="t">REQUEST</span><span class="muted" data-n="reqMeta"></span></div><pre class="well" data-n="req"></pre></div>
+        <div class="panel"><div class="dhdr"><span class="t">RESPONSE</span><span class="muted" data-n="resMeta"></span></div><pre class="well" data-n="res"></pre></div>
+      </div>
+    </div>
+    <aside class="notes">This is the raw exchange as the workbench stores it. An HTML error page on a JSON API usually means the gateway answered, not the service.</aside>
+  </section>
+
+  <!-- 11 · table -->
+  <section class="slide s-table" data-title="The fix list" data-sect="fixes">
+    <div class="sb">
+      <h2 class="hl">Eleven findings need a fix; the four informational ones can wait</h2>
+      <div class="panel" style="flex:1;padding:6px 6px 0"><table class="simple" data-n="table"></table></div>
+    </div>
+    <aside class="notes">Ordered by severity, then confidence. The informational four (HSTS, robots.txt, compression, jQuery) are left off and tracked.</aside>
+  </section>
+
+  <!-- 12 · close -->
+  <section class="slide s-close" data-title="Next steps" data-sect="fixes">
+    <div class="sb">
+      <h2 class="hl">Renew the certificate today, then ship the header change and re-scan</h2>
+      <div class="row2 wide">
+        <div class="panel"><h3 class="title">this week</h3>
+          <ol class="todo">
+            <li><span class="bx">[ ]</span><span class="w"><b>Renew the TLS certificate</b> before 2026-11-17<span>tls-expiry · critical · run the ACME job, check auto-renew</span></span></li>
+            <li><span class="bx">[ ]</span><span class="w"><b>Fix /checkout and /docs/api</b><span>mixed-content, broken-links · high · https asset, restore the link</span></span></li>
+            <li><span class="bx">[ ]</span><span class="w"><b>One nginx change for headers</b><span>HSTS, CSP report-only, X-Frame-Options, Secure cookie, no banner</span></span></li>
+            <li><span class="bx">[ ]</span><span class="w"><b>Paginate orders, find the inventory timeout</b><span>perf-latency · the 503 and 500 on the API host</span></span></li>
+            <li><span class="bx">[&gt;]</span><span class="w"><b>Re-run nightly-audit</b> and compare against this one<span>the scan below is still running</span></span></li>
+          </ol>
+        </div>
+        <div class="panel"><h3 class="title">scan history<span class="tag">5 of 14</span></h3><ol class="hist" data-n="hist"></ol><p class="read">sample data · nothing here was scanned</p></div>
+      </div>
+    </div>
+    <aside class="notes">Close on the order: certificate today, the two highs next, then a single header change. The re-scan tells us which findings closed.</aside>
+  </section>
+</main>
+
+<div class="deck-progress" aria-hidden="true"><i></i></div>
+<nav class="deck-bar" aria-label="Slides">
+  <button type="button" data-deck="prev" aria-label="Previous slide">[&lt; prev]</button>
+  <span class="deck-n" aria-live="polite"></span>
+  <button type="button" data-deck="next" aria-label="Next slide">[next &gt;]</button>
+  <span class="sep" aria-hidden="true">|</span>
+  <button type="button" data-deck="overview" aria-pressed="false" title="All slides (G)">[grid]</button>
+  <button type="button" data-deck="notes" aria-pressed="false" title="Speaker notes (N)">[notes]</button>
+  <button type="button" data-deck="full" title="Full screen (F)">[full]</button>
+  <span class="sep" aria-hidden="true">|</span>
+  <button type="button" id="modeBtn">[light]</button>
+</nav>
+<div class="deck-notes" role="note" aria-live="polite" hidden></div>
+
+<script>
+'use strict';
+/* ── helpers (the Workbench's) ─────────────────────────────────────── */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ink = (c, cls = '') => `class="ink ${cls}" style="--c:${c}"`;
+const STAT = { 2: 'var(--s-2xx)', 3: 'var(--s-3xx)', 4: 'var(--s-4xx)', 5: 'var(--s-5xx)' };
+const statColor = (c) => STAT[Math.floor(c / 100)] || 'var(--muted)';
+const blocks = (n, max, w) => '█'.repeat(Math.max(0, Math.round((n / max) * w))) || '░';
+
+/* ── sample data: copied unchanged from dashboard-vigolium-workbench.html ── */
+const HOSTS = { web: 'acme-web.example.com', api: 'api.acme-web.example.com', cdn: 'cdn.acme-web.example.com', auth: 'auth.acme-web.example.com' };
+const REC_RAW = [
+  ['GET', 200, 'web', '/', 142, 'text/html', 18432, 'Acme Web — Home', 1240, 0, 'proxy', '09:41:07'],
+  ['GET', 200, 'cdn', '/static/app.js', 38, 'application/javascript', 48213, '', 5120, 1, 'proxy', '09:41:07'],
+  ['GET', 200, 'cdn', '/static/app.css', 22, 'text/css', 12044, '', 880, 0, 'proxy', '09:41:07'],
+  ['GET', 304, 'cdn', '/static/logo.svg', 12, 'image/svg+xml', 0, '', 0, 0, 'proxy', '09:41:08'],
+  ['POST', 200, 'auth', '/login', 318, 'application/json', 212, '', 14, 2, 'proxy', '09:41:22'],
+  ['GET', 302, 'web', '/account', 64, 'text/html', 0, '', 0, 0, 'proxy', '09:41:23'],
+  ['GET', 200, 'web', '/account', 177, 'text/html', 22190, 'Your account', 1590, 1, 'proxy', '09:41:23'],
+  ['GET', 200, 'api', '/api/v1/orders', 2310, 'application/json', 90112, '', 6400, 1, 'proxy', '09:41:24'],
+  ['GET', 200, 'api', '/api/v1/orders/1042', 96, 'application/json', 1844, '', 120, 0, 'proxy', '09:41:31'],
+  ['PUT', 200, 'api', '/api/v1/orders/1042', 141, 'application/json', 1844, '', 120, 1, 'proxy', '09:41:40'],
+  ['DELETE', 204, 'api', '/api/v1/cart/items/7', 88, '', 0, '', 0, 1, 'proxy', '09:41:52'],
+  ['GET', 404, 'web', '/docs/api', 41, 'text/html', 3120, 'Not found', 210, 0, 'scan', '09:42:01'],
+  ['GET', 200, 'web', '/checkout', 203, 'text/html', 27800, 'Checkout', 2010, 2, 'proxy', '09:42:10'],
+  ['POST', 201, 'api', '/api/v1/cart/items', 112, 'application/json', 420, '', 30, 1, 'proxy', '09:42:12'],
+  ['GET', 500, 'api', '/api/v1/recommendations', 1890, 'application/json', 96, '', 8, 2, 'proxy', '09:42:13'],
+  ['GET', 200, 'web', '/robots.txt', 18, 'text/plain', 164, '', 24, 0, 'scan', '09:42:30'],
+  ['GET', 200, 'web', '/sitemap.xml', 33, 'application/xml', 8210, '', 610, 0, 'scan', '09:42:30'],
+  ['GET', 200, 'cdn', '/static/fonts/inter.woff2', 15, 'font/woff2', 94120, '', 0, 0, 'proxy', '09:42:31'],
+  ['GET', 200, 'web', '/legacy', 240, 'text/html', 15900, 'Legacy portal', 1100, 1, 'proxy', '09:42:45'],
+  ['GET', 200, 'cdn', '/static/vendor/jquery-1.12.4.min.js', 27, 'application/javascript', 97163, '', 7800, 1, 'proxy', '09:42:45'],
+  ['GET', 403, 'api', '/api/v1/admin/stats', 52, 'application/json', 88, '', 6, 1, 'scan', '09:43:02'],
+  ['GET', 200, 'api', '/api/v1/health', 9, 'application/json', 42, '', 4, 0, 'scan', '09:43:02'],
+  ['POST', 200, 'web', '/newsletter/subscribe', 156, 'text/html', 9800, 'Thanks!', 640, 0, 'proxy', '09:43:18'],
+  ['GET', 200, 'web', '/search?q=shoes', 388, 'text/html', 31020, 'Search results', 2300, 1, 'proxy', '09:43:40'],
+  ['GET', 301, 'web', '/old-catalog', 21, 'text/html', 0, '', 0, 0, 'scan', '09:43:41'],
+  ['GET', 503, 'api', '/api/v1/inventory', 4012, 'text/html', 512, 'Service unavailable', 40, 2, 'proxy', '09:44:05'],
+];
+const RECORDS = REC_RAW.map((r, i) => ({
+  uuid: (0x3a1f0c00 + i * 0x9e37).toString(16).padStart(8, '0').slice(0, 8),
+  method: r[0], status: r[1], hostKey: r[2], host: HOSTS[r[2]], path: r[3], ms: r[4], ctype: r[5], size: r[6],
+  title: r[7], words: r[8], risk: r[9], src: r[10], time: '2026-11-11 ' + r[11],
+}));
+const PHRASE = { 200: 'OK', 201: 'Created', 204: 'No Content', 301: 'Moved Permanently', 302: 'Found', 304: 'Not Modified', 403: 'Forbidden', 404: 'Not Found', 500: 'Internal Server Error', 503: 'Service Unavailable' };
+
+const FINDINGS = [
+  { id: 101, sev: 'medium', conf: 'firm', module: 'cache-headers', type: 'passive', desc: 'Missing cache headers on /static', at: ['https://cdn.acme-web.example.com/static/app.js'], tags: ['cache', 'performance'], src: 'audit', time: '2026-11-11 09:41:07', rec: 1,
+    short: 'Checks static assets for `Cache-Control` and `ETag` headers.',
+    md: '# Missing cache headers\n\nStatic assets under `/static/` are served without a `Cache-Control` header. Browsers will revalidate on every navigation.\n\n## Recommendation\n\n- Add `Cache-Control: public, max-age=31536000, immutable` for fingerprinted assets\n- Emit an `ETag` or `Last-Modified` header' },
+  { id: 102, sev: 'medium', conf: 'certain', module: 'cookie-flags', type: 'passive', desc: 'Cookie set without Secure flag', at: ['https://auth.acme-web.example.com/login'], tags: ['cookie', 'transport'], src: 'audit', time: '2026-11-11 09:41:22', rec: 4,
+    short: 'Inspects `Set-Cookie` headers for `Secure`, `HttpOnly` and `SameSite` attributes.',
+    md: '# Cookie set without Secure flag\n\nThe `session` cookie issued by `/login` omits the `Secure` attribute, so a browser may send it over plain HTTP.\n\n## Recommendation\n\n- Append `; Secure` to the `Set-Cookie` header\n- Consider `SameSite=Lax` as well' },
+  { id: 103, sev: 'high', conf: 'certain', module: 'mixed-content', type: 'passive', desc: 'Mixed content on /checkout', at: ['https://acme-web.example.com/checkout'], tags: ['transport', 'markup'], src: 'audit', time: '2026-11-11 09:42:10', rec: 12,
+    short: 'Flags `http://` sub-resources referenced from HTTPS pages.',
+    md: '# Mixed content on /checkout\n\nThe checkout page references `http://cdn.acme-web.example.com/static/promo.png`. Modern browsers block or upgrade the request, which breaks the layout.\n\n## Recommendation\n\n- Reference the asset via `https://`\n- Add `Content-Security-Policy: upgrade-insecure-requests`' },
+  { id: 104, sev: 'low', conf: 'certain', module: 'server-banner', type: 'passive', desc: 'Verbose server banner', at: ['https://acme-web.example.com/'], tags: ['headers', 'hygiene'], src: 'audit', time: '2026-11-11 09:41:07', rec: 0,
+    short: 'Reports `Server` headers that include a product version.',
+    md: '# Verbose server banner\n\nResponses include `Server: nginx/1.24.0`. Version disclosure is informational but easy to trim.\n\n## Recommendation\n\n- Set `server_tokens off;` in the nginx config' },
+  { id: 105, sev: 'low', conf: 'firm', module: 'perf-latency', type: 'active', desc: 'Slow endpoint p95 2.3s', at: ['https://api.acme-web.example.com/api/v1/orders'], tags: ['performance'], src: 'audit', time: '2026-11-11 09:41:24', rec: 7,
+    short: 'Samples endpoints repeatedly and reports p95 latency above 2s.',
+    md: '# Slow endpoint p95 2.3s\n\n`GET /api/v1/orders` returned a 90 KB payload with a p95 of **2.3s** over 20 samples.\n\n## Recommendation\n\n- Paginate the orders list\n- Add an index on `orders.customer_id`' },
+  { id: 106, sev: 'info', conf: 'certain', module: 'hsts', type: 'passive', desc: 'HSTS header not present', at: ['https://acme-web.example.com/'], tags: ['headers', 'transport'], src: 'audit', time: '2026-11-11 09:41:07', rec: 0,
+    short: 'Checks for `Strict-Transport-Security` on HTTPS responses.',
+    md: '# HSTS header not present\n\nNo `Strict-Transport-Security` header was observed on the site root.\n\n## Recommendation\n\n- Add `Strict-Transport-Security: max-age=63072000; includeSubDomains`' },
+  { id: 107, sev: 'low', conf: 'tentative', module: 'csp-missing', type: 'passive', desc: 'Content-Security-Policy header missing', at: ['https://acme-web.example.com/account'], tags: ['headers'], src: 'audit', time: '2026-11-11 09:41:23', rec: 6,
+    short: 'Checks HTML responses for a `Content-Security-Policy` header.',
+    md: '# Content-Security-Policy header missing\n\nHTML pages are served without a CSP. Start with a report-only policy to measure impact.\n\n## Recommendation\n\n- Add `Content-Security-Policy-Report-Only: default-src \'self\'`' },
+  { id: 108, sev: 'info', conf: 'certain', module: 'robots-txt', type: 'passive', desc: 'robots.txt references sitemap path', at: ['https://acme-web.example.com/robots.txt'], tags: ['discovery'], src: 'spa', time: '2026-11-11 09:42:30', rec: 15,
+    short: 'Parses `robots.txt` for `Sitemap:` and `Disallow:` entries.',
+    md: '# robots.txt references sitemap path\n\n`robots.txt` lists `Sitemap: /sitemap.xml`. Informational; the sitemap was fetched and indexed for crawling.' },
+  { id: 109, sev: 'medium', conf: 'firm', module: 'cors-wildcard', type: 'passive', desc: 'CORS allows wildcard origin on /api/public', at: ['https://api.acme-web.example.com/api/v1/health'], tags: ['headers', 'cors'], src: 'audit', time: '2026-11-11 09:43:02', rec: 21,
+    short: 'Reports `Access-Control-Allow-Origin: *` on JSON endpoints.',
+    md: '# CORS allows wildcard origin\n\n`/api/v1/health` responds with `Access-Control-Allow-Origin: *`. Acceptable for public data; verify no credentialed endpoints share the config.' },
+  { id: 110, sev: 'info', conf: 'certain', module: 'compression', type: 'passive', desc: 'Response not gzip-compressed', at: ['https://cdn.acme-web.example.com/static/vendor/jquery-1.12.4.min.js'], tags: ['performance'], src: 'audit', time: '2026-11-11 09:42:45', rec: 19,
+    short: 'Flags text responses above 10 KB served without `Content-Encoding`.',
+    md: '# Response not gzip-compressed\n\nA 97 KB JavaScript file is served without `Content-Encoding`.\n\n## Recommendation\n\n- Enable `gzip` or `br` for `application/javascript`' },
+  { id: 111, sev: 'low', conf: 'certain', module: 'html-validation', type: 'passive', desc: 'Duplicate id attributes in markup', at: ['https://acme-web.example.com/search?q=shoes'], tags: ['markup', 'a11y'], src: 'spa', time: '2026-11-11 09:43:40', rec: 23,
+    short: 'Runs a lightweight HTML validator over rendered pages.',
+    md: '# Duplicate id attributes\n\nThe search results page renders `id="product-card"` 12 times. Screen readers and `getElementById` will only see the first.\n\n## Recommendation\n\n- Use a class or suffix the id with the product key' },
+  { id: 112, sev: 'info', conf: 'firm', module: 'outdated-lib', type: 'passive', desc: 'jQuery 1.12 referenced on /legacy', at: ['https://acme-web.example.com/legacy'], tags: ['dependency'], src: 'extension', time: '2026-11-11 09:42:45', rec: 18,
+    short: 'Fingerprints bundled front-end libraries and compares against latest release.',
+    md: '# jQuery 1.12 referenced on /legacy\n\nThe legacy portal loads `jquery-1.12.4.min.js` (2016). Consider upgrading or removing it if unused.' },
+  { id: 113, sev: 'critical', conf: 'certain', module: 'tls-expiry', type: 'active', desc: 'TLS certificate expires in 6 days', at: ['https://acme-web.example.com/'], tags: ['transport', 'ops'], src: 'audit', time: '2026-11-11 09:41:07', rec: 0,
+    short: 'Checks certificate `notAfter` against a 14-day warning window.',
+    md: '# TLS certificate expires in 6 days\n\nThe leaf certificate for `acme-web.example.com` expires on **2026-11-17**. Renew before then to avoid browser warnings.\n\n## Recommendation\n\n- Trigger the ACME renewal job\n- Verify auto-renew is scheduled' },
+  { id: 114, sev: 'high', conf: 'certain', module: 'broken-links', type: 'active', desc: 'Broken link 404 on /docs/api', at: ['https://acme-web.example.com/docs/api'], tags: ['content'], src: 'spa', time: '2026-11-11 09:42:01', rec: 11,
+    short: 'Follows in-page anchors and reports 4xx/5xx targets.',
+    md: '# Broken link 404 on /docs/api\n\nThe footer link **API docs** points to `/docs/api`, which returns 404.\n\n## Recommendation\n\n- Update the link to `/docs/api/v1` or restore the page' },
+  { id: 115, sev: 'medium', conf: 'tentative', module: 'x-frame-options', type: 'passive', desc: 'X-Frame-Options header missing', at: ['https://acme-web.example.com/checkout'], tags: ['headers'], src: 'audit', time: '2026-11-11 09:42:10', rec: 12,
+    short: 'Checks HTML responses for frame-ancestors protection.',
+    md: '# X-Frame-Options header missing\n\nThe checkout page can be embedded in a frame by other origins.\n\n## Recommendation\n\n- Add `X-Frame-Options: SAMEORIGIN` or a CSP `frame-ancestors` directive' },
+];
+
+const SCANS = [
+  { st: 'running', name: 'nightly-audit', mode: 'audit / proxy', f: 6, p: 812 },
+  { st: 'completed', name: 'checkout-regression', mode: 'audit / scan', f: 4, p: 310 },
+  { st: 'completed', name: 'spa-crawl', mode: 'spa / scan', f: 3, p: 142 },
+  { st: 'paused', name: 'legacy-portal', mode: 'audit / proxy', f: 2, p: 88 },
+  { st: 'failed', name: 'api-smoke', mode: 'audit / scan', f: 0, p: 12 },
+];
+
+/* ── raw request and response, as the workbench prints them (copied; only the closing head tag in a string is written <\/head>) ── */
+function rawRequest(r) {
+  const lines = [`${r.method} ${r.path} HTTP/1.1`, `Host: ${r.host}`, 'User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/537.36 Chrome/131.0 Safari/537.36', 'Accept: */*', 'Accept-Encoding: gzip, deflate, br', 'Accept-Language: en-US,en;q=0.9', 'Connection: keep-alive'];
+  if (r.hostKey !== 'cdn') lines.push('Cookie: session=4f2c9a1e7b3d; theme=dark');
+  if (r.method === 'POST' || r.method === 'PUT') { lines.push('Content-Type: application/json', 'Content-Length: 41', '', '{"quantity":2,"sku":"AW-1042","gift":false}'); }
+  return lines.join('\n');
+}
+function rawResponse(r) {
+  const lines = [`HTTP/1.1 ${r.status} ${PHRASE[r.status] || ''}`, 'Server: nginx/1.24.0', `Date: Wed, 11 Nov 2026 ${r.time.slice(11)} GMT`];
+  if (r.ctype) lines.push(`Content-Type: ${r.ctype}${r.ctype.startsWith('text') ? '; charset=utf-8' : ''}`);
+  lines.push(`Content-Length: ${r.size}`, 'Connection: keep-alive');
+  if (r.hostKey === 'cdn') lines.push('ETag: "6734a1b2-bc55"'); else lines.push('Cache-Control: no-store', 'X-Request-Id: ' + r.uuid + '-7b1e');
+  if (r.hostKey === 'auth') lines.push('Set-Cookie: session=4f2c9a1e7b3d; Path=/; HttpOnly');
+  if (r.hostKey === 'api' && r.path.includes('health')) lines.push('Access-Control-Allow-Origin: *');
+  if (r.status === 301 || r.status === 302) lines.push('Location: https://acme-web.example.com/' + (r.status === 302 ? 'login' : 'catalog'));
+  let body = '';
+  if (r.ctype.includes('html')) body = `<!doctype html>\n<html lang="en">\n<head><title>${r.title || 'Acme Web'}</title><link rel="stylesheet" href="/static/app.css"><\/head>\n<body>\n  <header class="site-header">…</header>\n  <main id="app"></main>\n  <script src="/static/app.js"><\/script>\n</body>\n</html>`;
+  else if (r.ctype.includes('json')) body = r.status >= 500 ? '{"error":"upstream timeout","request_id":"' + r.uuid + '"}' : r.path.includes('health') ? '{"status":"ok","uptime":"3d4h"}' : '{"data":[{"id":1042,"status":"paid","total":129.5}],"page":1,"per_page":50}';
+  else if (r.ctype.includes('javascript')) body = '(function(){"use strict";var e=document.getElementById("app");/* … 48 KB minified … */})();';
+  else if (r.ctype.includes('css')) body = ':root{--brand:#0e7490}body{margin:0;font-family:Inter,sans-serif}/* … */';
+  else if (r.ctype.includes('plain')) body = 'User-agent: *\nDisallow: /account\nSitemap: https://acme-web.example.com/sitemap.xml';
+  else if (r.ctype.includes('xml')) body = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://acme-web.example.com/</loc></url>\n  …\n</urlset>';
+  return lines.join('\n') + (body ? '\n\n' + body : '');
+}
+function highlightResponse(text) {
+  const [head, ...rest] = text.split('\n\n');
+  const out = head.split('\n').map((line, i) => {
+    if (i === 0) { const m = line.match(/^(\S+)\s+(\d{3})(.*)$/); if (m) return `<span class="proto">${esc(m[1])} </span><span ${ink(statColor(+m[2]), 'b')}>${esc(m[2] + m[3])}</span>`; }
+    const idx = line.indexOf(':');
+    return idx > 0 ? `<span class="hn">${esc(line.slice(0, idx))}</span>${esc(line.slice(idx))}` : esc(line);
+  });
+  return out.join('\n') + (rest.length ? '\n\n' + esc(rest.join('\n\n')) : '');
+}
+
+/* ── text drawing (as Vigolium · Text charts draws) ───────────────── */
+const SEVS = ['critical', 'high', 'medium', 'low', 'info'];
+const CONFS = ['certain', 'firm', 'tentative'];
+const sum = (a) => a.reduce((s, v) => s + v, 0);
+const NF = new Intl.NumberFormat('en-US'), fmt = (n) => NF.format(Math.round(n));
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const sp = (n) => ' '.repeat(Math.max(0, Math.round(n)));
+const padL = (s, n) => String(s).padStart(n), padR = (s, n) => String(s).padEnd(n);
+const C = (c, s) => `<span style="color:var(${c})">${esc(s)}</span>`;
+const pre = (lines, cls = '') => `<pre${cls ? ` class="${cls}"` : ''}>${lines.join('\n')}</pre>`;
+const B8 = ' ▁▂▃▄▅▆▇█'; /* a cell filled to 0..8 eighths */
+/* a line of w characters with each label centred on its position and kept inside the line */
+const ruler = (w, marks) => { const a = new Array(Math.max(0, w)).fill(' '); marks.forEach(([p, t]) => { const s = Math.max(0, Math.min(w - t.length, Math.round(p - t.length / 2))); [...t].forEach((ch, k) => { if (s + k < w) a[s + k] = ch; }); }); return a.join(''); };
+/* share w characters among parts in proportion, largest remainders first, so the row is exactly w wide */
+function share(parts, w) {
+  const t = sum(parts) || 1, raw = parts.map((p) => p / t * w), out = raw.map(Math.floor); let left = w - sum(out);
+  raw.map((r, i) => [r - out[i], i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (left-- > 0) out[i]++; });
+  return out;
+}
+/* one row of full blocks, w wide, split among [value, colour token] parts; a colour of null draws the rest as shade */
+const shareRow = (parts, w) => share(parts.map((p) => p[0]), w).map((n, i) => n ? `<span style="color:var(${parts[i][1] || '--dim'})"${parts[i][2] ? tip(parts[i][2], parts[i][3]) : ''}>${(parts[i][1] ? '█' : '░').repeat(n)}</span>` : '').join('');
+const fms = (v) => v >= 1000 ? (v / 1000).toFixed(1) + 's' : Math.round(v) + 'ms';
+const count = (list, fn) => list.filter(fn).length;
+/* rows of label, bar, count and share, as the dashboard draws its severity bars. items = [{ label, n, c }].
+   o: lw label width (left = label padded to the left), max, cw count width, num(n) count text, cc count colour, pw share width, share(n) share text,
+   dim the colour of an empty row (bar and count), min the narrowest bar, spare columns kept free at the right. The bar takes what is left of cols */
+function barRows(items, cols, o) {
+  const max = o.max || Math.max(...items.map((x) => x.n)), cw = o.cw || 2, pw = o.share ? o.pw || 6 : 0;
+  const w = Math.max(o.min || 6, cols - o.lw - 1 - 1 - cw - pw - (o.spare || 1));
+  return items.map((it) => {
+    const { label, n, c } = it, lc = n || !o.dim ? c : o.dim, t = o.tip && o.tip(it);
+    const line = C('--muted', o.left ? padL(label, o.lw) : padR(label, o.lw)) + ' ' + C(lc, padR(blocks(n, max, w), w)) + ' '
+      + C(n || !o.dim ? o.cc || '--text' : o.dim, padL(o.num ? o.num(n) : n, cw)) + (o.share ? C('--muted', padL(o.share(n), pw)) : '');
+    return t ? `<span${tip(t[0], t[1])}>${line}</span>` : line;
+  });
+}
+const sevN = (s, list = FINDINGS) => count(list, (f) => f.sev === s);
+const CONF_N = CONFS.map((c) => [c, count(FINDINGS, (f) => f.conf === c)]); /* [confidence, findings] */
+const tally = (list, key) => { const m = new Map(); list.forEach((x) => [].concat(key(x)).forEach((k) => m.set(k, (m.get(k) || 0) + 1))); return [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)); };
+/* the dashboard's whole-project counts (its donuts and strip), copied from the same page */
+const STATUS_ALL = [['2xx', 1021], ['3xx', 94], ['4xx', 152], ['5xx', 17]];
+
+/* the block character's advance and drawn height, once per font: measured with a probe, kept until a font finishes loading.
+   offsetWidth and clientWidth are layout sizes, so the deck's scale does not enter into it */
+let ctx2d;
+const METRICS = new Map();
+function metrics(el) {
+  const cs = getComputedStyle(el), font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  let m = METRICS.get(font);
+  if (!m) {
+    const probe = document.createElement('pre'), ch = document.createElement('span'); ch.textContent = '█'.repeat(40); probe.append(ch);
+    probe.style.cssText = 'position:absolute;visibility:hidden;margin:0;font:inherit;line-height:normal'; el.append(probe);
+    const cw = ch.offsetWidth / 40 || 9.6, h = ch.offsetHeight || 20; probe.remove();
+    /* rows that must touch are set to the block glyph's own drawn height, rounded down, so blocks overlap instead of leaving seams */
+    ctx2d = ctx2d || document.createElement('canvas').getContext('2d'); ctx2d.font = font;
+    const gm = ctx2d.measureText('█'), gh = gm.actualBoundingBoxAscent + gm.actualBoundingBoxDescent;
+    METRICS.set(font, m = { cw, h: Math.floor(gh > 4 ? Math.min(gh, h) : h * .94) });
+  }
+  return m;
+}
+/* how many characters fit across an element */
+const measure = (el) => { const { cw, h } = metrics(el); return { cw, h, cols: Math.max(12, Math.floor((el.clientWidth + .5) / cw)) }; };
+
+/* ── hover readouts: a mark carries data-tip="key"; TIPS holds what the tooltip says for that key.
+   Marks that share a key light up together anywhere on the slide (the confidence ring and its bars, a slow call and its latency column) ── */
+const TIPS = new Map();
+const tip = (key, t) => { TIPS.set(key, t); return ` data-tip="${esc(key)}"`; };
+const SEVC = (s) => `var(--sev-${s})`;
+const sevTip = (s, list = FINDINGS, scope = '') => { const l = list.filter((f) => f.sev === s); return { t: s + (scope ? ' · ' + scope : ''), c: SEVC(s), rows: [['findings', l.length], ['share', pct(l.length, list.length) + '%'], ['certain', count(l, (f) => f.conf === 'certain')]], note: l.length ? [...new Set(l.map((f) => f.module))].join(', ') : 'none in this group' }; };
+const statusTip = (k) => { const n = STATUS_ALL.find((d) => d[0] === k)[1], tot = sum(STATUS_ALL.map((d) => d[1])), m = count(RECORDS, (r) => String(r.status)[0] === k[0]); return { t: k + ' responses', c: `var(--s-${k})`, rows: [['records', fmt(n)], ['share', (100 * n / tot).toFixed(1) + '%'], ['in the sample', m + ' of ' + RECORDS.length]] }; };
+const recTip = (r) => ({ t: `${r.method} ${r.path}`, c: statColor(r.status), rows: [['host', r.host], ['status', `${r.status} ${PHRASE[r.status] || ''}`.trim(), statColor(r.status)], ['time', fms(r.ms)], ['size', fmt(r.size) + ' B'], ['captured', r.time.slice(11)], ['source', r.src]], note: `record ${r.uuid}` + (r.title ? ` · "${r.title}"` : '') });
+const fixOf = (f) => { const l = f.md.split('\n').find((x) => x.startsWith('- ')); return l ? l.slice(2).replace(/\*\*|`/g, '') : f.short.replace(/`/g, ''); };
+const findingTip = (f) => ({ t: `#${f.id} ${f.desc}`, c: SEVC(f.sev), rows: [['severity', f.sev, SEVC(f.sev)], ['confidence', f.conf, `var(--c-${f.conf})`], ['module', f.module], ['found by', `${f.type} · ${f.src}`], ['matched', f.at[0].replace('https://', '')], ['tags', f.tags.join(', ')], ['at', f.time.slice(11)]], note: 'fix: ' + fixOf(f) });
+const scanTip = (x) => ({ t: x.name, c: { running: 'var(--success)', paused: 'var(--warn)', completed: 'var(--accent)', failed: 'var(--error)' }[x.st], rows: [['status', x.st], ['mode', x.mode], ['findings', x.f], ['requests', fmt(x.p)]] });
+const recKey = (r) => 'rec:' + RECORDS.indexOf(r);
+
+/* ── charts: CHARTS[name]({ cols, el, h }) returns the HTML of the element ── */
+const CHARTS = {
+  tileSev: ({ cols }) => pre([shareRow(SEVS.map((s) => [sevN(s), '--sev-' + s, 'sev:' + s, sevTip(s)]), cols)], 'join'),
+  tileCrit: ({ cols }) => pre([shareRow([[sevN('critical'), '--sev-critical', 'sev:critical', sevTip('critical')], [sevN('high'), '--sev-high', 'sev:high', sevTip('high')], [FINDINGS.length - sevN('critical') - sevN('high'), null, 'sev:rest', { t: 'medium, low and info', c: 'var(--dim)', rows: [['findings', FINDINGS.length - sevN('critical') - sevN('high')]], note: 'hygiene: one change can follow' }]], cols)], 'join'),
+  tileStatus: ({ cols }) => pre([shareRow(STATUS_ALL.map(([k, n]) => [n, '--s-' + k, 'st:' + k, statusTip(k)]), cols)], 'join'),
+  tileModules: ({ cols }) => pre([shareRow([[24, '--accent', 'mod:active', { t: 'active modules', c: 'var(--accent)', rows: [['enabled', '24 of 31'], ['sent requests', 'yes']] }], [18, '--secondary', 'mod:passive', { t: 'passive modules', c: 'var(--secondary)', rows: [['enabled', '18 of 27'], ['sent requests', 'no, read traffic']] }], [16, null, 'mod:off', { t: 'disabled', c: 'var(--dim)', rows: [['modules', 16]], note: '7 active and 9 passive are switched off' }]], cols)], 'join'),
+  tileScans: ({ cols }) => pre([shareRow([[1, '--success', 'scan:running', scanTip(SCANS[0])], [12, '--accent', 'scan:done', { t: '12 completed', c: 'var(--accent)', rows: [['scans', 12], ['latest', SCANS[1].name]] }], [1, '--error', 'scan:failed', scanTip(SCANS[4])]], cols)], 'join'),
+  tileOast: ({ cols }) => { const k = Math.max(1, Math.min(4, Math.floor((cols + 1) / 7) - 1)), kind = ['dns', 'http', 'dns', 'dns', 'http', 'dns', 'smtp'], at = ['09:41:30', '09:41:52', '09:42:14', '09:42:15', '09:43:05', '09:43:41', '09:44:02']; return pre([Array.from({ length: 7 }, (_, i) => `<span style="color:var(--cyan)"${tip('oast:' + i, { t: `callback ${i + 1} of 7`, c: 'var(--cyan)', rows: [['protocol', kind[i]], ['received', at[i]]], note: 'an out-of-band interaction from the target' })}>${'█'.repeat(k)}</span>`).join(' ')], 'join'); },
+
+  /* severity as the dashboard draws it: a label, a run of full blocks, the count */
+  sevBars: ({ cols }) => pre(barRows(SEVS.map((s) => ({ label: s, n: sevN(s), c: '--sev-' + s })), cols, { lw: 8, left: true, cc: '--soft', share: (n) => `(${pct(n, FINDINGS.length)}%)`, spare: 2, tip: (it) => ['sev:' + it.label, sevTip(it.label)] }), 'airy'),
+  /* the warning window: 14 days, 6 left */
+  window: ({ cols }) => { const w = Math.max(8, cols - 12), left = Math.round(6 / 14 * w); return pre([`<span style="color:var(--sev-critical)"${tip('win:left', { t: '6 days left', c: 'var(--sev-critical)', rows: [['expires', '2026-11-17'], ['renew by', '2026-11-14']], note: 'browsers warn once the certificate lapses' })}>${'█'.repeat(left)}</span>` + `<span style="color:var(--dim)"${tip('win:used', { t: '8 days used', c: 'var(--dim)', rows: [['window opened', '2026-11-03'], ['window', '14 days']] })}>${'░'.repeat(w - left)}</span>` + ' ' + C('--soft', '6/14 d')], 'join'); },
+
+  tags: ({ cols }) => {
+    const all = tally(FINDINGS, (f) => f.tags), top = all.slice(0, 8);
+    const lines = barRows(top.map(([t, n], i) => ({ label: t, n, c: i ? '--soft' : '--accent' })), cols, { lw: 11, left: true, share: (n) => `${pct(n, FINDINGS.length)}%`, spare: 2, tip: (it) => { const l = FINDINGS.filter((f) => f.tags.includes(it.label)); return ['tag:' + it.label, { t: 'tag: ' + it.label, c: `var(${it.c})`, rows: [['findings', l.length], ['share', pct(l.length, FINDINGS.length) + '%'], ['worst', SEVS.find((s) => l.some((f) => f.sev === s))]], note: l.slice(0, 4).map((f) => f.desc).join(' · ') + (l.length > 4 ? ` · +${l.length - 4} more` : '') }]; } });
+    lines.push(C('--dim', padL('', 11) + ' ' + `+${all.length - top.length} more tags, 1 finding each`));
+    return pre(lines, 'airy');
+  },
+  /* passive and active on one scale, so the two panels compare */
+  passive: ({ cols }) => twoUp(cols, 'passive'),
+  active: ({ cols }) => twoUp(cols, 'active'),
+  confBars: ({ cols }) => { const data = CONF_N, total = sum(data.map((d) => d[1])); return pre(barRows(data.map(([l, n]) => ({ label: l, n, c: '--c-' + l })), cols, { lw: 9, min: 4, share: (n) => `(${pct(n, total)}%)`, tip: (it) => ['conf:' + it.label, confTip(it.label)] }), 'airy'); },
+
+  statusShare: ({ cols }) => {
+    const tot = sum(STATUS_ALL.map((d) => d[1])), bar = shareRow(STATUS_ALL.map(([k, n]) => [n, '--s-' + k, 'st:' + k, statusTip(k)]), cols);
+    return pre([bar, bar], 'join') + pre([''].concat(barRows(STATUS_ALL.map(([k, n]) => ({ label: k, n, c: '--s-' + k })), cols, { lw: 4, cw: 6, num: fmt, pw: 7, share: (n) => (100 * n / tot).toFixed(1) + '%', tip: (it) => ['st:' + it.label, statusTip(it.label)] })), 'airy');
+  },
+  /* host × status class in shade characters, as the text-charts page draws heat */
+  heat: ({ cols, el, h }) => {
+    const hosts = ['web', 'api', 'cdn', 'auth'], cls = ['2xx', '3xx', '4xx', '5xx'];
+    const g = hosts.map((hk) => cls.map((c) => count(RECORDS, (r) => r.hostKey === hk && String(r.status)[0] === c[0])));
+    const max = Math.max(...g.flat(), 1), q = max / 4, lw = 6, cw = Math.max(6, Math.floor((cols - lw) / 4)), k = cw - 4;
+    const tall = Math.max(2, Math.min(4, Math.floor((el.clientHeight / h - 4) / hosts.length)));
+    const shade = (n) => '░▒▓█'[Math.min(3, Math.ceil(n / q) - 1)];
+    const lines = [sp(lw) + cls.map((c) => C('--muted', padR(c, cw))).join('')];
+    g.forEach((row, i) => {
+      for (let t = 0; t < tall; t++) lines.push(C('--muted', padR(t ? '' : hosts[i], lw)) + row.map((n, j) => {
+        const key = `heat:${hosts[i]}:${cls[j]}`, list = RECORDS.filter((r) => r.hostKey === hosts[i] && String(r.status)[0] === cls[j][0]);
+        const a = tip(key, { t: `${hosts[i]} · ${cls[j]}`, c: `var(--s-${cls[j]})`, rows: [['records', n], ['host', HOSTS[hosts[i]]]], note: list.length ? [...new Set(list.map((r) => `${r.status} ${r.path}`))].slice(0, 4).join(' · ') : 'no records in this cell' });
+        return `<span style="color:var(${n ? '--s-' + cls[j] : '--dim'})"${a}>${n ? shade(n).repeat(k) : (t ? ' ' : '·').padEnd(k)}</span>` + (t ? sp(3) : C(n ? '--text' : '--dim', padL(n, 3))) + ' ';
+      }).join(''));
+    });
+    const band = (a, b) => a === b ? String(a) : a + '–' + b;
+    lines.push(''); lines.push(C('--dim', sp(lw) + '· none' + [0, 1, 2, 3].map((j) => `  ${'░▒▓█'[j]} ${band(Math.floor(q * j) + 1, Math.floor(q * (j + 1)))}`).join('')));
+    return pre(lines, 'join');
+  },
+  /* one column of eighth blocks per request, in capture order, coloured by status class */
+  latency: ({ cols, el, h }) => {
+    const v = RECORDS.map((r) => r.ms), top = 5000, n = v.length, yl = ['5.0s', '2.5s', '0'], yw = 4, room = cols - yw - 1;
+    const [w, g] = [[5, 2], [4, 2], [4, 1], [3, 1], [2, 1], [1, 1], [1, 0]].find(([w, g]) => n * (w + g) - g <= room) || [1, 0], width = n * (w + g) - g;
+    const rows = Math.max(5, Math.floor((el.clientHeight - 4) / h) - 2), lines = [];
+    el._cols = { yw, w, g, n }; /* hover finds the column under the pointer, not only the glyphs */
+    for (let r = rows - 1; r >= 0; r--) {
+      let s = C('--dim', padL(r === rows - 1 ? yl[0] : r === Math.floor((rows - 1) / 2) ? yl[1] : r === 0 ? yl[2] : '', yw) + '│');
+      v.forEach((x, j) => { const H = Math.max(1, Math.round(x / top * rows * 8)), lvl = Math.max(0, Math.min(8, H - r * 8)); s += (lvl ? `<span style="color:${statColor(RECORDS[j].status)}"${tip('rec:' + j, recTip(RECORDS[j]))}>${B8[lvl].repeat(w)}</span>` : sp(w)) + sp(j < n - 1 ? g : 0); });
+      lines.push(s);
+    }
+    lines.push(C('--dim', sp(yw) + '└' + '─'.repeat(width)));
+    const at = [0, 8, 16, n - 1];
+    lines.push(C('--muted', sp(yw + 1) + ruler(width, at.map((j) => [j * (w + g) + w / 2, RECORDS[j].time.slice(11)]))));
+    return pre(lines, 'join');
+  },
+};
+const confTip = (c) => { const l = FINDINGS.filter((f) => f.conf === c); return { t: c, c: `var(--c-${c})`, rows: [['findings', l.length], ['share', pct(l.length, FINDINGS.length) + '%'], ['crit/high', count(l, (f) => f.sev === 'critical' || f.sev === 'high')]], note: { certain: 'reproduced with a clear signal', firm: 'strong signal, not reproduced', tentative: 'a heuristic; check by hand' }[c] }; };
+function twoUp(cols, type) {
+  const by = (t) => FINDINGS.filter((f) => f.type === t), max = Math.max(...['passive', 'active'].flatMap((t) => SEVS.map((s) => sevN(s, by(t))))), list = by(type);
+  return pre(barRows(SEVS.map((s) => ({ label: s, n: sevN(s, list), c: '--sev-' + s })), cols, { lw: 8, left: true, max, dim: '--dim', tip: (it) => [`two:${type}:${it.label}`, sevTip(it.label, list, type)] }), 'airy');
+}
+/* the confidence ring, drawn as the dashboard draws its donuts */
+function confDonut(el) {
+  const data = CONF_N, R = 36, Cc = 2 * Math.PI * R, total = sum(data.map((d) => d[1]));
+  let acc = 0;
+  const segs = data.map(([l, n]) => { const len = (n / total) * Cc, s = `<circle${tip('conf:' + l, confTip(l))} cx="50" cy="50" r="${R}" fill="none" stroke="var(--c-${l})" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${Cc.toFixed(2)}" stroke-dashoffset="${(-acc).toFixed(2)}" transform="rotate(-90 50 50)"/>`; acc += len; return s; }).join('');
+  el.innerHTML = `<svg class="donut" width="132" height="150" viewBox="6 0 88 100" aria-hidden="true" style="overflow:visible"><circle cx="50" cy="50" r="${R}" fill="none" stroke="var(--border)" stroke-width="16" opacity=".5"/>${segs}<text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="var(--text)" font-family="var(--mono)">${total}</text></svg><div class="tx" data-chart="confBars"></div>`;
+}
+
+/* lay every text chart out again. The rules are measured and written first, then each chart (a chart that sizes to its own height reads it while drawing) */
+function drawAll() {
+  const rules = $$('[data-rule]').map((el) => [el, measure(el)]);
+  rules.forEach(([el, m]) => { el.style.setProperty('--join', m.h + 'px'); el.textContent = '═'.repeat(m.cols); });
+  $$('[data-chart]').forEach((el) => { const m = measure(el), f = CHARTS[el.dataset.chart]; el.style.setProperty('--join', m.h + 'px'); if (f) el.innerHTML = f({ ...m, el }); });
+}
+
+/* a slide whose body (or a request well) no longer fits (a large size from the dock, with relaxed density) is set a little smaller, on its own:
+   the dock writes every font size and spacing as px × var(--tw-fs) and var(--tw-d), so the body lowers both until it fits; the chrome keeps its size */
+function squeeze() {
+  const cs = getComputedStyle(document.documentElement), fs = parseFloat(cs.getPropertyValue('--tw-fs')) || 1, d = parseFloat(cs.getPropertyValue('--tw-d')) || 1;
+  let any = false;
+  SLIDES.forEach((s) => {
+    const sb = $('.sb', s); sb.style.removeProperty('--tw-fs'); sb.style.removeProperty('--tw-d');
+    /* how far the body, a panel or a well runs past its box; a few pixels are the joined block rows hanging, not overflow */
+    const boxes = [sb, ...$$('.panel, .well', sb)], ratio = (a, b) => a - b > 6 ? a / Math.max(1, b) : 1;
+    const over = () => Math.max(...boxes.map((b) => Math.max(ratio(b.scrollHeight, b.clientHeight), ratio(b.scrollWidth, b.clientWidth))));
+    let k = 1, r = over();
+    for (let t = 0; t < 10 && r > 1 && k > .55; t++) { k *= Math.max(.85, Math.min(.97, 1 / r)); sb.style.setProperty('--tw-fs', (fs * k).toFixed(3)); sb.style.setProperty('--tw-d', (d * k).toFixed(3)); any = true; r = over(); }
+  });
+  return any;
+}
+/* the slide is a fixed 1280×720 scaled by transform, so only the font, its loading and the dock's size and density move the text:
+   lay out again when one of those changed, and do nothing on a plain window resize */
+let fontGen = 0, laidFor = '';
+function layout() {
+  const cs = getComputedStyle(document.documentElement), at = [cs.getPropertyValue('--tw-fs'), cs.getPropertyValue('--tw-d'), getComputedStyle(SLIDES[0]).fontFamily, fontGen].join('|');
+  if (at === laidFor) return;
+  laidFor = at; drawAll(); if (squeeze()) drawAll();
+}
+
+/* ── the slide chrome: a quiet footer with the section and the page; the title slide has none ── */
+const SLIDES = $$('#stage > .slide');
+SLIDES.forEach((s, i) => {
+  if (i) s.insertAdjacentHTML('beforeend', `<footer class="sf"><span>${s.dataset.sect} · ${esc(s.dataset.title.toLowerCase())}</span><span class="pg">${String(i + 1).padStart(2, '0')} / ${String(SLIDES.length).padStart(2, '0')}</span></footer>`);
+});
+
+/* ── the words and numbers on the slides, counted from the data ── */
+(function fill() {
+  const N = (k, html) => { const el = $(`[data-n="${k}"]`); if (el) el.innerHTML = html; };
+  const ch = sevN('critical') + sevN('high');
+  N('findings', String(FINDINGS.length));
+  N('findingsD', SEVS.map((s) => `<b>${sevN(s)}</b> ${{ critical: 'crit', medium: 'med' }[s] || s}`).join(' · '));
+  N('crithigh', String(ch));
+  N('sevRead', SEVS.map((s) => `${s} <b>${sevN(s)}</b>`).join(' · '));
+  /* the critical finding, from its own write-up */
+  const f = FINDINGS.find((x) => x.sev === 'critical'), md = f.md.split('\n').map((l) => l.trim()), clean = (s) => esc(s.replace(/\*\*|`/g, ''));
+  const para = md.find((l, i) => i > 0 && l && !l.startsWith('#') && !l.startsWith('-')), fixes = md.filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
+  N('critical', `<h3 class="title">the critical one<span class="tag">#${f.id} · ${f.time.slice(11)}</span></h3>`
+    + `<p class="id"><span class="sv ink" style="--c:var(--sev-critical)">${f.sev}</span><span class="sec">${f.module}</span><span class="muted">${f.conf} · ${f.type} · ${f.src}</span></p>`
+    + `<p class="what">${esc(f.desc)}</p><p class="at">${esc(f.at[0])}</p><p class="soft">${clean(para)}</p>`
+    + `<div><p class="sub" style="margin:6px 0 4px">warning window</p><div class="tx sm" data-chart="window"></div></div>`
+    + `<ul class="fix">${fixes.map((x) => `<li>${clean(x)}</li>`).join('')}</ul>`);
+  confDonut($('[data-chart-svg="conf"]'));
+  N('confRead', `<b>${count(FINDINGS, (x) => x.conf === 'certain')}</b> of ${FINDINGS.length} are certain; only <b>${count(FINDINGS, (x) => x.conf === 'tentative')}</b> are tentative.`);
+  for (const t of ['passive', 'active']) {
+    const list = FINDINGS.filter((x) => x.type === t);
+    N(t + 'N', `${list.length}<small>of ${FINDINGS.length} findings</small>`);
+    N(t + 'Mods', `modules: <b>${[...new Set(list.map((x) => x.module))].join(', ')}</b>`);
+  }
+  /* latency */
+  const cls = ['2', '3', '4', '5'];
+  N('latLegend', cls.map((c) => `<span><i style="color:var(--s-${c}xx)">█</i>${c}xx <b>${count(RECORDS, (r) => String(r.status)[0] === c)}</b></span>`).join(''));
+  N('slow', RECORDS.slice().sort((a, b) => b.ms - a.ms).slice(0, 3).map((r) => `<div class="panel" tabindex="0"${tip(recKey(r), recTip(r))}><p class="ms"><span ${ink(statColor(r.status))}>${fms(r.ms)}</span></p><p class="pa">${r.method} ${esc(r.path)}</p><p class="muted" style="font-size:13px">${r.host.split('.')[0]} · <span ${ink(statColor(r.status))}>${r.status} ${PHRASE[r.status] || ''}</span> · ${r.time.slice(11)}</p></div>`).join(''));
+  /* one failing call: the request and response as the workbench stores them */
+  const r = RECORDS.find((x) => x.path === '/api/v1/inventory');
+  N('reqMeta', `record ${r.uuid} · ${r.host}`); N('resMeta', `${r.status} · ${fmt(r.ms)} ms · ${r.size} B`);
+  N('req', rawRequest(r).split('\n').map((l, i) => { if (!i) { const [m, ...rest] = l.split(' '); return `<span ${ink(statColor(r.status), 'b')}>${esc(m)}</span> ${esc(rest.join(' '))}`; } const k = l.indexOf(':'); return k > 0 ? `<span class="hn">${esc(l.slice(0, k))}</span>${esc(l.slice(k))}` : esc(l); }).join('\n'));
+  N('res', highlightResponse(rawResponse(r)));
+  /* the fix list: everything but info, by severity, then confidence */
+  const rows = FINDINGS.filter((x) => x.sev !== 'info').sort((a, b) => SEVS.indexOf(a.sev) - SEVS.indexOf(b.sev) || CONFS.indexOf(a.conf) - CONFS.indexOf(b.conf) || a.id - b.id);
+  N('table', `<thead><tr><th>id</th><th>sev</th><th>conf</th><th>module</th><th>description</th><th>matched_at</th><th>source</th></tr></thead><tbody>${rows.map((x) => `<tr tabindex="0"${tip('f:' + x.id, findingTip(x))}><td class="muted">${x.id}</td><td><span ${ink(`var(--sev-${x.sev})`, 'b up')}>${x.sev}</span></td><td><span ${ink(`var(--c-${x.conf})`)}>${x.conf}</span></td><td class="sec">${x.module}</td><td class="d">${esc(x.desc)}</td><td class="at">${esc(x.at[0].replace('https://', ''))}</td><td class="muted">${x.src}</td></tr>`).join('')}</tbody>`);
+  const sc = { running: 'var(--success)', paused: 'var(--warn)', completed: 'var(--accent)', failed: 'var(--error)' };
+  const fmax = Math.max(...SCANS.map((s) => s.f));
+  N('hist', SCANS.map((s) => `<li tabindex="0"${tip('scan:' + s.name, scanTip(s))}><span class="b up" style="color:${sc[s.st]}">${s.st}</span><span>${s.name}<small>${s.mode}</small></span><span class="bk" style="color:${sc[s.st]}" aria-hidden="true">${s.f ? '█'.repeat(Math.max(1, Math.round(s.f / fmax * 8))) : '░'}</span><span class="r">${s.f}</span></li>`).join(''));
+})();
+
+/* ================= the deck: deck(stage, options) =================
+   The same function in every slides-* page: change it in one and copy it to the others. It only moves slides and writes the bar's
+   counter, the progress width and the notes text; the look is the page's CSS (.deck-* and .slot/.slide are laid out in the deck block).
+   markup   <main class="stage" id="stage"> <section class="slide" data-title="…"> … <aside class="notes">…</aside></section> … </main>
+            <div class="deck-progress"><i></i></div>
+            <nav class="deck-bar"> [data-deck="prev|next|overview|notes|full"] buttons and <span class="deck-n"></span> </nav>
+            <div class="deck-notes" hidden></div>
+   options  onShow(slide, i)  called when a slide comes on (draw or animate its charts here); W, H the stage size (1280×720)
+   keys     → ↓ Space PageDown next · ← ↑ Shift+Space PageUp previous · Home End · G or O overview · N notes · F full screen · Esc closes
+   address  #/3 is the third slide; the address follows the deck, so a link opens on the slide it names.
+   Returns { go(i), next(), prev(), fit(), at() }. A 'slidechange' event with { i, slide } goes to document on every move. */
+function deck(stage, o = {}) {
+  const W = o.W || 1280, H = o.H || 720, root = document.documentElement;
+  const slides = Array.from(stage.querySelectorAll(':scope > .slide')), n = slides.length;
+  const slots = slides.map((s, i) => {
+    const slot = document.createElement('div'); slot.className = 'slot'; slot.dataset.i = i;
+    s.before(slot); slot.append(s); s.setAttribute('aria-roledescription', 'slide'); s.setAttribute('aria-label', `${i + 1} of ${n}: ${s.dataset.title || ''}`);
+    return slot;
+  });
+  const bar = document.querySelector('.deck-bar'), counter = bar && bar.querySelector('.deck-n'), prog = document.querySelector('.deck-progress'), notes = document.querySelector('.deck-notes');
+  /* the bar, the progress line and the notes belong outside the stage: a slide left unclosed would nest them in itself, scaled and hidden with it */
+  for (const el of [bar, prog, notes]) if (el && stage.contains(el)) document.body.append(el);
+  /* no full screen button where a page cannot go full screen (iPhone) */
+  if (bar && !document.fullscreenEnabled) bar.querySelectorAll('[data-deck="full"]').forEach(b => b.remove());
+  let at = -1, ov = false;
+  const fromHash = () => { const m = /^#\/(\d+)$/.exec(location.hash); return m ? Math.min(n, Math.max(1, +m[1])) - 1 : 0; };
+
+  /* scale the stage to the room left above the bar and the tweak dock */
+  function fit() {
+    const dock = document.querySelector('.tw'), dh = dock && getComputedStyle(dock).display !== 'none' ? dock.offsetHeight + 8 : 0;
+    root.style.setProperty('--deck-dock', dh + 'px');
+    root.style.setProperty('--deck-bottom', root.classList.contains('deck-full') ? '0px' : (bar && bar.getClientRects().length ? root.clientHeight - bar.getBoundingClientRect().top + 8 : dh) + 'px'); /* the stage ends 8px above the bar, wherever the bar sits */
+    const r = stage.getBoundingClientRect(), k = Math.min((r.width - 32) / W, (r.height - 24) / H);
+    root.style.setProperty('--k', Math.max(0.1, k).toFixed(4));
+  }
+  function go(i, quiet) {
+    i = Math.max(0, Math.min(n - 1, i));
+    if (i === at) return;
+    const was = at; at = i;
+    slides.forEach((s, j) => { s.classList.toggle('on', j === i); s.classList.toggle('past', j < i); s.inert = j !== i && !ov; s.setAttribute('aria-hidden', String(j !== i)); });
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+    if (prog) prog.style.setProperty('--p', (n > 1 ? i / (n - 1) * 100 : 100) + '%');
+    if (bar) { const p = bar.querySelector('[data-deck="prev"]'), x = bar.querySelector('[data-deck="next"]'); if (p) p.disabled = i === 0; if (x) x.disabled = i === n - 1; }
+    if (notes && !notes.hidden) showNotes();
+    if (!quiet && location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+    document.title = `${slides[i].dataset.title || ''} · ${o.title || document.title.split(' · ').pop()}`.replace(/^ · /, '');
+    if (o.onShow) o.onShow(slides[i], i, was);
+    document.dispatchEvent(new CustomEvent('slidechange', { detail: { i, slide: slides[i] } }));
+  }
+  function showNotes() { const a = slides[at].querySelector(':scope > .notes'); notes.textContent = a ? a.textContent.trim() : 'No notes on this slide.'; }
+  function overview(on = !ov) {
+    ov = on; stage.classList.toggle('ov', on); document.body.classList.toggle('deck-ov', on);
+    slides.forEach((s, j) => { s.inert = on || j !== at; });
+    slots.forEach((s, j) => { if (on) { s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-label', `Go to slide ${j + 1}: ${slides[j].dataset.title || ''}`); } else { s.removeAttribute('tabindex'); s.removeAttribute('role'); s.removeAttribute('aria-label'); } });
+    const b = bar && bar.querySelector('[data-deck="overview"]'); if (b) b.setAttribute('aria-pressed', String(on));
+    if (on) { slots[at].focus({ preventScroll: true }); slots[at].scrollIntoView({ block: 'center' }); } else fit();
+  }
+  const toggleNotes = () => { if (!notes) return; notes.hidden = !notes.hidden; if (!notes.hidden) showNotes(); const b = bar && bar.querySelector('[data-deck="notes"]'); if (b) b.setAttribute('aria-pressed', String(!notes.hidden)); };
+  const full = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (root.requestFullscreen) root.requestFullscreen().catch(() => {}); };
+
+  stage.addEventListener('click', e => { if (!ov) return; const s = e.target.closest('.slot'); if (s) { overview(false); go(+s.dataset.i); } });
+  if (bar) bar.addEventListener('click', e => {
+    const b = e.target.closest('[data-deck]'); if (!b) return; const k = b.dataset.deck;
+    if (k === 'prev') go(at - 1); else if (k === 'next') go(at + 1); else if (k === 'overview') overview(); else if (k === 'notes') toggleNotes(); else if (k === 'full') full();
+  });
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target; if (t.closest && (t.closest('input, textarea, select, [contenteditable], .tw, .tw-menu, [role="listbox"]'))) return;
+    const k = e.key;
+    if (ov) {
+      if (k === 'Escape' || k === 'g' || k === 'o') { e.preventDefault(); overview(false); return; }
+      if (k === 'Enter' || k === ' ') { const s = t.closest && t.closest('.slot'); if (s) { e.preventDefault(); overview(false); go(+s.dataset.i); } return; }
+      if (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'ArrowDown' || k === 'ArrowUp') { const s = t.closest && t.closest('.slot'), cols = Math.max(1, Math.round(stage.clientWidth / 340)), d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[k]; const j = Math.max(0, Math.min(n - 1, (s ? +s.dataset.i : at) + d)); e.preventDefault(); slots[j].focus(); slots[j].scrollIntoView({ block: 'nearest' }); }
+      return;
+    }
+    if (t.closest && t.closest('button, a, [tabindex]') && (k === ' ' || k === 'Enter')) return; /* a focused control keeps Space and Enter */
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) go(at + 1);
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) go(at - 1);
+    else if (k === 'Home') go(0); else if (k === 'End') go(n - 1);
+    else if (k === 'g' || k === 'o') overview();
+    else if (k === 'n') toggleNotes();
+    else if (k === 'f') full();
+    else if (k === 'Escape' && notes && !notes.hidden) toggleNotes();
+    else return;
+    e.preventDefault();
+  });
+  /* a horizontal swipe on a touch screen turns the page */
+  let sx = null, sy = 0;
+  stage.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && !ov) { sx = e.clientX; sy = e.clientY; } });
+  stage.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(at + (dx < 0 ? 1 : -1)); });
+  addEventListener('hashchange', () => go(fromHash(), true));
+  /* full screen: the stage takes the whole screen and the bar folds into a corner handle (the CSS hides the tweak dock) */
+  const peek = bar && document.createElement('button');
+  if (peek) {
+    const like = bar.querySelector('button');
+    peek.type = 'button'; peek.className = ((like && like.className) || '') + ' deck-peek'; peek.title = 'Slide controls';
+    peek.setAttribute('aria-label', 'Slide controls'); peek.setAttribute('aria-expanded', 'false');
+    peek.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="12.5" cy="8" r="1.4"/></svg>';
+    peek.addEventListener('click', () => peek.setAttribute('aria-expanded', String(bar.classList.toggle('open'))));
+    bar.append(peek);
+  }
+  document.addEventListener('fullscreenchange', () => {
+    root.classList.toggle('deck-full', !!document.fullscreenElement);
+    if (bar) { bar.classList.remove('open'); if (peek) peek.setAttribute('aria-expanded', 'false'); if (bar.contains(document.activeElement)) document.activeElement.blur(); }
+    requestAnimationFrame(fit);
+  });
+  let fitFr; addEventListener('resize', () => { cancelAnimationFrame(fitFr); fitFr = requestAnimationFrame(fit); });
+  document.addEventListener('tweakchange', () => requestAnimationFrame(fit));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  /* the tweak dock mounts after this runs and changes height when it wraps or hides: watch it */
+  const watch = () => { fit(); const d = document.querySelector('.tw'); if (d && window.ResizeObserver) new ResizeObserver(() => fit()).observe(d); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+  fit(); go(fromHash(), true);
+  return { go, next: () => go(at + 1), prev: () => go(at - 1), fit, at: () => at };
+}
+
+/* ── light and dark: the tweak dock owns the scheme when it is on the page ── */
+const root = document.documentElement;
+const mode = () => root.dataset.theme === 'light' ? 'light' : 'dark';
+function syncMode() {
+  const to = mode() === 'dark' ? 'light' : 'dark', b = $('#modeBtn');
+  b.textContent = `[${to}]`; b.setAttribute('aria-label', `Switch to the ${to} scheme`); b.title = `Switch to the ${to} scheme`;
+  $('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim() || '#1c1b19';
+}
+$('#modeBtn').addEventListener('click', () => {
+  const to = mode() === 'dark' ? 'light' : 'dark';
+  if (window.Tweaks) Tweaks.set({ mode: to }); else { root.dataset.theme = to; try { localStorage.setItem('vgs-theme', to); } catch (e) {} }
+  syncMode();
+});
+addEventListener('keydown', (e) => { if (e.key === 't' && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target.closest && e.target.closest('input, textarea, select, .tw'))) $('#modeBtn').click(); });
+
+/* ── hover: one tooltip for every mark; keys light up together, and the chart they sit in dims the rest ── */
+(function hover() {
+  const box = document.createElement('div'); box.className = 'wtip'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.append(box);
+  let cur = null, scope = null, lit = [];
+  const clear = () => { lit.forEach((el) => el.classList.remove('hot')); lit = []; if (scope) scope.classList.remove('hov'); scope = null; cur = null; box.classList.remove('show'); };
+  const fill = (t) => {
+    box.replaceChildren();
+    const h = document.createElement('p'); h.className = 'tt';
+    if (t.c) { const i = document.createElement('i'); i.style.setProperty('--c', t.c); h.append(i); }
+    h.append(t.t); box.append(h);
+    (t.rows || []).forEach(([k, v, c]) => { const r = document.createElement('div'), a = document.createElement('span'), b = document.createElement('b'); r.className = 'r'; a.textContent = k; b.textContent = v; if (c) b.style.color = c; r.append(a, b); box.append(r); });
+    if (t.note) { const n = document.createElement('p'); n.className = 'nt'; n.textContent = t.note; box.append(n); }
+  };
+  const place = (x, y) => {
+    const w = box.offsetWidth, h = box.offsetHeight; let l = x + 16, t = y + 18;
+    if (l + w > innerWidth - 8) l = x - w - 16; if (l < 8) l = 8; if (t + h > innerHeight - 8) t = y - h - 14; if (t < 8) t = 8;
+    box.style.transform = `translate(${Math.round(l)}px,${Math.round(t)}px)`;
+  };
+  /* the latency chart answers for the whole column under the pointer, the gaps above a short bar included */
+  const column = (e) => {
+    const el = e.target.closest && e.target.closest('[data-chart="latency"]'); if (!el || !el._cols) return null;
+    const { yw, w, g, n } = el._cols, r = el.getBoundingClientRect(), k = r.width / el.offsetWidth || 1, cw = metrics(el).cw;
+    const c = Math.floor((e.clientX - r.left) / k / cw) - yw - 1, j = Math.floor(c / (w + g));
+    return c >= 0 && j >= 0 && j < n ? { key: 'rec:' + j, el } : null;
+  };
+  const show = (key, from, x, y) => {
+    const t = TIPS.get(key); if (!t) return clear();
+    if (key !== cur) {
+      clear(); cur = key;
+      const slide = from.closest('.slide') || document;
+      lit = [...slide.querySelectorAll('[data-tip]')].filter((el) => el.dataset.tip === key); lit.forEach((el) => el.classList.add('hot'));
+      scope = from.closest('.donutwrap') || from.closest('.tx'); if (scope) scope.classList.add('hov');
+      fill(t); box.classList.add('show');
+    }
+    place(x, y);
+  };
+  const off = () => $('#stage').classList.contains('ov');
+  document.addEventListener('pointermove', (e) => {
+    if (off() || e.pointerType === 'touch' && e.type !== 'pointerdown') { if (cur) clear(); return; }
+    const m = e.target.closest && e.target.closest('[data-tip]'), c = m ? null : column(e);
+    if (m) show(m.dataset.tip, m, e.clientX, e.clientY); else if (c) show(c.key, c.el, e.clientX, e.clientY); else if (cur) clear();
+  });
+  document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'touch') return; const m = e.target.closest('[data-tip]'); if (m) show(m.dataset.tip, m, e.clientX, e.clientY); else clear(); });
+  /* keyboard: a focusable mark (a table row, a slow call, a scan) shows its readout beside itself */
+  document.addEventListener('focusin', (e) => { const m = e.target.closest && e.target.closest('[data-tip]'); if (!m || off()) return; const r = m.getBoundingClientRect(); show(m.dataset.tip, m, r.left + Math.min(r.width, 220), r.top + r.height / 2); });
+  document.addEventListener('focusout', clear);
+  addEventListener('hashchange', clear); addEventListener('blur', clear);
+  document.addEventListener('keydown', (e) => { if (!e.target.closest || !e.target.closest('[data-tip]')) clear(); });
+})();
+
+/* ── the next-step list: click or Enter ticks a step off ── */
+$$('.todo li').forEach((li) => {
+  const bx = $('.bx', li), was = bx.textContent;
+  li.tabIndex = 0; li.setAttribute('role', 'checkbox'); li.setAttribute('aria-checked', 'false');
+  const flip = () => { const on = !li.classList.contains('done'); li.classList.toggle('done', on); li.setAttribute('aria-checked', on); bx.textContent = on ? '[x]' : was; };
+  li.addEventListener('click', flip);
+  li.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); flip(); } });
+});
+
+/* ── boot ── */
+deck($('#stage'), { title: 'Vigolium · Workbench · Slides' });
+layout(); syncMode();
+/* the dock sends a resize after a font, size or density change; colours are all var(), so a theme or accent change needs no redraw */
+let rz; addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(layout); });
+document.addEventListener('tweakchange', syncMode);
+/* a font that finishes loading changes the advance under the same family name: forget the metrics and lay out again */
+if (document.fonts) { document.fonts.addEventListener('loadingdone', () => { METRICS.clear(); fontGen++; requestAnimationFrame(layout); }); document.fonts.ready.then(() => { METRICS.clear(); fontGen++; layout(); }); }
+</script>
+</body>
+</html>

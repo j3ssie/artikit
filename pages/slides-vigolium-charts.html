@@ -1,0 +1,1905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigolium · Charts · Slides</title>
+<meta name="description" content="Sample slide deck in the Vigolium · Charts theme: a twenty-two-slide review of thirty days of scan findings, drawn from the charts page's own seeded dataset.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' fill='%231c1b19'/%3E%3Ccircle cx='14' cy='14' r='6.5' fill='none' stroke='%23ff9447' stroke-width='2.2'/%3E%3Cpath d='M14 14h6.5A6.5 6.5 0 0 0 14 7.5z' fill='%23ff9447'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!--
+  Vigolium · Charts · Slides: a slide deck in the theme of Vigolium · Charts (pages/data-vigolium-charts.html).
+  It reviews the last 30 days of that page's seeded dataset (DATA is copied verbatim, so every number matches the page's 30D range).
+  Tokens are in :root and are the charts page's own; corners are square until the tweak dock's corners control is set to "round".
+  Every chart is one of the charts page's card(id, options, draw) definitions, placed on a slide with <article class="card" data-chart="id">;
+  the numbers a chart and its headline share (byMode, projFix, backlog, slowest) are worked out once, next to S.
+  Headlines are assertions written from the data in the script (see headlines()), so they stay true if DATA changes.
+  Blocks: main.stage > section.slide × 12 (1280×720, scaled to fit by deck()) · .deck-progress · nav.deck-bar · .deck-notes · .tip
+          a slide = .sh (eyebrow, h2 headline, .rule) + .sb (the layout) + .sf (footer, added by the script) + aside.notes (speaker notes)
+  Layouts: .l-title (headline + scope card) · .l-agenda (two part cards) · .l-kpis (four stat tiles) · .l-chart (a chart card + .facts aside)
+           .l-two (two chart cards) · .l-divider (section number) · .l-table (the projects table) · .l-close (three next-step cards)
+  Keys: → ← Space PageUp PageDown Home End · G overview · N speaker notes · F full screen · #/3 opens the third slide.
+-->
+<style>
+:root{
+  color-scheme:dark;
+  --sans:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  /* surfaces */
+  --bg:#1c1b19; --card:rgba(252,232,195,.026); --card-2:rgba(252,232,195,.008); --fig:rgba(0,0,0,.22); --fig-solid:#191816; --pop:#262420;
+  /* lines */
+  --line:rgba(252,232,195,.08); --line-2:rgba(252,232,195,.2); --hair:rgba(252,232,195,.05);
+  --grid:rgba(252,232,195,.06); --axis:rgba(252,232,195,.2);
+  /* text */
+  --ink:#fce8c3; --body:#c4b291; --muted:#a08f80; --faint:#6b6258; --on-fill:#16130f; /* muted is the faintest text (4.6:1 on --pop); faint is for marks, never text */
+  /* brand accents: small marks, focus and the backdrop only */
+  --accent:#ff9447; --neon:#50fa7b; --sky:#53bdfa; --rule:#f75341; --focus:var(--neon);
+  --good:#50fa7b; --bad:#f75341;
+  /* chart series */
+  --s1:#dc741f; --s2:#2e9ed9; --s3:#04b247; --s4:#a57bdf;
+  /* code syntax: the series hues, stepped separately in light mode so 14px code holds 4.5:1 */
+  --code-k:var(--s2); --code-s:var(--s3); --code-n:var(--s1); --code-h:var(--s4);
+  --sev1:#d9412f; --sev2:#ee8a3a; --sev3:#f6c95a; --sev4:#857868;
+  --o1:#884202; --o2:#a95403; --o3:#cb6605; --o4:#e87f2e; --o5:#fe9b57;
+  /* backdrop */
+  --glow-a:color-mix(in srgb,var(--accent) 11%,transparent); --glow-b:color-mix(in srgb,var(--sky) 5%,transparent); --glow-c:color-mix(in srgb,var(--neon) 3%,transparent);
+  /* corners: square by default. The dock's "round" (--tw-r above 1) is the only thing that turns them on */
+  --r:calc(8px * max(0, var(--tw-r, 1) - 1));
+  --mr:calc(3px * max(0, var(--tw-r, 1) - 1));
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:transparent;color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+/* the hint of gradient: three soft glows and a grain, fixed behind everything */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .99 0 0 0 0 .91 0 0 0 0 .76 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  radial-gradient(760px 520px at 92% -6%,var(--glow-a),transparent 68%),
+  radial-gradient(820px 620px at -8% 42%,var(--glow-b),transparent 66%),
+  radial-gradient(900px 640px at 64% 108%,var(--glow-c),transparent 64%)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+/* ---------- type ---------- */
+.eyebrow{margin:0;color:var(--muted);font-size:13.6px;font-style:italic;font-weight:300}
+h1,h2,h3{margin:0;font-family:var(--sans);font-weight:700;text-transform:uppercase;color:var(--ink)}
+h1{margin-top:14px;font-size:clamp(30px,4.6vw,48px);line-height:1.08;letter-spacing:.08em;text-wrap:balance}
+h2{margin-top:10px;font-size:clamp(24px,3.2vw,32px);line-height:1.2;letter-spacing:.08em}
+h3{font-size:15.2px;line-height:1.45;letter-spacing:.1em}
+.rule{width:48px;height:1px;margin-top:12px;background:var(--rule)}
+.lede{margin:18px 0 0;max-width:44rem;color:var(--body);font-size:17px;line-height:1.7;text-wrap:pretty}
+.lede b{color:var(--ink);font-weight:500}
+
+/* ---------- the scope card ---------- */
+.scope{padding:16px 18px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--card),var(--card-2))}
+.scope dl{display:flex;flex-wrap:wrap;gap:6px 22px;margin:10px 0 0}
+.scope dl div{display:flex;align-items:baseline;gap:6px}
+.scope dd{margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.scope dt{order:2;font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding-inline:8px;border:1px solid var(--line);border-radius:var(--r);background:color-mix(in srgb,var(--ink) 3%,transparent);font-family:var(--mono);font-size:11px;color:color-mix(in srgb,var(--muted) 60%,var(--body))} /* a chip can sit on the glow: its label steps toward --body to keep 4.5:1 */
+.chip i{width:6px;height:6px;border-radius:50%}
+.chip b{font-weight:400;color:var(--ink)}
+
+/* ---------- stat tiles ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:32px}
+.kpi{min-width:0;padding:16px 16px 12px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--card),var(--card-2));transition:border-color .25s}
+.kpi:hover{border-color:rgba(252,232,195,.18)}
+.kl{margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.kv{margin:8px 0 0;font-size:34px;font-weight:600;line-height:1.1;letter-spacing:-.02em;color:var(--ink)}
+.kv small{margin-left:3px;font-size:17px;font-weight:500;color:var(--body);letter-spacing:0}
+.kd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:8px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.kd b{font-weight:500;color:var(--body)}
+.kd b.good{color:var(--good)} .kd b.bad{color:var(--bad)}
+.kpi svg{display:block;margin:12px 0 0;overflow:visible}
+.sp-l{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.sp-e{fill:var(--accent);stroke:var(--bg);stroke-width:2}
+
+/* ---------- sections and cards ---------- */
+.card{display:flex;flex-direction:column;min-width:0;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--card),var(--card-2));transition:border-color .25s}
+.card:hover{border-color:rgba(252,232,195,.18)}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.ch h3{display:flex;align-items:baseline;gap:10px}
+.dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent);transform:translateY(-1px)}
+.form{margin:4px 0 0 17px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--body)}
+.lg:empty{display:none}
+.lg span{display:inline-flex;align-items:center;gap:7px}
+.lg b{font-weight:400;color:var(--muted)}
+.sw{flex:none;width:9px;height:9px;border-radius:var(--mr);background:var(--c)}
+.sw.l{width:14px;height:2px}
+.sw.o{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c)}
+.sw.t{width:2px;height:11px}
+.sw.d{transform:rotate(45deg) scale(.86)}
+
+/* ---------- figure panel ---------- */
+.fig{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:14px;padding:14px 14px 10px;border:1px solid var(--hair);border-radius:var(--r);background:var(--fig);cursor:default}
+.fig:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.plot{min-width:0}
+.fig svg{display:block;overflow:visible}
+.fig text{font-family:var(--mono);font-size:10.5px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.fig .lb{fill:var(--body)}
+.fig .vl{fill:var(--ink)}
+.fig .in{fill:var(--on-fill);font-weight:500}
+.fig .big{font-family:var(--sans);font-size:30px;font-weight:600;letter-spacing:-.02em;fill:var(--ink);font-variant-numeric:normal}
+.fig .grid-l{stroke:var(--grid);stroke-width:1;shape-rendering:crispEdges}
+.fig .axis{stroke:var(--axis);stroke-width:1;shape-rendering:crispEdges}
+.fig .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.fig .hair{fill:none;stroke:var(--line-2);stroke-width:1}
+.fig .bar,.fig .cell{rx:var(--mr)}
+.fig .soft{fill-opacity:.84}
+.fig .gap{stroke:var(--fig-solid);stroke-width:2}
+.fig .ring{stroke:var(--fig-solid);stroke-width:2;paint-order:stroke}
+.fig .hit{fill:transparent;stroke:none}
+.fig [data-i]{transition:opacity .15s,filter .15s}
+.fig .on{filter:brightness(1.22) saturate(1.08)}
+.fig.dim [data-i]:not(.on):not(.hit){opacity:.38}
+.fig .xh{stroke:var(--line-2);stroke-width:1;shape-rendering:crispEdges}
+.fig .mk{stroke:var(--fig-solid);stroke-width:2}
+.fig .hov{pointer-events:none}
+.fig .halo{paint-order:stroke;stroke:var(--fig-solid);stroke-width:3px;stroke-linejoin:round}
+.fig .band{fill-opacity:.34;transition:fill-opacity .15s,opacity .15s}
+.fig .band.on{fill-opacity:.72;filter:none}
+
+/* ---------- tables ---------- */
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--hair)}
+th:first-child,td:first-child{text-align:left}
+thead th{position:sticky;top:0;z-index:1;background:var(--pop);color:var(--muted);font-weight:400;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+tbody td{color:var(--body)}
+tbody td:first-child{color:var(--ink)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:rgba(252,232,195,.03)}
+/* the projects table: a table with small charts in its cells */
+.ptab th,.ptab td{padding:10px 14px}
+.ptab td.c{text-align:left}
+.ptab th.c{text-align:left}
+.ptab svg{display:block;overflow:visible}
+.mix{display:flex;gap:2px;width:100%;min-width:120px;height:8px}
+.mix i{display:block;height:100%;background:var(--c);border-radius:var(--mr)}
+/* ---------- tooltip ---------- */
+.tip{position:fixed;left:0;top:0;z-index:60;min-width:132px;max-width:280px;padding:9px 11px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--pop);box-shadow:0 14px 32px -12px rgba(0,0,0,.6);font-family:var(--mono);font-size:11.5px;line-height:1.4;color:var(--body);pointer-events:none;opacity:0;transition:opacity .12s}
+.tip.show{opacity:1}
+.tip-t{margin:0 0 6px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tip-r{display:flex;align-items:center;gap:8px}
+.tip-r+.tip-r{margin-top:3px}
+.tip-r i{flex:none;width:10px;height:2px;background:var(--c)}
+.tip-r i.none{background:transparent}
+.tip-r b{order:2;margin-left:auto;padding-left:14px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+/* ---------- derived light themes (tweak dock) ---------- */
+html[data-tw-mode="light"] .card:hover,html[data-tw-mode="light"] .kpi:hover{border-color:var(--line-2)}
+html[data-tw-mode="light"] .tip{box-shadow:0 14px 32px -14px rgba(0,0,0,.28)}
+html[data-tw-mode="light"] .fig .on{filter:brightness(.9) saturate(1.1)}
+/* ---------- the deck: one 1280×720 stage, scaled to fit; the page's own tokens paint everything inside it.
+   The engine (deck() in the script) wraps each .slide in a .slot, scales the slots with --k and keeps room for the bar and the tweak dock (--deck-bottom). ---------- */
+html,body{height:100%}
+body{overflow:hidden}
+.stage{position:fixed;left:0;right:0;top:0;bottom:var(--deck-bottom,64px)}
+.slot{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:50% 50%;pointer-events:none}
+.slide{position:absolute;inset:0;overflow:hidden;visibility:hidden;opacity:0;transition:opacity 0.24s ease,visibility 0s 0.24s}
+.slide.on{pointer-events:auto;visibility:visible;opacity:1;transition:opacity 0.24s ease}
+.slide > .notes{display:none}
+.deck-bar{position:fixed;left:50%;bottom:calc(var(--deck-dock,0px) + 12px);transform:translateX(-50%);z-index:800;display:flex;align-items:center;gap:4px}
+.deck-bar .deck-n{min-width:7ch;text-align:center;font-variant-numeric:tabular-nums}
+/* full screen (html.deck-full): the tweak dock goes, and the bar folds into a corner handle that opens on hover, focus or a tap */
+.deck-bar .deck-peek{display:none}
+html.deck-full .tw,html.deck-full .tw-chip,html.deck-full .tw-menu{display:none!important}
+html.deck-full .deck-bar{left:auto;right:12px;bottom:12px;transform:none;opacity:0.45;transition:opacity 0.2s ease}
+html.deck-full .deck-bar:is(:hover,:focus-within,.open){opacity:1}
+html.deck-full .deck-bar:not(:hover):not(:focus-within):not(.open)>:not(.deck-peek){display:none}
+html.deck-full .deck-bar .deck-peek{display:inline-flex;align-items:center;justify-content:center;order:99}
+html .deck-bar .deck-peek svg{width:15px;height:15px;fill:currentColor;stroke:none}
+/* phones: the bar spans the bottom edge, raised over the tweaks chip while the chip shows, so no control sits under it */
+@media (max-width:720px){
+  .deck-bar{left:8px;right:8px;bottom:calc(var(--deck-dock,0px) + 12px + env(safe-area-inset-bottom,0px));transform:none;justify-content:space-between;max-width:none;overflow-x:auto;scrollbar-width:none}
+  .deck-bar::-webkit-scrollbar{display:none}
+  html:not(.deck-full):has(.tw-chip:not([hidden])) .deck-bar{bottom:calc(48px + env(safe-area-inset-bottom,0px))}
+  .deck-bar .deck-n{min-width:0;white-space:nowrap}
+}
+.deck-progress{position:fixed;left:0;right:0;top:0;z-index:801;height:2px}
+.deck-progress i{display:block;height:100%;width:var(--p,0%);transition:width 0.24s ease}
+.deck-notes{position:fixed;left:50%;bottom:calc(var(--deck-dock,0px) + 60px);transform:translateX(-50%);z-index:802;width:min(720px,calc(100vw - 32px));max-height:30vh;overflow:auto}
+.deck-notes[hidden]{display:none}
+/* overview: every slide as a 320×180 card in a scrolling grid */
+.stage.ov{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,320px);justify-content:center;align-content:start;gap:20px;padding:28px 24px}
+.stage.ov .slot{position:relative;left:auto;top:auto;width:320px;height:180px;transform:none;cursor:pointer;pointer-events:auto}
+.stage.ov .slide{visibility:visible;opacity:1;width:1280px;height:720px;transform:scale(0.25);transform-origin:0 0;pointer-events:none;transition:none}
+.stage.ov .slot:focus-visible{outline-offset:4px}
+@media (prefers-reduced-motion:reduce){.slide,.slide.on,.deck-progress i{transition:none}}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{height:auto;overflow:visible}
+  .stage{position:static}
+  .slot{position:relative;left:auto;top:auto;transform:none;break-after:page}
+  .slide{visibility:visible;opacity:1}
+  .deck-bar,.deck-progress,.deck-notes,.tw{display:none!important}
+}
+
+/* ---------- a slide: the page's backdrop drawn inside the frame, so a slide carries its own light ---------- */
+.slot{box-shadow:0 0 0 1px var(--line),0 40px 90px -40px rgba(0,0,0,.7)}
+.slide{isolation:isolate;display:flex;flex-direction:column;padding:52px 64px 64px;background:var(--bg);color:var(--ink);font-size:20px;line-height:1.5}
+.slide::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .99 0 0 0 0 .91 0 0 0 0 .76 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  radial-gradient(620px 420px at 96% -8%,var(--glow-a),transparent 68%),
+  radial-gradient(700px 520px at -10% 60%,var(--glow-b),transparent 66%),
+  radial-gradient(760px 520px at 70% 112%,var(--glow-c),transparent 64%)}
+.sh{flex:none}
+.sh .eyebrow{font-size:16px}
+.slide h1{margin-top:16px;font-size:62px;line-height:1.04;letter-spacing:.07em}
+.slide h2{margin-top:10px;max-width:1080px;font-size:31px;line-height:1.2;letter-spacing:.06em;text-wrap:balance}
+.slide .rule{margin-top:16px}
+.slide .lede{margin-top:20px;max-width:40rem;font-size:20px;line-height:1.6}
+.sb{flex:1;min-height:0;margin-top:30px;display:grid;gap:20px}
+.sf{position:absolute;left:64px;right:64px;bottom:22px;display:flex;align-items:center;gap:18px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sf .bm{display:inline-flex;align-items:center;gap:8px;color:var(--muted)}
+.sf .bm svg{color:var(--accent)}
+.sf .pg{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* cards on a slide: the charts page's square cards, with the figure filling what the layout leaves */
+.slide .card{min-height:0;padding:18px 20px 16px}
+.slide .card:hover{border-color:var(--line)}
+.slide .ch h3{font-size:15px}
+.slide .lg{font-size:12.5px;margin-top:10px}
+.slide .fig{margin-top:12px;min-height:0}
+.slide .fig:not(.custom) .plot{position:absolute;inset:14px 16px 10px}
+.slide .fig text{font-size:13px}
+.slide .fig .big{font-size:36px}
+.slide .fig.custom{justify-content:flex-start;padding:0;overflow:auto;scrollbar-width:thin}
+.slide .ptab table{font-size:13.5px}
+.slide .ptab th{font-size:11.5px}
+.slide .ptab th,.slide .ptab td{padding:6px 16px}
+
+/* the facts beside a chart: the numbers the headline rests on */
+.facts{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:12px;min-height:0}
+.fact{display:flex;flex-direction:column;justify-content:safe center;min-height:0;overflow:hidden;padding:14px 18px 12px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--card),var(--card-2))}
+.fact .kv{margin-top:4px;font-size:38px}
+.fact .kd{display:block;font-size:12.5px;line-height:1.55}
+.say{margin:0;padding:2px 0 0 16px;border-left:1px solid var(--rule);color:var(--body);font-size:18px;line-height:1.55;text-wrap:pretty}
+.say b{font-weight:500;color:var(--ink)}
+
+/* title */
+.l-title{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:end;gap:48px}
+.l-title h1{padding-bottom:24px;border-bottom:1px solid var(--line)}
+.l-title .scope{padding:20px 22px}
+.l-title .scope dd{font-size:30px}
+.l-title .scope dt{font-size:15px}
+.l-title .chip{height:28px;font-size:12px}
+.brandline{display:flex;align-items:center;gap:14px}
+.brandline svg{display:block;color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:var(--r)}
+.brandline span{font-size:15px;font-weight:700;letter-spacing:.15em;text-transform:uppercase}
+.brandline em{font-family:var(--mono);font-style:normal;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding-left:14px;border-left:1px solid var(--line-2)}
+
+/* agenda */
+.l-agenda{grid-template-columns:1fr 1fr;align-content:start}
+.part{min-height:0;overflow:hidden;padding:24px 26px 18px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--card),var(--card-2))}
+.part .no{font-family:var(--mono);font-size:13px;letter-spacing:.14em;color:var(--accent)}
+.part h3{margin-top:8px;font-size:22px}
+.part p{margin:6px 0 0;color:var(--body);font-size:17px}
+.part ol{margin:14px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.part li a{display:flex;align-items:baseline;gap:16px;padding:9px 0;border-bottom:1px solid var(--hair);color:var(--body);font-size:17px;text-decoration:none;transition:color .2s}
+.part li a:hover{color:var(--ink)}
+.part li b{font-family:var(--mono);font-size:12.5px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.part.dense h3{font-size:19px}
+.part.dense p{margin-top:4px;font-size:15.5px}
+.part.dense ol{margin-top:10px}
+.part.dense li a{padding:4px 0;font-size:15.5px}
+.part li i{margin-left:auto;font-family:var(--mono);font-size:11px;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+/* stat tiles, larger */
+.l-kpis{grid-template-rows:minmax(0,1fr) auto}
+.l-kpis .kpi{display:flex;flex-direction:column}
+.l-kpis .kpi svg{margin-top:auto}
+.l-kpis .kpis{margin-top:0;gap:18px}
+.l-kpis .kpi{padding:20px 20px 14px}
+.l-kpis .kl{font-size:12px}
+.l-kpis .kv{font-size:52px}
+.l-kpis .kv small{font-size:24px}
+.l-kpis .kd{font-size:13px}
+.l-kpis .chips{margin-top:0;align-self:end}
+.l-kpis .chip{height:30px;padding-inline:10px;font-size:12.5px}
+
+/* chart layouts */
+.l-chart{grid-template-columns:minmax(0,2.15fr) minmax(0,1fr)}
+.l-two{grid-template-columns:1fr 1fr}
+.l-two.wide{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.l-table{grid-template-rows:minmax(0,1fr)}
+
+/* section divider */
+.slide.divider{justify-content:center;padding-bottom:80px}
+.slide.divider::before{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .99 0 0 0 0 .91 0 0 0 0 .76 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  radial-gradient(900px 640px at 100% 0%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),
+  radial-gradient(700px 520px at -10% 100%,var(--glow-b),transparent 66%)}
+.divider .num{margin:0;font-family:var(--sans);font-size:150px;font-weight:700;line-height:1;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px color-mix(in srgb,var(--accent) 80%,transparent)}
+.divider h1{margin-top:28px}
+.divider .lede{max-width:46rem}
+
+/* code on a slide: the card's frame around a mono well; colours are the chart series, so they follow the dock's light scheme */
+.code .src{flex:1;min-height:0;margin:14px 0 0;padding:14px 18px;overflow:hidden;border:1px solid var(--hair);border-radius:var(--r);background:var(--fig);font-family:var(--mono);font-size:14px;line-height:1.7;color:var(--body);white-space:pre;tab-size:2}
+.src .k{color:var(--code-k)}
+.src .s{color:var(--code-s)}
+.src .n{color:var(--code-n)}
+.src .f{color:var(--ink)}
+.src .h{color:var(--code-h)}
+.src .m{color:var(--ink);font-weight:600}
+.src .c{color:var(--muted);font-style:italic}
+.src .t{color:var(--muted)}
+.src mark{background:color-mix(in srgb,var(--sev2) 15%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--sev2) 15%,transparent);color:var(--ink);border-radius:var(--mr)} /* the shadow pads the highlight without moving the code columns */
+.src .add,.src .del{display:inline-block;min-width:calc(100% + 36px);margin:0 -18px;padding:0 18px}
+.src .add{background:color-mix(in srgb,var(--good) 8%,transparent)}
+.src .del{background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.src .add>b,.src .del>b{font-weight:400}
+.src .add>b{color:var(--good)} .src .del>b{color:var(--bad)}
+.code .chips{margin-top:12px}
+.code .chip{height:28px;font-size:12px}
+.l-two.even{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+
+/* closing */
+.l-close{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto}
+.step{min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:22px 22px 20px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--card),var(--card-2))}
+.step .no{font-family:var(--mono);font-size:13px;letter-spacing:.14em;color:var(--accent)}
+.step h3{margin-top:12px;font-size:20px}
+.step p{margin:12px 0 0;color:var(--body);font-size:18.5px;line-height:1.55}
+.step .kd{margin-top:auto;padding-top:16px;font-size:12.5px}
+.closing{grid-column:1 / -1;align-self:end;margin:6px 0 0;color:var(--muted);font-size:15px}
+.closing code{font-family:var(--mono);font-size:13.5px;color:var(--body)}
+
+/* ---------- deck chrome, in the charts page's control style ---------- */
+.deck-progress{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.deck-progress i{background:var(--accent)}
+.deck-bar{gap:0;padding:3px;border:1px solid var(--line-2);border-radius:var(--r);background:color-mix(in srgb,var(--bg) 84%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-family:var(--mono);font-size:11.2px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.deck-bar button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;color:var(--muted);transition:color .2s,background-color .2s}
+.deck-bar button:hover{color:var(--ink)}
+.deck-bar button:disabled{opacity:.35;pointer-events:none}
+.deck-bar button[aria-pressed="true"]{color:var(--ink);background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 0 -1px 0 var(--accent)}
+.deck-bar button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.deck-bar svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.deck-bar .deck-n{padding:0 6px;color:var(--ink)}
+.deck-bar .sep{width:1px;height:16px;margin:0 4px;background:var(--line-2)}
+@media (max-width:720px){.deck-bar button{gap:0;padding:0 9px;font-size:0}} /* phones: icons only; the words stay the buttons' names */
+.deck-notes{padding:12px 14px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--pop);box-shadow:0 14px 32px -12px rgba(0,0,0,.6);font-size:15px;line-height:1.55;color:var(--body)}
+.deck-notes::before{content:"Speaker notes";display:block;margin-bottom:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.stage.ov .slot{box-shadow:0 0 0 1px var(--line)}
+.stage.ov .slot:hover{box-shadow:0 0 0 1px var(--line-2)}
+.stage.ov .slot:has(.slide.on){box-shadow:0 0 0 2px var(--accent)}
+.stage.ov .slot:focus-visible{outline:2px solid var(--focus);outline-offset:4px}
+html[data-tw-mode="light"] .slot{box-shadow:0 0 0 1px var(--line-2),0 30px 70px -40px rgba(0,0,0,.3)}
+html[data-tw-mode="light"] .deck-notes{box-shadow:0 14px 32px -14px rgba(0,0,0,.28)}
+@media print{body::before{display:none}.slot{box-shadow:none}}
+</style>
+<!-- tweaks:start -->
+<script>
+/* how this page's tokens line up with the shared tweak palettes.
+   The page ships a dark palette only, so every light theme comes from map(). */
+window.TWEAK_PAGE = {
+  key: 'slides-vigolium-charts',
+  modes: ['dark'],
+  getMode: () => 'dark',
+  setMode: () => {},
+  sans: '--sans', mono: '--mono',
+  /* no scale.r: the page's --r and --mr read the dock's --tw-r themselves, so corners stay square on "default" and "sharp" and only "round" turns them on */
+  chrome: { bg: 'var(--pop)', fg: 'var(--ink)', dim: 'var(--muted)', line: 'var(--line-2)', hover: 'color-mix(in srgb, var(--ink) 9%, transparent)', accent: 'var(--accent)' },
+  accentOwn: { dark: '#ff9447' },
+  /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
+  own: { dark: '1c1b19 201f1c 262420 181715 2b2925 2f2c27 4a453c fce8c3 c4b291 6b6258 50fa7b f75341 fbb829 53bdfa bd93f9 ff9447' },
+  map: (p, mix) => {
+    const light = p.mode === 'light';
+    const out = {
+      '--bg': p.app, '--card': p.surf, '--card-2': p.surf, '--fig': p.inset, '--fig-solid': p.glass ? p.app : p.inset, '--pop': p.glass ? mix(p.solid, 90) : p.raised,
+      '--line': mix(p.text, light ? 11 : 9), '--line-2': mix(p.text, light ? 24 : 20), '--hair': mix(p.text, light ? 8 : 6),
+      '--grid': mix(p.text, light ? 9 : 7), '--axis': mix(p.text, light ? 26 : 20),
+      '--ink': p.text, '--body': p.text2, '--muted': mix(p.text2, 90, p.dim), '--faint': p.dim,
+      '--neon': p.green, '--sky': p.blue, '--rule': p.red, '--good': p.green, '--bad': p.red,
+    };
+    /* the series were checked as sets: the dark set is the page's own, this one is the same hues stepped for a pale surface */
+    if (light) Object.assign(out, {
+      '--s1': '#c36101', '--s2': '#058ac4', '--s3': '#009b3d', '--s4': '#9167c9',
+      '--sev1': '#c8321f', '--sev2': '#e67f2a', '--sev3': '#f2c744', '--sev4': '#8f877c',
+      '--o1': '#f68b3d', '--o2': '#da721c', '--o3': '#ba5d04', '--o4': '#984b03', '--o5': '#783a02',
+      /* text on a pale surface: code syntax and the up/down colours step darker than the marks so they hold 4.5:1 */
+      '--code-k': '#0d6a91', '--code-s': '#0a7230', '--code-n': '#9a4f06', '--code-h': '#74549c',
+      '--good': mix(p.green, 75, p.text), '--bad': mix(p.red, 88, p.text),
+    });
+    return out;
+  },
+  /* the accent is chrome only (the deck bar, dots, the brand frame, the section number, the backdrop glow): the chart series keep their checked colours */
+  accent: c => ({ '--accent': c }),
+  gutter: { own: 'boxed', css: 'html[data-tw-gutter="full-width"] .slot{box-shadow:none}' }, /* a deck has no measure to widen: full-width drops the frame around the slide */
+  glass: '.tip, .deck-bar, .deck-notes', /* only boxes that float over the slides */
+};
+</script>
+<style id="tw-css">
+/* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
+.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 6px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
+.tw[hidden],.tw-chip[hidden]{display:none}
+.tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
+.tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
+.tw button.tw-val{display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0;background:linear-gradient(45deg,transparent 50%,var(--tw-dim) 50%) calc(100% - 4px) 55%/4px 4px no-repeat,linear-gradient(135deg,var(--tw-dim) 50%,transparent 50%) 100% 55%/4px 4px no-repeat}
+.tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
+.tw-seg{display:flex;gap:2px}
+.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.72}
+.tw-seg button:hover{background:var(--tw-hover);opacity:1}
+.tw-seg button[aria-pressed="true"]{background:var(--tw-hover);color:var(--tw-acc);font-weight:700;opacity:1}
+.tw-sws{display:flex;align-items:center;gap:8px}
+.tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
+.tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
+.tw button.tw-x{margin-left:2px;padding:4px 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
+.tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
+.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px 10px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+.tw-chip:hover{color:var(--tw-acc)}
+.tw-space{height:56px}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 16px 40px -14px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.14);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu[hidden]{display:none}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"].act{background:var(--tw-hover)}
+.tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
+.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
+@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
+@media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
+/* glass surface: a soft backdrop behind translucent panels */
+html[data-tw-surface="glass"]{background:var(--tw-app)!important}
+html[data-tw-surface="glass"] body{background:transparent!important}
+html[data-tw-surface="glass"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 50% at 18% 0%,color-mix(in srgb,var(--tw-acc) 16%,transparent),transparent 70%),radial-gradient(50% 45% at 100% 100%,color-mix(in srgb,var(--tw-warn) 13%,transparent),transparent 70%)}
+</style>
+<script id="tw-js">
+/* Tweaks: mode / theme / surface / font / size / corners / density / gutter / accent. All but gutter are the terminal design system page's controls.
+   Each page describes itself in window.TWEAK_PAGE (which of its tokens mean what); everything else here is shared.
+   With every control on its default the page's own CSS is untouched.
+   The look is also written to the address as ?mode=&theme=&surface=&font=&size=&corners=&density=&gutter=&accent=, and read back from it, so a link carries it. */
+(function(){
+'use strict';
+const P = window.TWEAK_PAGE, root = document.documentElement, KEY = 'artikit-tweaks:' + P.key;
+/* palettes, in this order: */
+const ROLES = ['app','surf','raised','inset','hover','line','line2','text','text2','dim','green','red','yellow','blue','magenta','warn','primary']; /* primary: the hue a theme is known by. It is the theme's accent until the accent control picks another */
+const THEMES = {
+ "dark": {
+  "Copperplate": "14100b 1a150e 241d14 100c08 2c2418 332917 54432a ead9c0 b59c7a 77664c a4c26f e0705a d8a24a 8aa8bd c98da4 cf8236 cf8236",
+  "Midnight": "0d0d13 16161e 1d1d28 12121a 232330 2a2a38 383848 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 6f9ef1",
+  "Graphite": "101012 151517 1c1c1f 0c0c0e 232326 2a2a2e 3a3a40 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f b9c0d0",
+  "Phosphor": "060a06 0a120a 101a10 050905 152415 1c301c 2a462a b8e0b0 7aa874 4a6a46 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 78d670",
+  "Dracula": "1e1f29 282a36 343746 21222c 3c3f52 3a3d4f 4d5069 f8f8f2 a8abc7 6272a4 50fa7b ff5555 f1fa8c 8be9fd ff79c6 ffb86c bd93f9",
+  "Nord": "242933 2e3440 3b4252 272c37 434c5e 3b4252 4c566a e5e9f0 aeb8cc 616e88 a3be8c bf616a ebcb8b 81a1c1 b48ead d08770 88c0d0",
+  "Solarized Dark": "00212b 002b36 073642 001f27 0a4050 073642 586e75 93a1a1 839496 586e75 859900 dc322f b58900 268bd2 d33682 cb4b16 2aa198",
+  "Tidewatch": "0a1220 0e1728 16233a 091020 1c2c47 1e2f4a 2e4368 d7e3f2 93a8c4 54688a 4fd6be ff6b7f e5c07b 56b3fa c792ea e5a45b 4fd6be",
+  "Iris": "14121f 191627 221e35 110f1c 2a2542 2b2545 413866 e6e1f5 a79fc7 675f8a 72e0a5 ff6b9d f0c674 82aaff c792ea f0a35e a99cf5",
+  "Emberline": "0c1210 101915 18241e 0a0f0d 1f2e26 22332a 35503f d8e6dc 96ad9d 587263 7fce6f f26d4f f0a848 6db2c9 d78ab0 f08c3a f08c3a",
+  "Oceanic": "0b141f 0f1a29 172538 0a111c 1d3049 203450 31507a d9e6f5 8ea9c4 526b88 5fd39b f2708a e8c268 58a6ff bc8cff e09a4e 58a6ff",
+  "Grove": "0d130c 121a10 1a2618 0b100a 21301e 263a22 3b5a35 dde8d6 a2b797 647a5a 9ccb72 e06c5f d9b656 72aec4 c194bd d19042 9ccb72",
+  "Rosewire": "170f14 1e1319 291b23 130c10 32212b 36242e 523847 f0dfe8 bd9cab 7c6070 7fd2a0 ff5c8a e8b465 7ba6e0 e56ba8 e0955a ef6fa0",
+  "Halide": "0c0c0c 111111 1a1a1a 080808 222222 262626 3d3d3d e8e8e8 a0a0a0 606060 a9c4a9 cf9a9a c9bd9a 9ab1c4 bda4b8 c4ad8f c4ad8f"
+ },
+ "light": {
+  "Porcelain": "efece8 fbf9f6 ffffff f4f1ec e9e5df ddd8d0 c2bab0 33302b 6b655c a39c90 3d8b3d c53a3a a37414 3565c0 ad3d8d bb6a1e 3565c0",
+  "Paper": "eceff1 fafbfc ffffff f0f2f4 e4e8ec d5dade b8c0c8 2a3138 5a656e 9aa4ac 188038 c5221f a86a00 1a63d0 b8207e c26401 1a63d0",
+  "Solarized Light": "eee8d5 fdf6e3 ffffff f3edda e8e1cc ddd6c1 c0b99f 586e75 657b83 93a1a1 859900 dc322f b58900 268bd2 d33682 cb4b16 1b817a",
+  "Frost": "e8edf3 f6f9fc ffffff eef2f7 dfe7ef d0dae4 aabccd 26313c 54687a 93a5b5 2e9440 d13b45 ad7a12 3a6ec4 b8459a c47222 2b7a9e",
+  "Dawn": "f2eae8 fcf7f5 ffffff f5edeb ecdfdc e2d3cf c8b1ab 3a2d2a 75605b ab948e 2c8a44 cc3344 a86e10 3565c0 c03a7e bd6420 c2456b",
+  "Linen": "efe9dd faf6ec fffdf6 f3eee1 e8e1d0 ded5c1 bfb298 38321f 6e6650 a49a80 4c7f22 bd3e2e 976a08 2e6a9e a5498a af6a12 a4532a",
+  "Sage": "e9eee6 f6f9f3 ffffff eef3ea dfe7da d2ddcb adbfa3 2b352a 5c6c58 93a58c 347a34 c04040 9c7212 33689e 9c4a8a b06a1c 347a34",
+  "Lavender": "edeaf3 f9f7fc ffffff f2eff7 e4dfee d9d3e4 b5aacb 312b3d 655c78 a096b3 2f8a48 cc3550 a06d10 4a5ecc a63cae bb681e 6d55c9"
+ }
+};
+const ACCENTS = { cyan:['#66c7d6','#1a7f8e'], green:['#78d670','#2f8a3a'], magenta:['#ec6bb4','#b8328a'], blue:['#6f9ef1','#3565c0'], orange:['#e2953f','#b5651a'] };
+const FONTS = { mono:['JetBrains Mono','Fira Code','IBM Plex Mono','Source Code Pro','Space Mono','Inconsolata','Ubuntu Mono','Victor Mono','Red Hat Mono'], sans:['Inter','Geist','IBM Plex Sans','Hanken Grotesk','Figtree','Manrope'] };
+const TWO_WEIGHTS = ['Space Mono','Ubuntu Mono']; /* static families with only regular and bold */
+const GUTTERS = ['boxed', 'full-width'], OWN_GUTTER = P.gutter ? P.gutter.own : null; /* P.gutter: { own: which of the two the page ships, css: rules for the other, keyed on html[data-tw-gutter] } */
+const SIZE = { small:.9, default:1, large:1.12, 'x-large':1.25 }, CORNER = { sharp:0, default:1, round:1.8 }, DENSITY = P.density || { compact:.72, default:1, relaxed:1.32 }; /* P.density: a page may list its own levels, in menu order */
+const pal = s => Object.fromEntries(s.split(' ').map((h, i) => [ROLES[i], '#' + h]));
+const mix = (a, pct, b) => `color-mix(in srgb, ${a} ${pct}%, ${b || 'transparent'})`;
+
+/* ---- one pass over the page's own rules: px font sizes, radii and spacing get a multiplier that defaults to 1,
+        so nothing moves until size, corners or density is changed ---- */
+const FAMILY = [[/^font-size$/, 'fs'], [/^border-(top|bottom|start|end)-(left|right|start|end)-radius$/, 'r'], [/^(padding|margin)-(top|right|bottom|left|block-start|block-end|inline-start|inline-end)$|^(row|column)-gap$/, 'd']];
+const PX = /-?\d*\.?\d+px/g, tokens = P.scale || {};
+/* negative margins are left alone: they pull a box out to an edge whose gutter is fixed, so scaling them would overshoot */
+const scaled = (v, k) => v.replace(PX, m => parseFloat(m) > 0 ? `calc(${m}*var(--tw-${k},1))` : m);
+(function walk(rules){
+  for (const r of rules){
+    if (r instanceof CSSKeyframesRule) continue;
+    const st = r.style;
+    if (st) for (const prop of Array.from(st)){
+      const k = prop.startsWith('--') ? Object.keys(tokens).find(k => tokens[k].includes(prop)) : (FAMILY.find(f => f[0].test(prop)) || [])[1];
+      if (!k) continue;
+      const v = st.getPropertyValue(prop);
+      if (v && !v.includes('--tw-') && v.search(PX) >= 0) st.setProperty(prop, scaled(v, k), st.getPropertyPriority(prop));
+    }
+    if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+  }
+})(Array.from(document.styleSheets).flatMap(s => { try { return s.ownerNode && s.ownerNode.id === 'tw-css' ? [] : Array.from(s.cssRules); } catch (e) { return []; } }));
+
+/* ---- state ---- */
+const themesFor = m => (P.modes.includes(m) ? ['page'] : []).concat(Object.keys(THEMES[m]));
+const cfg = { mode: P.getMode(), theme: null, surface: 'solid', font: 'default', size: 'default', corner: 'default', density: 'default', gutter: OWN_GUTTER, accent: 'page', open: null };
+/* one address parameter per control. Values are matched loosely (case, spaces and dashes ignored); "default" means the page's own */
+const QK = { mode: 'mode', theme: 'theme', surface: 'surface', font: 'font', size: 'size', corner: 'corners', density: 'density', gutter: 'gutter', accent: 'accent' };
+const norm = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, ''), among = (v, list) => list.find(o => norm(o) === norm(v));
+function fromURL(){
+  let q; try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+  if (!Object.values(QK).some(name => q.has(name))) return null;
+  const g = k => q.get(QK[k]) || '', own = v => ['default', 'page', 'pagedefault'].includes(norm(v)), th = g('theme');
+  /* a link is a complete look: anything it leaves out is the default, not what this browser had saved */
+  const out = { mode: among(g('mode'), ['dark', 'light']) || (own(th) ? null : ['dark', 'light'].find(m => among(th, Object.keys(THEMES[m])))) || cfg.mode }; /* ?theme=Nord alone implies dark */
+  out.theme = own(th) ? 'page' : among(th, Object.keys(THEMES[out.mode])) || null;
+  out.surface = among(g('surface'), ['solid', 'glass']) || 'solid';
+  out.font = among(g('font'), FONTS.mono.concat(FONTS.sans)) || 'default';
+  out.size = among(g('size'), Object.keys(SIZE)) || 'default'; out.corner = among(g('corner'), Object.keys(CORNER)) || 'default'; out.density = among(g('density'), Object.keys(DENSITY)) || 'default';
+  out.accent = among(g('accent'), Object.keys(ACCENTS)) || 'page';
+  out.gutter = among(g('gutter'), GUTTERS) || (norm(g('gutter')) === 'full' ? 'full-width' : OWN_GUTTER);
+  return out;
+}
+let inURL = false;
+function toURL(){
+  try {
+    const q = new URLSearchParams(location.search);
+    for (const k in QK) if (cfg[k] != null) q.set(QK[k], cfg[k] === 'page' ? 'default' : cfg[k]);
+    history.replaceState(history.state, '', '?' + q + location.hash); inURL = true; /* the page's own #section stays */
+  } catch (e) {}
+}
+let stored = {}; try { stored = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const linked = fromURL();
+Object.assign(cfg, linked ? { ...linked, open: stored.open == null ? null : stored.open } : stored);
+function settle(){
+  if (!THEMES[cfg.mode]) cfg.mode = P.getMode();
+  if (!themesFor(cfg.mode).includes(cfg.theme)) cfg.theme = themesFor(cfg.mode)[0];
+  if (cfg.surface !== 'glass') cfg.surface = 'solid';
+  if (cfg.font !== 'default' && !FONTS.mono.concat(FONTS.sans).includes(cfg.font)) cfg.font = 'default';
+  if (!(cfg.size in SIZE)) cfg.size = 'default'; if (!(cfg.corner in CORNER)) cfg.corner = 'default'; if (!(cfg.density in DENSITY)) cfg.density = 'default';
+  if (cfg.accent !== 'page' && !ACCENTS[cfg.accent]) cfg.accent = 'page';
+  cfg.gutter = P.gutter ? (GUTTERS.includes(cfg.gutter) ? cfg.gutter : OWN_GUTTER) : null;
+}
+settle();
+
+/* glass: the page names which boxes are panels (they blur what is behind them) and which wrappers must stop painting an opaque fill.
+   gutter: the page gives the rules for the layout it does not ship (boxed for a full-width page, full-width for a boxed one) */
+if (P.glass || P.clear || P.gutter){
+  const st = document.createElement('style'); st.id = 'tw-dyn';
+  st.textContent = (P.glass ? `html[data-tw-surface="glass"] :is(${P.glass}){-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}` : '') +
+    (P.clear ? `html[data-tw-surface="glass"] :is(${P.clear}){background:transparent!important}` : '') + (P.gutter ? P.gutter.css : '');
+  document.head.append(st);
+}
+const applied = new Set(), loaded = new Set(); let baseAccent;
+function loadFont(name){
+  if (loaded.has(name)) return; loaded.add(name);
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + ':wght@' + (TWO_WEIGHTS.includes(name) ? '400;700' : '400;500;600;700') + '&display=swap';
+  document.head.append(l);
+}
+function apply(){
+  const c = cfg, light = c.mode === 'light', own = c.theme === 'page', glass = c.surface === 'glass';
+  applied.forEach(k => root.style.removeProperty(k)); applied.clear();
+  const put = (k, v) => { if (k && v != null){ root.style.setProperty(k, String(v)); applied.add(k); } }, putAll = o => Object.entries(o).forEach(([k, v]) => put(k, v));
+  P.setMode(c.mode);
+  root.dataset.twMode = c.mode; if (glass) root.dataset.twSurface = 'glass'; else delete root.dataset.twSurface;
+  if (P.gutter && c.gutter !== OWN_GUTTER) root.dataset.twGutter = c.gutter; else delete root.dataset.twGutter;
+  const accent = c.accent === 'page' ? null : ACCENTS[c.accent][light ? 1 : 0];
+  let chrome = P.chrome, warn = 'transparent', app = 'transparent', p = null, tokens = null; /* the palette in force and what map() made of it: both stay null while the page's own look is untouched */
+  baseAccent = P.accentOwn[c.mode] || P.accentOwn[P.modes[0]];
+  if (!own || glass){
+    p = pal(own ? P.own[c.mode] : THEMES[c.mode][c.theme]);
+    if (!p.primary) p.primary = own ? baseAccent : p.blue; /* the page's own palette lists sixteen colours: its primary is its accent */
+    p.solid = p.surf; p.mode = c.mode; p.glass = glass; app = p.app; warn = p.warn;
+    if (glass){ /* same recipe as the terminal kit: translucent surface, tinted raised/hover layers, hairlines from the text colour */
+      const t = p.text;
+      p.surf = mix(p.surf, light ? 64 : 72); p.raised = light ? 'rgba(255,255,255,.6)' : mix(t, 5); p.inset = light ? mix(t, 4) : 'rgba(0,0,0,.18)';
+      p.hover = mix(t, light ? 7 : 9); p.line = mix(t, light ? 10 : 9); p.line2 = mix(t, light ? 18 : 16);
+    }
+    putAll(tokens = P.map(p, mix));
+    put('color-scheme', c.mode);
+    chrome = { bg: glass ? mix(p.solid, 82) : p.raised, fg: p.text, dim: mix(p.text2, 62, p.dim), line: p.line2, hover: p.hover, accent: own ? P.accentOwn[c.mode] : p.primary, menu: p.solid };
+    if (!own) baseAccent = p.primary; /* a shared theme brings its own default accent: its primary */
+  }
+  const hue = accent || (own ? null : p.primary);
+  if (hue) putAll(P.accent(hue, mix, c.mode, p, tokens));
+  put('--tw-bg', chrome.bg); put('--tw-fg', chrome.fg); put('--tw-dim', chrome.dim); put('--tw-line', chrome.line); put('--tw-hover', chrome.hover);
+  put('--tw-acc', accent || chrome.accent); put('--tw-menu', chrome.menu || chrome.bg); put('--tw-app', app); put('--tw-warn', warn);
+  if (P.mono) put('--tw-font', `var(${P.mono})`);
+  if (c.font !== 'default'){
+    const mono = FONTS.mono.includes(c.font), stack = `"${c.font}",` + (mono ? 'ui-monospace,SFMono-Regular,Menlo,monospace' : 'system-ui,-apple-system,"Segoe UI",sans-serif');
+    loadFont(c.font); put(P.sans, stack); if (mono) put(P.mono, stack);
+  }
+  if (SIZE[c.size] !== 1) put('--tw-fs', SIZE[c.size]);
+  if (CORNER[c.corner] !== 1) put('--tw-r', CORNER[c.corner]);
+  if (DENSITY[c.density] !== 1) put('--tw-d', DENSITY[c.density]);
+}
+apply();
+if (linked || cfg.theme !== 'page' || cfg.surface !== 'solid' || cfg.accent !== 'page' || cfg.gutter !== OWN_GUTTER || ['font', 'size', 'corner', 'density'].some(k => cfg[k] !== 'default')) toURL();
+
+/* ---- dock ---- */
+let dock, chip, space;
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+const seg = (k, opts) => `<span class="tw-seg">${opts.map(o => `<button type="button" data-k="${k}" data-v="${o}" aria-pressed="${cfg[k] === o}">${o}</button>`).join('')}</span>`;
+const NAME = { theme: 'theme', font: 'font', size: 'size', corner: 'corners', density: 'density' };
+const sw = (hexes, b) => { const h = hexes.split(' '); return { a: '#' + h[1], b: b || '#' + (h[16] || h[13]) }; }; /* surface + primary of a palette */
+const choices = k => k === 'theme' ? themesFor(cfg.mode).map(t => t === 'page' ? { v: t, label: 'page default', sw: P.own && P.own[cfg.mode] ? sw(P.own[cfg.mode], P.accentOwn[cfg.mode]) : null } : { v: t, label: t, sw: sw(THEMES[cfg.mode][t]) })
+  : k === 'font' ? [{ v: 'default', label: 'default' }, { group: 'mono, whole page' }].concat(FONTS.mono.map(f => ({ v: f, label: f })), [{ group: 'sans' }], FONTS.sans.map(f => ({ v: f, label: f })))
+  : Object.keys({ size: SIZE, corner: CORNER, density: DENSITY }[k]).map(o => ({ v: o, label: o }));
+const pick = k => { const now = (choices(k).find(o => o.v === cfg[k]) || { label: cfg[k] }).label; return `<button type="button" class="tw-val" data-k="${k}" aria-haspopup="listbox" aria-expanded="false" aria-controls="tw-menu" aria-label="${NAME[k]}: ${esc(now)}">${esc(now)}</button>`; };
+
+/* the list of a chooser: a listbox the page draws, so it wears the active theme. Arrow keys, Home/End, typing a name, Enter, Escape */
+let menu, menuFor = null, opts = [], at = -1, typed = '', typedAt = 0;
+function setAt(i, quiet){
+  at = i; opts.forEach((o, n) => o.classList.toggle('act', n === i));
+  const o = opts[i]; if (!o) return; menu.setAttribute('aria-activedescendant', o.id);
+  if (quiet) return; /* the pointer is already on it */
+  if (o.offsetTop < menu.scrollTop + 4) menu.scrollTop = o.offsetTop - 4; else if (o.offsetTop + o.offsetHeight > menu.scrollTop + menu.clientHeight - 4) menu.scrollTop = o.offsetTop + o.offsetHeight - menu.clientHeight + 4;
+}
+function place(){ /* above the control when the dock sits at the bottom, kept inside the window */
+  const r = menuFor.getBoundingClientRect(), up = r.top > innerHeight - r.bottom;
+  menu.style.minWidth = Math.max(132, Math.round(r.width) + 18) + 'px';
+  menu.style.maxHeight = Math.max(120, Math.min(480, (up ? r.top : innerHeight - r.bottom) - 14)) + 'px';
+  menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left - 9)) + 'px';
+  menu.style.top = up ? 'auto' : r.bottom + 6 + 'px'; menu.style.bottom = up ? innerHeight - r.top + 6 + 'px' : 'auto';
+}
+function openMenu(btn){
+  closeMenu(); const k = btn.dataset.k;
+  menu.innerHTML = choices(k).map((o, i) => o.group ? `<div class="tw-grp" role="presentation">${esc(o.group)}</div>` :
+    `<div role="option" id="tw-o${i}" data-v="${esc(o.v)}" aria-selected="${cfg[k] === o.v}">${o.sw ? `<i class="tw-dot" style="--a:${o.sw.a};--b:${o.sw.b}"></i>` : ''}${esc(o.label)}</div>`).join('');
+  opts = Array.from(menu.querySelectorAll('[role="option"]')); menuFor = btn; typed = '';
+  btn.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-label', NAME[k]); menu.hidden = false; menu.scrollTop = 0;
+  place(); setAt(Math.max(0, opts.findIndex(o => o.getAttribute('aria-selected') === 'true'))); menu.focus({ preventScroll: true });
+}
+function closeMenu(refocus){
+  if (!menuFor) return; const b = menuFor; menuFor = null; menu.hidden = true;
+  if (b.isConnected){ b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus({ preventScroll: true }); }
+}
+function choose(i){ const b = menuFor, o = opts[i]; closeMenu(true); if (b && o && cfg[b.dataset.k] !== o.dataset.v) set({ [b.dataset.k]: o.dataset.v }); }
+function menuKey(e){
+  const n = opts.length, k = e.key;
+  if (k === 'ArrowDown') setAt((at + 1) % n); else if (k === 'ArrowUp') setAt((at - 1 + n) % n);
+  else if (k === 'Home' || k === 'PageUp') setAt(0); else if (k === 'End' || k === 'PageDown') setAt(n - 1);
+  else if (k === 'Enter' || k === ' ') choose(at); else if (k === 'Escape') closeMenu(true);
+  else if (k === 'Tab'){ closeMenu(true); return; } /* focus is back on the control, so Tab moves on from there */
+  else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey){ /* type a name to jump to it */
+    const t = Date.now(); typed = (t - typedAt > 700 ? '' : typed) + k.toLowerCase(); typedAt = t;
+    for (let j = 0, from = typed.length > 1 ? at : at + 1; j < n; j++){ const i = (from + j) % n; if (opts[i].textContent.trim().toLowerCase().startsWith(typed)){ setAt(i); break; } }
+  } else return;
+  e.preventDefault(); e.stopPropagation();
+}
+
+function render(){
+  if (!dock) return;
+  closeMenu();
+  const light = cfg.mode === 'light', had = document.activeElement, keep = had && dock.contains(had) ? [had.dataset.k, had.dataset.v] : null;
+  dock.innerHTML =
+    `<div class="tw-ctl">mode ${seg('mode', ['dark', 'light'])}</div>` +
+    `<div class="tw-ctl">theme ${pick('theme')}</div>` +
+    `<div class="tw-ctl">surface ${seg('surface', ['solid', 'glass'])}</div>` +
+    `<div class="tw-ctl">font ${pick('font')}</div>` +
+    `<div class="tw-ctl">size ${pick('size')}</div>` +
+    `<div class="tw-ctl">corners ${pick('corner')}</div>` +
+    `<div class="tw-ctl">density ${pick('density')}</div>` +
+    (P.gutter ? `<div class="tw-ctl">gutter ${seg('gutter', GUTTERS)}</div>` : '') +
+    `<div class="tw-ctl">accent <span class="tw-sws">${['page'].concat(Object.keys(ACCENTS)).map(a => `<button type="button" class="tw-sw" data-k="accent" data-v="${a}" title="${a === 'page' ? 'default' : a}" aria-label="${a === 'page' ? 'default' : a} accent" aria-pressed="${cfg.accent === a}" style="--c:${a === 'page' ? baseAccent : ACCENTS[a][light ? 1 : 0]}"></button>`).join('')}</span></div>` +
+    `<button type="button" class="tw-x" data-k="open" data-v="" aria-label="Hide tweaks" title="Hide tweaks">hide</button>`;
+  dock.hidden = !cfg.open; chip.hidden = !!cfg.open; if (space) space.hidden = !cfg.open;
+  if (keep){ const el = keep[1] != null ? dock.querySelector(`[data-k="${keep[0]}"][data-v="${keep[1]}"]`) : dock.querySelector(`.tw-val[data-k="${keep[0]}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+function set(patch){
+  const before = { ...cfg };
+  Object.assign(cfg, patch);
+  if (patch.mode && patch.mode !== before.mode && !('theme' in patch)) cfg.theme = cfg.theme === 'page' && P.modes.includes(cfg.mode) ? 'page' : themesFor(cfg.mode)[0];
+  settle(); apply(); render();
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+  if (inURL || Object.keys(QK).some(k => cfg[k] !== before[k])) toURL();
+  document.dispatchEvent(new CustomEvent('tweakchange', { detail: { ...cfg } }));
+  /* text, spacing, font and width changes move boxes: let the page redraw anything it sized in script */
+  if (['font', 'size', 'density', 'corner', 'gutter'].some(k => cfg[k] !== before[k])){
+    const again = () => window.dispatchEvent(new Event('resize'));
+    requestAnimationFrame(() => requestAnimationFrame(again));
+    if (cfg.font !== before.font && document.fonts) document.fonts.ready.then(() => setTimeout(again, 60));
+  }
+}
+function mount(){
+  dock = document.createElement('div'); dock.className = 'tw'; dock.id = 'tweaks'; dock.setAttribute('role', 'group'); dock.setAttribute('aria-label', 'Theme tweaks');
+  chip = document.createElement('button'); chip.type = 'button'; chip.className = 'tw-chip'; chip.textContent = 'tweaks'; chip.setAttribute('aria-label', 'Show tweaks');
+  if (P.spacer !== false){ space = document.createElement('div'); space.className = 'tw-space'; space.setAttribute('aria-hidden', 'true'); document.body.append(space); }
+  menu = document.createElement('div'); menu.className = 'tw-menu'; menu.id = 'tw-menu'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1; menu.hidden = true;
+  document.body.append(dock, chip, menu);
+  if (cfg.open == null) cfg.open = innerWidth > 720;
+  dock.addEventListener('click', e => {
+    const v = e.target.closest('.tw-val'); if (v){ if (menuFor === v) closeMenu(true); else openMenu(v); return; }
+    const b = e.target.closest('button[data-k]'); if (!b) return; set({ [b.dataset.k]: b.dataset.k === 'open' ? false : b.dataset.v }); if (b.dataset.k === 'open') chip.focus();
+  });
+  dock.addEventListener('keydown', e => { const v = e.target.closest('.tw-val'); if (v && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); openMenu(v); } });
+  menu.addEventListener('keydown', menuKey);
+  menu.addEventListener('click', e => { const o = e.target.closest('[role="option"]'); if (o) choose(opts.indexOf(o)); });
+  menu.addEventListener('pointermove', e => { const o = e.target.closest('[role="option"]'), i = opts.indexOf(o); if (o && i !== at) setAt(i, true); });
+  menu.addEventListener('focusout', e => { if (menuFor && e.relatedTarget !== menuFor && !menu.contains(e.relatedTarget)) closeMenu(); });
+  document.addEventListener('pointerdown', e => { if (menuFor && !menu.contains(e.target) && !menuFor.contains(e.target)) closeMenu(); }, true);
+  addEventListener('resize', () => closeMenu()); addEventListener('blur', () => closeMenu());
+  chip.addEventListener('click', () => { set({ open: true }); const f = dock.querySelector('button'); if (f) f.focus(); });
+  render();
+}
+if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
+})();
+</script>
+<!-- tweaks:end -->
+</head>
+<body>
+<div class="deck-progress" aria-hidden="true"><i></i></div>
+<main class="stage" id="stage" aria-label="Slides" aria-roledescription="slide deck">
+
+  <!-- 1 · title -->
+  <section class="slide" data-title="Thirty days of findings">
+    <div class="sh">
+      <div class="brandline"><svg viewBox="0 0 28 28" width="32" height="32" aria-hidden="true"><circle cx="14" cy="14" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M14 14h6.5A6.5 6.5 0 0 0 14 7.5z" fill="currentColor"/></svg><span>Acme</span><em>Scan review</em></div>
+    </div>
+    <div class="sb l-title">
+      <div>
+        <p class="eyebrow">Sample data · scan telemetry · monthly review</p>
+        <h1>Thirty days of validated findings</h1>
+        <p class="lede">What the scanners found across <b>eight projects</b>, how fast it was fixed, and where the backlog stands.</p>
+      </div>
+      <div class="scope">
+        <p class="kl" id="scope-k">In range</p>
+        <dl id="scope-dl"></dl>
+        <div class="chips" id="scope-chips"></div>
+      </div>
+    </div>
+    <aside class="notes">This deck walks through the last thirty days of the sample scan data, the same numbers as the charts page on its 30D range. Two parts: what we found, then how fast it got fixed.</aside>
+  </section>
+
+  <!-- 2 · agenda -->
+  <section class="slide" data-title="Agenda">
+    <div class="sh"><p class="eyebrow">Agenda</p><h2>Two questions, twenty slides</h2><div class="rule"></div></div>
+    <div class="sb l-agenda">
+      <div class="part dense">
+        <p class="no">01</p><h3>What we found</h3><p>Volume, mix, timing, and one finding end to end.</p>
+        <ol>
+          <li><a href="#/3"><b>03</b>Headline numbers<i>Stat tiles</i></a></li>
+          <li><a href="#/4"><b>04</b>Findings per day, by scan mode<i>Line</i></a></li>
+          <li><a href="#/5"><b>05</b>Severity and class over time<i>Stack · 100% area</i></a></li>
+          <li><a href="#/6"><b>06</b>Which mode finds which class<i>Columns · split</i></a></li>
+          <li><a href="#/7"><b>07</b>Where the bugs are<i>Treemap · ranked</i></a></li>
+          <li><a href="#/8"><b>08</b>When findings land<i>Heatmap</i></a></li>
+          <li><a href="#/9"><b>09</b>Sources and request volume<i>Donut · area</i></a></li>
+          <li><a href="#/10"><b>10</b>From signal to proof<i>Funnel · histogram</i></a></li>
+          <li><a href="#/11"><b>11</b>One agentic scan<i>Gantt · log</i></a></li>
+          <li><a href="#/12"><b>12</b>The proof, then the fix<i>Code</i></a></li>
+        </ol>
+      </div>
+      <div class="part dense">
+        <p class="no">02</p><h3>How fast it gets fixed</h3><p>Fix times, the backlog and outcomes.</p>
+        <ol>
+          <li><a href="#/15"><b>15</b>Fix time against SLA<i>Box plot · gauge</i></a></li>
+          <li><a href="#/16"><b>16</b>SLA by severity, score by fix time<i>Bullet · scatter</i></a></li>
+          <li><a href="#/17"><b>17</b>Projects, before and now<i>Dumbbell</i></a></li>
+          <li><a href="#/18"><b>18</b>Change by project, mode by project<i>Diverging · radar</i></a></li>
+          <li><a href="#/19"><b>19</b>The backlog<i>Step · waterfall</i></a></li>
+          <li><a href="#/20"><b>20</b>From source to outcome<i>Sankey</i></a></li>
+          <li><a href="#/21"><b>21</b>Every project in one table<i>Table</i></a></li>
+        </ol>
+      </div>
+    </div>
+    <aside class="notes">Part one is about volume, mix and timing, and ends on one finding from proof to fix; part two is about speed. Slide 22 closes with three next steps.</aside>
+  </section>
+
+  <!-- 3 · headline numbers -->
+  <section class="slide" data-title="Headline numbers">
+    <div class="sh"><p class="eyebrow">01 · What we found</p><h2 id="h-kpis"></h2><div class="rule"></div></div>
+    <div class="sb l-kpis">
+      <div class="kpis" id="kpis"></div>
+      <div class="chips" id="kpi-chips"></div>
+    </div>
+    <aside class="notes">Each tile compares the last thirty days with the thirty before; the line under it is the daily trend. Green and red say whether the move is good, not whether it went up.</aside>
+  </section>
+
+  <!-- 4 · volume by mode -->
+  <section class="slide" data-title="Findings per day">
+    <div class="sh"><p class="eyebrow">01 · What we found · volume</p><h2 id="h-line"></h2><div class="rule"></div></div>
+    <div class="sb l-chart">
+      <article class="card" data-chart="line"></article>
+      <div class="facts" id="f-line"></div>
+    </div>
+    <aside class="notes">Native scans run on every push, so they track the working week; agentic scans run ahead of releases. Hover the chart, or focus it and use the arrow keys, to read a day.</aside>
+  </section>
+
+  <!-- 5 · severity and class over time -->
+  <section class="slide" data-title="Severity and class over time">
+    <div class="sh"><p class="eyebrow">01 · What we found · mix over time</p><h2 id="h-stack"></h2><div class="rule"></div></div>
+    <div class="sb l-two">
+      <article class="card" data-chart="stack"></article>
+      <article class="card" data-chart="share"></article>
+    </div>
+    <aside class="notes">Left, the daily volume split by severity with critical at the base. Right, each class as a share of a three-day period, so only the proportions move.</aside>
+  </section>
+
+  <!-- 6 · class by mode -->
+  <section class="slide" data-title="Class by scan mode">
+    <div class="sh"><p class="eyebrow">01 · What we found · mix</p><h2 id="h-group"></h2><div class="rule"></div></div>
+    <div class="sb l-two wide">
+      <article class="card" data-chart="group"></article>
+      <article class="card" data-chart="seg"></article>
+    </div>
+    <aside class="notes">The two modes are not doing the same job: one carries access control, the other injection and cloud. The split bar shows the agentic mix also leans more severe.</aside>
+  </section>
+
+  <!-- 7 · where the bugs are -->
+  <section class="slide" data-title="Where the bugs are">
+    <div class="sh"><p class="eyebrow">01 · What we found · modules</p><h2 id="h-tree"></h2><div class="rule"></div></div>
+    <div class="sb l-two wide">
+      <article class="card" data-chart="tree"></article>
+      <article class="card" data-chart="rank"></article>
+    </div>
+    <aside class="notes">The treemap is every module inside its class, sized by findings. The ranked bar is the same top eight read as lengths.</aside>
+  </section>
+
+  <!-- 8 · when findings land -->
+  <section class="slide" data-title="When findings land">
+    <div class="sh"><p class="eyebrow">01 · What we found · timing</p><h2 id="h-heat"></h2><div class="rule"></div></div>
+    <div class="sb l-table">
+      <article class="card" data-chart="heat"></article>
+    </div>
+    <aside class="notes">Every cell is one hour of one weekday, in UTC. The daytime block is native scans following pushes; the overnight band is the agentic schedule.</aside>
+  </section>
+
+  <!-- 9 · sources and requests -->
+  <section class="slide" data-title="Sources and requests">
+    <div class="sh"><p class="eyebrow">01 · What we found · inputs</p><h2 id="h-src"></h2><div class="rule"></div></div>
+    <div class="sb l-two even">
+      <article class="card" data-chart="donut"></article>
+      <article class="card" data-chart="area"></article>
+    </div>
+    <aside class="notes">Where a finding was first seen, and how many payload requests the scanners sent each day to find them.</aside>
+  </section>
+
+  <!-- 10 · signal to proof -->
+  <section class="slide" data-title="Signal to proof">
+    <div class="sh"><p class="eyebrow">01 · What we found · signal to proof</p><h2 id="h-funnel"></h2><div class="rule"></div></div>
+    <div class="sb l-two even">
+      <article class="card" data-chart="funnel"></article>
+      <article class="card" data-chart="hist"></article>
+    </div>
+    <aside class="notes">Most raw signals never become findings: the funnel is what survives each stage. The histogram is how long the survivors took to prove, in doubling bins.</aside>
+  </section>
+
+  <!-- 11 · one agentic scan -->
+  <section class="slide" data-title="One agentic scan">
+    <div class="sh"><p class="eyebrow">01 · What we found · one run</p><h2 id="h-gantt"></h2><div class="rule"></div></div>
+    <div class="sb l-two even">
+      <article class="card" data-chart="gantt"></article>
+      <article class="card code">
+        <header class="ch"><div><h3><i class="dot"></i><span>Run log</span></h3><p class="form">Agent output · minutes from start</p></div></header>
+        <pre class="src"><span id="run-log"></span></pre>
+      </article>
+    </div>
+    <aside class="notes">The longest agentic run in the range, phase by phase. The log on the right is the same run as the agent reported it.</aside>
+  </section>
+
+  <!-- 12 · the proof -->
+  <section class="slide" data-title="The proof">
+    <div class="sh"><p class="eyebrow">01 · What we found · one finding</p><h2 id="h-proof"></h2><div class="rule"></div></div>
+    <div class="sb l-two">
+      <article class="card code">
+        <header class="ch"><div><h3><i class="dot"></i><span>The request</span></h3><p class="form">HTTP · sent with b.lee's token</p></div></header>
+        <pre class="src"><span class="m">GET</span> /api/v2/orders/<mark>58213</mark> HTTP/1.1
+<span class="h">Host</span>: checkout-api.acme.example
+<span class="h">Authorization</span>: Bearer eyJhbGciOiJIUzI1NiJ9<span class="t">.…</span>
+<span class="h">X-Request-Id</span>: 7c1e0b24-proof
+<span class="h">Accept</span>: application/json
+
+<span class="c"># the token is b.lee's; order 58213 is a.ruiz's</span></pre>
+        <div class="chips" id="proof-chips"></div>
+      </article>
+      <article class="card code">
+        <header class="ch"><div><h3><i class="dot"></i><span>The response</span></h3><p class="form">HTTP · a.ruiz's order</p></div></header>
+        <pre class="src"><span class="m">HTTP/1.1 200 OK</span>
+<span class="h">Content-Type</span>: application/json
+<span class="h">Cache-Control</span>: no-store
+
+{
+  <span class="s">"id"</span>: <span class="n">58213</span>,
+<mark>  <span class="s">"owner"</span>: <span class="s">"a.ruiz"</span>,</mark>
+  <span class="s">"email"</span>: <span class="s">"a.ruiz@mail.example"</span>,
+  <span class="s">"total"</span>: <span class="s">"184.20"</span>,
+  <span class="s">"shipping"</span>: {
+    <span class="s">"line1"</span>: <span class="s">"14 Harbour Row"</span>,
+    <span class="s">"postcode"</span>: <span class="s">"BS1 4QA"</span>
+  }
+}</pre>
+      </article>
+    </div>
+    <aside class="notes">This is the request the agent sent and what came back. A 200 with someone else's order is the whole proof; nothing was changed on the server.</aside>
+  </section>
+
+  <!-- 13 · the fix -->
+  <section class="slide" data-title="The fix">
+    <div class="sh"><p class="eyebrow">01 · What we found · the fix</p><h2 id="h-fix"></h2><div class="rule"></div></div>
+    <div class="sb l-two even">
+      <article class="card code">
+        <header class="ch"><div><h3><i class="dot"></i><span>The patch</span></h3><p class="form">Diff · checkout-api</p></div></header>
+        <pre class="src"><span class="c">// src/routes/orders.ts</span>
+ router.<span class="f">get</span>(<span class="s">'/orders/:id'</span>, <span class="f">auth</span>(), <span class="k">async</span> (req, res) =&gt; {
+<span class="del"><b>-</b>  <span class="k">const</span> order = <span class="k">await</span> db.orders.<span class="f">findById</span>(req.params.id);</span>
+<span class="add"><b>+</b>  <span class="k">const</span> order = <span class="k">await</span> db.orders.<span class="f">findOne</span>({</span>
+<span class="add"><b>+</b>    id: req.params.id,</span>
+<span class="add"><b>+</b>    ownerId: req.user.id,</span>
+<span class="add"><b>+</b>  });</span>
+   <span class="k">if</span> (!order) <span class="k">return</span> res.<span class="f">status</span>(<span class="n">404</span>).<span class="f">end</span>();
+   res.<span class="f">json</span>(order);
+ });</pre>
+      </article>
+      <article class="card code">
+        <header class="ch"><div><h3><i class="dot"></i><span>The regression test</span></h3><p class="form">Test · runs on every push</p></div></header>
+        <pre class="src"><span class="c">// test/orders.idor.test.ts</span>
+<span class="f">it</span>(<span class="s">"hides another user's order"</span>, <span class="k">async</span> () =&gt; {
+  <span class="k">const</span> res = <span class="k">await</span> <span class="f">as</span>(<span class="s">'b.lee'</span>)
+    .<span class="f">get</span>(<span class="s">'/api/v2/orders/58213'</span>);
+  <span class="f">expect</span>(res.status).<span class="f">toBe</span>(<span class="n">404</span>);
+});
+
+<span class="c">// the proof request now runs in CI</span></pre>
+        <div class="chips" id="fix-chips"></div>
+      </article>
+    </div>
+    <aside class="notes">Scope the query to the caller, return 404 rather than 403 so ids are not confirmed, and keep the proof request as a test.</aside>
+  </section>
+
+  <!-- 14 · divider -->
+  <section class="slide divider" data-title="How fast it gets fixed">
+    <p class="num" aria-hidden="true">02</p>
+    <p class="eyebrow">Part two</p>
+    <h1>How fast it gets fixed</h1>
+    <div class="rule"></div>
+    <p class="lede" id="h-divider"></p>
+    <aside class="notes">Finding bugs is half the job. The next seven slides are about the time from a validated finding to a fix, and what is still open.</aside>
+  </section>
+
+  <!-- 15 · fix time -->
+  <section class="slide" data-title="Fix time by severity">
+    <div class="sh"><p class="eyebrow">02 · How fast it gets fixed · fix time</p><h2 id="h-box"></h2><div class="rule"></div></div>
+    <div class="sb l-two wide">
+      <article class="card" data-chart="box"></article>
+      <article class="card" data-chart="gauge"></article>
+    </div>
+    <aside class="notes">The boxes are on a log scale: each gridline is ten times the one below. The gauge counts every fix in the range against the window for its severity, with the target marked at ninety percent.</aside>
+  </section>
+
+  <!-- 16 · sla and score -->
+  <section class="slide" data-title="SLA and score">
+    <div class="sh"><p class="eyebrow">02 · How fast it gets fixed · SLA</p><h2 id="h-bullet"></h2><div class="rule"></div></div>
+    <div class="sb l-two even">
+      <article class="card" data-chart="bullet"></article>
+      <article class="card" data-chart="scatter"></article>
+    </div>
+    <aside class="notes">Each bullet reads one severity against the same 90% tick. The scatter has one mark per fixed finding: score across, hours to fix up on a log scale.</aside>
+  </section>
+
+  <!-- 17 · dumbbell -->
+  <section class="slide" data-title="Fix time by project">
+    <div class="sh"><p class="eyebrow">02 · How fast it gets fixed · projects</p><h2 id="h-dumb"></h2><div class="rule"></div></div>
+    <div class="sb l-chart">
+      <article class="card" data-chart="dumb"></article>
+      <div class="facts" id="f-dumb"></div>
+    </div>
+    <aside class="notes">The hollow mark is last month's median, the solid one this month's; left is faster. Most teams held or improved; two got slower.</aside>
+  </section>
+
+  <!-- 18 · change by project -->
+  <section class="slide" data-title="Change by project">
+    <div class="sh"><p class="eyebrow">02 · How fast it gets fixed · projects</p><h2 id="h-diverge"></h2><div class="rule"></div></div>
+    <div class="sb l-two even">
+      <article class="card" data-chart="diverge"></article>
+      <article class="card" data-chart="radar"></article>
+    </div>
+    <aside class="notes">Left, findings per project against the month before. Right, the same projects split by scan mode: the outline shows who leans on agentic runs.</aside>
+  </section>
+
+  <!-- 19 · backlog -->
+  <section class="slide" data-title="Backlog bridge">
+    <div class="sh"><p class="eyebrow">02 · How fast it gets fixed · backlog</p><h2 id="h-fall"></h2><div class="rule"></div></div>
+    <div class="sb l-two">
+      <article class="card" data-chart="step"></article>
+      <article class="card" data-chart="fall"></article>
+    </div>
+    <aside class="notes">The step line is the open count at the end of each day. The waterfall reads left to right: the open backlog thirty days ago, what came in, what was fixed or accepted as a risk, and what is open today.</aside>
+  </section>
+
+  <!-- 20 · sankey -->
+  <section class="slide" data-title="From source to outcome">
+    <div class="sh"><p class="eyebrow">02 · How fast it gets fixed · outcomes</p><h2 id="h-sankey"></h2><div class="rule"></div></div>
+    <div class="sb l-table">
+      <article class="card" data-chart="sankey"></article>
+    </div>
+    <aside class="notes">Each band is a number of findings, coloured by class: where it was found on the left, its class in the middle and where it stands now on the right.</aside>
+  </section>
+
+  <!-- 21 · table -->
+  <section class="slide" data-title="Projects">
+    <div class="sh"><p class="eyebrow">02 · How fast it gets fixed · projects</p><h2 id="h-table"></h2><div class="rule"></div></div>
+    <div class="sb l-table">
+      <article class="card" data-chart="ptable"></article>
+    </div>
+    <aside class="notes">Sorted by volume. The severity bar and the trend line are per project; the last column is the median time to fix what closed in the range.</aside>
+  </section>
+
+  <!-- 22 · next steps -->
+  <section class="slide" data-title="Next steps">
+    <div class="sh"><p class="eyebrow">Next steps</p><h2>Three things to do before the next review</h2><div class="rule"></div></div>
+    <div class="sb l-close" id="steps"></div>
+    <aside class="notes">One owner per step, and we read the same three numbers again at the next review. Every number in this deck is invented sample data.</aside>
+  </section>
+</main>
+
+<nav class="deck-bar" aria-label="Slide controls">
+  <button type="button" data-deck="prev" aria-label="Previous slide" title="Previous (←)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+  <span class="deck-n" aria-live="polite"></span>
+  <button type="button" data-deck="next" aria-label="Next slide" title="Next (→)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5"/></svg></button>
+  <span class="sep" aria-hidden="true"></span>
+  <button type="button" data-deck="overview" aria-pressed="false" title="All slides (G)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>Grid</button>
+  <button type="button" data-deck="notes" aria-pressed="false" title="Speaker notes (N)">Notes</button>
+  <button type="button" data-deck="full" title="Full screen (F)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>Full</button>
+</nav>
+<div class="deck-notes" hidden aria-live="polite"></div>
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* ================= DATA: one seeded dataset, 180 days of validated findings =================
+   Every figure on the page is an aggregate of DATA.F (one object per finding) and DATA.day (one per day).
+   Change the seed, the weights or the lists here and every chart follows. */
+const DATA = (() => {
+  let a = 20261114;
+  const R = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const gauss = () => Math.sqrt(-2 * Math.log(R() || 1e-9)) * Math.cos(2 * Math.PI * R());
+  const logn = (median, sigma) => median * Math.exp(sigma * gauss());
+  const pick = w => { let x = R() * w.reduce((s, v) => s + v, 0); for (let i = 0; i < w.length; i++) if ((x -= w[i]) < 0) return i; return w.length - 1; };
+  const DAYS = 180, END = Date.UTC(2026, 10, 14);
+  const SEV = ['Critical', 'High', 'Medium', 'Low'], SLA = [24, 72, 336, 720], FIX = [20, 64, 190, 520];
+  const MODE = ['Native', 'Agentic'], SRC = ['Source code', 'Live traffic', 'API spec', 'Cloud config'];
+  const CLS = [
+    { name: 'Injection', short: 'Injection', w: 30, agentic: .26, sev: [9, 33, 42, 16], src: [6, 3, 1, 0], mods: ['xss', 'sqli', 'ssti', 'command-injection'], mw: [6, 5, 2, 2] },
+    { name: 'Access control', short: 'Access', w: 27, agentic: .72, sev: [10, 34, 40, 16], src: [3, 6, 2, 0], mods: ['idor', 'csrf', 'auth-bypass', 'privilege-escalation'], mw: [6, 3, 3, 2] },
+    { name: 'API & protocol', short: 'API', w: 22, agentic: .52, sev: [5, 25, 45, 25], src: [1, 5, 5, 0], mods: ['ssrf', 'race-condition', 'request-smuggling', 'cache-poisoning'], mw: [4, 3, 2, 2] },
+    { name: 'Frameworks & cloud', short: 'Cloud', w: 21, agentic: .15, sev: [3, 17, 42, 38], src: [3, 1, 1, 6], mods: ['cloud-misconfig', 'default-credentials', 'exposed-secret', 'debug-endpoint'], mw: [5, 4, 3, 3] },
+  ];
+  /* base: how slow a team fixes (1 is typical). drift: how much slower it was 180 days ago; negative means it has got slower since */
+  const PROJ = [
+    { name: 'checkout-api', w: 18, base: .8, drift: .5 }, { name: 'identity', w: 15, base: .7, drift: .4 }, { name: 'ledger', w: 13, base: 1, drift: .25 },
+    { name: 'storefront', w: 12, base: 1.25, drift: -.25 }, { name: 'mobile-bff', w: 11, base: 1.1, drift: .35 }, { name: 'admin-console', w: 10, base: 1.55, drift: .6 },
+    { name: 'partner-gateway', w: 9, base: 1.2, drift: .1 }, { name: 'data-pipeline', w: 7, base: .9, drift: .45 },
+  ];
+  /* native findings follow pushes through the working day; agentic runs are scheduled overnight */
+  const HN = Array.from({ length: 24 }, (_, h) => 1 + 7 * Math.exp(-(((h - 13.5) / 3.6) ** 2)));
+  const HA = Array.from({ length: 24 }, (_, h) => { const d = Math.min(Math.abs(h - 2.5), 24 - Math.abs(h - 2.5)); return 1 + 8 * Math.exp(-((d / 2.3) ** 2)); });
+  const CVSS = [[9, 10], [7, 8.9], [4, 6.9], [1, 3.9]];
+  const F = [], day = [];
+  for (let d = 0; d < DAYS; d++) {
+    const date = new Date(END - (DAYS - 1 - d) * 864e5), dow = (date.getUTCDay() + 6) % 7; /* 0 is Monday */
+    const mu = (8 + 7 * d / (DAYS - 1)) * (dow > 4 ? .42 : 1) * (1 + .16 * Math.sin(d / 8.5));
+    const n = Math.max(1, Math.round(mu + gauss() * Math.sqrt(mu) * .85));
+    for (let k = 0; k < n; k++) {
+      const cls = pick(CLS.map(c => c.w)), C = CLS[cls], mode = R() < C.agentic + .08 * d / DAYS ? 1 : 0;
+      let sev = pick(C.sev); if (mode && sev > 0 && R() < .22) sev--;
+      const proj = pick(PROJ.map(p => p.w)), P = PROJ[proj], hour = pick(mode ? HA : HN);
+      const accepted = R() < [.01, .03, .08, .18][sev];
+      const fix = Math.max(.5, accepted ? logn(48, .6) : logn(FIX[sev] * P.base * (1 + P.drift * (1 - d / (DAYS - 1))), .75));
+      const t0 = d * 24 + hour + R();
+      F.push({ d, dow, hour, cls, mod: pick(C.mw), mode, sev, src: pick(C.src), proj, accepted, fix, t0, t1: t0 + fix,
+        cvss: +(CVSS[sev][0] + R() * (CVSS[sev][1] - CVSS[sev][0])).toFixed(1), ttp: Math.max(.2, logn(mode ? 15 : 1.3, mode ? .62 : .7)) });
+    }
+    day.push({ d, date, dow, n, req: Math.round((620 + 420 * d / (DAYS - 1)) * (dow > 4 ? .55 : 1) * (1 + .1 * gauss())),
+      sig: Math.round(n * (8.4 + gauss() * .7)), cand: Math.round(n * (3.9 + gauss() * .3)), fired: Math.round(n * (2.05 + gauss() * .12)) });
+  }
+  /* open[d]: findings still open at the end of day d. openHi: the critical and high ones among them */
+  const open = new Array(DAYS).fill(0), openHi = new Array(DAYS).fill(0);
+  for (const f of F) for (let d = f.d; d < DAYS && f.t1 > (d + 1) * 24; d++) { open[d]++; if (f.sev < 2) openHi[d]++; }
+  return { DAYS, SEV, SLA, MODE, SRC, CLS, PROJ, F, day, open, openHi };
+})();
+const { SEV, SLA, MODE, SRC, CLS, PROJ } = DATA;
+const SEVC = ['--sev1', '--sev2', '--sev3', '--sev4'], CLSC = ['--s1', '--s2', '--s3', '--s4'], MODEC = ['--s2', '--s3'];
+
+/* ---------- the slice every figure reads: the last N days, and the N days before them ---------- */
+function slice(N) {
+  const d0 = DATA.DAYS - N, T0 = d0 * 24, T1 = DATA.DAYS * 24;
+  const cur = DATA.F.filter(f => f.d >= d0), prev = DATA.F.filter(f => f.d >= d0 - N && f.d < d0);
+  const days = DATA.day.slice(d0), byDay = days.map(() => []);
+  cur.forEach(f => byDay[f.d - d0].push(f));
+  /* closed in the period, whenever it was found */
+  const closed = DATA.F.filter(f => f.t1 > T0 && f.t1 <= T1), closedPrev = DATA.F.filter(f => f.t1 > T0 - N * 24 && f.t1 <= T0);
+  return { N, d0, T0, T1, cur, prev, days, byDay, closed, closedPrev, openNow: DATA.F.filter(f => f.t1 > T1) };
+}
+
+/* ---------- small helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const sum = a => a.reduce((s, v) => s + v, 0);
+const mk = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const tally = (arr, key, n) => { const out = new Array(n).fill(0); for (const x of arr) out[key(x)]++; return out; };
+const quant = (sorted, q) => { if (!sorted.length) return 0; const i = (sorted.length - 1) * q, lo = Math.floor(i); return sorted[lo] + (sorted[Math.min(sorted.length - 1, lo + 1)] - sorted[lo]) * (i - lo); };
+const median = a => quant(a.slice().sort((x, y) => x - y), .5);
+const NF = new Intl.NumberFormat('en-US'), fmt = n => NF.format(Math.round(n));
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const DF = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }), dl = date => DF.format(date);
+const fh = h => h < 1 ? Math.round(h * 60) + 'm' : h < 48 ? (h < 10 ? h.toFixed(1) : Math.round(h)) + 'h' : (h / 24).toFixed(h < 240 ? 1 : 0) + 'd';
+const fmin = m => m < 1 ? Math.round(m * 60) + 's' : m < 10 ? m.toFixed(1) + 'm' : m < 120 ? Math.round(m) + 'm' : (m / 60).toFixed(1) + 'h';
+const freq = k => k >= 1000 ? +(k / 1000).toFixed(1) + 'M' : fmt(k) + 'K'; /* requests are stored in thousands */
+const r1 = v => Math.round(v * 10) / 10, px = v => Math.round(v) + .5;
+let CH = 6.3; /* advance of one mono character at the figure's type size */
+const T = (x, y, s, cls = 'tk', anchor = 'start') => `<text class="${cls}" x="${r1(x)}" y="${r1(y)}" text-anchor="${anchor}">${esc(s)}</text>`;
+const nice = (max, n = 4) => { const raw = Math.max(max, 1e-9) / n, p = 10 ** Math.floor(Math.log10(raw)), f = raw / p, step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p, out = []; for (let v = 0; v < max + step - 1e-9; v += step) out.push(+v.toFixed(6)); return out; };
+const tickFmt = top => top >= 10000 ? v => v ? (v / 1000) + 'K' : '0' : v => fmt(v);
+/* days when the range is short, weeks when it is long */
+function buckets(S, size = S.N <= 30 ? 1 : 7) {
+  if (size === 1) return S.days.map(x => ({ label: dl(x.date), from: x.d, to: x.d }));
+  const out = [];
+  for (let to = DATA.DAYS - 1; to >= S.d0; to -= size) { const from = Math.max(S.d0, to - size + 1); out.unshift({ label: `${dl(DATA.day[from].date)} to ${dl(DATA.day[to].date)}`, short: dl(DATA.day[from].date), from, to }); }
+  return out;
+}
+/* smoother buckets for the figures that plot a mix or a small count: days, three days or weeks */
+const coarse = S => buckets(S, S.N <= 7 ? 1 : S.N <= 30 ? 3 : 7);
+/* horizontal gridlines, a baseline and tick labels. Returns the plot box and the y scale. o.unit maps a value to 0..1 of the height when the scale is not linear */
+function axes(W, H, top, o = {}) {
+  const ticks = o.ticks || nice(top, o.n || 4), max = ticks[ticks.length - 1], f = o.fmt || tickFmt(max), labels = ticks.map(f);
+  const m = { l: Math.ceil(Math.max(...labels.map(s => s.length)) * CH) + 12, r: 10, t: 10, b: 24, ...o.m };
+  const x0 = m.l, x1 = W - m.r, y0 = m.t, y1 = H - m.b, unit = o.unit || (v => v / max), y = v => y1 - unit(v) * (y1 - y0);
+  let body = '';
+  ticks.forEach((t, i) => { body += `<line class="${i ? 'grid-l' : 'axis'}" x1="${x0}" x2="${x1}" y1="${px(y(t))}" y2="${px(y(t))}"/>` + T(x0 - 8, y(t) + 3.5, labels[i], 'tk', 'end'); });
+  return { body, y, x0, x1, y0, y1, max, w: x1 - x0, h: y1 - y0 };
+}
+/* a log y axis in hours, for the fix-time figures: 1h to about 80 days */
+const logAxes = (W, H) => axes(W, H, 0, { ticks: [1, 10, 100, 1000], fmt: t => t + 'h', unit: v => Math.min(3.3, Math.max(0, Math.log10(Math.max(v, 1)))) / 3.3 });
+/* date labels under a time axis, counted back from the latest so the last day is always named */
+function xDates(n, x, label, y, w) {
+  const step = Math.ceil(n / Math.max(2, Math.floor(w / 70))); let s = '';
+  for (let i = n - 1; i >= 0; i -= step) s += T(x(i), y, label(i), 'tk', 'middle');
+  return s;
+}
+const wrap2 = (s, at) => { const i = s.indexOf(at); return i < 0 ? [s] : [s.slice(0, i + (at === '-' ? 1 : 0)).trim(), s.slice(i + (at === '-' ? 1 : 0)).trim()]; };
+
+/* ================= charts on slides =================
+   The charts page's card(id, options, draw) definitions, without its table view. A slide places one with <article class="card" data-chart="id">,
+   and it is drawn at the size its layout leaves, in the slide's own 1280×720 pixels, so the scale of the stage never changes a figure.
+   draw({ W, H, S }) returns { body, legend, pts, hover, defs, H } as on the charts page; pts are what hover and the arrow keys read. */
+const CHARTS = {}, card = (id, o, draw) => { CHARTS[id] = { id, ...o, draw }; };
+const S = slice(30); /* the deck reviews the charts page's default range: the last 30 days */
+const tipEl = $('#tip'), figs = [];
+const SLAL = ['24h', '3d', '14d', '30d'];
+const fixedOnly = list => list.filter(f => !f.accepted);
+const inSla = list => list.filter(f => f.fix <= SLA[f.sev]).length, slaRate = list => pct(inSla(list), list.length);
+/* the numbers a chart and the words over it both read: worked out once from S, so a headline cannot disagree with its figure */
+const fx = fixedOnly(S.closed), slaNow = slaRate(fx), sevN = tally(S.cur, f => f.sev, 4), clsN = tally(S.cur, f => f.cls, CLS.length);
+const modN = CLS.map((C, c) => tally(S.cur.filter(f => f.cls === c), f => f.mod, C.mods.length)); /* findings per module, by class */
+const byMode = CLS.map((C, c) => [0, 1].map(m => S.cur.filter(f => f.cls === c && f.mode === m).length));
+const projFix = PROJ.map((p, i) => ({ name: p.name, a: median(fixedOnly(S.closedPrev).filter(f => f.proj === i).map(f => f.fix)), b: median(fx.filter(f => f.proj === i).map(f => f.fix)) }));
+const bySlow = projFix.slice().sort((x, y) => y.b - x.b), slowest = bySlow[0], fastest = bySlow[bySlow.length - 1];
+const backlog = { start: DATA.open[S.d0 - 1], end: DATA.open[DATA.DAYS - 1] };
+const rel = (a, b) => b ? (a - b) / b * 100 : 0;
+const worstSla = SEV.map((l, k) => ({ l, k, v: slaRate(fx.filter(f => f.sev === k)) })).sort((a, b) => a.v - b.v)[0];
+const projDelta = PROJ.map((p, i) => { const a = S.cur.filter(f => f.proj === i).length, b = S.prev.filter(f => f.proj === i).length; return { name: p.name, a, b, ch: rel(a, b) }; }).sort((x, y) => y.ch - x.ch);
+/* a severity chip: the swatch, the count, the name */
+const sevChip = k => { const s = mk('span', null, 'chip'), i = mk('i'); i.style.background = `var(${SEVC[k]})`; s.append(i, mk('b', fmt(sevN[k])), SEV[k].toLowerCase()); return s; };
+const grad = (id, c, a = .28) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(${c});stop-opacity:${a}"/><stop offset="1" style="stop-color:var(${c});stop-opacity:0"/></linearGradient>`;
+function hero() {
+  $('#scope-k').textContent = `Last ${S.N} days · ${dl(S.days[0].date)} to ${dl(S.days[S.days.length - 1].date)}`;
+  $('#scope-dl').replaceChildren(...[[fmt(S.cur.length), 'findings'], [PROJ.length, 'projects'], [freq(sum(S.days.map(d => d.req))), 'requests']].map(([v, k]) => { const d = mk('div'); d.append(mk('dt', k), mk('dd', v)); return d; }));
+  $('#scope-chips').replaceChildren(...[0, 1, 2].map(sevChip));
+}
+function kpis() {
+  const last = DATA.DAYS - 1, ttp = median(S.cur.map(f => f.ttp)), ttpP = median(S.prev.map(f => f.ttp)), sla = slaRate(fixedOnly(S.closed)), slaP = slaRate(fixedOnly(S.closedPrev));
+  const sign = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(Math.abs(v) < 10 ? 1 : 0);
+  /* closed within SLA over the trailing seven days, for each day in the range */
+  const slaDaily = S.days.map(x => slaRate(fixedOnly(DATA.F.filter(f => f.t1 > (x.d - 6) * 24 && f.t1 <= (x.d + 1) * 24))));
+  const tiles = [
+    { l: 'Validated findings', v: fmt(S.cur.length), d: rel(S.cur.length, S.prev.length), u: '%', good: 0, sp: S.byDay.map(a => a.length) },
+    { l: 'Open critical and high', v: fmt(DATA.openHi[last]), d: rel(DATA.openHi[last], DATA.openHi[S.d0 - 1]), u: '%', good: -1, sp: DATA.openHi.slice(S.d0) },
+    { l: 'Median time to proof', v: fmin(ttp), d: rel(ttp, ttpP), u: '%', good: -1, sp: S.byDay.map(a => median(a.map(f => f.ttp))) },
+    { l: 'Closed within SLA', v: sla, unit: '%', d: sla - slaP, u: ' pts', good: 1, sp: slaDaily },
+  ];
+  const el = $('#kpis'); el.replaceChildren();
+  for (const t of tiles) {
+    const a = mk('article', null, 'kpi');
+    const tone = !t.good || Math.abs(t.d) < .05 ? '' : (t.d > 0) === (t.good > 0) ? 'good' : 'bad', arrow = Math.abs(t.d) < .05 ? '■' : t.d > 0 ? '▲' : '▼';
+    a.innerHTML = `<p class="kl"></p><p class="kv"></p><p class="kd"><b class="${tone}"></b><span></span></p>`;
+    $('.kl', a).textContent = t.l; $('.kv', a).textContent = t.v; if (t.unit) $('.kv', a).append(mk('small', t.unit));
+    $('.kd b', a).textContent = `${arrow} ${sign(t.d)}${t.u}`; $('.kd span', a).textContent = `vs the ${S.N} days before`;
+    el.append(a);
+    const cs = getComputedStyle(a), W = Math.floor(a.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)), H = 150, lo = Math.min(...t.sp), hi = Math.max(...t.sp), n = t.sp.length, x = i => 1 + i / (n - 1) * (W - 9), y = v => H - 6 - (hi > lo ? (v - lo) / (hi - lo) : .5) * (H - 12);
+    const d = 'M' + t.sp.map((v, i) => r1(x(i)) + ' ' + r1(y(v))).join('L'), id = 'g-k' + tiles.indexOf(t);
+    a.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Daily trend over the range"><defs>${grad(id, '--muted', .22)}</defs><path fill="url(#${id})" d="${d}V${H}H1Z"/><path class="sp-l" d="${d}"/><rect class="sp-e" x="${r1(x(n - 1) - 3.5)}" y="${r1(y(t.sp[n - 1]) - 3.5)}" width="7" height="7"/></svg>`);
+  }
+}
+function legend(el, items) {
+  const sw = (c, kind, op) => { const i = document.createElement('i'); i.className = 'sw' + (kind ? ' ' + kind : ''); i.style.setProperty('--c', `var(${c})`); if (op != null) i.style.opacity = op; return i; };
+  el.replaceChildren(...items.map(it => {
+    const s = document.createElement('span');
+    if (it.ramp) { s.style.gap = '2px'; s.append(...it.ramp.map(op => sw(it.c, '', op))); } else if (it.c) s.append(sw(it.c, it.kind));
+    if (it.label) s.append(it.label);
+    if (it.note) { const b = document.createElement('b'); b.textContent = it.note; s.append(b); }
+    return s;
+  }));
+}
+let tipFor; /* the readout the tooltip holds: moving over the same point only moves it */
+function tipShow(t, x, y) {
+  if (t !== tipFor) {
+    tipFor = t; tipEl.replaceChildren();
+    if (t.t) { const p = document.createElement('p'); p.className = 'tip-t'; p.textContent = t.t; tipEl.append(p); }
+    for (const [c, l, v] of t.rows) {
+      const r = document.createElement('div'), s = document.createElement('span'), b = document.createElement('b'); r.className = 'tip-r';
+      if (c) { const i = document.createElement('i'); i.style.setProperty('--c', `var(${c})`); r.append(i); }
+      s.textContent = l; b.textContent = v; r.append(s, b); tipEl.append(r);
+    }
+  }
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let left = x + 14, top = y - h - 12;
+  if (left + w > innerWidth - 8) left = x - w - 14; if (left < 8) left = 8; if (top < 8) top = y + 18;
+  tipEl.style.transform = `translate(${Math.round(left)}px,${Math.round(top)}px)`; tipEl.classList.add('show');
+}
+card('line', { title: 'Findings per day', form: 'Line · 2 series', cap: 'Validated findings found each day, split by scan mode. Native runs on every push; agentic runs ahead of a release.' }, ({ W, H, S }) => {
+  const n = S.days.length, ser = [0, 1].map(m => S.byDay.map(a => a.filter(f => f.mode === m).length));
+  const A = axes(W, H, Math.max(...ser[0], ...ser[1]), { m: { r: 14 + Math.ceil(11 * CH) } }), x = i => A.x0 + (n < 2 ? 0 : i / (n - 1) * A.w);
+  const ends = ser.map(s => A.y(s[n - 1])), ly = ends.slice();
+  if (Math.abs(ly[0] - ly[1]) < 13) { const mid = (ly[0] + ly[1]) / 2, up = ly[0] <= ly[1] ? 0 : 1; ly[up] = mid - 6.5; ly[1 - up] = mid + 6.5; }
+  let body = A.body + xDates(n, x, i => dl(S.days[i].date), H - 6, A.w);
+  ser.forEach((s, m) => {
+    body += `<path class="ln" stroke="var(${MODEC[m]})" d="M${s.map((v, i) => r1(x(i)) + ' ' + r1(A.y(v))).join('L')}"/>`;
+    if (Math.abs(ly[m] - ends[m]) > 2) body += `<path class="hair" d="M${r1(A.x1 + 5)} ${r1(ends[m])}L${r1(A.x1 + 9)} ${r1(ly[m])}"/>`;
+    body += `<rect class="ring" x="${r1(A.x1 - 3.5)}" y="${r1(ends[m] - 3.5)}" width="7" height="7" fill="var(${MODEC[m]})"/>` + T(A.x1 + 12, ly[m] + 3.5, MODE[m], 'lb') + T(A.x1 + 12 + (MODE[m].length + 1) * CH, ly[m] + 3.5, s[n - 1], 'vl');
+  });
+  return {
+    body, hover: 'x', y0: A.y0, y1: A.y1,
+    legend: MODE.map((l, m) => ({ c: MODEC[m], label: l, kind: 'l' })),
+    pts: S.days.map((d, i) => ({ x: x(i), y: Math.min(A.y(ser[0][i]), A.y(ser[1][i])), tip: { t: dl(d.date), rows: MODE.map((l, m) => [MODEC[m], l, ser[m][i]]) }, marks: ser.map((s, m) => ({ x: x(i), y: A.y(s[i]), c: MODEC[m] })) })),
+    aria: `Native found ${sum(ser[0])} and agentic ${sum(ser[1])} over ${n} days.`,
+  };
+});
+card('group', { title: 'Class by scan mode', form: 'Grouped column', cap: 'Two bars per class on one baseline. Agentic scans find most of the access-control bugs; native scans carry injection and cloud.' }, ({ W, H, S }) => {
+  const vals = byMode;
+  const top = Math.max(...vals.flat()), fits = CLS.every(C => C.name.length * CH < axes(W, H, top).w / 4 - 8), lines = C => fits ? [C.name] : wrap2(C.name, ' ');
+  const A = axes(W, H, top, { m: { t: 20, b: fits ? 24 : 36 } }), gw = A.w / 4, bw = Math.max(6, Math.min(24, (gw - 16) / 2));
+  let body = A.body;
+  vals.forEach((v, c) => {
+    const cx = A.x0 + (c + .5) * gw;
+    v.forEach((val, m) => { const bx = m ? cx + 1 : cx - bw - 1, h = val / A.max * A.h; body += `<rect class="bar" data-i="${c}" x="${r1(bx)}" y="${r1(A.y1 - h)}" width="${r1(bw)}" height="${r1(h)}" fill="var(${MODEC[m]})"/>` + (bw >= String(val).length * CH - 2 ? T(bx + bw / 2, A.y1 - h - 6, val, 'vl', 'middle') : ''); });
+    body += lines(CLS[c]).map((t, k) => T(cx, A.y1 + 16 + k * 12, t, 'tk', 'middle')).join('') + `<rect class="hit" data-i="${c}" x="${r1(A.x0 + c * gw)}" y="${A.y0}" width="${r1(gw)}" height="${A.h}"/>`;
+  });
+  return {
+    body, legend: MODE.map((l, m) => ({ c: MODEC[m], label: l })),
+    pts: CLS.map((C, c) => ({ x: A.x0 + (c + .5) * gw, y: A.y(Math.max(...vals[c])), tip: { t: C.name, rows: MODE.map((l, m) => [MODEC[m], l, vals[c][m]]) } })),
+  };
+});
+card('dumb', { title: 'Fix time, before and now', form: 'Dumbbell', cap: 'Median days to fix per project: the hollow mark is the period before, the solid one is this period. Left is faster.' }, ({ W, H, S }) => {
+  const fd = v => v.toFixed(1) + 'd';
+  const rows = projFix.map(p => ({ name: p.name, a: p.a / 24, b: p.b / 24 })).sort((x, y) => x.b - y.b);
+  const ticks = nice(Math.max(...rows.map(r => Math.max(r.a, r.b))), 3), max = ticks[ticks.length - 1], x0 = Math.ceil(Math.max(...rows.map(r => r.name.length)) * CH) + 12, x1 = W - 14, y1 = H - 22, rh = (y1 - 2) / rows.length, x = v => x0 + v / max * (x1 - x0);
+  let body = ticks.map(t => `<line class="${t ? 'grid-l' : 'axis'}" x1="${px(x(t))}" x2="${px(x(t))}" y1="2" y2="${y1}"/>` + T(x(t), H - 6, t + 'd', 'tk', 'middle')).join('');
+  rows.forEach((r, i) => {
+    const cy = 2 + (i + .5) * rh;
+    body += T(x0 - 10, cy + 3.5, r.name, 'lb', 'end') + `<line data-i="${i}" x1="${r1(x(r.a))}" x2="${r1(x(r.b))}" y1="${r1(cy)}" y2="${r1(cy)}" stroke="var(--line-2)" stroke-width="2"/>` +
+      `<rect data-i="${i}" x="${r1(x(r.a) - 3.5)}" y="${r1(cy - 3.5)}" width="7" height="7" fill="var(--fig-solid)" stroke="var(--s1)" stroke-width="1.5"/><rect class="ring" data-i="${i}" x="${r1(x(r.b) - 4)}" y="${r1(cy - 4)}" width="8" height="8" fill="var(--s1)"/>` +
+      `<rect class="hit" data-i="${i}" x="0" y="${r1(2 + i * rh)}" width="${W}" height="${r1(rh)}"/>`;
+  });
+  const ch = r => r.a ? (r.b > r.a ? '+' : '−') + Math.abs(Math.round(rel(r.b, r.a))) + '%' : 'n/a';
+  return {
+    body, legend: [{ c: '--s1', kind: 'o', label: 'Period before' }, { c: '--s1', label: 'This period' }],
+    pts: rows.map((r, i) => ({ x: x(r.b), y: 2 + (i + .5) * rh, tip: { t: r.name, rows: [['--s1', 'This period', fd(r.b)], [null, 'Period before', fd(r.a)], [null, 'Change', ch(r)]] } })),
+  };
+});
+card('box', { title: 'Hours to fix', form: 'Box plot · log scale', cap: 'Each box holds the middle half of the fix times for one severity. The line is the median, the whiskers reach the 5th and 95th percentile.' }, ({ W, H, S }) => {
+  const fx = fixedOnly(S.closed), A = logAxes(W, H), gw = A.w / 4, bw = Math.min(46, gw * .52);
+  const st = SEV.map((l, k) => { const v = fx.filter(f => f.sev === k).map(f => f.fix).sort((a, b) => a - b); return { n: v.length, p5: quant(v, .05), q1: quant(v, .25), med: quant(v, .5), q3: quant(v, .75), p95: quant(v, .95) }; });
+  let body = A.body;
+  st.forEach((s, k) => {
+    const cx = A.x0 + (k + .5) * gw, c = `var(${SEVC[k]})`, y = A.y;
+    body += T(cx, H - 6, SEV[k], 'tk', 'middle');
+    if (s.n < 4) { body += T(cx, (A.y0 + A.y1) / 2, 'too few', 'tk', 'middle'); return; }
+    body += `<g data-i="${k}" stroke="${c}" stroke-width="1.5"><path fill="none" d="M${r1(cx)} ${r1(y(s.p95))}V${r1(y(s.q3))}M${r1(cx)} ${r1(y(s.q1))}V${r1(y(s.p5))}M${r1(cx - 8)} ${r1(y(s.p95))}h16M${r1(cx - 8)} ${r1(y(s.p5))}h16"/>` +
+      `<rect x="${r1(cx - bw / 2)}" y="${r1(y(s.q3))}" width="${r1(bw)}" height="${r1(y(s.q1) - y(s.q3))}" fill="${c}" fill-opacity=".28"/><path stroke="var(--ink)" stroke-width="2" d="M${r1(cx - bw / 2)} ${r1(y(s.med))}h${r1(bw)}"/></g>` +
+      `<rect class="hit" data-i="${k}" x="${r1(A.x0 + k * gw)}" y="${A.y0}" width="${r1(gw)}" height="${A.h}"/>`;
+  });
+  return {
+    body, pts: st.map((s, k) => ({ x: A.x0 + (k + .5) * gw, y: A.y(s.q3), tip: { t: `${SEV[k]} · ${s.n} fixed`, rows: [[null, '95th percentile', fh(s.p95)], [null, 'Upper quartile', fh(s.q3)], [SEVC[k], 'Median', fh(s.med)], [null, 'Lower quartile', fh(s.q1)], [null, '5th percentile', fh(s.p5)]] } })),
+  };
+});
+card('fall', { title: 'Backlog bridge', form: 'Waterfall', cap: 'How the open backlog got from the start of the range to the end: what was added, then what was fixed or accepted.' }, ({ W, H, S }) => {
+  const { start, end } = backlog, added = S.cur.length, fixed = fx.length, acc = S.closed.length - fixed;
+  const st = [{ l: ['Open at', 'start'], lo: 0, hi: start, c: '--muted', t: fmt(start) }, { l: ['New'], lo: start, hi: start + added, c: '--s1', t: '+' + fmt(added) }, { l: ['Fixed'], lo: start + added - fixed, hi: start + added, c: '--s3', t: '−' + fmt(fixed) },
+    { l: ['Accepted', 'risk'], lo: end, hi: end + acc, c: '--s2', t: '−' + fmt(acc) }, { l: ['Open at', 'end'], lo: 0, hi: end, c: '--muted', t: fmt(end) }];
+  const level = [start, start + added, start + added - fixed, end], A = axes(W, H, start + added, { m: { t: 22, b: 36 } }), gw = A.w / st.length, bw = Math.min(48, gw * .62);
+  let body = A.body;
+  st.forEach((s, i) => {
+    const cx = A.x0 + (i + .5) * gw, y = A.y(s.hi), h = Math.max(1, A.y(s.lo) - y);
+    body += `<rect class="bar" data-i="${i}" x="${r1(cx - bw / 2)}" y="${r1(y)}" width="${r1(bw)}" height="${r1(h)}" fill="var(${s.c})"/>` + T(cx, y - 6, s.t, 'vl', 'middle') + s.l.map((t, k) => T(cx, H - (s.l.length - k - 1) * 12 - 6, t, 'tk', 'middle')).join('') +
+      (i < level.length ? `<line class="hair" x1="${r1(cx + bw / 2)}" x2="${r1(cx + gw - bw / 2)}" y1="${px(A.y(level[i]))}" y2="${px(A.y(level[i]))}"/>` : '') + `<rect class="hit" data-i="${i}" x="${r1(A.x0 + i * gw)}" y="${A.y0}" width="${r1(gw)}" height="${A.h}"/>`;
+  });
+  return {
+    body, pts: st.map((s, i) => ({ x: A.x0 + (i + .5) * gw, y: A.y(s.hi), tip: { t: s.l.join(' '), rows: [[s.c, i % 4 ? 'Change' : 'Open findings', s.t], ...(i % 4 ? [[null, 'Backlog after', fmt(level[i])]] : [])] } })),
+    aria: `The backlog went from ${start} to ${end}.`,
+  };
+});
+card('seg', { title: 'Severity split', form: 'Segmented bar · 100%', cap: 'Three wholes on one scale. Each block prints its share where it fits; the legend names the parts.' }, ({ W, H, S }) => {
+  const rows = [['All', S.cur], ['Native', S.cur.filter(f => !f.mode)], ['Agentic', S.cur.filter(f => f.mode)]].map(([name, list]) => ({ name, n: list.length, v: tally(list, f => f.sev, 4) }));
+  const x0 = Math.ceil(7 * CH) + 10, x1 = W - Math.ceil(5 * CH) - 8, rh = H / rows.length, pts = [];
+  let body = '';
+  rows.forEach((r, j) => {
+    const cy = (j + .5) * rh; let x = x0;
+    body += T(0, cy + 3.5, r.name, 'lb') + T(W, cy + 3.5, fmt(r.n), 'vl', 'end');
+    r.v.forEach((val, k) => {
+      const w = r.n ? val / r.n * (x1 - x0) : 0, share = pct(val, r.n) + '%';
+      if (w > 0) body += `<rect class="bar" data-i="${pts.length}" x="${r1(x + 1)}" y="${r1(cy - 14)}" width="${r1(Math.max(1, w - 2))}" height="28" fill="var(${SEVC[k]})"/>` + (w >= share.length * CH + 16 ? `<g pointer-events="none">${T(x + 8, cy + 3.5, share, 'in')}</g>` : '');
+      pts.push({ x: x + w / 2, y: cy - 14, tip: { t: `${r.name} · ${fmt(r.n)} findings`, rows: [[SEVC[k], SEV[k], `${fmt(val)} · ${share}`]] } }); x += w;
+    });
+  });
+  return {
+    body, pts, dim: true, legend: SEV.map((l, k) => ({ c: SEVC[k], label: l })),
+  };
+});
+card('gauge', { title: 'SLA attainment', form: 'Gauge', cap: 'One ratio against one limit: fixes inside their window, with the 90% target marked on the arc.' }, ({ W, H, S }) => {
+  const fx = fixedOnly(S.closed), k = inSla(fx), v = fx.length ? k / fx.length : 0;
+  const cx = W / 2, R = Math.max(40, Math.min(W / 2 - 14, H - 44)), cy = (H - R - 26) / 2 + R, pt = (p, rad = R) => `${r1(cx - rad * Math.cos(Math.PI * p))} ${r1(cy - rad * Math.sin(Math.PI * p))}`;
+  const body = `<path d="M${pt(0)}A${R} ${R} 0 0 1 ${pt(1)}" fill="none" stroke="var(--line)" stroke-width="16"/><path data-i="0" d="M${pt(0)}A${R} ${R} 0 0 1 ${pt(v)}" fill="none" stroke="var(--s1)" stroke-width="16"/>` +
+    `<path d="M${pt(.9, R - 13)}L${pt(.9, R + 13)}" stroke="var(--ink)" stroke-width="2"/>` + T(cx, cy - 12, Math.round(v * 100) + '%', 'big', 'middle') + T(cx, cy + 6, 'inside the window', 'tk', 'middle') + T(cx - R, cy + 20, '0', 'tk', 'middle') + T(cx + R, cy + 20, '100%', 'tk', 'middle') +
+    `<rect class="hit" data-i="0" x="0" y="0" width="${W}" height="${H}"/>`;
+  return {
+    body, legend: [{ c: '--ink', kind: 't', label: 'Target 90%' }],
+    pts: [{ x: cx, y: cy - R, tip: { t: 'Closed within SLA', rows: [[null, 'Inside the window', `${fmt(k)} of ${fmt(fx.length)}`], [null, 'Share', Math.round(v * 100) + '%'], [null, 'Target', '90%']] } }],
+  };
+});
+card('sankey', { title: 'From source to outcome', form: 'Sankey', cap: 'Where each finding was found, which class it fell in and where it stands now. Band thickness is the number of findings; a band keeps the colour of its class.' }, ({ W, H, S }) => {
+  const OUT = ['Fixed', 'Open', 'Accepted risk'], out = f => f.t1 > S.T1 ? 1 : f.accepted ? 2 : 0, tot = S.cur.length || 1;
+  const A = SRC.map((_, s) => CLS.map((_, c) => S.cur.filter(f => f.src === s && f.cls === c).length)), B = CLS.map((_, c) => OUT.map((_, o) => S.cur.filter(f => f.cls === c && out(f) === o).length));
+  /* narrow: the outer labels move inside, over the bands, and the legend alone names the classes */
+  const nw = 10, tight = W < 460, lw = tight ? 0 : Math.ceil(12 * CH) + 10, rw = tight ? 0 : Math.ceil(13 * CH) + 12, xs = [lw, (lw + W - rw - nw) / 2, W - rw - nw], k = (H - 36) / tot;
+  const col = vals => { const g = vals.length > 1 ? (H - sum(vals) * k) / (vals.length - 1) : 0; let y = 0; return vals.map(v => { const n = { y, h: v * k, v, a: 0, b: 0 }; y += v * k + g; return n; }); };
+  const n0 = col(A.map(sum)), n1 = col(CLS.map((_, c) => sum(A.map(r => r[c])))), n2 = col(OUT.map((_, o) => sum(B.map(r => r[o])))), pts = [];
+  let body = '';
+  const band = (xa, ya, xb, yb, h, c, from, to, v) => {
+    const mx = r1((xa + xb) / 2), f = r1;
+    body += `<path class="band" data-i="${pts.length}" fill="var(${c})" d="M${f(xa)} ${f(ya)}C${mx} ${f(ya)} ${mx} ${f(yb)} ${f(xb)} ${f(yb)}V${f(yb + h)}C${mx} ${f(yb + h)} ${mx} ${f(ya + h)} ${f(xa)} ${f(ya + h)}Z"/>`;
+    pts.push({ x: (xa + xb) / 2, y: (ya + yb) / 2, tip: { t: `${from} → ${to}`, rows: [[c, 'Findings', fmt(v)], [null, 'Share of all', pct(v, tot) + '%']] } });
+  };
+  A.forEach((r, s) => r.forEach((v, c) => { if (v) band(xs[0] + nw, n0[s].y + n0[s].b, xs[1], n1[c].y + n1[c].a, v * k, CLSC[c], SRC[s], CLS[c].name, v); n0[s].b += v * k; n1[c].a += v * k; }));
+  B.forEach((r, c) => r.forEach((v, o) => { if (v) band(xs[1] + nw, n1[c].y + n1[c].b, xs[2], n2[o].y + n2[o].a, v * k, CLSC[c], CLS[c].name, OUT[o], v); n1[c].b += v * k; n2[o].a += v * k; }));
+  const node = (x, n, c) => `<rect x="${r1(x)}" y="${r1(n.y)}" width="${nw}" height="${r1(Math.max(1, n.h))}" fill="var(${c})"/>`;
+  const two = (x, n, name, anchor) => `<g pointer-events="none">${T(x, n.y + n.h / 2 - 2, name, tight ? 'vl halo' : 'lb', anchor)}${T(x, n.y + n.h / 2 + 10, fmt(n.v), tight ? 'lb halo' : 'tk', anchor)}</g>`;
+  n0.forEach((n, s) => { body += node(xs[0], n, '--muted') + (tight ? two(xs[0] + nw + 7, n, SRC[s], 'start') : two(xs[0] - 8, n, SRC[s], 'end')); });
+  n1.forEach((n, c) => { body += node(xs[1], n, CLSC[c]) + (tight ? '' : `<g pointer-events="none">${T(xs[1] + nw + 7, n.y + n.h / 2 + 3.5, CLS[c].name, 'vl halo')}</g>`); });
+  n2.forEach((n, o) => { body += node(xs[2], n, '--muted') + (tight ? two(xs[2] - 8, n, OUT[o], 'end') : two(xs[2] + nw + 8, n, OUT[o], 'start')); });
+  return { body, pts, dim: true, legend: CLS.map((C, c) => ({ c: CLSC[c], label: C.name })) };
+});
+card('ptable', { custom: true, title: 'Projects', form: 'Table · sparklines', cap: 'When more than a handful of rows all matter, the table is the chart. Each row carries its own severity bar and trend.' }, ({ S }) => {
+  const B = coarse(S);
+  const rows = PROJ.map((p, i) => { const list = S.cur.filter(f => f.proj === i); return { name: p.name, n: list.length, open: S.openNow.filter(f => f.proj === i).length, sev: tally(list, f => f.sev, 4), sp: B.map(b => list.filter(f => f.d >= b.from && f.d <= b.to).length), fix: median(fixedOnly(S.closed).filter(f => f.proj === i).map(f => f.fix)) }; }).sort((a, b) => b.n - a.n);
+  const wrap = mk('div', null, 'ptab'), table = mk('table'), head = mk('thead'), body = mk('tbody'), hr = mk('tr'); wrap.style.overflowX = 'auto';
+  [['Project'], ['Findings'], ['Open now'], ['Critical'], ['Severity mix', 'c'], ['Trend', 'c'], ['Median fix']].forEach(([t, c]) => hr.append(mk('th', t, c)));
+  head.append(hr);
+  rows.forEach(r => {
+    const tr = mk('tr'), mix = mk('div', null, 'mix'), tdm = mk('td', null, 'c'), tds = mk('td', null, 'c'), w = 132, h = 22, hi = Math.max(1, ...r.sp), n = r.sp.length;
+    mix.setAttribute('role', 'img'); mix.setAttribute('aria-label', SEV.map((l, k) => `${r.sev[k]} ${l.toLowerCase()}`).join(', '));
+    r.sev.forEach((v, k) => { if (!v) return; const i = mk('i'); i.style.flex = v + ' 0 0'; i.style.setProperty('--c', `var(${SEVC[k]})`); mix.append(i); });
+    tdm.append(mix);
+    const x = i => 1 + i / Math.max(1, n - 1) * (w - 9), y = v => h - 4 - v / hi * (h - 8);
+    tds.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Trend, ${r.sp.join(', ')}"><path class="sp-l" d="M${r.sp.map((v, i) => r1(x(i)) + ' ' + r1(y(v))).join('L')}"/><rect class="sp-e" style="stroke:var(--fig-solid)" x="${r1(x(n - 1) - 3)}" y="${r1(y(r.sp[n - 1]) - 3)}" width="6" height="6"/></svg>`;
+    tr.append(mk('td', r.name), mk('td', fmt(r.n)), mk('td', fmt(r.open)), mk('td', r.sev[0]), tdm, tds, mk('td', fh(r.fix)));
+    body.append(tr);
+  });
+  table.append(head, body); wrap.append(table);
+  return { node: wrap, legend: SEV.map((l, k) => ({ c: SEVC[k], label: l })) };
+});
+
+/* ---------- ported from the charts page: same definitions, without the table view ---------- */
+function spread(ys, gap) {
+  const idx = ys.map((y, i) => i).sort((a, b) => ys[a] - ys[b]), out = ys.slice();
+  for (let pass = 0; pass < 8; pass++) for (let k = 1; k < idx.length; k++) { const a = idx[k - 1], b = idx[k], d = gap - (out[b] - out[a]); if (d > 0) { out[a] -= d / 2; out[b] += d / 2; } }
+  return out;
+}
+const clip = (s, w) => { const n = Math.floor(w / CH); return s.length <= n ? s : n >= 4 ? s.slice(0, n - 1) + '…' : ''; };
+/* squarified treemap: lays items (largest first) into a box, keeping cells close to square */
+function squarify(items, x, y, w, h) {
+  const out = [], total = sum(items.map(i => i.v)); if (!total || w <= 0 || h <= 0) return out;
+  let rest = items.filter(i => i.v > 0).map(i => ({ ...i, a: i.v * w * h / total }));
+  while (rest.length) {
+    const side = Math.min(w, h), worst = (row, s) => Math.max(side * side * Math.max(...row) / (s * s), s * s / (side * side * Math.min(...row)));
+    let k = 1, s = rest[0].a;
+    while (k < rest.length && worst(rest.slice(0, k + 1).map(r => r.a), s + rest[k].a) <= worst(rest.slice(0, k).map(r => r.a), s)) s += rest[k++].a;
+    const thick = s / side; let off = 0;
+    for (const r of rest.slice(0, k)) { const len = r.a / thick; out.push(w >= h ? { ...r, x, y: y + off, w: thick, h: len } : { ...r, x: x + off, y, w: len, h: thick }); off += len; }
+    if (w >= h) { x += thick; w -= thick; } else { y += thick; h -= thick; }
+    rest = rest.slice(k);
+  }
+  return out;
+}
+/* the longest agentic run in the range: the gantt draws its phases and the log slide prints them */
+const RUN = (() => {
+  const run = S.cur.filter(f => f.mode === 1).reduce((a, f) => !a || f.ttp > a.ttp ? f : a, null), total = Math.max(24, Math.min(120, run ? run.ttp : 40));
+  const PH = [['Recon', 0, .14], ['Plan', .11, .22], ['Write exploits', .2, .55], ['Fire payloads', .27, .82], ['Validate', .45, .93], ['Report', .91, 1]].map(([name, a, b]) => ({ name, a: a * total, b: b * total }));
+  return { run, total, PH };
+})();
+/* the finding the two code slides walk through: an agentic IDOR on checkout-api, fixed inside the range, the highest score first */
+const PROOF = (() => {
+  const ac = CLS.findIndex(C => C.short === 'Access'), ok = f => f.cls === ac && f.mod === 0 && f.mode === 1;
+  const done = f => !f.accepted && f.t1 <= S.T1, by = (a, b) => b.cvss - a.cvss;
+  return S.cur.filter(f => ok(f) && done(f) && f.proj === 0).sort(by)[0] || S.cur.filter(f => ok(f) && done(f)).sort(by)[0] || S.cur.filter(ok).sort(by)[0] || S.cur[0];
+})();
+card('step', { title: 'Open backlog', form: 'Step line', cap: 'Findings still open at the end of each day. It is a level, so it steps instead of sloping.' }, ({ W, H, S }) => {
+  const v = DATA.open.slice(S.d0), n = v.length, A = axes(W, H, Math.max(...v), { m: { r: 12 + Math.ceil(4 * CH) } }), bw = A.w / n, x = i => A.x0 + i * bw;
+  let d = `M${r1(x(0))} ${r1(A.y(v[0]))}`; v.forEach((val, i) => { d += `V${r1(A.y(val))}H${r1(x(i + 1))}`; });
+  return {
+    defs: grad('g-step', '--s1'), hover: 'x', y0: A.y0, y1: A.y1,
+    body: A.body + `<path fill="url(#g-step)" d="${d}V${A.y1}H${A.x0}Z"/><path class="ln" style="stroke-linejoin:miter;stroke-linecap:butt" stroke="var(--s1)" d="${d}"/>` + T(A.x1 + 8, A.y(v[n - 1]) + 3.5, v[n - 1], 'vl') + xDates(n, i => x(i) + bw / 2, i => dl(S.days[i].date), H - 6, A.w),
+    pts: v.map((val, i) => ({ x: x(i) + bw / 2, y: A.y(val), tip: { t: dl(S.days[i].date), rows: [[null, 'Open', fmt(val)]] }, marks: [{ x: x(i) + bw / 2, y: A.y(val), c: '--s1' }] })),
+    aria: `The backlog went from ${v[0]} to ${v[n - 1]} open findings.`,
+  };
+});
+card('area', { title: 'Requests fired', form: 'Area · 1 series', cap: 'Payload requests sent per day. One series, so the fill is a wash under the line and the peak carries the only label.' }, ({ W, H, S }) => {
+  const v = S.days.map(d => d.req), n = v.length, A = axes(W, H, Math.max(...v), { fmt: t => t ? freq(t) : '0', m: { t: 20 } }), x = i => A.x0 + (n < 2 ? 0 : i / (n - 1) * A.w);
+  const d = 'M' + v.map((val, i) => r1(x(i)) + ' ' + r1(A.y(val))).join('L'), k = v.indexOf(Math.max(...v)), kx = x(k), anchor = kx > A.x1 - 44 ? 'end' : kx < A.x0 + 44 ? 'start' : 'middle';
+  return {
+    defs: grad('g-area', '--s1', .34), hover: 'x', y0: A.y0, y1: A.y1,
+    body: A.body + `<path fill="url(#g-area)" d="${d}V${A.y1}H${A.x0}Z"/><path class="ln" stroke="var(--s1)" d="${d}"/><rect class="ring" x="${r1(kx - 3.5)}" y="${r1(A.y(v[k]) - 3.5)}" width="7" height="7" fill="var(--s1)"/>` + T(kx, A.y(v[k]) - 9, 'peak ' + freq(v[k]), 'vl', anchor) + xDates(n, x, i => dl(S.days[i].date), H - 6, A.w),
+    pts: v.map((val, i) => ({ x: x(i), y: A.y(val), tip: { t: dl(S.days[i].date), rows: [[null, 'Requests', freq(val)]] }, marks: [{ x: x(i), y: A.y(val), c: '--s1' }] })),
+    aria: `${freq(sum(v))} requests in the range, peaking at ${freq(v[k])} on ${dl(S.days[k].date)}.`,
+  };
+});
+card('stack', { title: 'Findings by severity', form: 'Stacked column', cap: 'The same volume split by severity, critical at the baseline where it is easiest to compare. Weekly columns on the 90-day range.' }, ({ W, H, S }) => {
+  const B = buckets(S), vals = B.map(b => tally(S.cur.filter(f => f.d >= b.from && f.d <= b.to), f => f.sev, 4)), tot = vals.map(sum);
+  const A = axes(W, H, Math.max(...tot)), bw = A.w / B.length, cw = Math.max(3, Math.min(22, bw - (bw > 9 ? 4 : 1))), cx = i => A.x0 + (i + .5) * bw;
+  let body = A.body + xDates(B.length, cx, i => B[i].short || B[i].label, H - 6, A.w);
+  vals.forEach((v, i) => {
+    let y = A.y1; const lastSeg = v.reduce((p, val, k) => val ? k : p, 0);
+    v.forEach((val, k) => { const h = val / A.max * A.h, g = k !== lastSeg && h > 3 ? 2 : 0; if (val) body += `<rect class="bar" data-i="${i}" x="${r1(cx(i) - cw / 2)}" y="${r1(y - h + g)}" width="${r1(cw)}" height="${r1(h - g)}" fill="var(${SEVC[k]})"/>`; y -= h; });
+    body += `<rect class="hit" data-i="${i}" x="${r1(A.x0 + i * bw)}" y="${A.y0}" width="${r1(bw)}" height="${A.h}"/>`;
+  });
+  return {
+    body, legend: SEV.map((l, k) => ({ c: SEVC[k], label: l })),
+    pts: B.map((b, i) => ({ x: cx(i), y: A.y(tot[i]), tip: { t: b.label, rows: SEV.map((l, k) => [SEVC[k], l, vals[i][k]]).concat([[null, 'Total', tot[i]]]) } })),
+    aria: `${sum(tot)} findings across ${B.length} columns.`,
+  };
+});
+card('share', { title: 'Mix by class', form: 'Stacked area · 100%', cap: 'Each class as a share of the findings in a period. The total is always 100%, so only the proportions move.' }, ({ W, H, S }) => {
+  const B = coarse(S), n = B.length, raw = B.map(b => tally(S.cur.filter(f => f.d >= b.from && f.d <= b.to), f => f.cls, 4));
+  const sh = raw.map(v => { const t = sum(v) || 1; return v.map(x => x / t * 100); }), A = axes(W, H, 100, { ticks: [0, 25, 50, 75, 100], fmt: t => t + '%', m: { r: 12 + Math.ceil(9 * CH) } }), x = i => A.x0 + (n < 2 ? 0 : i / (n - 1) * A.w);
+  const cum = sh.map(v => { let s = 0; return [0, ...v.map(val => s += val)]; });
+  let body = A.body + xDates(n, x, i => B[i].short || B[i].label, H - 6, A.w);
+  CLS.forEach((C, k) => {
+    const up = cum.map((c, i) => r1(x(i)) + ' ' + r1(A.y(c[k + 1]))), dn = cum.map((c, i) => r1(x(i)) + ' ' + r1(A.y(c[k]))).reverse();
+    body += `<path class="gap soft" fill="var(${CLSC[k]})" d="M${up.join('L')}L${dn.join('L')}Z"/>`;
+  });
+  /* each band is named at its right end, outside the plot */
+  const mids = CLS.map((C, k) => A.y((cum[n - 1][k] + cum[n - 1][k + 1]) / 2)), ly = spread(mids, 12);
+  CLS.forEach((C, k) => { body += `<path class="hair" d="M${r1(A.x1 + 2)} ${r1(mids[k])}L${r1(A.x1 + 8)} ${r1(ly[k])}"/>` + T(A.x1 + 11, ly[k] + 3.5, C.short, 'lb'); });
+  return {
+    body, hover: 'x', y0: A.y0, y1: A.y1, legend: CLS.map((C, k) => ({ c: CLSC[k], label: C.name })),
+    pts: B.map((b, i) => ({ x: x(i), y: A.y0 + 8, tip: { t: b.label, rows: CLS.map((C, k) => [CLSC[k], C.name, Math.round(sh[i][k]) + '%']) } })),
+  };
+});
+card('rank', { title: 'Top modules', form: 'Ranked bar', cap: 'The eight modules with the most findings, largest first. One series, so one hue: the length already says which is bigger.' }, ({ W, H, S }) => {
+  const all = []; CLS.forEach((C, c) => C.mods.forEach((m, k) => all.push({ name: m, cls: C.name, v: modN[c][k] })));
+  all.sort((a, b) => b.v - a.v);
+  const top = all.slice(0, 8), x0 = Math.ceil(Math.max(...top.map(t => t.name.length)) * CH) + 12, x1 = W - Math.ceil(4 * CH) - 8, rh = H / top.length, max = top[0].v || 1;
+  let body = `<line class="axis" x1="${px(x0)}" x2="${px(x0)}" y1="2" y2="${H - 2}"/>`;
+  top.forEach((t, i) => { const cy = (i + .5) * rh, w = t.v / max * (x1 - x0); body += T(x0 - 10, cy + 3.5, t.name, 'lb', 'end') + `<rect class="bar" data-i="${i}" x="${x0 + 1}" y="${r1(cy - 7)}" width="${r1(w)}" height="14" fill="var(--s1)"/>` + T(x0 + w + 9, cy + 3.5, t.v, 'vl') + `<rect class="hit" data-i="${i}" x="0" y="${r1(i * rh)}" width="${W}" height="${r1(rh)}"/>`; });
+  return {
+    body, pts: top.map((t, i) => ({ x: x0 + t.v / max * (x1 - x0), y: (i + .5) * rh, tip: { t: t.cls, rows: [[null, t.name, t.v], [null, 'Share of all', pct(t.v, S.cur.length) + '%']] } })),
+    aria: `${top[0].name} leads with ${top[0].v} findings.`,
+  };
+});
+card('diverge', { title: 'Change by project', form: 'Diverging bar', cap: 'Findings in this period against the one before it. Bars leave a zero line in two directions, so each side gets its own hue.' }, ({ W, H, S }) => {
+  const rows = projDelta;
+  const lw = Math.ceil(Math.max(...rows.map(r => r.name.length)) * CH) + 10, pad = Math.ceil(6 * CH) + 6, pos = Math.max(0, ...rows.map(r => r.ch)), neg = Math.max(0, ...rows.map(r => -r.ch)), span = pos + neg || 1;
+  const a0 = lw + pad, aw = W - pad - a0, zx = a0 + neg / span * aw, rh = H / rows.length, lab = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v)) + '%';
+  let body = '';
+  rows.forEach((r, i) => {
+    const cy = (i + .5) * rh, w = Math.abs(r.ch) / span * aw, up = r.ch >= 0;
+    body += T(0, cy + 3.5, r.name, 'lb') + `<rect class="bar" data-i="${i}" x="${r1(up ? zx + 1 : zx - w - 1)}" y="${r1(cy - 7)}" width="${r1(w)}" height="14" fill="var(${up ? '--s1' : '--s2'})"/>` + T(up ? zx + w + 7 : zx - w - 7, cy + 3.5, lab(r.ch), 'vl', up ? 'start' : 'end') + `<rect class="hit" data-i="${i}" x="0" y="${r1(i * rh)}" width="${W}" height="${r1(rh)}"/>`;
+  });
+  body += `<line class="axis" x1="${px(zx)}" x2="${px(zx)}" y1="2" y2="${H - 2}"/>`;
+  return {
+    body, legend: [{ c: '--s1', label: 'More than before' }, { c: '--s2', label: 'Fewer' }],
+    pts: rows.map((r, i) => ({ x: zx, y: (i + .5) * rh, tip: { t: r.name, rows: [[r.ch >= 0 ? '--s1' : '--s2', 'Change', lab(r.ch)], [null, 'This period', r.a], [null, 'Period before', r.b]] } })),
+  };
+});
+card('bullet', { title: 'Closed within SLA', form: 'Bullet · meter list', cap: 'Share of fixes that landed inside the window for their severity. Each bar is read against the same tick: the 90% target.' }, ({ W, H, S }) => {
+  const fx = fixedOnly(S.closed), rows = SEV.map((l, k) => ({ name: l, sub: 'within ' + SLAL[k], list: fx.filter(f => f.sev === k) })).concat([{ name: 'All', sub: 'any severity', list: fx }]);
+  rows.forEach(r => { r.n = r.list.length; r.k = inSla(r.list); r.v = pct(r.k, r.n); });
+  const x0 = Math.ceil(12 * CH) + 14, x1 = W - Math.ceil(4 * CH) - 10, rh = H / rows.length, tx = x0 + .9 * (x1 - x0);
+  let body = '';
+  rows.forEach((r, i) => {
+    const cy = (i + .5) * rh;
+    body += T(0, cy - 1.5, r.name, 'lb') + T(0, cy + 11, r.sub, 'tk') + `<rect class="bar" x="${x0}" y="${r1(cy - 6)}" width="${r1(x1 - x0)}" height="12" fill="var(--line)"/><rect class="bar" data-i="${i}" x="${x0}" y="${r1(cy - 6)}" width="${r1(r.v / 100 * (x1 - x0))}" height="12" fill="var(--s1)"/>` +
+      `<rect x="${r1(tx - 1)}" y="${r1(cy - 11)}" width="2" height="22" fill="var(--ink)"/>` + T(W, cy + 3.5, r.n ? r.v + '%' : 'n/a', 'vl', 'end') + `<rect class="hit" data-i="${i}" x="0" y="${r1(i * rh)}" width="${W}" height="${r1(rh)}"/>`;
+  });
+  return {
+    body, legend: [{ c: '--ink', kind: 't', label: 'Target 90%' }],
+    pts: rows.map((r, i) => ({ x: x0 + r.v / 100 * (x1 - x0), y: (i + .5) * rh, tip: { t: `${r.name} · ${r.sub}`, rows: [[null, 'Inside the window', `${r.k} of ${r.n}`], [null, 'Share', r.v + '%'], [null, 'Target', '90%']] } })),
+  };
+});
+card('hist', { title: 'Time to proof', form: 'Histogram', cap: 'Minutes from the first signal to a validated proof, in doubling bins. Two humps: native checks finish in a minute or two, agentic runs take longer.' }, ({ W, H, S }) => {
+  const E = [.5, 1, 2, 4, 8, 16, 32, 64], EL = ['30s', '1m', '2m', '4m', '8m', '16m', '32m', '64m'], nb = E.length + 1, bin = v => { let i = 0; while (i < E.length && v >= E[i]) i++; return i; };
+  const name = i => i === 0 ? 'Under 30s' : i === nb - 1 ? 'Over 64m' : `${EL[i - 1]} to ${EL[i]}`;
+  const c = tally(S.cur, f => bin(f.ttp), nb), A = axes(W, H, Math.max(...c), { m: { t: 22 } }), bw = A.w / nb;
+  let body = A.body;
+  c.forEach((v, i) => { const h = v / A.max * A.h; body += `<rect class="bar" data-i="${i}" x="${r1(A.x0 + i * bw + 1)}" y="${r1(A.y1 - h)}" width="${r1(bw - 2)}" height="${r1(h)}" fill="var(--s1)"/><rect class="hit" data-i="${i}" x="${r1(A.x0 + i * bw)}" y="${A.y0}" width="${r1(bw)}" height="${A.h}"/>`; });
+  E.forEach((e, i) => { body += T(A.x0 + (i + 1) * bw, H - 6, EL[i], 'tk', 'middle'); });
+  const med = median(S.cur.map(f => f.ttp)), b = bin(med), lo = b ? E[b - 1] : E[0] / 2, hi = b < E.length ? E[b] : E[E.length - 1] * 2;
+  const mx = A.x0 + (b + Math.min(1, Math.max(0, Math.log(med / lo) / Math.log(hi / lo)))) * bw, right = mx > A.x1 - 13 * CH;
+  body += `<line x1="${px(mx)}" x2="${px(mx)}" y1="${A.y0 - 12}" y2="${A.y1}" stroke="var(--ink)" stroke-width="1" shape-rendering="crispEdges"/>` + T(mx + (right ? -7 : 7), A.y0 - 3, 'median ' + fmin(med), 'vl', right ? 'end' : 'start');
+  return {
+    body, pts: c.map((v, i) => ({ x: A.x0 + (i + .5) * bw, y: A.y(v), tip: { t: name(i), rows: [[null, 'Findings', v], [null, 'Share', pct(v, S.cur.length) + '%']] } })),
+    aria: `Median time to proof is ${fmin(med)}.`,
+  };
+});
+card('scatter', { title: 'Score against fix time', form: 'Scatter · 2 series', cap: 'One mark per fixed finding: CVSS score across, hours to fix up, on a log scale. Shape repeats what colour says about the scan mode.' }, ({ W, H, S }) => {
+  const fx = fixedOnly(S.closed), step = Math.ceil(fx.length / 240), P = fx.filter((f, i) => i % step === 0), A = logAxes(W, H), x = v => A.x0 + v / 10 * A.w;
+  let body = A.body + [2, 4, 6, 8, 10].map(t => `<line class="grid-l" x1="${px(x(t))}" x2="${px(x(t))}" y1="${A.y0}" y2="${A.y1}"/>`).join('') + [0, 2, 4, 6, 8, 10].map(t => T(x(t), H - 6, t, 'tk', 'middle')).join('');
+  P.forEach((f, i) => { const cx = r1(x(f.cvss)), cy = r1(A.y(f.fix)); body += `<rect class="ring" data-i="${i}" x="${r1(cx - 3)}" y="${r1(cy - 3)}" width="6" height="6" fill="var(${MODEC[f.mode]})" fill-opacity=".88"${f.mode ? ` transform="rotate(45 ${cx} ${cy})"` : ''}/>`; });
+  return {
+    body, hover: 'near', reaclegend: [{ c: MODEC[0], label: 'Native' }, { c: MODEC[1], label: 'Agentic', kind: 'd' }].concat(step > 1 ? [{ note: `every ${step}${step === 2 ? 'nd' : step === 3 ? 'rd' : 'th'} finding shown` }] : []),
+    pts: P.map(f => ({ x: x(f.cvss), y: A.y(f.fix), tip: { t: `${PROJ[f.proj].name} · ${CLS[f.cls].mods[f.mod]}`, rows: [[MODEC[f.mode], `${MODE[f.mode]} · ${SEV[f.sev].toLowerCase()}`, ''], [null, 'CVSS', f.cvss.toFixed(1)], [null, 'Time to fix', fh(f.fix)]] } })),
+    aria: `${P.length} fixed findings plotted.`,
+  };
+});
+card('heat', { title: 'When findings land', form: 'Heatmap · 7 × 24', cap: 'Findings by weekday and hour, in UTC. Native findings follow pushes through the working day; agentic runs are scheduled overnight.' }, ({ W, H: room, S }) => {
+  const DN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], g = DN.map(() => new Array(24).fill(0)), p2 = h => String(h).padStart(2, '0');
+  S.cur.forEach(f => g[f.dow][f.hour]++);
+  const max = Math.max(1, ...g.flat()), x0 = Math.ceil(3 * CH) + 10, cw = (W - x0) / 24, rh = Math.max(20, Math.floor((room - 24) / 7)), H = 7 * rh + 22, every = cw < 3 * CH + 4 ? 3 : 1;
+  let body = '';
+  g.forEach((row, d) => {
+    body += T(0, d * rh + rh / 2 + 3.5, DN[d], 'lb');
+    row.forEach((v, h) => { body += `<rect class="cell" data-i="${d * 24 + h}" x="${r1(x0 + h * cw + 1)}" y="${d * rh + 1}" width="${r1(cw - 2)}" height="${rh - 2}" fill="var(${v ? '--s1' : '--ink'})" fill-opacity="${v ? r1(.14 + .86 * v / max) : .04}"/>`; });
+  });
+  for (let h = 0; h < 24; h += every) body += T(x0 + (h + .5) * cw, H - 6, p2(h), 'tk', 'middle');
+  return {
+    body, H, legend: [{ label: 'Fewer' }, { ramp: [.14, .35, .57, .78, 1], c: '--s1' }, { label: 'More', note: `most in one hour: ${max}` }],
+    pts: g.flatMap((row, d) => row.map((v, h) => ({ x: x0 + (h + .5) * cw, y: d * rh + 4, tip: { t: `${DN[d]} ${p2(h)}:00 to ${p2((h + 1) % 24)}:00`, rows: [[null, 'Findings', v]] } }))),
+  };
+});
+card('donut', { title: 'Where findings come from', form: 'Donut', cap: 'Four sources and one total. A donut is fine for a few parts read at a glance; the legend carries the exact figures.' }, ({ W, H, S }) => {
+  const v = tally(S.cur, f => f.src, 4), tot = sum(v) || 1, cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 4, r = R * .66, pts = [];
+  const p = (rad, ang) => `${r1(cx + rad * Math.cos(ang))} ${r1(cy + rad * Math.sin(ang))}`;
+  let a = -Math.PI / 2, body = '';
+  v.forEach((val, k) => {
+    const b = a + val / tot * 2 * Math.PI - (val === tot ? 1e-4 : 0), big = b - a > Math.PI ? 1 : 0, m = (a + b) / 2;
+    if (val) body += `<path class="gap" data-i="${k}" fill="var(${CLSC[k]})" d="M${p(R, a)}A${r1(R)} ${r1(R)} 0 ${big} 1 ${p(R, b)}L${p(r, b)}A${r1(r)} ${r1(r)} 0 ${big} 0 ${p(r, a)}Z"/>`;
+    pts.push({ x: cx + (R + r) / 2 * Math.cos(m), y: cy + (R + r) / 2 * Math.sin(m), tip: { t: SRC[k], rows: [[CLSC[k], 'Findings', fmt(val)], [null, 'Share', pct(val, tot) + '%']] } }); a = b;
+  });
+  return {
+    body: body + T(cx, cy + 5, fmt(sum(v)), 'big', 'middle') + T(cx, cy + 23, 'findings', 'tk', 'middle'), dim: true, pts,
+    legend: SRC.map((l, k) => ({ c: CLSC[k], label: l, note: `${fmt(v[k])} · ${pct(v[k], tot)}%` })),
+  };
+});
+card('tree', { title: 'Findings by class and module', form: 'Treemap · 2 levels', cap: 'Area is the number of findings. Modules sit inside their class and take its colour, so the four blocks read first and the cells second.' }, ({ W, H, S }) => {
+  const groups = CLS.map((C, c) => ({ c, v: clsN[c], kids: C.mods.map((m, k) => ({ name: m, c, v: modN[c][k] })).sort((a, b) => b.v - a.v) })).sort((a, b) => b.v - a.v);
+  const cells = squarify(groups, 0, 0, W, H).flatMap(g => squarify(g.kids, g.x + 1, g.y + 1, g.w - 2, g.h - 2));
+  let body = '';
+  cells.forEach((q, i) => {
+    body += `<rect class="cell soft" data-i="${i}" x="${r1(q.x + 1)}" y="${r1(q.y + 1)}" width="${r1(Math.max(0, q.w - 2))}" height="${r1(Math.max(0, q.h - 2))}" fill="var(${CLSC[q.c]})"/>`;
+    const name = q.h >= 22 ? clip(q.name, q.w - 18) : '';
+    if (name) body += `<g pointer-events="none">${T(q.x + 9, q.y + 17, name, 'in')}${q.h >= 38 ? T(q.x + 9, q.y + 31, q.v, 'in') : ''}</g>`;
+  });
+  return {
+    body, dim: true, legend: CLS.map((C, k) => ({ c: CLSC[k], label: C.name, note: fmt(clsN[k]) })),
+    pts: cells.map(q => ({ x: q.x + q.w / 2, y: q.y + q.h / 2, tip: { t: CLS[q.c].name, rows: [[CLSC[q.c], q.name, q.v], [null, 'Share of all', pct(q.v, S.cur.length) + '%']] } })),
+  };
+});
+card('funnel', { title: 'Signal to fix', form: 'Funnel · 5 stages', cap: 'What survives each stage, from raw signals to findings that are already fixed. One hue stepping brighter, because the stages are an order.' }, ({ W, H, S }) => {
+  const st = [['Raw signals', sum(S.days.map(d => d.sig))], ['Candidates', sum(S.days.map(d => d.cand))], ['Payloads fired', sum(S.days.map(d => d.fired))], ['Validated', S.cur.length], ['Fixed', S.cur.filter(f => !f.accepted && f.t1 <= S.T1).length]];
+  const x0 = Math.ceil(14 * CH) + 10, x1 = W - Math.ceil(9 * CH) - 10, cx = (x0 + x1) / 2, rh = H / st.length, bh = rh - 14, w = st.map(s => Math.max(3, s[1] / (st[0][1] || 1) * (x1 - x0)));
+  let body = '';
+  st.forEach(([name, v], i) => {
+    const y = i * rh + 7, cy = y + bh / 2;
+    if (i < st.length - 1) body += `<path fill="var(--o${i + 1})" fill-opacity=".2" d="M${r1(cx - w[i] / 2)} ${r1(y + bh)}H${r1(cx + w[i] / 2)}L${r1(cx + w[i + 1] / 2)} ${r1(y + rh)}H${r1(cx - w[i + 1] / 2)}Z"/>`;
+    body += `<rect class="bar" data-i="${i}" x="${r1(cx - w[i] / 2)}" y="${r1(y)}" width="${r1(w[i])}" height="${r1(bh)}" fill="var(--o${i + 1})"/>` + T(0, cy + 3.5, name, 'lb') + T(W, cy - 2, fmt(v), 'vl', 'end') + T(W, cy + 11, i ? pct(v, st[i - 1][1]) + '% kept' : 'start', 'tk', 'end') + `<rect class="hit" data-i="${i}" x="0" y="${r1(i * rh)}" width="${W}" height="${r1(rh)}"/>`;
+  });
+  return {
+    body, pts: st.map(([name, v], i) => ({ x: cx, y: i * rh + 7, tip: { t: name, rows: [[`--o${i + 1}`, 'Count', fmt(v)], ...(i ? [[null, 'Kept from the stage before', pct(v, st[i - 1][1]) + '%']] : []), [null, 'Of raw signals', (v / (st[0][1] || 1) * 100).toFixed(1) + '%']] } })),
+  };
+});
+card('radar', { title: 'Projects by scan mode', form: 'Radar · 2 series', cap: 'Findings per project, native against agentic. The outline shows which projects lean on which mode.' }, ({ W, H, S }) => {
+  const v = PROJ.map((_, p) => [0, 1].map(m => S.cur.filter(f => f.proj === p && f.mode === m).length)), ticks = nice(Math.max(1, ...v.flat()), 3), max = ticks[ticks.length - 1], n = PROJ.length;
+  const cx = W / 2, cy = H / 2, R = Math.max(30, Math.min(W / 2 - Math.ceil(9 * CH) - 14, H / 2 - 30)), ang = i => -Math.PI / 2 + i / n * 2 * Math.PI, pt = (i, val) => [cx + val / max * R * Math.cos(ang(i)), cy + val / max * R * Math.sin(ang(i))];
+  const poly = val => PROJ.map((_, i) => pt(i, typeof val === 'function' ? val(i) : val).map(r1).join(' ')).join(' ');
+  let body = ticks.slice(1).map(t => `<polygon class="grid-l" fill="none" points="${poly(t)}" style="shape-rendering:auto"/>`).join('') + PROJ.map((_, i) => `<line class="grid-l" style="shape-rendering:auto" x1="${cx}" y1="${cy}" x2="${r1(pt(i, max)[0])}" y2="${r1(pt(i, max)[1])}"/>`).join('');
+  PROJ.forEach((p, i) => {
+    const c = Math.cos(ang(i)), s = Math.sin(ang(i)), lines = Math.abs(c) < .3 ? [p.name] : wrap2(p.name, '-'), x = cx + (R + 10) * c, y = cy + (R + 10) * s, anchor = Math.abs(c) < .3 ? 'middle' : c > 0 ? 'start' : 'end';
+    const y0 = s < -.3 ? y - (lines.length - 1) * 12 : s > .3 ? y + 9 : y + 3.5 - (lines.length - 1) * 6;
+    body += lines.map((t, k) => T(x, y0 + k * 12, t, 'lb', anchor)).join('');
+  });
+  [0, 1].forEach(m => { body += `<polygon fill="var(${MODEC[m]})" fill-opacity=".14" stroke="var(${MODEC[m]})" stroke-width="2" stroke-linejoin="round" points="${poly(i => v[i][m])}"/>` + PROJ.map((_, i) => { const q = pt(i, v[i][m]); return `<rect class="ring" x="${r1(q[0] - 2.5)}" y="${r1(q[1] - 2.5)}" width="5" height="5" fill="var(${MODEC[m]})"/>`; }).join(''); });
+  const mid = -Math.PI / 2 + Math.PI / n, edge = Math.cos(Math.PI / n); /* the middle of the first edge of each ring */
+  body += ticks.slice(1).map(t => T(cx + t / max * R * edge * Math.cos(mid), cy + t / max * R * edge * Math.sin(mid) + 3.5, t, 'tk halo', 'middle')).join('');
+  return {
+    body, hover: 'near', reach: 1e4, legend: MODE.map((l, m) => ({ c: MODEC[m], label: l, kind: 'l' })),
+    pts: PROJ.map((p, i) => ({ x: pt(i, max)[0], y: pt(i, max)[1], tip: { t: p.name, rows: MODE.map((l, m) => [MODEC[m], l, v[i][m]]) }, marks: [0, 1].map(m => ({ x: pt(i, v[i][m])[0], y: pt(i, v[i][m])[1], c: MODEC[m] })) })),
+  };
+});
+card('gantt', { title: 'One agentic scan', form: 'Gantt · timeline', cap: 'Phases of the longest agentic run in the range, in minutes from its start. Writing, firing and validating overlap because agents work in parallel.' }, ({ W, H, S }) => {
+  const { run, total, PH } = RUN;
+  const ticks = nice(total, 5), max = ticks[ticks.length - 1], x0 = Math.ceil(14 * CH) + 12, x1 = W - 12, y1 = H - 22, rh = (y1 - 2) / PH.length, x = t => x0 + t / max * (x1 - x0);
+  let body = ticks.map(t => `<line class="${t ? 'grid-l' : 'axis'}" x1="${px(x(t))}" x2="${px(x(t))}" y1="2" y2="${y1}"/>` + T(x(t), H - 6, t + 'm', 'tk', 'middle')).join('');
+  PH.forEach((p, i) => {
+    const cy = 2 + (i + .5) * rh, w = x(p.b) - x(p.a), lab = fmin(p.b - p.a), inside = x(p.b) + 8 + lab.length * CH > x1;
+    body += T(x0 - 10, cy + 3.5, p.name, 'lb', 'end') + `<rect class="bar" data-i="${i}" x="${r1(x(p.a))}" y="${r1(cy - 8)}" width="${r1(w)}" height="16" fill="var(--s1)"/>` + T(inside ? x(p.a) - 7 : x(p.b) + 7, cy + 3.5, lab, 'vl', inside ? 'end' : 'start') + `<rect class="hit" data-i="${i}" x="0" y="${r1(2 + i * rh)}" width="${W}" height="${r1(rh)}"/>`;
+  });
+  return {
+    body, pts: PH.map((p, i) => ({ x: x(p.b), y: 2 + (i + .5) * rh - 8, tip: { t: p.name, rows: [[null, 'Starts at', fmin(p.a)], [null, 'Ends at', fmin(p.b)], [null, 'Lasts', fmin(p.b - p.a)]] } })),
+    aria: run ? `The run took ${fmin(total)} on ${PROJ[run.proj].name}.` : '',
+  };
+});
+
+function mountFigs() {
+  document.querySelectorAll('.card[data-chart]').forEach(a => {
+    const d = CHARTS[a.dataset.chart];
+    a.innerHTML = `<header class="ch"><div><h3><i class="dot"></i><span></span></h3><p class="form"></p></div></header><div class="lg"></div><div class="fig${d.custom ? ' custom' : ''}"${d.custom ? '' : ' tabindex="0" role="img"'}><div class="plot"></div></div>`;
+    $('h3 span', a).textContent = d.title; $('.form', a).textContent = d.form;
+    const f = { ...d, el: a, fig: $('.fig', a), plot: $('.plot', a), lg: $('.lg', a), cur: -1 };
+    if (!d.custom) wire(f);
+    figs.push(f);
+  });
+}
+/* the legend does not depend on the size, so it goes in once, on the first draw; the figure then fills the height the legend leaves */
+function render(f) {
+  if (f.custom) { const o = f.out = f.draw({ S }); legend(f.lg, o.legend || []); f.plot.replaceChildren(o.node); return; }
+  const W = f.W = Math.max(200, Math.floor(f.plot.clientWidth));
+  if (!f.out) legend(f.lg, f.draw({ W, H: 240, S }).legend || []);
+  const H = Math.max(120, Math.floor(f.plot.clientHeight)), o = f.out = f.draw({ W, H, S });
+  f.plot.innerHTML = `<svg viewBox="0 0 ${W} ${o.H || H}" width="${W}" height="${o.H || H}" aria-hidden="true">${o.defs ? `<defs>${o.defs}</defs>` : ''}${o.body}<g class="hov"></g></svg>`;
+  f.fig.setAttribute('aria-label', `${f.title}. ${o.aria || f.cap} Use the arrow keys to step through the values.`);
+  f.cur = -1;
+}
+/* the slide is scaled to fit the window: pointer positions are turned back into the figure's own units */
+const frame = f => { const r = f.plot.firstElementChild.getBoundingClientRect(); return { r, k: r.width / f.W || 1 }; };
+function locate(f, e) {
+  const o = f.out, pts = o.pts || []; if (!pts.length) return -1;
+  const { r, k } = frame(f), x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k;
+  if (o.hover === 'x') { if (x < pts[0].x - 16 || x > pts[pts.length - 1].x + 16) return -1; let b = 0; pts.forEach((p, i) => { if (Math.abs(p.x - x) < Math.abs(pts[b].x - x)) b = i; }); return b; }
+  if (o.hover === 'near') { let b = -1, bd = (o.reach || 24) ** 2; pts.forEach((p, i) => { const d = (p.x - x) ** 2 + (p.y - y) ** 2; if (d < bd) { bd = d; b = i; } }); return b; }
+  const t = e.target.closest('[data-i]'); return t ? +t.dataset.i : -1;
+}
+function show(f, i, cx, cy) {
+  const o = f.out, p = o.pts[i]; if (!p) return;
+  if (f.cur !== i) {
+    f.fig.querySelectorAll('.on').forEach(el => el.classList.remove('on'));
+    f.fig.querySelectorAll(`[data-i="${i}"]`).forEach(el => el.classList.add('on'));
+    f.fig.classList.toggle('dim', !!o.dim);
+    $('.hov', f.fig).innerHTML = (o.hover === 'x' ? `<line class="xh" x1="${px(p.x)}" x2="${px(p.x)}" y1="${o.y0}" y2="${o.y1}"/>` : '') +
+      (p.marks || []).map(m => `<rect class="mk" x="${r1(m.x - 4)}" y="${r1(m.y - 4)}" width="8" height="8" fill="var(${m.c})"/>`).join('');
+    f.cur = i;
+  }
+  const { r, k } = frame(f);
+  tipShow(p.tip, cx == null ? r.left + p.x * k : cx, cy == null ? r.top + p.y * k : cy);
+}
+function leave(f) {
+  if (f.cur < 0 && !tipEl.classList.contains('show')) return;
+  f.cur = -1; f.fig.classList.remove('dim'); f.fig.querySelectorAll('.on').forEach(el => el.classList.remove('on'));
+  const h = $('.hov', f.fig); if (h) h.innerHTML = '';
+  tipEl.classList.remove('show');
+}
+function wire(f) {
+  const g = f.fig;
+  g.addEventListener('pointermove', e => { const i = locate(f, e); if (i < 0) leave(f); else show(f, i, e.clientX, e.clientY); });
+  g.addEventListener('pointerleave', () => leave(f));
+  g.addEventListener('blur', () => leave(f));
+  g.addEventListener('keydown', e => {
+    const n = (f.out.pts || []).length, k = e.key; if (!n) return; let i = f.cur;
+    if (k === 'ArrowRight' || k === 'ArrowDown') i = i < 0 ? 0 : (i + 1) % n; else if (k === 'ArrowLeft' || k === 'ArrowUp') i = i < 0 ? n - 1 : (i - 1 + n) % n;
+    else if (k === 'Home') i = 0; else if (k === 'End') i = n - 1; else if (k === 'Escape') return leave(f); else return;
+    e.preventDefault(); show(f, i);
+  });
+}
+
+/* ================= the words: every headline is written from the numbers it sits over ================= */
+const and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const shortName = C => C.short === 'API' ? 'API' : C.short.toLowerCase();
+const fact = (l, v, d, unit) => `<div class="fact"><p class="kl">${esc(l)}</p><p class="kv">${esc(v)}${unit ? `<small>${esc(unit)}</small>` : ''}</p><p class="kd">${d}</p></div>`;
+function headlines() {
+  const set = (id, s) => { $('#' + id).textContent = s; };
+  const n = S.cur.length, ch = rel(n, S.prev.length), ag = S.cur.filter(f => f.mode).length;
+  set('h-kpis', `${fmt(n)} validated findings in 30 days, ${ch >= 0 ? 'up' : 'down'} ${Math.abs(Math.round(ch))}% on the month before`);
+  set('h-line', `Agentic scans found ${pct(ag, n)}% of this month's findings`);
+  const agL = CLS.filter((C, c) => byMode[c][1] > byMode[c][0]).map(shortName), naL = CLS.filter((C, c) => byMode[c][1] <= byMode[c][0]).map(shortName);
+  set('h-group', `Agentic scans lead on ${and(agL)} bugs; native scans on ${and(naL)}`);
+  set('h-divider', `${fmt(fx.length)} fixes landed in the last 30 days, and ${slaNow}% of them inside the window for their severity.`);
+  const crit = median(fx.filter(f => f.sev === 0).map(f => f.fix));
+  set('h-box', `Critical fixes take a median ${fh(crit)}, ${slaNow >= 90 ? 'and' : 'but only'} ${slaNow}% of all fixes meet their SLA`);
+  const faster = projFix.filter(p => p.b < p.a).length;
+  set('h-dumb', `${faster} of ${PROJ.length} projects fixed faster than the month before`);
+  const { start, end } = backlog;
+  set('h-fall', Math.abs(end - start) <= start * .05 ? `The backlog held level at ${fmt(end)}: ${fmt(n)} came in, ${fmt(fx.length)} were fixed` : `The backlog ${end > start ? 'grew' : 'shrank'} from ${fmt(start)} to ${fmt(end)} open findings`);
+  const out = f => f.t1 > S.T1 ? 1 : f.accepted ? 2 : 0, o = tally(S.cur, out, 3);
+  set('h-sankey', `${pct(o[0], n)}% of this month's findings are already fixed; ${fmt(o[1])} are still open`);
+  /* the slides added from the charts page */
+  const hi = sevN[0] + sevN[1], cl = tally(S.cur, f => f.cls, 4), big = cl.indexOf(Math.max(...cl));
+  set('h-stack', `${pct(hi, n)}% of findings are critical or high; ${CLS[big].name.toLowerCase()} is the largest class at ${pct(cl[big], n)}%`);
+  const mods = CLS.flatMap((C, c) => C.mods.map((m, k) => ({ m, v: modN[c][k] }))).sort((a, b) => b.v - a.v);
+  set('h-tree', `${mods[0].m} is the busiest module, and the top four carry ${pct(sum(mods.slice(0, 4).map(x => x.v)), n)}% of the month`);
+  const peak = m => { const h = tally(S.cur.filter(f => f.mode === m), f => f.hour, 24); return String(h.indexOf(Math.max(...h))).padStart(2, '0') + ':00'; };
+  set('h-heat', `Native findings peak at ${peak(0)} UTC on weekdays; agentic runs land around ${peak(1)}, overnight`);
+  const src = tally(S.cur, f => f.src, 4), top = src.indexOf(Math.max(...src));
+  set('h-src', `${SRC[top]} brings in ${pct(src[top], n)}% of findings, from ${freq(sum(S.days.map(d => d.req)))} requests fired`);
+  const sig = sum(S.days.map(d => d.sig));
+  set('h-funnel', `${fmt(sig)} raw signals became ${fmt(n)} findings, a median ${fmin(median(S.cur.map(f => f.ttp)))} from signal to proof`);
+  set('h-gantt', `The longest agentic run took ${fmin(RUN.total)}, writing, firing and validating at once`);
+  set('h-proof', `An agentic run proved an IDOR on ${PROJ[PROOF.proj].name} in ${fmin(PROOF.ttp)}`);
+  set('h-fix', `Fixed in ${fh(PROOF.fix)}: the query now checks who owns the order, and a test keeps it that way`);
+  const worst = worstSla;
+  set('h-bullet', worst.v < 90 ? `Only ${worst.v}% of ${worst.l.toLowerCase()} fixes land inside ${SLAL[worst.k]}, against a 90% target` : `Every severity meets the 90% target; ${worst.l.toLowerCase()} is closest, at ${worst.v}%`);
+  const dv = projDelta;
+  const up = dv[0], dn = dv[dv.length - 1];
+  set('h-diverge', dn.ch < 0 ? `${up.name} brought ${Math.round(up.ch)}% more findings than the month before; ${dn.name} ${Math.round(-dn.ch)}% fewer` : `Every project brought more findings than the month before; ${up.name} the most, up ${Math.round(up.ch)}%`);
+  set('h-table', `${slowest.name} is the slowest to fix, at a median ${fh(slowest.b)} against ${fh(fastest.b)} for ${fastest.name}`);
+}
+function facts() {
+  const n = S.cur.length, ag = S.cur.filter(f => f.mode).length, agP = S.prev.filter(f => f.mode).length;
+  $('#f-line').innerHTML = fact('Agentic share', pct(ag, n), `<b>${pct(agP, S.prev.length)}%</b> the month before`, '%')
+    + fact('Native findings', fmt(n - ag), 'from scans run on every push')
+    + fact('Agentic findings', fmt(ag), 'from runs ahead of each release');
+  const d = projFix.map(p => ({ ...p, ch: p.b - p.a })), slow = slowest, gain = d.slice().sort((x, y) => x.ch - y.ch)[0];
+  $('#f-dumb').innerHTML = fact('Faster than before', `${d.filter(p => p.ch < 0).length} of ${PROJ.length}`, 'projects cut their median fix time')
+    + fact('Slowest now', fh(slow.b), `<b>${slow.name}</b>, up from ${fh(slow.a)}`)
+    + fact('Biggest gain', fh(gain.b), `<b>${gain.name}</b>, from ${fh(gain.a)}`);
+  const range = mk('span', null, 'chip'); range.append(`Last ${S.N} days · `, mk('b', dl(S.days[0].date)), ' to ', mk('b', dl(S.days[S.days.length - 1].date)));
+  $('#kpi-chips').replaceChildren(range, ...SEV.map((l, k) => sevChip(k)));
+}
+/* the code slides: the run log, and the chips under the proof and the fix */
+function code() {
+  const mm = m => `${String(Math.floor(m)).padStart(2, '0')}:${String(Math.round(m % 1 * 60) % 60).padStart(2, '0')}`, r = RUN.run, P = RUN.PH;
+  const name = r ? PROJ[r.proj].name : 'checkout-api', mod = r ? CLS[r.cls].mods[r.mod] : 'idor';
+  const line = (t, tag, text, cls = '') => `<span class="t">${mm(t)}</span>  <span class="${cls || 'k'}">${tag.padEnd(8)} </span>${text}`;
+  $('#run-log').innerHTML = [
+    line(P[0].a, 'recon', `${esc(name)} · <span class="n">214</span> endpoints`),
+    line(P[1].a, 'plan', `<span class="n">12</span> hypotheses, <span class="n">5</span> authz`),
+    line(P[2].a, 'write', `<span class="n">7</span> exploit drafts`),
+    line(P[3].a, 'fire', `<span class="n">1,840</span> requests`),
+    line(P[4].a, 'validate', `<span class="n">3</span> confirmed, <span class="n">4</span> dropped`),
+    line(P[5].a, 'report', `<span class="f">${esc(mod)}</span> · ${r ? SEV[r.sev].toLowerCase() : 'high'} · CVSS <span class="n">${r ? r.cvss.toFixed(1) : '8.1'}</span>`),
+    line(P[5].b, 'done', `in ${fmin(RUN.total)}`, 's'),
+    '', `<span class="c"># phases overlap: agents work in parallel</span>`,
+  ].join('\n');
+  const chip = (k, v) => { const c = mk('span', null, 'chip'); c.append(k + ' ', mk('b', v)); return c; };
+  $('#proof-chips').replaceChildren(chip('mode', 'agentic'), chip('module', 'idor'), chip('severity', SEV[PROOF.sev].toLowerCase()), chip('CVSS', PROOF.cvss.toFixed(1)), chip('proof in', fmin(PROOF.ttp)));
+  $('#fix-chips').replaceChildren(chip('fixed in', fh(PROOF.fix)), chip('SLA', SLAL[PROOF.sev]), chip('re-scan', 'clean'));
+}
+function steps() {
+  const slow = slowest, fast = fastest;
+  const worst = worstSla;
+  const ac = CLS.findIndex(C => C.short === 'Access'), acN = byMode[ac];
+  const card = (no, h, p, kd) => `<div class="step"><p class="no">${no}</p><h3>${h}</h3><p>${p}</p><p class="kd">${kd}</p></div>`;
+  $('#steps').innerHTML = card('01', `Unblock ${esc(slow.name)}`, `It takes a median ${fh(slow.b)} to fix a finding, ${(slow.b / fast.b).toFixed(1)}× as long as ${esc(fast.name)}. Pair the two teams for one sprint.`, `Read again · <b>median fix time</b>`)
+    + card('02', 'Close the SLA gap', `${slaNow}% of fixes landed inside their window against a 90% target. ${worst.l} findings are furthest off, at ${worst.v}% within ${SLAL[worst.k]}.`, `Read again · <b>closed within SLA</b>`)
+    + card('03', 'Keep agentic runs on access control', `They found ${fmt(acN[1])} of the ${fmt(acN[0] + acN[1])} access-control findings this month. Schedule one ahead of every release.`, `Read again · <b>findings by scan mode</b>`)
+    + `<p class="closing">Sample data: every number in this deck is invented. It is generated in the script from a fixed seed (<code>DATA</code>) and matches the charts page on its 30D range.</p>`;
+}
+/* the footer every slide carries: the mark, the deck and its page */
+function footers() {
+  const all = document.querySelectorAll('#stage > .slide'), n = all.length;
+  all.forEach((s, i) => s.insertAdjacentHTML('beforeend', `<footer class="sf" aria-hidden="true"><span class="bm"><svg viewBox="0 0 28 28" width="14" height="14"><circle cx="14" cy="14" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14 14h6.5A6.5 6.5 0 0 0 14 7.5z" fill="currentColor"/></svg>Acme · scan review</span><span>Sample data</span><span class="pg">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</span></footer>`));
+}
+
+/* ================= the deck: deck(stage, options) =================
+   The same function in every slides-* page: change it in one and copy it to the others. It only moves slides and writes the bar's
+   counter, the progress width and the notes text; the look is the page's CSS (.deck-* and .slot/.slide are laid out in the deck block).
+   markup   <main class="stage" id="stage"> <section class="slide" data-title="…"> … <aside class="notes">…</aside></section> … </main>
+            <div class="deck-progress"><i></i></div>
+            <nav class="deck-bar"> [data-deck="prev|next|overview|notes|full"] buttons and <span class="deck-n"></span> </nav>
+            <div class="deck-notes" hidden></div>
+   options  onShow(slide, i)  called when a slide comes on (draw or animate its charts here); W, H the stage size (1280×720)
+   keys     → ↓ Space PageDown next · ← ↑ Shift+Space PageUp previous · Home End · G or O overview · N notes · F full screen · Esc closes
+   address  #/3 is the third slide; the address follows the deck, so a link opens on the slide it names.
+   Returns { go(i), next(), prev(), fit(), at() }. A 'slidechange' event with { i, slide } goes to document on every move. */
+function deck(stage, o = {}) {
+  const W = o.W || 1280, H = o.H || 720, root = document.documentElement;
+  const slides = Array.from(stage.querySelectorAll(':scope > .slide')), n = slides.length;
+  const slots = slides.map((s, i) => {
+    const slot = document.createElement('div'); slot.className = 'slot'; slot.dataset.i = i;
+    s.before(slot); slot.append(s); s.setAttribute('aria-roledescription', 'slide'); s.setAttribute('aria-label', `${i + 1} of ${n}: ${s.dataset.title || ''}`);
+    return slot;
+  });
+  const bar = document.querySelector('.deck-bar'), counter = bar && bar.querySelector('.deck-n'), prog = document.querySelector('.deck-progress'), notes = document.querySelector('.deck-notes');
+  /* the bar, the progress line and the notes belong outside the stage: a slide left unclosed would nest them in itself, scaled and hidden with it */
+  for (const el of [bar, prog, notes]) if (el && stage.contains(el)) document.body.append(el);
+  /* no full screen button where a page cannot go full screen (iPhone) */
+  if (bar && !document.fullscreenEnabled) bar.querySelectorAll('[data-deck="full"]').forEach(b => b.remove());
+  let at = -1, ov = false;
+  const fromHash = () => { const m = /^#\/(\d+)$/.exec(location.hash); return m ? Math.min(n, Math.max(1, +m[1])) - 1 : 0; };
+
+  /* scale the stage to the room left above the bar and the tweak dock */
+  function fit() {
+    const dock = document.querySelector('.tw'), dh = dock && getComputedStyle(dock).display !== 'none' ? dock.offsetHeight + 8 : 0;
+    root.style.setProperty('--deck-dock', dh + 'px');
+    root.style.setProperty('--deck-bottom', root.classList.contains('deck-full') ? '0px' : (bar && bar.getClientRects().length ? root.clientHeight - bar.getBoundingClientRect().top + 8 : dh) + 'px'); /* the stage ends 8px above the bar, wherever the bar sits */
+    const r = stage.getBoundingClientRect(), k = Math.min((r.width - 32) / W, (r.height - 24) / H);
+    root.style.setProperty('--k', Math.max(0.1, k).toFixed(4));
+  }
+  function go(i, quiet) {
+    i = Math.max(0, Math.min(n - 1, i));
+    if (i === at) return;
+    const was = at; at = i;
+    slides.forEach((s, j) => { s.classList.toggle('on', j === i); s.classList.toggle('past', j < i); s.inert = j !== i && !ov; s.setAttribute('aria-hidden', String(j !== i)); });
+    if (counter) counter.textContent = `${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
+    if (prog) prog.style.setProperty('--p', (n > 1 ? i / (n - 1) * 100 : 100) + '%');
+    if (bar) { const p = bar.querySelector('[data-deck="prev"]'), x = bar.querySelector('[data-deck="next"]'); if (p) p.disabled = i === 0; if (x) x.disabled = i === n - 1; }
+    if (notes && !notes.hidden) showNotes();
+    if (!quiet && location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+    document.title = `${slides[i].dataset.title || ''} · ${o.title || document.title.split(' · ').pop()}`.replace(/^ · /, '');
+    if (o.onShow) o.onShow(slides[i], i, was);
+    document.dispatchEvent(new CustomEvent('slidechange', { detail: { i, slide: slides[i] } }));
+  }
+  function showNotes() { const a = slides[at].querySelector(':scope > .notes'); notes.textContent = a ? a.textContent.trim() : 'No notes on this slide.'; }
+  function overview(on = !ov) {
+    ov = on; stage.classList.toggle('ov', on); document.body.classList.toggle('deck-ov', on);
+    slides.forEach((s, j) => { s.inert = on || j !== at; });
+    slots.forEach((s, j) => { if (on) { s.tabIndex = 0; s.setAttribute('role', 'button'); s.setAttribute('aria-label', `Go to slide ${j + 1}: ${slides[j].dataset.title || ''}`); } else { s.removeAttribute('tabindex'); s.removeAttribute('role'); s.removeAttribute('aria-label'); } });
+    const b = bar && bar.querySelector('[data-deck="overview"]'); if (b) b.setAttribute('aria-pressed', String(on));
+    if (on) { slots[at].focus({ preventScroll: true }); slots[at].scrollIntoView({ block: 'center' }); } else fit();
+  }
+  const toggleNotes = () => { if (!notes) return; notes.hidden = !notes.hidden; if (!notes.hidden) showNotes(); const b = bar && bar.querySelector('[data-deck="notes"]'); if (b) b.setAttribute('aria-pressed', String(!notes.hidden)); };
+  const full = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (root.requestFullscreen) root.requestFullscreen().catch(() => {}); };
+
+  stage.addEventListener('click', e => { if (!ov) return; const s = e.target.closest('.slot'); if (s) { overview(false); go(+s.dataset.i); } });
+  if (bar) bar.addEventListener('click', e => {
+    const b = e.target.closest('[data-deck]'); if (!b) return; const k = b.dataset.deck;
+    if (k === 'prev') go(at - 1); else if (k === 'next') go(at + 1); else if (k === 'overview') overview(); else if (k === 'notes') toggleNotes(); else if (k === 'full') full();
+  });
+  addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target; if (t.closest && (t.closest('input, textarea, select, [contenteditable], .tw, .tw-menu, [role="listbox"]'))) return;
+    const k = e.key;
+    if (ov) {
+      if (k === 'Escape' || k === 'g' || k === 'o') { e.preventDefault(); overview(false); return; }
+      if (k === 'Enter' || k === ' ') { const s = t.closest && t.closest('.slot'); if (s) { e.preventDefault(); overview(false); go(+s.dataset.i); } return; }
+      if (k === 'ArrowRight' || k === 'ArrowLeft' || k === 'ArrowDown' || k === 'ArrowUp') { const s = t.closest && t.closest('.slot'), cols = Math.max(1, Math.round(stage.clientWidth / 340)), d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[k]; const j = Math.max(0, Math.min(n - 1, (s ? +s.dataset.i : at) + d)); e.preventDefault(); slots[j].focus(); slots[j].scrollIntoView({ block: 'nearest' }); }
+      return;
+    }
+    if (t.closest && t.closest('button, a, [tabindex]') && (k === ' ' || k === 'Enter')) return; /* a focused control keeps Space and Enter */
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || (k === ' ' && !e.shiftKey)) go(at + 1);
+    else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || (k === ' ' && e.shiftKey)) go(at - 1);
+    else if (k === 'Home') go(0); else if (k === 'End') go(n - 1);
+    else if (k === 'g' || k === 'o') overview();
+    else if (k === 'n') toggleNotes();
+    else if (k === 'f') full();
+    else if (k === 'Escape' && notes && !notes.hidden) toggleNotes();
+    else return;
+    e.preventDefault();
+  });
+  /* a horizontal swipe on a touch screen turns the page */
+  let sx = null, sy = 0;
+  stage.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && !ov) { sx = e.clientX; sy = e.clientY; } });
+  stage.addEventListener('pointerup', e => { if (sx == null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) go(at + (dx < 0 ? 1 : -1)); });
+  addEventListener('hashchange', () => go(fromHash(), true));
+  /* full screen: the stage takes the whole screen and the bar folds into a corner handle (the CSS hides the tweak dock) */
+  const peek = bar && document.createElement('button');
+  if (peek) {
+    const like = bar.querySelector('button');
+    peek.type = 'button'; peek.className = ((like && like.className) || '') + ' deck-peek'; peek.title = 'Slide controls';
+    peek.setAttribute('aria-label', 'Slide controls'); peek.setAttribute('aria-expanded', 'false');
+    peek.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.4"/><circle cx="8" cy="8" r="1.4"/><circle cx="12.5" cy="8" r="1.4"/></svg>';
+    peek.addEventListener('click', () => peek.setAttribute('aria-expanded', String(bar.classList.toggle('open'))));
+    bar.append(peek);
+  }
+  document.addEventListener('fullscreenchange', () => {
+    root.classList.toggle('deck-full', !!document.fullscreenElement);
+    if (bar) { bar.classList.remove('open'); if (peek) peek.setAttribute('aria-expanded', 'false'); if (bar.contains(document.activeElement)) document.activeElement.blur(); }
+    requestAnimationFrame(fit);
+  });
+  let fitFr; addEventListener('resize', () => { cancelAnimationFrame(fitFr); fitFr = requestAnimationFrame(fit); });
+  document.addEventListener('tweakchange', () => requestAnimationFrame(fit));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  /* the tweak dock mounts after this runs and changes height when it wraps or hides: watch it */
+  const watch = () => { fit(); const d = document.querySelector('.tw'); if (d && window.ResizeObserver) new ResizeObserver(() => fit()).observe(d); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+  fit(); go(fromHash(), true);
+  return { go, next: () => go(at + 1), prev: () => go(at - 1), fit, at: () => at };
+}
+
+/* ================= boot ================= */
+function measure() {
+  const probe = document.createElement('span'); probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font-family:var(--mono);font-size:13px'; probe.textContent = '0000000000';
+  document.body.append(probe); const w = probe.getBoundingClientRect().width / 10; probe.remove();
+  CH = (w || 6.3) * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tw-fs')) || 1);
+}
+function redraw() { measure(); kpis(); figs.forEach(render); }
+measure(); hero(); kpis(); headlines(); facts(); code(); steps(); footers(); mountFigs(); figs.forEach(render);
+deck($('#stage'), { title: 'Vigolium · Charts · Slides', onShow: () => { tipEl.classList.remove('show'); figs.forEach(leave); } });
+/* one redraw path: the dock sends a resize after every change of font, size, density or corners, and the charts paint with var() tokens,
+   so a theme, mode or accent change recolours them with no redraw */
+let resizeTimer; addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(redraw, 120); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
+</script>
+</body>
+</html>
