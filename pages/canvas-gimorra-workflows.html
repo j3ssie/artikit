@@ -256,9 +256,16 @@ kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; }
 }
+
+/* keyboard: let a keyboard user jump the nav straight to the content */
+.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--color-ink);color:var(--color-paper);font-size:14px;text-decoration:none}
+.skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
 <svg class="sprite" aria-hidden="true">
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.500L5 13.500h6l-1 8 8-11h-6z"/></symbol>
   <symbol id="i-loop" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><path d="M8.500 11V9.500h7M13.500 7.500l2 2-2 2M15.500 13v1.500h-7M10.500 16.500l-2-2 2-2"/></symbol>
@@ -305,7 +312,7 @@ kbd { display: inline-grid; place-items: center; min-width: 18px; height: 18px; 
   </div>
 </header>
 
-<main class="shell">
+<main id="main" class="shell">
   <nav class="list" aria-label="Workflows">
     <h2>Workflows</h2>
     <ul id="wfList"></ul>

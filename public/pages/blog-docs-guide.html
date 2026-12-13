@@ -1,0 +1,1292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14"><style>rect{fill:%23776f63}rect.a{fill:%234e8a4a}@media(prefers-color-scheme:dark){rect{fill:%23a89a86}rect.a{fill:%2378d670}}</style><rect class="a" x="0" y="0" width="6" height="6" rx="1.5"/><rect x="8" y="0" width="6" height="6" rx="1.5"/><rect x="0" y="8" width="6" height="6" rx="1.5"/><rect x="8" y="8" width="6" height="6" rx="1.5"/></svg>'>
+<title>Tweak dock · Artikit docs</title>
+<meta name="description" content="A documentation-style blog template: a bracketed sidebar, tabs, a contents rail with search, and a guide to the Artikit tweak dock written as its pages.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+(function () {
+  var d = document.documentElement;
+  d.classList.add("js");
+  try {
+    var t = localStorage.getItem("artikit-blog-theme");
+    if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+<!--
+  Artikit, blog-docs-guide.html
+  A documentation-style blog: a sidebar of pages drawn as [ ] boxes, tabs
+  across the top, the article in the middle, and a rail on the right with
+  search and the contents of the page on screen. One file holds several
+  pages; the sidebar, tabs, contents, search and pager are built from them.
+
+  To write your own document, replace the <article class="post"> elements
+  inside main. Each one is a page:
+    data-page="id"       its address (#id) and the key the sidebar uses
+    data-tab="Guide"     the tab it sits under; tabs appear in page order
+    data-group="Name"    optional sidebar group label within that tab
+    data-nav="Label"     optional shorter label for the sidebar
+  Give each h2 an id: it becomes an entry in Contents and in search.
+
+  Blocks
+    header.top          wordmark, tabs, scheme switch and GitHub link
+    nav.side            pages of the current tab, [-] marks the open one
+    aside.rail          search box (Ctrl K, ⌘K or /) and the contents
+    h1, p.lede          title in mono, opening paragraph
+    h2, h3, p, ul, ol   body; h2s after the first get a hairline above
+    ul.facts            square-bullet list with a bold lead-in per item
+    figure.code         code with a tab per variant and a copy button;
+                        one <pre data-tab="name"> per tab, or a figcaption
+                        holding a file name for a single block
+    aside.note          a fact set apart; add .warn for a caution
+    div.table-wrap      table
+    nav.pager           previous and next page, filled in by the script
+    div.edit            edit link and "Copy as Markdown"
+    dialog.search-dlg   the search over every page and section
+
+  Colours, faces, sizes and spacing are tokens in :root. The dark scheme
+  overrides only the colour tokens.
+-->
+<style>
+:root {
+  color-scheme: light;
+  --paper: #fbfbfb;
+  --paper-2: #ffffff;
+  --chip: #f3f3f3;
+  --hover: #ececec;
+  --rule: #e2e2e2;
+  --rule-2: #d2d2d2;
+  --ink: #161616;
+  --ink-2: #5c5c5c;
+  --muted: #6d6d6d;
+  --faint: #9e9e9e;
+  --accent: #161616;
+  --accent-wash: color-mix(in srgb, #161616 12%, transparent);
+  --focus: #2f6fe4;
+  --tip: #2f8a3a;
+  --warn: #c2620e;
+  --bar: #fbfbfb;
+  --pop: #ffffff;
+
+  --font-sans: var(--tw-sans, "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif);
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 44px; --sp-8: 64px;
+  --edge: 24px;
+  --r-chip: 3px;
+  --r-box: 2px;
+
+  --container: 1440px;
+  --bar-h: 76px;
+  --side-w: 280px;
+  --rail-w: 290px;
+  --measure: 42rem;
+  --dur: 120ms;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0f0f0f;
+  --paper-2: #151515;
+  --chip: #1d1d1d;
+  --hover: #242424;
+  --rule: #262626;
+  --rule-2: #343434;
+  --ink: #ececec;
+  --ink-2: #a3a3a3;
+  --muted: #8a8a8a;
+  --faint: #5e5e5e;
+  --accent: #ececec;
+  --accent-wash: color-mix(in srgb, #ececec 16%, transparent);
+  --focus: #6f9ef1;
+  --tip: #6fcf6a;
+  --warn: #f0894a;
+  --bar: #0f0f0f;
+  --pop: #151515;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --paper: #0f0f0f;
+    --paper-2: #151515;
+    --chip: #1d1d1d;
+    --hover: #242424;
+    --rule: #262626;
+    --rule-2: #343434;
+    --ink: #ececec;
+    --ink-2: #a3a3a3;
+    --muted: #8a8a8a;
+    --faint: #5e5e5e;
+    --accent: #ececec;
+    --accent-wash: color-mix(in srgb, #ececec 16%, transparent);
+    --focus: #6f9ef1;
+    --tip: #6fcf6a;
+    --warn: #f0894a;
+    --bar: #0f0f0f;
+    --pop: #151515;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: calc(100% * var(--tw-fs, 1)); scrollbar-color: var(--rule-2) transparent; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--accent-wash); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+svg { display: block; }
+[hidden] { display: none !important; }
+h1, h2, h3, p, ul, ol, figure, pre { margin: 0; }
+.mono { font-family: var(--font-mono); }
+
+/* top bar: three columns that line up with the sidebar, the article and the rail */
+.top { position: sticky; top: 0; z-index: 30; background: var(--bar); border-bottom: 1px solid transparent; transition: border-color var(--dur) ease; }
+.top.stuck { border-bottom-color: var(--rule); }
+.top-in { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr) var(--rail-w); align-items: center; max-width: var(--container); height: var(--bar-h); margin-inline: auto; }
+.mark { display: inline-flex; align-items: center; gap: var(--sp-3); margin-left: var(--edge); font-family: var(--font-mono); font-size: 14px; font-weight: 500; text-decoration: none; }
+.mark svg { width: 20px; height: 20px; fill: currentColor; }
+.tabs { display: flex; gap: var(--sp-5); padding-inline: var(--edge); overflow-x: auto; scrollbar-width: none; }
+.tabs button { position: relative; padding: var(--sp-2) 0; font-family: var(--font-mono); font-size: 15px; color: var(--muted); white-space: nowrap; transition: color var(--dur) ease; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--ink); }
+.tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--accent); }
+.top-end { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-3); padding-right: var(--edge); }
+.scheme { height: 32px; padding: 0 var(--sp-2); border-radius: var(--r-chip); font-family: var(--font-mono); font-size: 13px; color: var(--muted); transition: color var(--dur) ease, background-color var(--dur) ease; }
+.scheme:hover { color: var(--ink); background: var(--chip); }
+.sep { width: 1px; height: 16px; background: var(--rule-2); }
+.icon-link { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-chip); color: var(--ink); transition: background-color var(--dur) ease; }
+.icon-link:hover, .menu-btn:hover, .find-btn:hover { background: var(--chip); }
+.icon-link svg { width: 20px; height: 20px; fill: currentColor; }
+.menu-btn, .find-btn { display: none; place-items: center; width: 36px; height: 36px; border-radius: var(--r-chip); color: var(--ink); transition: background-color var(--dur) ease; }
+.menu-btn svg, .find-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+
+/* three columns */
+.shell { display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr) var(--rail-w); max-width: var(--container); margin-inline: auto; }
+
+/* sidebar: pages of the current tab as [ ] boxes */
+.side { position: sticky; top: var(--bar-h); align-self: start; display: flex; flex-direction: column; height: calc(100vh - var(--bar-h)); height: calc(100dvh - var(--bar-h)); padding: var(--sp-1) 0 var(--sp-4); }
+.side-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--sp-4) var(--sp-7) calc(var(--edge) - 2px); scrollbar-width: none; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent); }
+.side-list::-webkit-scrollbar { display: none; }
+.grp { margin: var(--sp-6) 0 var(--sp-2); padding-left: 2px; font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em; color: var(--muted); }
+.grp:first-child { margin-top: var(--sp-2); }
+.nav-i { display: flex; align-items: baseline; gap: 1.1ch; padding: 7px 0; font-family: var(--font-mono); font-size: 15px; line-height: 21px; color: var(--ink-2); text-decoration: none; transition: color var(--dur) ease; }
+.nav-i .box { flex: none; color: var(--faint); white-space: pre; transition: color var(--dur) ease; }
+.nav-i .box b { font-weight: 400; color: var(--accent); }
+.nav-i:hover { color: var(--ink); }
+.nav-i:hover .box { color: var(--ink-2); }
+.nav-i[aria-current="page"] { color: var(--ink); }
+.nav-i[aria-current="page"] .box { color: var(--ink); }
+.side-foot { padding: var(--sp-3) var(--sp-4) 0 calc(var(--edge) - 2px); }
+body:has(> .tw:not([hidden])) .side { padding-bottom: 64px; } /* keep the last item clear of the tweak dock */
+@media (max-width: 720px) { body:has(> .tw:not([hidden])) .side { padding-bottom: 150px; } }
+
+/* article */
+main { min-width: 0; padding: var(--sp-1) var(--edge) var(--sp-8); }
+.post { max-width: 48.5rem; }
+html.js .post:not(.on) { display: none; }
+html:not(.js) .post + .post { margin-top: var(--sp-8); padding-top: var(--sp-8); border-top: 1px solid var(--rule); }
+.post h1 { font-family: var(--font-mono); font-size: 32px; font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+.post > p, .post > ul, .post > ol, .post > h3 { max-width: var(--measure); }
+.post > p, .post li { color: var(--ink-2); line-height: 1.6; text-wrap: pretty; }
+.post > * + * { margin-top: var(--sp-4); }
+.post .lede { margin-top: var(--sp-5); font-size: 16px; }
+.post h2 { margin-top: var(--sp-7); padding-top: var(--sp-7); border-top: 1px solid var(--rule); font-family: var(--font-mono); font-size: 17px; font-weight: 400; line-height: 1.35; scroll-margin-top: calc(var(--bar-h) + var(--sp-4)); }
+.post .lede + h2, .post h2.first { margin-top: var(--sp-7); padding-top: 0; border-top: 0; }
+.post h2 + *, .post h3 + * { margin-top: var(--sp-3); }
+.post h3 { margin-top: var(--sp-6); font-family: var(--font-mono); font-size: 15px; font-weight: 500; }
+.post strong { color: var(--ink); font-weight: 600; }
+.post a:not(.btn) { color: var(--ink); text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; transition: text-decoration-color var(--dur) ease; }
+.post a:not(.btn):hover { text-decoration-color: var(--faint); }
+.post ul { padding-left: 20px; list-style: square; }
+.post ol { padding-left: 22px; }
+.post li + li { margin-top: var(--sp-2); }
+.post li::marker { color: var(--ink); }
+.post ol > li::marker { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+code { font-family: var(--font-mono); font-size: 13.5px; }
+:not(pre) > code { padding: 1px 5px; border: 1px solid var(--rule); border-radius: var(--r-chip); background: var(--chip); color: var(--ink); white-space: nowrap; }
+.post > figure, .post > .table-wrap, .post > .note { margin-top: var(--sp-5); }
+.post > :is(figure, .table-wrap, .note) + :is(p, ul, ol) { margin-top: var(--sp-5); }
+
+/* code with tabs */
+.code { border: 1px solid var(--rule); border-radius: var(--r-box); background: var(--paper-2); }
+.code-bar { display: flex; align-items: stretch; justify-content: space-between; gap: var(--sp-3); min-height: 40px; border-bottom: 1px solid var(--rule); }
+.code-tabs { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; padding-left: var(--sp-2); }
+.code-tabs button, .code-bar .file { position: relative; padding: 0 var(--sp-2); font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; transition: color var(--dur) ease; }
+.code-bar .file { display: flex; align-items: center; padding-left: var(--sp-4); color: var(--ink); }
+.code-tabs button:hover { color: var(--ink); }
+.code-tabs button[aria-selected="true"] { color: var(--ink); }
+.code-tabs button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--ink); }
+.copy { flex: none; padding: 0 var(--sp-4); font-family: var(--font-mono); font-size: 12px; color: var(--muted); transition: color var(--dur) ease; }
+.copy:hover { color: var(--ink); }
+.code pre { padding: var(--sp-4); overflow-x: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.6; color: var(--ink); tab-size: 2; }
+.code pre code { font-size: inherit; }
+.code pre .c { color: var(--muted); }
+.code pre .k { color: var(--ink-2); }
+html:not(.js) .code-tabs, html:not(.js) .copy { display: none; }
+
+/* note */
+.note { padding: var(--sp-3) var(--sp-4); border-left: 2px solid var(--tip); background: var(--chip); font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.note.warn { border-left-color: var(--warn); }
+.note b { display: block; margin-bottom: 2px; font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--ink); }
+
+/* table */
+.table-wrap { overflow-x: auto; border-top: 1px solid var(--rule); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; }
+th, td { padding: var(--sp-3) var(--sp-4) var(--sp-3) 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; color: var(--ink-2); }
+thead th { font-family: var(--font-mono); font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; }
+td:first-child { white-space: nowrap; }
+td:last-child { padding-right: 0; }
+.sw { display: inline-flex; gap: 3px; vertical-align: middle; }
+.sw i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); }
+
+/* pager and the edit row */
+.pager { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); margin-top: var(--sp-7); padding-top: var(--sp-5); border-top: 1px solid var(--rule); }
+.pager a { display: grid; gap: 2px; padding: var(--sp-2) 0; text-decoration: none; transition: color var(--dur) ease; }
+.pager a.next { grid-column: 2; text-align: right; }
+.pager span { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em; color: var(--muted); }
+.pager b { font-size: 16px; font-weight: 500; color: var(--ink); }
+.pager a:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+.edit { display: flex; justify-content: space-between; gap: var(--sp-4); margin-top: var(--sp-5); font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em; }
+.edit a, .edit button { color: var(--muted); text-decoration: none; transition: color var(--dur) ease; }
+.edit a:hover, .edit button:hover { color: var(--ink); }
+main > .post-end { max-width: 48.5rem; }
+
+/* rail: search and contents */
+.rail { position: sticky; top: var(--bar-h); align-self: start; max-height: calc(100vh - var(--bar-h)); overflow-y: auto; padding: var(--sp-1) var(--edge) var(--sp-6) 0; scrollbar-width: none; }
+.find { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 36px; padding: 0 var(--sp-4); border-radius: var(--r-box); background: var(--chip); font-family: var(--font-mono); font-size: 14px; color: var(--muted); transition: background-color var(--dur) ease, color var(--dur) ease; }
+.find:hover { background: var(--hover); color: var(--ink-2); }
+.find kbd { font: inherit; font-size: 12px; color: var(--ink-2); }
+.toc-h { margin: var(--sp-7) 0 var(--sp-3) var(--sp-4); font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.06em; color: var(--muted); }
+.toc { margin: 0; padding: 0; list-style: none; border-left: 2px solid transparent; }
+.toc a { display: block; margin-left: -2px; padding: 5px 0 5px calc(var(--sp-4) - 2px); border-left: 2px solid transparent; font-family: var(--font-mono); font-size: 14.5px; line-height: 20px; color: var(--ink-2); text-decoration: none; transition: color var(--dur) ease, border-color var(--dur) ease; }
+.toc a:hover { color: var(--ink); }
+.toc a[aria-current="true"] { color: var(--ink); border-left-color: var(--accent); }
+.toc-none { margin-left: var(--sp-4); font-size: 14px; color: var(--muted); }
+
+/* search dialog */
+.search-dlg { width: min(560px, calc(100vw - 32px)); max-height: min(520px, calc(100vh - 120px)); margin: 12vh auto auto; padding: 0; border: 1px solid var(--rule-2); border-radius: calc(var(--r-box) * 3); background: var(--pop); color: var(--ink); box-shadow: 0 24px 60px -20px rgba(0,0,0,.35); overflow: hidden; }
+.search-dlg[open] { display: flex; flex-direction: column; }
+.search-dlg::backdrop { background: color-mix(in srgb, var(--paper) 55%, transparent); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.s-field { display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-4); border-bottom: 1px solid var(--rule); }
+.s-field svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.s-field input { flex: 1; min-width: 0; height: 52px; border: 0; outline: 0; background: none; color: var(--ink); font-family: var(--font-mono); font-size: 15px; }
+.s-field input::placeholder { color: var(--muted); }
+.s-field input::-webkit-search-cancel-button { display: none; }
+.s-field kbd { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+.s-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: var(--sp-2); list-style: none; }
+.s-list a { display: grid; gap: 2px; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-box); text-decoration: none; }
+.s-list a.act { background: var(--chip); }
+.s-list .s-t { font-family: var(--font-mono); font-size: 14px; color: var(--ink); }
+.s-list .s-p { font-size: 12.5px; color: var(--muted); }
+.s-list mark { background: var(--accent-wash); color: inherit; border-radius: 2px; }
+.s-empty { padding: var(--sp-5) var(--sp-3); font-size: 14px; color: var(--muted); }
+.s-foot { display: flex; gap: var(--sp-4); padding: var(--sp-2) var(--sp-4); border-top: 1px solid var(--rule); font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+
+.toast { position: fixed; left: 50%; bottom: 72px; z-index: 40; transform: translate(-50%, 8px); padding: var(--sp-2) var(--sp-4); border-radius: var(--r-box); background: var(--ink); color: var(--paper); font-family: var(--font-mono); font-size: 12.5px; opacity: 0; pointer-events: none; transition: opacity var(--dur) ease, transform var(--dur) ease; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.scrim { display: none; }
+
+@media (max-width: 1180px) {
+  .top-in { grid-template-columns: var(--side-w) minmax(0, 1fr) auto; }
+  .shell { grid-template-columns: var(--side-w) minmax(0, 1fr); }
+  .rail { display: none; }
+  .find-btn { display: grid; }
+}
+@media (max-width: 860px) {
+  :root { --bar-h: 60px; --edge: 16px; }
+  .top-in { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .mark { margin-left: var(--sp-2); }
+  .menu-btn { display: grid; margin-left: var(--sp-2); }
+  .top-start { display: flex; align-items: center; }
+  .tabs { gap: var(--sp-4); padding-inline: var(--sp-3); }
+  .tabs button { font-size: 14px; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .side { position: fixed; top: var(--bar-h); left: 0; bottom: 0; z-index: 25; width: min(300px, 86vw); height: auto; align-self: stretch; background: var(--pop); border-right: 1px solid var(--rule); transform: translateX(-102%); visibility: hidden; transition: transform 200ms ease, visibility 0s 200ms; }
+  .side.open { transform: none; visibility: visible; transition: transform 200ms ease; }
+  .scrim { position: fixed; inset: var(--bar-h) 0 0; z-index: 24; display: block; background: color-mix(in srgb, var(--paper) 50%, transparent); opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
+  .scrim.on { opacity: 1; pointer-events: auto; }
+  .post h1 { font-size: 27px; }
+  .scheme { padding: 0 var(--sp-1); }
+  .top-end { gap: var(--sp-1); padding-right: var(--sp-2); }
+  .top-end .sep { display: none; }
+}
+@media (max-width: 480px) {
+  .mark span { display: none; }
+  .edit { flex-direction: column; align-items: flex-start; gap: var(--sp-3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@media print {
+  .top, .side, .rail, .pager, .edit, .scrim { display: none !important; }
+  .shell { display: block; }
+  html.js .post:not(.on) { display: block; }
+}
+
+/* browser surfaces: the parts the page does not draw still follow the palette */
+input,textarea{caret-color:var(--accent)}
+table{font-variant-numeric:tabular-nums}
+
+/* keyboard: let a keyboard user jump the nav straight to the content */
+.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:14px;text-decoration:none}
+.skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
+</style>
+<!-- tweaks:start -->
+<script>
+/* how this page's tokens line up with the shared tweak palettes */
+window.TWEAK_PAGE = {
+  key: 'blog-docs-guide',
+  modes: ['light', 'dark'], /* the page ships its own palette for both */
+  /* no data-theme yet means the page is following the system, like the other blog templates */
+  getMode: () => { const t = document.documentElement.getAttribute('data-theme'); return t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; },
+  /* the scheme is shared by every blog template; a page still following the system is left following it */
+  setMode: m => {
+    const root = document.documentElement;
+    if (!root.hasAttribute('data-theme') && m === window.TWEAK_PAGE.getMode()) return;
+    root.setAttribute('data-theme', m); try { localStorage.setItem('artikit-blog-theme', m); } catch (e) {}
+  },
+  /* every sans stack reads var(--tw-sans, own stack); a mono pick replaces --font-mono and --tw-sans, so the whole page goes mono */
+  sans: '--tw-sans', mono: '--font-mono',
+  scale: { d: ['--sp-1', '--sp-2', '--sp-3', '--sp-4', '--sp-5', '--sp-6', '--sp-7', '--sp-8', '--edge'], r: ['--r-chip', '--r-box'] },
+  chrome: { bg: 'var(--pop)', fg: 'var(--ink)', dim: 'var(--muted)', line: 'var(--rule-2)', hover: 'var(--chip)', accent: 'var(--accent)' },
+  accentOwn: { light: '#161616', dark: '#ececec' }, /* the page's own marks are ink: the [-] box, the contents bar, the current tab */
+  /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
+  own: {
+    light: 'fbfbfb ffffff ffffff f3f3f3 ececec e2e2e2 d2d2d2 161616 5c5c5c 9e9e9e 2f8a3a c4321c a07400 2f6fe4 a6407a c2620e',
+    dark: '0f0f0f 151515 1a1a1a 1d1d1d 242424 262626 343434 ececec a3a3a3 5e5e5e 6fcf6a f0694f d6ae3c 6f9ef1 d39aad f0894a',
+  },
+  map: (p, mix) => ({
+    '--paper': p.app, '--paper-2': p.surf, '--chip': p.inset, '--hover': p.hover,
+    '--rule': p.line, '--rule-2': p.line2,
+    '--ink': p.text, '--ink-2': p.text2, '--muted': mix(p.text2, 72, p.dim), '--faint': p.dim,
+    '--bar': p.glass ? mix(p.solid, 58) : p.app, '--pop': p.glass ? mix(p.solid, 84) : p.surf,
+    '--tip': p.green, '--warn': p.warn,
+  }),
+  /* the accent marks the current page's [-], the contents bar, the current tab, focus and selection; links and buttons stay ink */
+  accent: (c, mix) => ({ '--accent': c, '--focus': c, '--accent-wash': mix(c, 22) }),
+  /* boxed is the page's own 1440px frame; full width lets the frame and the article column run to the window, the prose keeps its measure */
+  gutter: { own: 'boxed', css: 'html[data-tw-gutter="full-width"] :is(.top-in,.shell){max-width:none}html[data-tw-gutter="full-width"] .post{max-width:none}' },
+  glass: '.top, .side.open, .search-dlg', /* boxes that float over other content */
+};
+</script>
+<style id="tw-css">
+/* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
+.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 6px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
+.tw[hidden],.tw-chip[hidden]{display:none}
+.tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
+.tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
+.tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
+.tw-seg{display:flex;gap:2px}
+.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
+.tw-seg button:hover{background:var(--tw-hover);opacity:1}
+/* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
+.tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
+.tw-sws{display:flex;align-items:center;gap:8px}
+.tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
+.tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
+.tw button.tw-x{margin-left:2px;padding:4px 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
+.tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
+.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px 10px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+.tw-chip:hover{color:var(--tw-acc)}
+.tw-space{height:56px}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 16px 40px -14px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.14);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu[hidden]{display:none}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"].act{background:var(--tw-hover)}
+.tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
+.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
+@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
+@media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
+/* glass surface: a soft backdrop behind translucent panels */
+html[data-tw-surface="glass"]{background:var(--tw-app)!important}
+html[data-tw-surface="glass"] body{background:transparent!important}
+html[data-tw-surface="glass"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 50% at 18% 0%,color-mix(in srgb,var(--tw-acc) 16%,transparent),transparent 70%),radial-gradient(50% 45% at 100% 100%,color-mix(in srgb,var(--tw-warn) 13%,transparent),transparent 70%)}
+</style>
+<script id="tw-js">
+/* Tweaks: mode / theme / surface / font / size / corners / density / gutter / accent. All but gutter are the terminal design system page's controls.
+   Each page describes itself in window.TWEAK_PAGE (which of its tokens mean what); everything else here is shared.
+   With every control on its default the page's own CSS is untouched.
+   The look is also written to the address as ?mode=&theme=&surface=&font=&size=&corners=&density=&gutter=&accent=, and read back from it, so a link carries it. */
+(function(){
+'use strict';
+const P = window.TWEAK_PAGE, root = document.documentElement, KEY = 'artikit-tweaks:' + P.key;
+/* palettes, in this order: */
+const ROLES = ['app','surf','raised','inset','hover','line','line2','text','text2','dim','green','red','yellow','blue','magenta','warn','primary']; /* primary: the hue a theme is known by. It is the theme's accent until the accent control picks another */
+const THEMES = {
+ "dark": {
+  "Copperplate": "14100b 1a150e 241d14 100c08 2c2418 332917 54432a ead9c0 b59c7a 77664c a4c26f e0705a d8a24a 8aa8bd c98da4 cf8236 cf8236",
+  "Midnight": "0d0d13 16161e 1d1d28 12121a 232330 2a2a38 383848 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 6f9ef1",
+  "Graphite": "101012 151517 1c1c1f 0c0c0e 232326 2a2a2e 3a3a40 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f b9c0d0",
+  "Phosphor": "060a06 0a120a 101a10 050905 152415 1c301c 2a462a b8e0b0 7aa874 4a6a46 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 78d670",
+  "Dracula": "1e1f29 282a36 343746 21222c 3c3f52 3a3d4f 4d5069 f8f8f2 a8abc7 6272a4 50fa7b ff5555 f1fa8c 8be9fd ff79c6 ffb86c bd93f9",
+  "Nord": "242933 2e3440 3b4252 272c37 434c5e 3b4252 4c566a e5e9f0 aeb8cc 616e88 a3be8c bf616a ebcb8b 81a1c1 b48ead d08770 88c0d0",
+  "Solarized Dark": "00212b 002b36 073642 001f27 0a4050 073642 586e75 93a1a1 839496 586e75 859900 dc322f b58900 268bd2 d33682 cb4b16 2aa198",
+  "Tidewatch": "0a1220 0e1728 16233a 091020 1c2c47 1e2f4a 2e4368 d7e3f2 93a8c4 54688a 4fd6be ff6b7f e5c07b 56b3fa c792ea e5a45b 4fd6be",
+  "Iris": "14121f 191627 221e35 110f1c 2a2542 2b2545 413866 e6e1f5 a79fc7 675f8a 72e0a5 ff6b9d f0c674 82aaff c792ea f0a35e a99cf5",
+  "Emberline": "0c1210 101915 18241e 0a0f0d 1f2e26 22332a 35503f d8e6dc 96ad9d 587263 7fce6f f26d4f f0a848 6db2c9 d78ab0 f08c3a f08c3a",
+  "Oceanic": "0b141f 0f1a29 172538 0a111c 1d3049 203450 31507a d9e6f5 8ea9c4 526b88 5fd39b f2708a e8c268 58a6ff bc8cff e09a4e 58a6ff",
+  "Grove": "0d130c 121a10 1a2618 0b100a 21301e 263a22 3b5a35 dde8d6 a2b797 647a5a 9ccb72 e06c5f d9b656 72aec4 c194bd d19042 9ccb72",
+  "Rosewire": "170f14 1e1319 291b23 130c10 32212b 36242e 523847 f0dfe8 bd9cab 7c6070 7fd2a0 ff5c8a e8b465 7ba6e0 e56ba8 e0955a ef6fa0",
+  "Halide": "0c0c0c 111111 1a1a1a 080808 222222 262626 3d3d3d e8e8e8 a0a0a0 606060 a9c4a9 cf9a9a c9bd9a 9ab1c4 bda4b8 c4ad8f c4ad8f"
+ },
+ "light": {
+  "Porcelain": "efece8 fbf9f6 ffffff f4f1ec e9e5df ddd8d0 c2bab0 33302b 6b655c a39c90 3d8b3d c53a3a a37414 3565c0 ad3d8d bb6a1e 3565c0",
+  "Paper": "eceff1 fafbfc ffffff f0f2f4 e4e8ec d5dade b8c0c8 2a3138 5a656e 9aa4ac 188038 c5221f a86a00 1a63d0 b8207e c26401 1a63d0",
+  "Solarized Light": "eee8d5 fdf6e3 ffffff f3edda e8e1cc ddd6c1 c0b99f 586e75 657b83 93a1a1 859900 dc322f b58900 268bd2 d33682 cb4b16 1b817a",
+  "Frost": "e8edf3 f6f9fc ffffff eef2f7 dfe7ef d0dae4 aabccd 26313c 54687a 93a5b5 2e9440 d13b45 ad7a12 3a6ec4 b8459a c47222 2b7a9e",
+  "Dawn": "f2eae8 fcf7f5 ffffff f5edeb ecdfdc e2d3cf c8b1ab 3a2d2a 75605b ab948e 2c8a44 cc3344 a86e10 3565c0 c03a7e bd6420 c2456b",
+  "Linen": "efe9dd faf6ec fffdf6 f3eee1 e8e1d0 ded5c1 bfb298 38321f 6e6650 a49a80 4c7f22 bd3e2e 976a08 2e6a9e a5498a af6a12 a4532a",
+  "Sage": "e9eee6 f6f9f3 ffffff eef3ea dfe7da d2ddcb adbfa3 2b352a 5c6c58 93a58c 347a34 c04040 9c7212 33689e 9c4a8a b06a1c 347a34",
+  "Lavender": "edeaf3 f9f7fc ffffff f2eff7 e4dfee d9d3e4 b5aacb 312b3d 655c78 a096b3 2f8a48 cc3550 a06d10 4a5ecc a63cae bb681e 6d55c9"
+ }
+};
+const ACCENTS = { cyan:['#66c7d6','#1a7f8e'], green:['#78d670','#2f8a3a'], magenta:['#ec6bb4','#b8328a'], blue:['#6f9ef1','#3565c0'], orange:['#e2953f','#b5651a'] };
+const FONTS = { mono:['JetBrains Mono','Fira Code','IBM Plex Mono','Source Code Pro','Space Mono','Inconsolata','Ubuntu Mono','Victor Mono','Red Hat Mono'], sans:['Inter','Geist','IBM Plex Sans','Hanken Grotesk','Figtree','Manrope'] };
+const TWO_WEIGHTS = ['Space Mono','Ubuntu Mono']; /* static families with only regular and bold */
+const GUTTERS = ['boxed', 'full-width'], OWN_GUTTER = P.gutter ? P.gutter.own : null; /* P.gutter: { own: which of the two the page ships, css: rules for the other, keyed on html[data-tw-gutter] } */
+const SIZE = { small:.9, default:1, large:1.12, 'x-large':1.25 }, CORNER = { sharp:0, default:1, round:1.8 }, DENSITY = P.density || { compact:.72, default:1, relaxed:1.32 }; /* P.density: a page may list its own levels, in menu order */
+const pal = s => Object.fromEntries(s.split(' ').map((h, i) => [ROLES[i], '#' + h]));
+const mix = (a, pct, b) => `color-mix(in srgb, ${a} ${pct}%, ${b || 'transparent'})`;
+
+/* ---- one pass over the page's own rules: px font sizes, radii and spacing get a multiplier that defaults to 1,
+        so nothing moves until size, corners or density is changed ---- */
+const FAMILY = [[/^font-size$/, 'fs'], [/^border-(top|bottom|start|end)-(left|right|start|end)-radius$/, 'r'], [/^(padding|margin)-(top|right|bottom|left|block-start|block-end|inline-start|inline-end)$|^(row|column)-gap$/, 'd']];
+const PX = /-?\d*\.?\d+px/g, tokens = P.scale || {};
+/* negative margins are left alone: they pull a box out to an edge whose gutter is fixed, so scaling them would overshoot */
+const scaled = (v, k) => v.replace(PX, m => parseFloat(m) > 0 ? `calc(${m}*var(--tw-${k},1))` : m);
+(function walk(rules){
+  for (const r of rules){
+    if (r instanceof CSSKeyframesRule) continue;
+    const st = r.style;
+    if (st) for (const prop of Array.from(st)){
+      const k = prop.startsWith('--') ? Object.keys(tokens).find(k => tokens[k].includes(prop)) : (FAMILY.find(f => f[0].test(prop)) || [])[1];
+      if (!k) continue;
+      const v = st.getPropertyValue(prop);
+      if (v && !v.includes('--tw-') && v.search(PX) >= 0) st.setProperty(prop, scaled(v, k), st.getPropertyPriority(prop));
+    }
+    if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+  }
+})(Array.from(document.styleSheets).flatMap(s => { try { return s.ownerNode && s.ownerNode.id === 'tw-css' ? [] : Array.from(s.cssRules); } catch (e) { return []; } }));
+
+/* ---- state ---- */
+const themesFor = m => (P.modes.includes(m) ? ['page'] : []).concat(Object.keys(THEMES[m]));
+const cfg = { mode: P.getMode(), theme: null, surface: 'solid', font: 'default', size: 'default', corner: 'default', density: 'default', gutter: OWN_GUTTER, accent: 'page', open: null };
+/* one address parameter per control. Values are matched loosely (case, spaces and dashes ignored); "default" means the page's own */
+const QK = { mode: 'mode', theme: 'theme', surface: 'surface', font: 'font', size: 'size', corner: 'corners', density: 'density', gutter: 'gutter', accent: 'accent' };
+const norm = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, ''), among = (v, list) => list.find(o => norm(o) === norm(v));
+function fromURL(){
+  let q; try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+  if (!Object.values(QK).some(name => q.has(name))) return null;
+  const g = k => q.get(QK[k]) || '', own = v => ['default', 'page', 'pagedefault'].includes(norm(v)), th = g('theme');
+  /* a link is a complete look: anything it leaves out is the default, not what this browser had saved */
+  const out = { mode: among(g('mode'), ['dark', 'light']) || (own(th) ? null : ['dark', 'light'].find(m => among(th, Object.keys(THEMES[m])))) || cfg.mode }; /* ?theme=Nord alone implies dark */
+  out.theme = own(th) ? 'page' : among(th, Object.keys(THEMES[out.mode])) || null;
+  out.surface = among(g('surface'), ['solid', 'glass']) || 'solid';
+  out.font = among(g('font'), FONTS.mono.concat(FONTS.sans)) || 'default';
+  out.size = among(g('size'), Object.keys(SIZE)) || 'default'; out.corner = among(g('corner'), Object.keys(CORNER)) || 'default'; out.density = among(g('density'), Object.keys(DENSITY)) || 'default';
+  out.accent = among(g('accent'), Object.keys(ACCENTS)) || 'page';
+  out.gutter = among(g('gutter'), GUTTERS) || (norm(g('gutter')) === 'full' ? 'full-width' : OWN_GUTTER);
+  return out;
+}
+let inURL = false;
+function toURL(){
+  try {
+    const q = new URLSearchParams(location.search);
+    for (const k in QK) if (cfg[k] != null) q.set(QK[k], cfg[k] === 'page' ? 'default' : cfg[k]);
+    history.replaceState(history.state, '', '?' + q + location.hash); inURL = true; /* the page's own #section stays */
+  } catch (e) {}
+}
+let stored = {}; try { stored = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const linked = fromURL();
+Object.assign(cfg, linked ? { ...linked, open: stored.open == null ? null : stored.open } : stored);
+function settle(){
+  if (!THEMES[cfg.mode]) cfg.mode = P.getMode();
+  if (!themesFor(cfg.mode).includes(cfg.theme)) cfg.theme = themesFor(cfg.mode)[0];
+  if (cfg.surface !== 'glass') cfg.surface = 'solid';
+  if (cfg.font !== 'default' && !FONTS.mono.concat(FONTS.sans).includes(cfg.font)) cfg.font = 'default';
+  if (!(cfg.size in SIZE)) cfg.size = 'default'; if (!(cfg.corner in CORNER)) cfg.corner = 'default'; if (!(cfg.density in DENSITY)) cfg.density = 'default';
+  if (cfg.accent !== 'page' && !ACCENTS[cfg.accent]) cfg.accent = 'page';
+  cfg.gutter = P.gutter ? (GUTTERS.includes(cfg.gutter) ? cfg.gutter : OWN_GUTTER) : null;
+}
+settle();
+
+/* glass: the page names which boxes are panels (they blur what is behind them) and which wrappers must stop painting an opaque fill.
+   gutter: the page gives the rules for the layout it does not ship (boxed for a full-width page, full-width for a boxed one) */
+if (P.glass || P.clear || P.gutter){
+  const st = document.createElement('style'); st.id = 'tw-dyn';
+  st.textContent = (P.glass ? `html[data-tw-surface="glass"] :is(${P.glass}){-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}` : '') +
+    (P.clear ? `html[data-tw-surface="glass"] :is(${P.clear}){background:transparent!important}` : '') + (P.gutter ? P.gutter.css : '');
+  document.head.append(st);
+}
+const applied = new Set(), loaded = new Set(); let baseAccent;
+function loadFont(name){
+  if (loaded.has(name)) return; loaded.add(name);
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + ':wght@' + (TWO_WEIGHTS.includes(name) ? '400;700' : '400;500;600;700') + '&display=swap';
+  document.head.append(l);
+}
+function apply(){
+  const c = cfg, light = c.mode === 'light', own = c.theme === 'page', glass = c.surface === 'glass';
+  applied.forEach(k => root.style.removeProperty(k)); applied.clear();
+  const put = (k, v) => { if (k && v != null){ root.style.setProperty(k, String(v)); applied.add(k); } }, putAll = o => Object.entries(o).forEach(([k, v]) => put(k, v));
+  P.setMode(c.mode);
+  root.dataset.twMode = c.mode; if (glass) root.dataset.twSurface = 'glass'; else delete root.dataset.twSurface;
+  if (P.gutter && c.gutter !== OWN_GUTTER) root.dataset.twGutter = c.gutter; else delete root.dataset.twGutter;
+  const accent = c.accent === 'page' ? null : ACCENTS[c.accent][light ? 1 : 0];
+  let chrome = P.chrome, warn = 'transparent', app = 'transparent', p = null, tokens = null; /* the palette in force and what map() made of it: both stay null while the page's own look is untouched */
+  baseAccent = P.accentOwn[c.mode] || P.accentOwn[P.modes[0]];
+  if (!own || glass){
+    p = pal(own ? P.own[c.mode] : THEMES[c.mode][c.theme]);
+    if (!p.primary) p.primary = own ? baseAccent : p.blue; /* the page's own palette lists sixteen colours: its primary is its accent */
+    p.solid = p.surf; p.mode = c.mode; p.glass = glass; app = p.app; warn = p.warn;
+    if (glass){ /* same recipe as the terminal kit: translucent surface, tinted raised/hover layers, hairlines from the text colour */
+      const t = p.text;
+      p.surf = mix(p.surf, light ? 64 : 72); p.raised = light ? 'rgba(255,255,255,.6)' : mix(t, 5); p.inset = light ? mix(t, 4) : 'rgba(0,0,0,.18)';
+      p.hover = mix(t, light ? 7 : 9); p.line = mix(t, light ? 10 : 9); p.line2 = mix(t, light ? 18 : 16);
+    }
+    putAll(tokens = P.map(p, mix));
+    put('color-scheme', c.mode);
+    chrome = { bg: glass ? mix(p.solid, 82) : p.raised, fg: p.text, dim: mix(p.text2, 62, p.dim), line: p.line2, hover: p.hover, accent: own ? P.accentOwn[c.mode] : p.primary, menu: p.solid };
+    if (!own) baseAccent = p.primary; /* a shared theme brings its own default accent: its primary */
+  }
+  const hue = accent || (own ? null : p.primary);
+  if (hue) putAll(P.accent(hue, mix, c.mode, p, tokens));
+  put('--tw-bg', chrome.bg); put('--tw-fg', chrome.fg); put('--tw-dim', chrome.dim); put('--tw-line', chrome.line); put('--tw-hover', chrome.hover);
+  put('--tw-acc', accent || chrome.accent); put('--tw-menu', chrome.menu || chrome.bg); put('--tw-app', app); put('--tw-warn', warn);
+  if (P.mono) put('--tw-font', `var(${P.mono})`);
+  if (c.font !== 'default'){
+    const mono = FONTS.mono.includes(c.font), stack = `"${c.font}",` + (mono ? 'ui-monospace,SFMono-Regular,Menlo,monospace' : 'system-ui,-apple-system,"Segoe UI",sans-serif');
+    loadFont(c.font); put(P.sans, stack); if (mono) put(P.mono, stack);
+  }
+  if (SIZE[c.size] !== 1) put('--tw-fs', SIZE[c.size]);
+  if (CORNER[c.corner] !== 1) put('--tw-r', CORNER[c.corner]);
+  if (DENSITY[c.density] !== 1) put('--tw-d', DENSITY[c.density]);
+}
+apply();
+if (linked || cfg.theme !== 'page' || cfg.surface !== 'solid' || cfg.accent !== 'page' || cfg.gutter !== OWN_GUTTER || ['font', 'size', 'corner', 'density'].some(k => cfg[k] !== 'default')) toURL();
+
+/* ---- dock ---- */
+let dock, chip, space;
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+const seg = (k, opts) => `<span class="tw-seg">${opts.map(o => `<button type="button" data-k="${k}" data-v="${o}" aria-pressed="${cfg[k] === o}">${o}</button>`).join('')}</span>`;
+const NAME = { theme: 'theme', font: 'font', size: 'size', corner: 'corners', density: 'density' };
+const sw = (hexes, b) => { const h = hexes.split(' '); return { a: '#' + h[1], b: b || '#' + (h[16] || h[13]) }; }; /* surface + primary of a palette */
+const choices = k => k === 'theme' ? themesFor(cfg.mode).map(t => t === 'page' ? { v: t, label: 'page default', sw: P.own && P.own[cfg.mode] ? sw(P.own[cfg.mode], P.accentOwn[cfg.mode]) : null } : { v: t, label: t, sw: sw(THEMES[cfg.mode][t]) })
+  : k === 'font' ? [{ v: 'default', label: 'default' }, { group: 'mono, whole page' }].concat(FONTS.mono.map(f => ({ v: f, label: f })), [{ group: 'sans' }], FONTS.sans.map(f => ({ v: f, label: f })))
+  : Object.keys({ size: SIZE, corner: CORNER, density: DENSITY }[k]).map(o => ({ v: o, label: o }));
+const pick = k => { const now = (choices(k).find(o => o.v === cfg[k]) || { label: cfg[k] }).label; return `<button type="button" class="tw-val" data-k="${k}" aria-haspopup="listbox" aria-expanded="false" aria-controls="tw-menu" aria-label="${NAME[k]}: ${esc(now)}">${esc(now)}</button>`; };
+
+/* the list of a chooser: a listbox the page draws, so it wears the active theme. Arrow keys, Home/End, typing a name, Enter, Escape */
+let menu, menuFor = null, opts = [], at = -1, typed = '', typedAt = 0;
+function setAt(i, quiet){
+  at = i; opts.forEach((o, n) => o.classList.toggle('act', n === i));
+  const o = opts[i]; if (!o) return; menu.setAttribute('aria-activedescendant', o.id);
+  if (quiet) return; /* the pointer is already on it */
+  if (o.offsetTop < menu.scrollTop + 4) menu.scrollTop = o.offsetTop - 4; else if (o.offsetTop + o.offsetHeight > menu.scrollTop + menu.clientHeight - 4) menu.scrollTop = o.offsetTop + o.offsetHeight - menu.clientHeight + 4;
+}
+function place(){ /* above the control when the dock sits at the bottom, kept inside the window */
+  const r = menuFor.getBoundingClientRect(), up = r.top > innerHeight - r.bottom;
+  menu.style.minWidth = Math.max(132, Math.round(r.width) + 18) + 'px';
+  menu.style.maxHeight = Math.max(120, Math.min(480, (up ? r.top : innerHeight - r.bottom) - 14)) + 'px';
+  menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left - 9)) + 'px';
+  menu.style.top = up ? 'auto' : r.bottom + 6 + 'px'; menu.style.bottom = up ? innerHeight - r.top + 6 + 'px' : 'auto';
+}
+function openMenu(btn){
+  closeMenu(); const k = btn.dataset.k;
+  menu.innerHTML = choices(k).map((o, i) => o.group ? `<div class="tw-grp" role="presentation">${esc(o.group)}</div>` :
+    `<div role="option" id="tw-o${i}" data-v="${esc(o.v)}" aria-selected="${cfg[k] === o.v}">${o.sw ? `<i class="tw-dot" style="--a:${o.sw.a};--b:${o.sw.b}"></i>` : ''}${esc(o.label)}</div>`).join('');
+  opts = Array.from(menu.querySelectorAll('[role="option"]')); menuFor = btn; typed = '';
+  btn.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-label', NAME[k]); menu.hidden = false; menu.scrollTop = 0;
+  place(); setAt(Math.max(0, opts.findIndex(o => o.getAttribute('aria-selected') === 'true'))); menu.focus({ preventScroll: true });
+}
+function closeMenu(refocus){
+  if (!menuFor) return; const b = menuFor; menuFor = null; menu.hidden = true;
+  if (b.isConnected){ b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus({ preventScroll: true }); }
+}
+function choose(i){ const b = menuFor, o = opts[i]; closeMenu(true); if (b && o && cfg[b.dataset.k] !== o.dataset.v) set({ [b.dataset.k]: o.dataset.v }); }
+function menuKey(e){
+  const n = opts.length, k = e.key;
+  if (k === 'ArrowDown') setAt((at + 1) % n); else if (k === 'ArrowUp') setAt((at - 1 + n) % n);
+  else if (k === 'Home' || k === 'PageUp') setAt(0); else if (k === 'End' || k === 'PageDown') setAt(n - 1);
+  else if (k === 'Enter' || k === ' ') choose(at); else if (k === 'Escape') closeMenu(true);
+  else if (k === 'Tab'){ closeMenu(true); return; } /* focus is back on the control, so Tab moves on from there */
+  else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey){ /* type a name to jump to it */
+    const t = Date.now(); typed = (t - typedAt > 700 ? '' : typed) + k.toLowerCase(); typedAt = t;
+    for (let j = 0, from = typed.length > 1 ? at : at + 1; j < n; j++){ const i = (from + j) % n; if (opts[i].textContent.trim().toLowerCase().startsWith(typed)){ setAt(i); break; } }
+  } else return;
+  e.preventDefault(); e.stopPropagation();
+}
+
+function render(){
+  if (!dock) return;
+  closeMenu();
+  const light = cfg.mode === 'light', had = document.activeElement, keep = had && dock.contains(had) ? [had.dataset.k, had.dataset.v] : null;
+  dock.innerHTML =
+    `<div class="tw-ctl">mode ${seg('mode', ['dark', 'light'])}</div>` +
+    `<div class="tw-ctl">theme ${pick('theme')}</div>` +
+    `<div class="tw-ctl">surface ${seg('surface', ['solid', 'glass'])}</div>` +
+    `<div class="tw-ctl">font ${pick('font')}</div>` +
+    `<div class="tw-ctl">size ${pick('size')}</div>` +
+    `<div class="tw-ctl">corners ${pick('corner')}</div>` +
+    `<div class="tw-ctl">density ${pick('density')}</div>` +
+    (P.gutter ? `<div class="tw-ctl">gutter ${seg('gutter', GUTTERS)}</div>` : '') +
+    `<div class="tw-ctl">accent <span class="tw-sws">${['page'].concat(Object.keys(ACCENTS)).map(a => `<button type="button" class="tw-sw" data-k="accent" data-v="${a}" title="${a === 'page' ? 'default' : a}" aria-label="${a === 'page' ? 'default' : a} accent" aria-pressed="${cfg.accent === a}" style="--c:${a === 'page' ? baseAccent : ACCENTS[a][light ? 1 : 0]}"></button>`).join('')}</span></div>` +
+    `<button type="button" class="tw-x" data-k="open" data-v="" aria-label="Hide tweaks" title="Hide tweaks">hide</button>`;
+  dock.hidden = !cfg.open; chip.hidden = !!cfg.open; if (space) space.hidden = !cfg.open;
+  if (keep){ const el = keep[1] != null ? dock.querySelector(`[data-k="${keep[0]}"][data-v="${keep[1]}"]`) : dock.querySelector(`.tw-val[data-k="${keep[0]}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+function set(patch){
+  const before = { ...cfg };
+  Object.assign(cfg, patch);
+  if (patch.mode && patch.mode !== before.mode && !('theme' in patch)) cfg.theme = cfg.theme === 'page' && P.modes.includes(cfg.mode) ? 'page' : themesFor(cfg.mode)[0];
+  settle(); apply(); render();
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+  if (inURL || Object.keys(QK).some(k => cfg[k] !== before[k])) toURL();
+  document.dispatchEvent(new CustomEvent('tweakchange', { detail: { ...cfg } }));
+  /* text, spacing, font and width changes move boxes: let the page redraw anything it sized in script */
+  if (['font', 'size', 'density', 'corner', 'gutter'].some(k => cfg[k] !== before[k])){
+    const again = () => window.dispatchEvent(new Event('resize'));
+    requestAnimationFrame(() => requestAnimationFrame(again));
+    if (cfg.font !== before.font && document.fonts) document.fonts.ready.then(() => setTimeout(again, 60));
+  }
+}
+function mount(){
+  dock = document.createElement('div'); dock.className = 'tw'; dock.id = 'tweaks'; dock.setAttribute('role', 'group'); dock.setAttribute('aria-label', 'Theme tweaks');
+  chip = document.createElement('button'); chip.type = 'button'; chip.className = 'tw-chip'; chip.textContent = 'tweaks'; chip.setAttribute('aria-label', 'Show tweaks');
+  if (P.spacer !== false){ space = document.createElement('div'); space.className = 'tw-space'; space.setAttribute('aria-hidden', 'true'); document.body.append(space); }
+  menu = document.createElement('div'); menu.className = 'tw-menu'; menu.id = 'tw-menu'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1; menu.hidden = true;
+  document.body.append(dock, chip, menu);
+  if (cfg.open == null) cfg.open = innerWidth > 720;
+  dock.addEventListener('click', e => {
+    const v = e.target.closest('.tw-val'); if (v){ if (menuFor === v) closeMenu(true); else openMenu(v); return; }
+    const b = e.target.closest('button[data-k]'); if (!b) return; set({ [b.dataset.k]: b.dataset.k === 'open' ? false : b.dataset.v }); if (b.dataset.k === 'open') chip.focus();
+  });
+  dock.addEventListener('keydown', e => { const v = e.target.closest('.tw-val'); if (v && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); openMenu(v); } });
+  menu.addEventListener('keydown', menuKey);
+  menu.addEventListener('click', e => { const o = e.target.closest('[role="option"]'); if (o) choose(opts.indexOf(o)); });
+  menu.addEventListener('pointermove', e => { const o = e.target.closest('[role="option"]'), i = opts.indexOf(o); if (o && i !== at) setAt(i, true); });
+  menu.addEventListener('focusout', e => { if (menuFor && e.relatedTarget !== menuFor && !menu.contains(e.relatedTarget)) closeMenu(); });
+  document.addEventListener('pointerdown', e => { if (menuFor && !menu.contains(e.target) && !menuFor.contains(e.target)) closeMenu(); }, true);
+  addEventListener('resize', () => closeMenu()); addEventListener('blur', () => closeMenu());
+  chip.addEventListener('click', () => { set({ open: true }); const f = dock.querySelector('button'); if (f) f.focus(); });
+  render();
+}
+if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
+})();
+</script>
+<!-- tweaks:end -->
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
+
+<header class="top" id="top">
+  <div class="top-in">
+    <div class="top-start">
+      <button class="menu-btn" type="button" aria-label="Show pages" aria-expanded="false" aria-controls="side">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h12"/></svg>
+      </button>
+      <a class="mark" href="../index.html" aria-label="Artikit, all pages">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 2h16v16H2zM5 5v10h10V5z" fill-rule="evenodd"/><path d="M8 8h4v4H8z"/></svg>
+        <span>Docs</span>
+      </a>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Sections"></nav>
+    <div class="top-end">
+      <button class="find-btn" type="button" aria-label="Search the docs">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="8" cy="8" r="5"/><path d="m12 12 3.5 3.5"/></svg>
+      </button>
+      <button class="scheme" id="scheme" type="button">Dark</button>
+      <span class="sep" aria-hidden="true"></span>
+      <a class="icon-link" href="https://github.com/j3ssie/artikit" aria-label="Artikit on GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="side" id="side" aria-label="Pages">
+    <div class="side-list"></div>
+    <div class="side-foot">
+      <a class="nav-i" href="../index.html#blog"><span class="box">[ ]</span>All templates</a>
+    </div>
+  </nav>
+  <div class="scrim" aria-hidden="true"></div>
+
+  <main id="main">
+
+<article class="post" data-page="intro" data-tab="Guide" data-nav="Intro">
+  <h1>Tweak dock</h1>
+  <p class="lede">The tweak dock is the bar of controls along the bottom of an Artikit page. It restyles the page you are reading without touching its markup: mode, theme, surface, font, size, corners, density, gutter and accent. This page has one; try it while you read.</p>
+
+  <h2 id="intro-changes">What it changes</h2>
+  <ul class="facts">
+    <li><strong>Mode:</strong> dark or light, in the page's own palette or one of the shared ones.</li>
+    <li><strong>Theme:</strong> the page default, or one of fourteen dark and eight light palettes from <code>tweaks/themes.json</code>.</li>
+    <li><strong>Surface:</strong> solid, or glass: translucent panels over a soft backdrop lit by the accent and warn colours.</li>
+    <li><strong>Font:</strong> the page's own, nine mono families or six sans ones, loaded from Google Fonts when picked.</li>
+    <li><strong>Size, corners, density:</strong> multipliers on font sizes, radii and spacing. See <a href="#scaling">Size, corners and density</a>.</li>
+    <li><strong>Gutter:</strong> boxed or full width, on pages that give rules for the layout they do not ship.</li>
+    <li><strong>Accent:</strong> the page's own, or cyan, green, magenta, blue or orange, each with a value for dark and one for light.</li>
+  </ul>
+  <p>The dock remembers its settings per page and writes them to the address, so a link carries the look. Hide puts it away behind a small tweaks button in the corner.</p>
+
+  <h2 id="intro-parts">How it fits together</h2>
+  <p>Four pieces in <code>tweaks/</code> make every dock. Only the adapter is written per page.</p>
+  <ul class="facts">
+    <li><strong>module.html:</strong> the dock's CSS and script, the same on every page.</li>
+    <li><strong>themes.json:</strong> the shared palettes, seventeen colours each: sixteen roles and the primary the theme is known by.</li>
+    <li><strong>adapters/&lt;page&gt;.js:</strong> one object, <code>window.TWEAK_PAGE</code>, that says which of the page's tokens mean what.</li>
+    <li><strong>inject.py:</strong> puts the adapter and the module right before <code>&lt;/head&gt;</code>, between <code>&lt;!-- tweaks:start --&gt;</code> and <code>&lt;!-- tweaks:end --&gt;</code>.</li>
+  </ul>
+
+  <h2 id="intro-add">Add it to a page</h2>
+  <p>Write the adapter, name it after the page, and inject the block.</p>
+  <figure class="code">
+    <pre data-tab="one page"><code>python3 tweaks/inject.py pages/blog-docs-guide.html tweaks/adapters/blog-docs-guide.js</code></pre>
+    <pre data-tab="every page"><code>python3 tweaks/inject.py</code></pre>
+    <pre data-tab="deploy copy"><code>cp pages/blog-docs-guide.html public/pages/</code></pre>
+  </figure>
+  <p>With no arguments the script runs every adapter in <code>tweaks/adapters/</code> into the page of the same name in <code>pages/</code>. It replaces the previous block, so it is safe to run again after editing the module, the palettes or an adapter.</p>
+  <aside class="note"><b>Note</b>With every control on its default the page's own CSS is untouched. Size, corners and density read multipliers that default to 1, and the shared palettes only apply once one is picked.</aside>
+
+  <h2 id="intro-next">Where next</h2>
+  <p>Read <a href="#adapter">Write an adapter</a> for the object itself, or <a href="#fields">TWEAK_PAGE</a> in the reference for every field on one page.</p>
+</article>
+
+<article class="post" data-page="address" data-tab="Guide" data-nav="Share a look">
+  <h1>Share a look</h1>
+  <p class="lede">Every setting is written to the page address as you change it, and read back when the page opens. Send the link and the other person sees the same look.</p>
+
+  <h2 id="address-params">Parameters</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Parameter</th><th>Values</th></tr></thead>
+      <tbody>
+        <tr><td><code>mode</code></td><td>dark, light</td></tr>
+        <tr><td><code>theme</code></td><td>default, or a palette name for that mode</td></tr>
+        <tr><td><code>surface</code></td><td>solid, glass</td></tr>
+        <tr><td><code>font</code></td><td>default, or a family name from the font menu</td></tr>
+        <tr><td><code>size</code></td><td>small, default, large, x-large</td></tr>
+        <tr><td><code>corners</code></td><td>sharp, default, round</td></tr>
+        <tr><td><code>density</code></td><td>compact, default, relaxed</td></tr>
+        <tr><td><code>gutter</code></td><td>boxed, full-width</td></tr>
+        <tr><td><code>accent</code></td><td>default, cyan, green, magenta, blue, orange</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure class="code">
+    <div class="code-bar"><span class="file">example address</span></div>
+    <pre><code>pages/blog-docs-guide.html?mode=light&amp;theme=Paper&amp;accent=magenta</code></pre>
+  </figure>
+
+  <h2 id="address-match">Matching</h2>
+  <p>Values are matched loosely: case, spaces and dashes are ignored, so <code>?theme=solarized-dark</code> finds Solarized Dark. <code>default</code> or <code>page</code> means the page's own. A theme alone picks its mode, so <code>?theme=Nord</code> opens in dark.</p>
+
+  <h2 id="address-complete">A link is a complete look</h2>
+  <p>Anything a link leaves out is the default, not what this browser had saved. The one thing kept from storage is whether the dock is open. The page's own <code>#section</code> stays on the address while the dock rewrites the query.</p>
+  <aside class="note"><b>Tip</b>Settings are stored per page under <code>artikit-tweaks:</code> followed by the adapter's key, so two pages can keep different looks.</aside>
+</article>
+
+<article class="post" data-page="adapter" data-tab="Guide" data-group="Adapters" data-nav="Write an adapter">
+  <h1>Write an adapter</h1>
+  <p class="lede">An adapter is one object, <code>window.TWEAK_PAGE</code>, that tells the shared module how the page is built: which schemes it ships, which custom properties hold its colours and faces, and which boxes float.</p>
+
+  <h2 id="adapter-name">Name and modes</h2>
+  <ul class="facts">
+    <li><strong>key:</strong> names the page's stored settings.</li>
+    <li><strong>modes:</strong> the schemes the page ships its own colours for, first one first.</li>
+    <li><strong>getMode, setMode:</strong> read and set the page's scheme the way the page does it, usually a <code>data-theme</code> attribute and a stored value.</li>
+  </ul>
+
+  <h2 id="adapter-colours">Colours</h2>
+  <p><code>map(p, mix)</code> turns a palette into the page's tokens. <code>p</code> holds the seventeen roles by name, plus <code>solid</code> (the opaque surface), <code>mode</code> and <code>glass</code>. <code>mix(a, pct, b)</code> writes a <code>color-mix()</code> in sRGB, against transparent when <code>b</code> is left out.</p>
+  <p><code>accent(c, mix, mode, p, tokens)</code> does the same for one accent colour. <code>accentOwn</code> gives the page's own accent per mode, and <code>own</code> lists the page's sixteen colours in palette order, which the glass surface is built from while the page's palette is in force.</p>
+
+  <h2 id="adapter-chrome">Chrome</h2>
+  <p><code>chrome</code> colours the dock itself while the page's own look is in force: <code>bg</code>, <code>fg</code>, <code>dim</code>, <code>line</code>, <code>hover</code> and <code>accent</code>, usually as <code>var()</code> references to the page's tokens. A shared palette brings its own.</p>
+
+  <h2 id="adapter-layout">Layout</h2>
+  <ul class="facts">
+    <li><strong>gutter:</strong> <code>{ own, css }</code>, the layout the page ships and the rules for the other one, keyed on <code>html[data-tw-gutter]</code>.</li>
+    <li><strong>glass:</strong> a selector for the boxes that float over other content; they blur what is behind them on the glass surface.</li>
+    <li><strong>clear:</strong> wrappers that must stop painting an opaque fill on glass.</li>
+    <li><strong>spacer:</strong> <code>false</code> leaves out the empty block the dock adds at the end of the body.</li>
+  </ul>
+
+  <h2 id="adapter-example">This page's adapter</h2>
+  <p>The blog templates follow the system scheme until someone picks one, so <code>setMode</code> leaves a page alone when nothing would change.</p>
+  <figure class="code">
+    <div class="code-bar"><span class="file">tweaks/adapters/blog-docs-guide.js</span><button class="copy" type="button">Copy</button></div>
+    <pre><code>window.TWEAK_PAGE = {
+  key: 'blog-docs-guide',
+  modes: ['light', 'dark'],
+  getMode: () =&gt; { /* data-theme, else the system */ },
+  setMode: m =&gt; {
+    const root = document.documentElement;
+    if (!root.hasAttribute('data-theme') &amp;&amp; m === window.TWEAK_PAGE.getMode()) return;
+    root.setAttribute('data-theme', m);
+    try { localStorage.setItem('artikit-blog-theme', m); } catch (e) {}
+  },
+  sans: '--tw-sans', mono: '--font-mono',
+  scale: { d: ['--sp-1', '--sp-2', <span class="c">/* … */</span> '--edge'], r: ['--r-chip', '--r-box'] },
+  chrome: { bg: 'var(--pop)', fg: 'var(--ink)', dim: 'var(--muted)',
+            line: 'var(--rule-2)', hover: 'var(--chip)', accent: 'var(--accent)' },
+  accentOwn: { light: '#161616', dark: '#ececec' },
+  map: (p, mix) =&gt; ({
+    '--paper': p.app, '--paper-2': p.surf, '--chip': p.inset,
+    '--rule': p.line, '--ink': p.text, '--ink-2': p.text2, <span class="c">/* … */</span>
+  }),
+  accent: (c, mix) =&gt; ({ '--accent': c, '--focus': c, '--accent-wash': mix(c, 22) }),
+  gutter: { own: 'boxed', css: <span class="c">/* lift the max-widths */</span> },
+  glass: '.top, .side.open, .search-dlg',
+};</code></pre>
+  </figure>
+</article>
+
+<article class="post" data-page="scaling" data-tab="Guide" data-group="Adapters" data-nav="Scaling">
+  <h1>Size, corners and density</h1>
+  <p class="lede">When the page loads, the module walks its style sheets once and gives every pixel font size, radius and spacing a multiplier that defaults to 1. Nothing moves until one of the three controls changes.</p>
+
+  <h2 id="scaling-what">What is scaled</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Control</th><th>Properties</th><th>Multipliers</th></tr></thead>
+      <tbody>
+        <tr><td>size</td><td><code>font-size</code></td><td>0.9, 1, 1.12, 1.25</td></tr>
+        <tr><td>corners</td><td><code>border-*-radius</code></td><td>0, 1, 1.8</td></tr>
+        <tr><td>density</td><td>padding, margin, <code>row-gap</code>, <code>column-gap</code></td><td>0.72, 1, 1.32</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>A value like <code>24px</code> becomes <code>calc(24px*var(--tw-d,1))</code>, and the dock sets <code>--tw-fs</code>, <code>--tw-r</code> and <code>--tw-d</code> on <code>&lt;html&gt;</code> only when they differ from 1. A page may list its own density levels in <code>density</code>.</p>
+
+  <h2 id="scaling-left">What is left alone</h2>
+  <ul class="facts">
+    <li><strong>Negative values:</strong> they pull a box out to an edge whose gutter is fixed, so scaling them would overshoot.</li>
+    <li><strong>Keyframes</strong> and the dock's own rules.</li>
+    <li><strong>Values that already read a <code>--tw-</code> property.</strong></li>
+    <li><strong>Custom properties</strong>, unless the adapter lists them in <code>scale</code> under <code>fs</code>, <code>r</code> or <code>d</code>.</li>
+  </ul>
+
+  <h2 id="scaling-rem">Pages sized in rem</h2>
+  <p>The walk only rewrites pixels. A page that sets its type in <code>rem</code> lets the root size follow the control instead. This page does both: its font sizes are pixels, its measure is in rem.</p>
+  <figure class="code">
+    <div class="code-bar"><span class="file">pages/blog-docs-guide.html</span><button class="copy" type="button">Copy</button></div>
+    <pre><code>html { font-size: calc(100% * var(--tw-fs, 1)); }</code></pre>
+  </figure>
+
+  <h2 id="scaling-redraw">Redrawing</h2>
+  <p>A change of font, size, density, corners or gutter moves boxes. The dock sends a <code>resize</code> event two frames later, and after a font change once more when the fonts have loaded, so anything the page sized in script can measure again.</p>
+</article>
+
+<article class="post" data-page="fonts" data-tab="Guide" data-group="Adapters" data-nav="Fonts">
+  <h1>Fonts</h1>
+  <p class="lede">The adapter's <code>sans</code> and <code>mono</code> name the custom properties that hold the page's faces. The dock writes a font stack into them and loads the family from Google Fonts the first time it is picked.</p>
+
+  <h2 id="fonts-pick">What a pick replaces</h2>
+  <ul class="facts">
+    <li><strong>A sans family</strong> replaces the property named by <code>sans</code>.</li>
+    <li><strong>A mono family</strong> replaces both, so the whole page turns mono. The menu labels the group "mono, whole page".</li>
+    <li><strong>An all-mono page</strong> sets only <code>mono</code>; a sans pick then has nothing to replace and is not applied.</li>
+  </ul>
+
+  <h2 id="fonts-stacks">Pages with several stacks</h2>
+  <p>A page with a display face and a body face has two sans stacks but one <code>sans</code> property. The blog templates point <code>sans</code> at <code>--tw-sans</code>, which no rule sets, and every sans stack reads it with the page's own family as the fallback.</p>
+  <figure class="code">
+    <div class="code-bar"><span class="file">:root</span><button class="copy" type="button">Copy</button></div>
+    <pre><code>--font-sans: var(--tw-sans, "Inter", ui-sans-serif, system-ui, sans-serif);
+--font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;</code></pre>
+  </figure>
+
+  <h2 id="fonts-weights">Weights</h2>
+  <p>Families load at 400, 500, 600 and 700. Space Mono and Ubuntu Mono only come in regular and bold, so they load at 400 and 700. The dock sets its own labels in the page's mono face.</p>
+</article>
+
+<article class="post" data-page="script" data-tab="Guide" data-group="Scripting" data-nav="Script it">
+  <h1>Script it</h1>
+  <p class="lede">The module leaves one object on the window, <code>Tweaks</code>, and announces every change with a <code>tweakchange</code> event on the document.</p>
+
+  <h2 id="script-api">The object</h2>
+  <ul class="facts">
+    <li><strong>Tweaks.get():</strong> a copy of the settings.</li>
+    <li><strong>Tweaks.set(patch):</strong> changes some of them, applies, redraws the dock, stores and rewrites the address.</li>
+    <li><strong>Tweaks.themes:</strong> the shared palettes by mode.</li>
+    <li><strong>Tweaks.mix:</strong> the <code>color-mix()</code> helper the adapters receive.</li>
+  </ul>
+  <p>Changing the mode without naming a theme keeps the page's own palette when the page ships that mode, and otherwise takes the first theme listed for it.</p>
+
+  <h2 id="script-button">A page's own scheme button</h2>
+  <p>A page with its own scheme switch should hand the change to the dock, so the two keep one state. The Dark and Light button in this page's bar does this.</p>
+  <figure class="code">
+    <div class="code-bar"><span class="file">scheme switch</span><button class="copy" type="button">Copy</button></div>
+    <pre><code>scheme.addEventListener('click', () =&gt; {
+  const next = mode() === 'dark' ? 'light' : 'dark';
+  if (window.Tweaks) Tweaks.set({ mode: next });
+  else setScheme(next);
+});
+document.addEventListener('tweakchange', label);</code></pre>
+  </figure>
+
+  <h2 id="script-event">The event</h2>
+  <p><code>tweakchange</code> carries the settings in <code>event.detail</code>. Colours repaint through CSS on their own; listen for it to update labels, or to redraw canvases and charts that read colours once.</p>
+</article>
+
+<article class="post" data-page="fields" data-tab="Reference" data-nav="TWEAK_PAGE">
+  <h1>TWEAK_PAGE</h1>
+  <p class="lede">Every field of the adapter object, in the order the module reads them.</p>
+
+  <h2 id="fields-table">Every field</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Field</th><th>What it holds</th></tr></thead>
+      <tbody>
+        <tr><td><code>key</code></td><td>Names the stored settings: <code>artikit-tweaks:</code> plus the key.</td></tr>
+        <tr><td><code>modes</code></td><td>The schemes the page ships, as <code>'dark'</code> and <code>'light'</code>.</td></tr>
+        <tr><td><code>getMode()</code></td><td>The page's current scheme.</td></tr>
+        <tr><td><code>setMode(m)</code></td><td>Puts the page in scheme <code>m</code>.</td></tr>
+        <tr><td><code>sans</code>, <code>mono</code></td><td>Custom properties holding the page's faces.</td></tr>
+        <tr><td><code>scale</code></td><td>Custom properties to scale, under <code>fs</code>, <code>r</code> and <code>d</code>.</td></tr>
+        <tr><td><code>chrome</code></td><td>The dock's colours while the page's look is in force.</td></tr>
+        <tr><td><code>accentOwn</code></td><td>The page's accent per mode, as hex.</td></tr>
+        <tr><td><code>own</code></td><td>The page's sixteen colours per mode, in palette order, for glass.</td></tr>
+        <tr><td><code>map(p, mix)</code></td><td>Palette to page tokens.</td></tr>
+        <tr><td><code>accent(c, mix, mode, p, tokens)</code></td><td>Accent colour to page tokens.</td></tr>
+        <tr><td><code>gutter</code></td><td><code>{ own, css }</code>; leave it out and the gutter control is hidden.</td></tr>
+        <tr><td><code>glass</code>, <code>clear</code></td><td>Selectors for floating boxes and for wrappers to clear.</td></tr>
+        <tr><td><code>density</code></td><td>The page's own density levels and multipliers, in menu order.</td></tr>
+        <tr><td><code>spacer</code></td><td><code>false</code> to leave out the end-of-page spacer.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</article>
+
+<article class="post" data-page="controls" data-tab="Reference" data-nav="Controls">
+  <h1>Controls</h1>
+  <p class="lede">The dock's controls, left to right, with the address parameter each one writes.</p>
+
+  <h2 id="controls-table">Order and values</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Control</th><th>Parameter</th><th>Values</th></tr></thead>
+      <tbody>
+        <tr><td>mode</td><td><code>mode</code></td><td>dark, light</td></tr>
+        <tr><td>theme</td><td><code>theme</code></td><td>page default and the palettes for the mode</td></tr>
+        <tr><td>surface</td><td><code>surface</code></td><td>solid, glass</td></tr>
+        <tr><td>font</td><td><code>font</code></td><td>default, 9 mono, 6 sans</td></tr>
+        <tr><td>size</td><td><code>size</code></td><td>small, default, large, x-large</td></tr>
+        <tr><td>corners</td><td><code>corners</code></td><td>sharp, default, round</td></tr>
+        <tr><td>density</td><td><code>density</code></td><td>compact, default, relaxed</td></tr>
+        <tr><td>gutter</td><td><code>gutter</code></td><td>boxed, full-width</td></tr>
+        <tr><td>accent</td><td><code>accent</code></td><td>default, cyan, green, magenta, blue, orange</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="controls-keys">Keys</h2>
+  <p>A chooser opens with a click or the arrow keys. In its list, arrows, Home, End, Page Up and Page Down move, typing a name jumps to it, Enter or Space picks and Escape closes.</p>
+
+  <h2 id="controls-phones">On phones</h2>
+  <p>Below 720 pixels the dock spans the bottom edge and starts hidden; the tweaks button opens it.</p>
+</article>
+
+<article class="post" data-page="palettes" data-tab="Reference" data-nav="Palettes">
+  <h1>Palettes</h1>
+  <p class="lede">Each shared theme is seventeen colours in one order: the sixteen roles an adapter maps, then the primary the theme is known by.</p>
+
+  <h2 id="palettes-roles">Roles</h2>
+  <ol>
+    <li><code>app</code>, <code>surf</code>, <code>raised</code>, <code>inset</code>, <code>hover</code>: grounds, from the page to the layers on it.</li>
+    <li><code>line</code>, <code>line2</code>: hairlines, quiet and firm.</li>
+    <li><code>text</code>, <code>text2</code>, <code>dim</code>: text, from body to the faintest label.</li>
+    <li><code>green</code>, <code>red</code>, <code>yellow</code>, <code>blue</code>, <code>magenta</code>, <code>warn</code>: hues for status and series.</li>
+    <li><code>primary</code>: the theme's accent until the accent control picks another.</li>
+  </ol>
+
+  <h2 id="palettes-dark">Dark themes</h2>
+  <div class="table-wrap"><table class="pal" data-mode="dark"><thead><tr><th>Theme</th><th>Roles</th></tr></thead><tbody><tr><td colspan="2">The list is read from the tweak dock.</td></tr></tbody></table></div>
+
+  <h2 id="palettes-light">Light themes</h2>
+  <div class="table-wrap"><table class="pal" data-mode="light"><thead><tr><th>Theme</th><th>Roles</th></tr></thead><tbody><tr><td colspan="2">The list is read from the tweak dock.</td></tr></tbody></table></div>
+</article>
+
+    <div class="post-end">
+      <nav class="pager" aria-label="Previous and next page"></nav>
+      <div class="edit">
+        <a href="https://github.com/j3ssie/artikit/blob/main/pages/blog-docs-guide.html">Edit this page on GitHub</a>
+        <button type="button" class="md">Copy as Markdown</button>
+      </div>
+    </div>
+  </main>
+
+  <aside class="rail" aria-label="On this page">
+    <button class="find" type="button" aria-label="Search the docs"><span>Search</span><kbd>⌘K</kbd></button>
+    <p class="toc-h" id="toc-h">Contents</p>
+    <ul class="toc" aria-labelledby="toc-h"></ul>
+  </aside>
+</div>
+
+<dialog class="search-dlg" aria-label="Search">
+  <div class="s-field">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+    <input type="search" placeholder="Search pages and sections" aria-label="Search pages and sections" aria-controls="s-list" autocomplete="off" spellcheck="false">
+    <kbd>esc</kbd>
+  </div>
+  <ul class="s-list" id="s-list" role="listbox" aria-label="Results"></ul>
+  <div class="s-foot"><span>↑↓ move</span><span>↵ open</span></div>
+</dialog>
+<div class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement, $ = function (s, el) { return (el || document).querySelector(s); }, $$ = function (s, el) { return Array.from((el || document).querySelectorAll(s)); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var posts = $$('.post'), tabsEl = $('.tabs'), list = $('.side-list'), toc = $('.toc'), side = $('.side'), scrim = $('.scrim'), menuBtn = $('.menu-btn');
+  var tabs = []; posts.forEach(function (p) { if (tabs.indexOf(p.dataset.tab) < 0) tabs.push(p.dataset.tab); });
+  var title = function (p) { return p.dataset.nav || $('h1', p).textContent; };
+  var cur = null;
+
+  /* tabs */
+  tabsEl.innerHTML = tabs.map(function (t, i) { return '<button type="button" role="tab" id="tab-' + i + '" data-tab="' + esc(t) + '">' + esc(t) + '</button>'; }).join('');
+  tabsEl.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var first = posts.find(function (p) { return p.dataset.tab === b.dataset.tab; });
+    if (first && first !== cur) go(first.dataset.page);
+  });
+  tabsEl.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var bs = $$('button', tabsEl), i = bs.indexOf(document.activeElement); if (i < 0) return;
+    var n = bs[(i + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length]; n.focus(); n.click(); e.preventDefault();
+  });
+
+  /* sidebar: the pages of the open tab, grouped */
+  function drawSide() {
+    var html = '', group = null;
+    posts.filter(function (p) { return p.dataset.tab === cur.dataset.tab; }).forEach(function (p) {
+      var g = p.dataset.group || '';
+      if (g !== group) { if (g) html += '<p class="grp">' + esc(g) + '</p>'; group = g; }
+      var on = p === cur;
+      html += '<a class="nav-i" href="#' + p.dataset.page + '"' + (on ? ' aria-current="page"' : '') + '><span class="box">[' + (on ? '<b>-</b>' : ' ') + ']</span>' + esc(title(p)) + '</a>';
+    });
+    list.innerHTML = html;
+  }
+
+  /* contents of the open page */
+  var heads = [];
+  function drawToc() {
+    heads = $$('h2[id]', cur);
+    toc.innerHTML = heads.length ? heads.map(function (h) { return '<li><a href="#' + h.id + '">' + esc(h.textContent) + '</a></li>'; }).join('') : '<li class="toc-none">No sections</li>';
+    spy();
+  }
+  var spyAt = -1;
+  function spy() {
+    var line = parseFloat(getComputedStyle(root).getPropertyValue('--bar-h')) + 40, at = 0;
+    heads.forEach(function (h, i) { if (h.getBoundingClientRect().top <= line) at = i; });
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4 && heads.length) at = heads.length - 1;
+    if (at === spyAt && toc.querySelector('[aria-current]')) return; spyAt = at;
+    $$('a', toc).forEach(function (a, i) { if (i === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }
+
+  /* pager */
+  function drawPager() {
+    var i = posts.indexOf(cur), prev = posts[i - 1], next = posts[i + 1];
+    $('.pager').innerHTML = (prev ? '<a class="prev" href="#' + prev.dataset.page + '"><span>Previous</span><b>' + esc(title(prev)) + '</b></a>' : '') +
+      (next ? '<a class="next" href="#' + next.dataset.page + '"><span>Next</span><b>' + esc(title(next)) + '</b></a>' : '');
+  }
+
+  /* routes: #page opens a page, #section opens the page that holds it and scrolls there */
+  function go(id, keepScroll) { if (location.hash.slice(1) === id) route(keepScroll); else location.hash = id; }
+  function route(keepScroll) {
+    var id = decodeURIComponent(location.hash.slice(1)), target = id && document.getElementById(id);
+    var page = posts.find(function (p) { return p.dataset.page === id; }) || (target && target.closest('.post')) || cur || posts[0];
+    var changed = page !== cur;
+    posts.forEach(function (p) { p.classList.toggle('on', p === page); });
+    cur = page;
+    $$('button', tabsEl).forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === page.dataset.tab)); });
+    drawSide(); drawToc(); drawPager();
+    document.title = $('h1', page).textContent + ' · Artikit docs';
+    closeSide();
+    if (target && !target.classList.contains('post')) target.scrollIntoView({ block: 'start' });
+    else if (changed && !keepScroll) scrollTo(0, 0);
+    spyAt = -1; spy();
+  }
+  addEventListener('hashchange', function () { route(); });
+  posts.forEach(function (p) { p.id = p.dataset.page; });
+  route(true);
+
+  var raf = 0;
+  addEventListener('scroll', function () {
+    if (raf) return; raf = requestAnimationFrame(function () { raf = 0; spy(); $('.top').classList.toggle('stuck', scrollY > 2); });
+  }, { passive: true });
+  addEventListener('resize', function () { spyAt = -1; spy(); if (innerWidth > 860) closeSide(); });
+
+  /* sidebar as a drawer on narrow screens */
+  function closeSide() { side.classList.remove('open'); scrim.classList.remove('on'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-label', 'Show pages'); }
+  menuBtn.addEventListener('click', function () {
+    var open = !side.classList.contains('open');
+    if (!open) return closeSide();
+    side.classList.add('open'); scrim.classList.add('on'); menuBtn.setAttribute('aria-expanded', 'true'); menuBtn.setAttribute('aria-label', 'Hide pages');
+    var a = $('[aria-current="page"]', side); if (a) a.focus({ preventScroll: true });
+  });
+  scrim.addEventListener('click', closeSide);
+  side.addEventListener('click', function (e) { if (e.target.closest('a')) closeSide(); });
+
+  /* code tabs and copy */
+  var toast = $('.toast'), toastT = 0;
+  function say(t) { toast.textContent = t; toast.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { toast.classList.remove('on'); }, 1400); }
+  function copy(text, btn) {
+    var done = function () { if (btn) { var was = btn.dataset.label || btn.textContent; btn.dataset.label = was; btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = was; }, 1400); } else say('Copied'); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, function () { say('Copy blocked by the browser'); });
+    else { var t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.append(t); t.select(); try { document.execCommand('copy') ? done() : say('Copy blocked by the browser'); } catch (e) { say('Copy blocked by the browser'); } t.remove(); }
+  }
+  $$('.code').forEach(function (fig, n) {
+    var pres = $$('pre[data-tab]', fig);
+    if (pres.length) {
+      var bar = document.createElement('div'); bar.className = 'code-bar';
+      bar.innerHTML = '<div class="code-tabs" role="tablist" aria-label="Variants">' + pres.map(function (p, i) { return '<button type="button" role="tab" id="ct' + n + '-' + i + '" aria-selected="' + (i === 0) + '">' + esc(p.dataset.tab) + '</button>'; }).join('') + '</div><button class="copy" type="button">Copy</button>';
+      fig.prepend(bar);
+      pres.forEach(function (p, i) { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', 'ct' + n + '-' + i); p.hidden = i > 0; });
+      bar.firstChild.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        var bs = $$('button', bar.firstChild), i = bs.indexOf(b);
+        bs.forEach(function (x, j) { x.setAttribute('aria-selected', String(j === i)); });
+        pres.forEach(function (p, j) { p.hidden = j !== i; });
+      });
+    }
+    var c = $('.copy', fig); if (c) c.addEventListener('click', function () {
+      var p = pres.length ? pres.find(function (x) { return !x.hidden; }) : $('pre', fig);
+      copy(p.textContent, c);
+    });
+  });
+
+  /* copy the open page as Markdown */
+  function md(el) {
+    var inline = function (n) {
+      return Array.from(n.childNodes).map(function (c) {
+        if (c.nodeType === 3) return c.textContent.replace(/\s+/g, ' ');
+        if (c.nodeType !== 1) return '';
+        var t = c.tagName;
+        if (t === 'CODE') return '`' + c.textContent + '`';
+        if (t === 'STRONG' || t === 'B') return '**' + inline(c).trim() + '**';
+        if (t === 'A') return '[' + inline(c) + '](' + c.getAttribute('href') + ')';
+        return inline(c);
+      }).join('');
+    };
+    var out = [];
+    Array.from(el.children).forEach(function (c) {
+      var t = c.tagName;
+      if (t === 'H1') out.push('# ' + c.textContent);
+      else if (t === 'H2') out.push('## ' + c.textContent);
+      else if (t === 'H3') out.push('### ' + c.textContent);
+      else if (t === 'P') out.push(inline(c).trim());
+      else if (t === 'UL' || t === 'OL') out.push($$(':scope > li', c).map(function (li, i) { return (t === 'OL' ? (i + 1) + '. ' : '- ') + inline(li).trim(); }).join('\n'));
+      else if (c.classList.contains('code')) {
+        var pres = $$('pre', c), file = $('.file', c);
+        out.push((file ? file.textContent + ':\n\n' : '') + pres.map(function (p) { return (p.dataset.tab ? p.dataset.tab + ':\n' : '') + '```\n' + p.textContent + '\n```'; }).join('\n\n'));
+      }
+      else if (c.classList.contains('note')) out.push('> ' + inline(c).trim());
+      else if (c.classList.contains('table-wrap')) {
+        var rows = $$('tr', c).map(function (r) { return '| ' + $$('th,td', r).map(function (x) { return inline(x).trim(); }).join(' | ') + ' |'; });
+        if (rows.length > 1) rows.splice(1, 0, rows[0].replace(/[^|]+/g, ' --- '));
+        out.push(rows.join('\n'));
+      }
+    });
+    return out.join('\n\n') + '\n';
+  }
+  $('.md').addEventListener('click', function (e) { copy(md(cur), e.currentTarget); });
+
+  /* search over pages and sections */
+  var dlg = $('.search-dlg'), input = $('input', dlg), res = $('.s-list', dlg), hits = [], at = 0;
+  var index = [];
+  posts.forEach(function (p) {
+    var lede = $('.lede', p);
+    index.push({ id: p.dataset.page, t: $('h1', p).textContent, p: p.dataset.tab + (p.dataset.group ? ' · ' + p.dataset.group : ''), body: (lede ? lede.textContent : '') });
+    $$('h2[id]', p).forEach(function (h) {
+      var next = h.nextElementSibling;
+      index.push({ id: h.id, t: h.textContent, p: $('h1', p).textContent, body: next ? next.textContent : '' });
+    });
+  });
+  var mark = function (s, q) { if (!q) return esc(s); var i = s.toLowerCase().indexOf(q); return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.slice(i, i + q.length)) + '</mark>' + esc(s.slice(i + q.length)); };
+  function find() {
+    var q = input.value.trim().toLowerCase();
+    hits = !q ? index.filter(function (x) { return posts.some(function (p) { return p.dataset.page === x.id; }); })
+      : index.filter(function (x) { return (x.t + ' ' + x.p + ' ' + x.body).toLowerCase().indexOf(q) >= 0; })
+        .sort(function (a, b) { return (b.t.toLowerCase().indexOf(q) >= 0) - (a.t.toLowerCase().indexOf(q) >= 0); });
+    at = 0;
+    res.innerHTML = hits.length ? hits.map(function (h, i) { return '<li role="presentation"><a role="option" id="sr' + i + '" href="#' + h.id + '"' + (i === 0 ? ' class="act" aria-selected="true"' : ' aria-selected="false"') + '><span class="s-t">' + mark(h.t, q) + '</span><span class="s-p">' + esc(h.p) + '</span></a></li>'; }).join('')
+      : '<li class="s-empty">Nothing matches “' + esc(input.value.trim()) + '”.</li>';
+    input.setAttribute('aria-activedescendant', hits.length ? 'sr0' : '');
+  }
+  function move(i) {
+    var as = $$('a', res); if (!as.length) return;
+    at = (i + as.length) % as.length;
+    as.forEach(function (a, j) { a.classList.toggle('act', j === at); a.setAttribute('aria-selected', String(j === at)); });
+    as[at].scrollIntoView({ block: 'nearest' }); input.setAttribute('aria-activedescendant', as[at].id);
+  }
+  function openFind() { if (dlg.open) return; closeSide(); input.value = ''; find(); dlg.showModal(); input.focus(); }
+  function pickHit(i) { var h = hits[i]; if (!h) return; dlg.close(); go(h.id); }
+  input.addEventListener('input', find);
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { move(at + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { move(at - 1); e.preventDefault(); }
+    else if (e.key === 'Enter') { pickHit(at); e.preventDefault(); }
+  });
+  res.addEventListener('click', function (e) { var a = e.target.closest('a'); if (!a) return; e.preventDefault(); pickHit($$('a', res).indexOf(a)); });
+  res.addEventListener('pointermove', function (e) { var a = e.target.closest('a'), i = $$('a', res).indexOf(a); if (a && i !== at) move(i); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  $('.find').addEventListener('click', openFind);
+  $('.find-btn').addEventListener('click', openFind);
+  var isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  if (!isMac) $('.find kbd').textContent = 'Ctrl K';
+  addEventListener('keydown', function (e) {
+    var typing = e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"], .tw-menu');
+    if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)) { e.preventDefault(); if (dlg.open) dlg.close(); else openFind(); }
+    else if (e.key === '/' && !typing && !dlg.open) { e.preventDefault(); openFind(); }
+    else if (e.key === 'Escape' && side.classList.contains('open')) { closeSide(); menuBtn.focus(); }
+  });
+
+  /* palettes, read from the dock's own list */
+  function drawPalettes() {
+    if (!window.Tweaks) return;
+    $$('.pal').forEach(function (t) {
+      var set = Tweaks.themes[t.dataset.mode];
+      $('tbody', t).innerHTML = Object.keys(set).map(function (name) {
+        return '<tr><td>' + esc(name) + '</td><td><span class="sw">' + set[name].split(' ').map(function (h) { return '<i style="background:#' + h + '"></i>'; }).join('') + '</span></td></tr>';
+      }).join('');
+    });
+  }
+  drawPalettes();
+
+  /* scheme switch: the dock owns the mode when it is there */
+  var scheme = $('#scheme');
+  var mode = function () { var t = root.getAttribute('data-theme'); return t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; };
+  function label() { var next = mode() === 'dark' ? 'Light' : 'Dark'; scheme.textContent = next; scheme.setAttribute('aria-label', 'Switch to the ' + next.toLowerCase() + ' scheme'); }
+  scheme.addEventListener('click', function () {
+    var next = mode() === 'dark' ? 'light' : 'dark';
+    if (window.Tweaks) Tweaks.set({ mode: next });
+    else { root.setAttribute('data-theme', next); try { localStorage.setItem('artikit-blog-theme', next); } catch (e) {} }
+    label();
+  });
+  document.addEventListener('tweakchange', label);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+  label();
+})();
+</script>
+</body>
+</html>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../assets/vigolium-mark.png">
 <title>Vigolium Workbench</title>
 <meta name="description" content="Vigolium Workbench sample: a terminal-style scanner console with a dashboard, findings and HTTP records, in dark and light schemes.">
 <meta name="theme-color" content="#1c1b19">
@@ -22,7 +23,7 @@
     color-scheme: light;
     --bg: #f6edda; --surface: #ede4d1; --text: #005661; --muted: #546b6b;
     --accent: #0066a5; --secondary: #00598f; --tertiary: #964f08; --border: #bbc3c4;
-    --success: #007a47; --error: #bb4017;
+    --success: #007344; --error: #bb4017;
     --well: #ede4d1;
     --well-deep: #e4dac5;
     --warn: #896408;
@@ -164,7 +165,7 @@
   .btn:disabled { opacity: .4; cursor: default; }
   .dd { border: 1px solid var(--border); padding: 2px 8px; color: var(--muted); background: var(--bg); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
   .dd:hover { color: var(--text); }
-  .dd .caret { font-size: 8px; }
+  .dd .caret { font-size: 10px; }
   .dd.set { border-color: color-mix(in srgb, var(--accent) 50%, transparent); color: var(--accent); }
   .chip { border: 1px solid var(--border); padding: 2px 6px; color: var(--muted); transition: color .15s; white-space: nowrap; }
   .chip:hover { color: var(--text); }
@@ -320,9 +321,16 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   }
+
+/* keyboard: let a keyboard user jump the nav straight to the content */
+.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--text);color:var(--bg);font-size:14px;text-decoration:none}
+.skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
 
 <!-- ── Icon sprite ─────────────────────────────────────────────── -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -386,31 +394,31 @@
 <nav aria-label="Sections">
   <div class="nav" id="nav">
     <span class="gt">&gt;</span>
-    <a href="#dashboard" data-group="default"><svg class="i"><use href="#i-dashboard"/></svg>DASHBOARD</a>
+    <a href="#dashboard" data-group="default"><svg aria-hidden="true" class="i"><use href="#i-dashboard"/></svg>DASHBOARD</a>
     <span class="sep">|</span>
-    <a href="#findings" data-group="default"><svg class="i"><use href="#i-shield-alert"/></svg>FINDINGS</a>
+    <a href="#findings" data-group="default"><svg aria-hidden="true" class="i"><use href="#i-shield-alert"/></svg>FINDINGS</a>
     <span class="sep">|</span>
-    <a href="#http-records" data-group="default"><svg class="i"><use href="#i-network"/></svg>HTTP RECORDS</a>
+    <a href="#http-records" data-group="default"><svg aria-hidden="true" class="i"><use href="#i-network"/></svg>HTTP RECORDS</a>
     <span class="sep">|</span>
-    <a href="#oast" data-group="default"><svg class="i"><use href="#i-radio"/></svg>OAST</a>
+    <a href="#oast" data-group="default"><svg aria-hidden="true" class="i"><use href="#i-radio"/></svg>OAST</a>
     <span class="sep">|</span>
-    <a href="#modules" data-group="blue"><svg class="i"><use href="#i-blocks"/></svg>MODULES</a>
+    <a href="#modules" data-group="blue"><svg aria-hidden="true" class="i"><use href="#i-blocks"/></svg>MODULES</a>
     <span class="sep">|</span>
-    <a href="#extensions" data-group="blue"><svg class="i"><use href="#i-puzzle"/></svg>EXTENSIONS</a>
+    <a href="#extensions" data-group="blue"><svg aria-hidden="true" class="i"><use href="#i-puzzle"/></svg>EXTENSIONS</a>
     <span class="sep">|</span>
-    <a href="#ingest" data-group="orange"><svg class="i"><use href="#i-import"/></svg>INGEST</a>
+    <a href="#ingest" data-group="orange"><svg aria-hidden="true" class="i"><use href="#i-import"/></svg>INGEST</a>
     <span class="sep">|</span>
-    <a href="#native-scan" data-group="orange"><svg class="i"><use href="#i-radar"/></svg>NATIVE SCAN</a>
+    <a href="#native-scan" data-group="orange"><svg aria-hidden="true" class="i"><use href="#i-radar"/></svg>NATIVE SCAN</a>
     <span class="sep">|</span>
-    <a href="#agentic-scan" data-group="orange"><svg class="i"><use href="#i-bot"/></svg>AGENTIC SCAN</a>
+    <a href="#agentic-scan" data-group="orange"><svg aria-hidden="true" class="i"><use href="#i-bot"/></svg>AGENTIC SCAN</a>
     <span class="sep">|</span>
-    <a href="#database" data-group="blue"><svg class="i"><use href="#i-database"/></svg>DATABASE</a>
+    <a href="#database" data-group="blue"><svg aria-hidden="true" class="i"><use href="#i-database"/></svg>DATABASE</a>
     <span class="sep">|</span>
-    <a href="#settings" data-group="blue"><svg class="i"><use href="#i-sliders"/></svg>SETTINGS</a>
+    <a href="#settings" data-group="blue"><svg aria-hidden="true" class="i"><use href="#i-sliders"/></svg>SETTINGS</a>
   </div>
 </nav>
 
-<main>
+<main id="main">
   <h1 class="sr" id="viewTitle">DASHBOARD</h1>
   <!-- ── Dashboard ───────────────────────────────────────────────── -->
   <section class="view dash" data-view="dashboard">

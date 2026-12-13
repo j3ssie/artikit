@@ -32,12 +32,12 @@
   --border-1: light-dark(#ddd8d0, color-mix(in oklab, #332917 91%, var(--text-1)));
   --border-2: light-dark(#c2bab0, color-mix(in oklab, #54432a 92.5%, var(--text-1)));
   --text-2: color-mix(in oklab, light-dark(#6b655c, #b59c7a) 78%, var(--text-1));
-  --text-dim: color-mix(in oklab, light-dark(#a39c90, #77664c) 55%, var(--text-1));
+  --text-dim: color-mix(in oklab, light-dark(#a39c90, #77664c) 50%, var(--text-1));
   /* the theme's semantic hues: pills, status text, dots */
   --green: light-dark(#3d8b3d, #a4c26f);
   --red: light-dark(#c53a3a, #e0705a);
   --yellow: light-dark(#a37414, #d8a24a);
-  --green-ink: light-dark(color-mix(in oklab, var(--green) 74%, var(--text-1)), var(--green));
+  --green-ink: light-dark(color-mix(in oklab, var(--green) 68%, var(--text-1)), var(--green));
   --red-ink: light-dark(color-mix(in oklab, var(--red) 84%, var(--text-1)), color-mix(in oklab, var(--red) 86%, var(--text-1)));
   --yellow-ink: light-dark(color-mix(in oklab, var(--yellow) 72%, var(--text-1)), var(--yellow));
   --accent: #78d670;
@@ -153,7 +153,7 @@ header.nav.stuck{border-bottom-color:var(--border-1)}
 .kl{font-size:13px;color:var(--text-dim)}
 .kv{margin-top:2px;font-size:30px;font-weight:500;line-height:1.2;letter-spacing:-0.03em;color:var(--text-1)}
 .kv small{margin-left:5px;font-size:13px;font-weight:400;letter-spacing:0;color:var(--text-dim)}
-.kd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;margin-top:4px;font-family:var(--mono);font-size:11px;color:var(--text-dim)}
+.kd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;margin-top:4px;font-family:var(--mono);font-size:12px;color:var(--text-dim)}
 .kd b{font-weight:400;color:var(--text-2)}
 .kd b.good{color:var(--green-ink)}.kd b.bad{color:var(--red-ink)}
 .kpi svg{display:block;margin-top:12px;overflow:visible}
@@ -164,7 +164,7 @@ header.nav.stuck{border-bottom-color:var(--border-1)}
 .s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
 .ch{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .ch h3{font-size:16px;line-height:1.3;letter-spacing:-0.01em}
-.form{margin-top:2px;font-family:var(--mono);font-size:11px;color:var(--text-dim)}
+.form{margin-top:2px;font-family:var(--mono);font-size:12px;color:var(--text-dim)}
 .tb{all:unset;box-sizing:border-box;flex:none;cursor:pointer;display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:var(--r-ctl);font-family:var(--mono);font-size:11.5px;color:var(--text-dim);transition:color 0.16s,background 0.16s}
 .tb:hover{color:var(--text-1);background:var(--bg-hover)}
 .tb[aria-pressed="true"]{color:var(--accent-fg)}
@@ -306,6 +306,14 @@ footer{margin-top:calc(var(--band) / 2);font-size:13px;color:var(--text-dim)}
 @media (max-width:340px){.kpis{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 @media print{header.nav{position:static}.tb,.range,.themebtn,.rt-bar,.rt-pager{display:none}}
+
+/* browser surfaces: the parts the page does not draw still follow the palette */
+input{caret-color:var(--accent-fg)}
+
+/* keyboard: let a keyboard user jump the nav straight to the content */
+.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--text-1);color:var(--bg-app);font-size:14px;text-decoration:none}
+.skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
 </style>
 <!-- tweaks:start -->
 <script>
@@ -345,12 +353,14 @@ html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(12
 .tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
 .tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
-.tw button.tw-val{display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0;background:linear-gradient(45deg,transparent 50%,var(--tw-dim) 50%) calc(100% - 4px) 55%/4px 4px no-repeat,linear-gradient(135deg,var(--tw-dim) 50%,transparent 50%) 100% 55%/4px 4px no-repeat}
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
 .tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
 .tw-seg{display:flex;gap:2px}
-.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.72}
+.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
 .tw-seg button:hover{background:var(--tw-hover);opacity:1}
-.tw-seg button[aria-pressed="true"]{background:var(--tw-hover);color:var(--tw-acc);font-weight:700;opacity:1}
+/* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
+.tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
 .tw-sws{display:flex;align-items:center;gap:8px}
 .tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
 .tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
@@ -365,7 +375,7 @@ html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(12
 .tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
 .tw-menu [role="option"].act{background:var(--tw-hover)}
 .tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
-.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 .tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
 @media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
 @media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
@@ -650,6 +660,8 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
 <!-- tweaks:end -->
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
 <header class="nav">
   <div class="nav-inner">
     <a class="mark" href="#top" aria-label="Acme runs, back to top"><svg class="glyph" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="var(--accent-soft)"/><circle cx="14" cy="14" r="6.5" fill="none" stroke="var(--accent-fill)" stroke-width="2"/><circle cx="14" cy="14" r="2" fill="var(--accent-fill)"/></svg><span class="wm">acme</span></a>
@@ -671,7 +683,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
   </div>
 </header>
 
-<main class="main">
+<main id="main" class="main">
 <section class="hero" id="top">
   <div class="wrap">
     <h1>Every run, <span class="hl">on the record</span>.</h1>

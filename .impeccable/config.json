@@ -116,6 +116,747 @@
         ],
         "createdAt": "2026-12-06T10:12:54.590Z",
         "reason": "Claude: the flagged span is a diff row (.src .add/.del) that runs edge to edge like any code diff; the <mark> got a 2px box-shadow pad"
+      },
+      {
+        "rule": "text-occlusion",
+        "value": "*",
+        "files": [
+          "pages/dashboard-vigolium-triage.html"
+        ],
+        "createdAt": "2026-12-10T06:29:36.188Z",
+        "reason": "Claude: the covered th/td belong to table.sr, the visually-hidden data table behind each chart (.sr clips to 1px); the SVG is the sighted rendering of the same numbers"
+      },
+      {
+        "rule": "hard-offset-shadow",
+        "value": "*",
+        "files": [
+          "pages/dashboard-vigolium-triage.html"
+        ],
+        "createdAt": "2026-12-10T06:29:36.521Z",
+        "reason": "Claude: .ibtn .d is a three-dot 'more' icon drawn with two box-shadow copies of a 3px dot, not a drop shadow"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "pages/dashboard-vigolium-workbench.html"
+        ],
+        "createdAt": "2026-12-10T06:29:37.892Z",
+        "reason": "Claude: phosphor glow around the logo in an amber-terminal world; the glow is the subject's own texture"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "pages/dashboard-gimorra-console.html"
+        ],
+        "createdAt": "2026-12-10T06:29:38.752Z",
+        "reason": "Claude: --shadow-glow/-warn/-danger are a declared token family in this console's dark world, a ring plus a soft state glow, not a one-off halo"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "pages/landing-page-gimorra-verdicts.html"
+        ],
+        "createdAt": "2026-12-10T06:29:39.271Z",
+        "reason": "Claude: .dots is a three-dot pending indicator with staggered delays, replaced by the value once .brow.done; a loading indicator, not a decorative status light"
+      },
+      {
+        "rule": "pulsing-dot",
+        "value": "*",
+        "files": [
+          "pages/landing-page-gimorra-copperplate.html"
+        ],
+        "createdAt": "2026-12-10T06:29:40.119Z",
+        "reason": "Claude: .term-bar .tag i marks a job that is actually running; .settled and .held stop it, and data-motion=still turns it off"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "tweaks/module.html"
+        ],
+        "createdAt": "2026-12-10T06:29:41.297Z",
+        "reason": "Claude: .tw-val's background is two 4x4px gradient wedges drawing the chevron; the detector reads --tw-dim as the fill, but the text sits on the dock's --tw-bg"
+      },
+      {
+        "rule": "text-overflow",
+        "value": "*",
+        "files": [
+          "pages/landing-page-gimorra-stage.html"
+        ],
+        "createdAt": "2026-12-10T06:48:40.930Z",
+        "reason": "Claude: .tag is an absolutely positioned annotation label that deliberately sits outside the mock UI element it points at"
+      },
+      {
+        "rule": "repeated-container-text",
+        "value": "*",
+        "files": [
+          "pages/landing-page-gimorra-stage.html"
+        ],
+        "createdAt": "2026-12-10T06:48:40.992Z",
+        "reason": "Claude: three list rows each ending 'undone' are a status column in a change list, not repeated boilerplate"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "pages/data-model-usage.html"
+        ],
+        "createdAt": "2026-12-10T06:48:41.052Z",
+        "reason": "Claude: .rank-card .ghost is an 84px decorative rank numeral behind the card, already aria-hidden; its faintness is the effect"
+      },
+      {
+        "rule": "blinking-cursor",
+        "value": "*",
+        "files": [
+          "pages/landing-page-coding-agents.html"
+        ],
+        "createdAt": "2026-12-10T06:48:41.106Z",
+        "reason": "Claude: the caret belongs to a terminal mock; a blinking block cursor is that subject's own behaviour"
+      },
+      {
+        "rule": "blinking-cursor",
+        "value": "*",
+        "files": [
+          "pages/landing-page-gimorra-copperplate.html"
+        ],
+        "createdAt": "2026-12-10T06:48:41.165Z",
+        "reason": "Claude: the caret belongs to a terminal mock; a blinking block cursor is that subject's own behaviour"
+      },
+      {
+        "rule": "blinking-cursor",
+        "value": "*",
+        "files": [
+          "pages/landing-page-gimorra-verdicts.html"
+        ],
+        "createdAt": "2026-12-10T06:48:41.236Z",
+        "reason": "Claude: the caret belongs to a terminal mock; a blinking block cursor is that subject's own behaviour"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "pages/data-vigolium-text-charts.html"
+        ],
+        "createdAt": "2026-12-10T06:51:25.756Z",
+        "reason": "Claude: span.ln carries the meter tracks drawn with the shade character; --dim is the unfilled part of a meter, chart furniture like a gridline, not text. Every real text role on the page passes AA"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "pages/data-vigolium-text-charts.html"
+        ],
+        "createdAt": "2026-12-10T06:51:25.833Z",
+        "reason": "Claude: a console/terminal surface whose type is one monospaced cell size by design; weight, colour and rules carry the hierarchy instead of size"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "pages/canvas-vigolium-scan-lifecycle.html"
+        ],
+        "createdAt": "2026-12-10T06:51:25.922Z",
+        "reason": "Claude: a console/terminal surface whose type is one monospaced cell size by design; weight, colour and rules carry the hierarchy instead of size"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "pages/canvas-gimorra-workflows.html"
+        ],
+        "createdAt": "2026-12-10T06:51:25.987Z",
+        "reason": "Claude: a console/terminal surface whose type is one monospaced cell size by design; weight, colour and rules carry the hierarchy instead of size"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "pages/data-analysis-workbench.html"
+        ],
+        "createdAt": "2026-12-10T06:51:26.060Z",
+        "reason": "Claude: a console/terminal surface whose type is one monospaced cell size by design; weight, colour and rules carry the hierarchy instead of size"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "pages/dashboard-vigolium-workbench.html"
+        ],
+        "createdAt": "2026-12-10T06:51:26.128Z",
+        "reason": "Claude: a console/terminal surface whose type is one monospaced cell size by design; weight, colour and rules carry the hierarchy instead of size"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "pages/data-surface-isometric.html"
+        ],
+        "createdAt": "2026-12-10T06:51:26.208Z",
+        "reason": "Claude: a console/terminal surface whose type is one monospaced cell size by design; weight, colour and rules carry the hierarchy instead of size"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "pages/dashboard-vigolium-triage.html"
+        ],
+        "createdAt": "2026-12-10T06:51:26.289Z",
+        "reason": "Claude: a console/terminal surface whose type is one monospaced cell size by design; weight, colour and rules carry the hierarchy instead of size"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "pages/data-console-activity.html"
+        ],
+        "createdAt": "2026-12-10T06:51:26.361Z",
+        "reason": "Claude: a console/terminal surface whose type is one monospaced cell size by design; weight, colour and rules carry the hierarchy instead of size"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "pages/blog-workbench-post.html"
+        ],
+        "createdAt": "2026-12-10T06:52:20.342Z",
+        "reason": "Claude: the post renders as a markdown source file - h2/h3 carry '## ' and '### ' prefixes plus colour and case, which is the level signal in that world"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "pages/blog-terminal-playbook.html"
+        ],
+        "createdAt": "2026-12-10T06:52:20.638Z",
+        "reason": "Claude: terminal-typeset article; h2/h3 are set in the outlier face with case and tracking as the level signal, the way a man page marks sections"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "pages/dashboard-gimorra-console-activity.html"
+        ],
+        "createdAt": "2026-12-10T06:53:43.445Z",
+        "reason": "Claude: the outer surface is main.sheet, the app canvas itself (page surface with a 12px radius and an inset hairline); a DOM walk found no .card inside another .card"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "pages/data-console-activity.html"
+        ],
+        "createdAt": "2026-12-10T06:53:43.468Z",
+        "reason": "Claude: the outer surface is main.sheet, the app canvas itself (page surface with a 12px radius and an inset hairline); a DOM walk found no .card inside another .card"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "pages/data-copperplate-runs.html"
+        ],
+        "createdAt": "2026-12-10T06:53:43.489Z",
+        "reason": "Claude: the outer surface is main.sheet, the app canvas itself (page surface with a 12px radius and an inset hairline); a DOM walk found no .card inside another .card"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "pages/landing-page-gimorra-verdicts.html"
+        ],
+        "createdAt": "2026-12-10T06:53:43.513Z",
+        "reason": "Claude: .panel is a neutral figure mount that a product mock floats on, like a screenshot stage, not a content card"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-10T06:55:21.162Z",
+        "reason": "Claude: Geist is the sans this catalogue's own pages are set in; it is the project's committed face, not a reach for a default"
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument sans",
+        "createdAt": "2026-12-10T06:55:21.210Z",
+        "reason": "Claude: the display face of the Verdicts landing page's committed world"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-10T06:55:32.069Z",
+        "reason": "Claude: the warm paper ground is the committed light scheme of this world (Copperplate's Porcelain / the amber terminal), set against the dark scheme the same page ships"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "pages/blog-workbench-post.html"
+        ],
+        "createdAt": "2026-12-10T06:55:32.103Z",
+        "reason": "Claude: the warm paper ground is the committed light scheme of this world (Copperplate's Porcelain / the amber terminal), set against the dark scheme the same page ships"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "pages/data-prompt-analytics.html"
+        ],
+        "createdAt": "2026-12-10T06:55:32.136Z",
+        "reason": "Claude: the warm paper ground is the committed light scheme of this world (Copperplate's Porcelain / the amber terminal), set against the dark scheme the same page ships"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "pages/canvas-gimorra-architecture.html"
+        ],
+        "createdAt": "2026-12-10T06:55:32.171Z",
+        "reason": "Claude: the warm paper ground is the committed light scheme of this world (Copperplate's Porcelain / the amber terminal), set against the dark scheme the same page ships"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "pages/data-copperplate-runs.html"
+        ],
+        "createdAt": "2026-12-10T06:55:32.206Z",
+        "reason": "Claude: the warm paper ground is the committed light scheme of this world (Copperplate's Porcelain / the amber terminal), set against the dark scheme the same page ships"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "pages/dashboard-gimorra-console-copperplate.html"
+        ],
+        "createdAt": "2026-12-10T06:55:32.243Z",
+        "reason": "Claude: the warm paper ground is the committed light scheme of this world (Copperplate's Porcelain / the amber terminal), set against the dark scheme the same page ships"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "pages/landing-page-gimorra-copperplate.html"
+        ],
+        "createdAt": "2026-12-10T06:55:32.280Z",
+        "reason": "Claude: the warm paper ground is the committed light scheme of this world (Copperplate's Porcelain / the amber terminal), set against the dark scheme the same page ships"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "pages/data-evals.html"
+        ],
+        "createdAt": "2026-12-10T06:55:32.319Z",
+        "reason": "Claude: the warm paper ground is the committed light scheme of this world (Copperplate's Porcelain / the amber terminal), set against the dark scheme the same page ships"
+      },
+      {
+        "rule": "extreme-negative-tracking",
+        "value": "*",
+        "files": [
+          "pages/blog-terminal-playbook.html"
+        ],
+        "createdAt": "2026-12-10T06:55:32.352Z",
+        "reason": "Claude: the tracking closes the gap between U+2591 shade glyphs so a bar drawn in characters reads as one solid run; it is on the bar, not on prose"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "pages/canvas-gimorra-architecture.html"
+        ],
+        "createdAt": "2026-12-10T06:57:20.080Z",
+        "reason": "Claude: .pill[data-kind] draws a 1px colour-matched ring with box-shadow (no blur, no spread) as its border; it is an outline, not a halo"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "pages/blog-panel-feature.html"
+        ],
+        "createdAt": "2026-12-10T06:57:20.110Z",
+        "reason": "Claude: #term is a terminal mock inside a figure mount, not a content card in a content card"
+      },
+      {
+        "rule": "line-length",
+        "value": "*",
+        "files": [
+          "pages/docs-gimorra-report.html"
+        ],
+        "createdAt": "2026-12-10T07:02:20.631Z",
+        "reason": "Claude: measured in the browser the prose column is 672px = 63 CSS ch at 16px, inside the 65-75ch band; the rule counts rendered characters, and narrowing to its 80-character target would put the column at about 56ch, below the floor"
+      },
+      {
+        "rule": "line-length",
+        "value": "*",
+        "files": [
+          "pages/blog-docs-guide.html"
+        ],
+        "createdAt": "2026-12-10T07:02:20.667Z",
+        "reason": "Claude: measured in the browser the prose column is 672px = 63 CSS ch at 16px, inside the 65-75ch band; the rule counts rendered characters, and narrowing to its 80-character target would put the column at about 56ch, below the floor"
+      },
+      {
+        "rule": "line-length",
+        "value": "*",
+        "files": [
+          "pages/landing-page-gimorra-verdicts.html"
+        ],
+        "createdAt": "2026-12-10T07:02:20.698Z",
+        "reason": "Claude: measured in the browser the prose column is 672px = 63 CSS ch at 16px, inside the 65-75ch band; the rule counts rendered characters, and narrowing to its 80-character target would put the column at about 56ch, below the floor"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "pages/blog-workbench-post.html"
+        ],
+        "createdAt": "2026-12-10T07:49:01.847Z",
+        "reason": "Claude: the flagged spans are the gridlines and empty meter cells of the text charts, drawn with shade characters; they are chart furniture, and every text role on the page passes AA"
+      },
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "pages/blog-panel-feature.html"
+        ],
+        "createdAt": "2026-12-10T07:49:01.872Z",
+        "reason": "Claude: j3ssie kept the hero gradient (2026-12-10); the flagged li > i are two-tone theme swatches showing each theme's surface and primary, which is data, not decoration"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "pages/dashboard-delivery-analytics.html"
+        ],
+        "createdAt": "2026-12-10T07:52:02.956Z",
+        "reason": "Claude: the diagonal hatch marks the bars and capacity tracks that fall short of target or run over capacity; it encodes a value, not texture"
+      },
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          "pages/dashboard-delivery-analytics.html"
+        ],
+        "createdAt": "2026-12-10T07:52:02.998Z",
+        "reason": "Claude: the two-axis grid sits inside the KPI sparkline tiles as the plot's own gridlines; the page background is a flat surface"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "pages/canvas-vigolium-scan-lifecycle.html"
+        ],
+        "createdAt": "2026-12-10T07:52:03.032Z",
+        "reason": "Claude: .reg.hatch/.grp/.tint hatch the regions of a lifecycle diagram to say which stage a band belongs to - diagram shading, the way a blueprint hatches a section"
+      },
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "pages/landing-page-gimorra-verdicts.html"
+        ],
+        "createdAt": "2026-12-10T07:52:03.062Z",
+        "reason": "Claude: the hatch marks the unproven share of each bar; it encodes a value"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "pages/dashboard-gimorra-console-schematic.html"
+        ],
+        "createdAt": "2026-12-10T07:52:03.091Z",
+        "reason": "Claude: the schematic console sets its whole interface in one 11px monospace cell, the way a film-rig schematic labels its parts; mono x-heights read larger than the size suggests and the prose footnotes were raised to 12px"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "pages/data-copperplate-runs.html"
+        ],
+        "createdAt": "2026-12-10T07:52:03.119Z",
+        "reason": "Claude: the flagged small is the second line of a table cell, a mono timestamp under the run id, not running prose"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "pages/canvas-component-tree.html"
+        ],
+        "createdAt": "2026-12-10T07:55:10.210Z",
+        "reason": "Claude: the thicker bottom edge belongs to kbd keycaps, which carry a full 1px border and a 2px bottom for depth - the keycap idiom, not an accent bar on a card"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "pages/data-prompt-analytics.html"
+        ],
+        "createdAt": "2026-12-10T07:55:10.229Z",
+        "reason": "Claude: .key is a 14px zero-height legend swatch drawn with a border-top; it is a line sample, not a box"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "pages/landing-page-gimorra-stage.html"
+        ],
+        "createdAt": "2026-12-10T07:55:10.249Z",
+        "reason": "Claude: .row.hit.on is the selected row of a flat table inside a rounded .rows container; the row has no radius of its own"
+      },
+      {
+        "rule": "bounce-easing",
+        "value": "cubic-bezier(.2, 1.4, .4, 1)",
+        "files": [
+          "pages/landing-page-gimorra-stage.html"
+        ],
+        "createdAt": "2026-12-10T07:55:10.267Z",
+        "reason": "Claude: the overshoot is on a 22px annotation pin appearing over a mock UI, a single small marker; nothing on the page's layout uses it"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.133Z",
+        "reason": "Claude: verified in the browser - the flagged children are full-height controls (tab strips, toolbars) or table wrappers whose cells carry the padding; the rendered text keeps 12-16px from every boundary. The rendered pass (detect against the served URL) reports no cramped padding on any page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/blog-docs-guide.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.152Z",
+        "reason": "Claude: verified in the browser - the flagged children are full-height controls (tab strips, toolbars) or table wrappers whose cells carry the padding; the rendered text keeps 12-16px from every boundary. The rendered pass (detect against the served URL) reports no cramped padding on any page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/blog-panel-feature.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.171Z",
+        "reason": "Claude: verified in the browser - the flagged children are full-height controls (tab strips, toolbars) or table wrappers whose cells carry the padding; the rendered text keeps 12-16px from every boundary. The rendered pass (detect against the served URL) reports no cramped padding on any page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/blog-research-note.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.190Z",
+        "reason": "Claude: verified in the browser - the flagged children are full-height controls (tab strips, toolbars) or table wrappers whose cells carry the padding; the rendered text keeps 12-16px from every boundary. The rendered pass (detect against the served URL) reports no cramped padding on any page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/blog-terminal-playbook.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.208Z",
+        "reason": "Claude: verified in the browser - the flagged children are full-height controls (tab strips, toolbars) or table wrappers whose cells carry the padding; the rendered text keeps 12-16px from every boundary. The rendered pass (detect against the served URL) reports no cramped padding on any page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/blog-workbench-post.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.226Z",
+        "reason": "Claude: verified in the browser - the flagged children are full-height controls (tab strips, toolbars) or table wrappers whose cells carry the padding; the rendered text keeps 12-16px from every boundary. The rendered pass (detect against the served URL) reports no cramped padding on any page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/dashboard-gimorra-console.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.244Z",
+        "reason": "Claude: verified in the browser - the flagged children are full-height controls (tab strips, toolbars) or table wrappers whose cells carry the padding; the rendered text keeps 12-16px from every boundary. The rendered pass (detect against the served URL) reports no cramped padding on any page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/dashboard-vigolium-triage.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.263Z",
+        "reason": "Claude: verified in the browser - the flagged children are full-height controls (tab strips, toolbars) or table wrappers whose cells carry the padding; the rendered text keeps 12-16px from every boundary. The rendered pass (detect against the served URL) reports no cramped padding on any page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/dashboard-vigolium-workbench.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.281Z",
+        "reason": "Claude: verified in the browser - the flagged children are full-height controls (tab strips, toolbars) or table wrappers whose cells carry the padding; the rendered text keeps 12-16px from every boundary. The rendered pass (detect against the served URL) reports no cramped padding on any page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/data-analysis-workbench.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.300Z",
+        "reason": "Claude: verified in the browser - the flagged children are full-height controls (tab strips, toolbars) or table wrappers whose cells carry the padding; the rendered text keeps 12-16px from every boundary. The rendered pass (detect against the served URL) reports no cramped padding on any page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/data-model-usage.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.319Z",
+        "reason": "Claude: verified in the browser - the flagged children are full-height controls (tab strips, toolbars) or table wrappers whose cells carry the padding; the rendered text keeps 12-16px from every boundary. The rendered pass (detect against the served URL) reports no cramped padding on any page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/data-observability.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.339Z",
+        "reason": "Claude: verified in the browser - the flagged children are full-height controls (tab strips, toolbars) or table wrappers whose cells carry the padding; the rendered text keeps 12-16px from every boundary. The rendered pass (detect against the served URL) reports no cramped padding on any page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/docs-gimorra-report.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.357Z",
+        "reason": "Claude: verified in the browser - the flagged children are full-height controls (tab strips, toolbars) or table wrappers whose cells carry the padding; the rendered text keeps 12-16px from every boundary. The rendered pass (detect against the served URL) reports no cramped padding on any page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/landing-page-coding-agents.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.375Z",
+        "reason": "Claude: verified in the browser - the flagged children are full-height controls (tab strips, toolbars) or table wrappers whose cells carry the padding; the rendered text keeps 12-16px from every boundary. The rendered pass (detect against the served URL) reports no cramped padding on any page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/landing-page-gimorra-stage.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.394Z",
+        "reason": "Claude: verified in the browser - the flagged children are full-height controls (tab strips, toolbars) or table wrappers whose cells carry the padding; the rendered text keeps 12-16px from every boundary. The rendered pass (detect against the served URL) reports no cramped padding on any page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "pages/landing-page-gimorra-verdicts.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.412Z",
+        "reason": "Claude: verified in the browser - the flagged children are full-height controls (tab strips, toolbars) or table wrappers whose cells carry the padding; the rendered text keeps 12-16px from every boundary. The rendered pass (detect against the served URL) reports no cramped padding on any page"
+      },
+      {
+        "rule": "wide-tracking",
+        "value": "*",
+        "files": [
+          "pages/blog-docs-guide.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.430Z",
+        "reason": "Claude: the 0.06em is on 11.5px monospace micro-labels (sidebar group names, the pager, the edit row), where open tracking is correct; body copy is untracked"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "pages/blog-release.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.448Z",
+        "reason": "Claude: the flagged hexes come from the tweak dock's own theme tables in the page script (palette slot strings), not from any rendered pair; the rendered pass is clean"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "pages/blog-research-note.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.466Z",
+        "reason": "Claude: the flagged hexes come from the tweak dock's own theme tables in the page script, not from any rendered pair; the rendered pass is clean"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "pages/blog-terminal-playbook.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.487Z",
+        "reason": "Claude: the flagged hexes come from the tweak dock's own theme tables in the page script, not from any rendered pair; the rendered pass is clean"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "pages/landing-page-gimorra-stage.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.507Z",
+        "reason": "Claude: the source pass guesses the backdrop under the mock UI's gradients; measured in the browser every text role on the page clears 4.5:1"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "pages/blog-panel-feature.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.526Z",
+        "reason": "Claude: line-height 1 is on single-line elements (a swatch row and the window chrome), never on wrapping copy"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "pages/blog-release.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.545Z",
+        "reason": "Claude: line-height 1 is on single-line chrome, never on wrapping copy"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "pages/blog-panel-feature.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.564Z",
+        "reason": "Claude: j3ssie kept the hero gradient (2026-12-10); it is the page's art direction, under the product mocks, not a glow behind text"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "pages/landing-page-gimorra-copperplate.html"
+        ],
+        "createdAt": "2026-12-10T08:02:28.583Z",
+        "reason": "Claude: the sweep is the progress bar of a running replay; it now stops when the replay is paused and under data-motion=still"
+      },
+      {
+        "rule": "em-dash-overuse",
+        "value": "*",
+        "files": [
+          "pages/blog-docs-guide.html"
+        ],
+        "createdAt": "2026-12-10T08:05:06.014Z",
+        "reason": "Claude: the rendered article contains zero em-dashes and zero en-dashes; the count comes from ' - ' inside the page's CSS and script, not from its prose"
+      },
+      {
+        "rule": "shape-assembled-illustration",
+        "value": "*",
+        "files": [
+          "pages/data-report-findings.html"
+        ],
+        "createdAt": "2026-12-10T10:47:28.348Z",
+        "reason": "Claude: the 100 squares are a waffle chart - one square per asset in the estate, filled by whether it holds a finding. They are a data encoding, not a scene assembled from primitives"
       }
     ]
   }

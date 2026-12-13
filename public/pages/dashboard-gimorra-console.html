@@ -98,9 +98,6 @@ code{font-size:.92em;padding:.05em .35em;border-radius:var(--r-pill);background:
 
 /* ================= motion ================= */
 @keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes softPulse{50%{opacity:.45}}
-@keyframes halo1{50%{transform:scale(1.12);opacity:.78}}
-@keyframes halo2{50%{transform:scale(.9);opacity:.38}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ================= app shell ================= */
@@ -112,11 +109,8 @@ code{font-size:.92em;padding:.05em .35em;border-radius:var(--r-pill);background:
 .topbar .left{display:flex;align-items:center;gap:12px;min-width:0;flex:1}
 .brand{display:flex;align-items:center;gap:10px;flex:none;color:var(--text)}
 .brand:hover{text-decoration:none}
-.logo{position:relative;width:36px;height:36px;flex:none;isolation:isolate}
-.logo img{display:block;width:36px;height:36px;border-radius:22%;position:relative;z-index:1}
-.logo::before,.logo::after{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;border-radius:50%;pointer-events:none;background:radial-gradient(circle, color-mix(in oklab, var(--accent) 70%, transparent) 0%, transparent 70%);filter:blur(6px);z-index:0}
-.logo::before{width:165%;height:165%;opacity:.62;animation:halo1 6s ease-in-out infinite}
-.logo::after{width:230%;height:230%;opacity:.55;filter:blur(10px);animation:halo2 11s ease-in-out infinite}
+.logo{width:36px;height:36px;flex:none}
+.logo img{display:block;width:36px;height:36px;border-radius:22%}
 .brand .word{font-size:var(--fs-xl);font-weight:700;letter-spacing:-.01em}
 /* the tab strip scrolls when it runs out of room: padding keeps focus rings unclipped, the mask fades a cut-off tab at either edge */
 .tabs{--fade:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 20px),transparent);display:flex;align-items:center;gap:20px;min-width:0;padding:8px 20px 8px 12px;margin-block:-8px;overflow-x:auto;scroll-padding-inline:12px 28px;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:var(--fade);mask-image:var(--fade)}
@@ -126,7 +120,7 @@ code{font-size:.92em;padding:.05em .35em;border-radius:var(--r-pill);background:
 .tab.on{color:var(--text);border-bottom-color:var(--accent)}
 .topbar .right{display:flex;align-items:center;gap:12px;flex:none}
 .modepill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:var(--fs-xs);white-space:nowrap;background:color-mix(in oklab, var(--mode-hue) 16%, var(--surface));border:1px solid color-mix(in oklab, var(--mode-hue) 45%, transparent);color:color-mix(in oklab, var(--mode-hue) 80%, var(--text));box-shadow:0 0 0 1px color-mix(in oklab, var(--mode-hue) 28%, transparent), 0 0 18px -6px color-mix(in oklab, var(--mode-hue) 75%, transparent)}
-.modepill i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:softPulse 1.6s ease-in-out infinite}
+.modepill i{width:6px;height:6px;border-radius:50%;background:currentColor}
 .iconbtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid var(--border);border-radius:var(--r-ctl);background:var(--surface);color:var(--text-muted);transition:color .16s,background .16s}
 .iconbtn:hover{color:var(--text);background:var(--bg-hover)}
 .iconbtn:active,.btn-ghost:hover:active{background:var(--surface-sunken)}
@@ -338,8 +332,8 @@ table.dt{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .fs{margin:0;padding:0;border:1px solid var(--border);border-radius:var(--r-card);background:var(--surface);min-width:0}
 .fs>legend,.fs>.lg{float:left;width:100%;padding:12px 16px;border-bottom:1px solid var(--border-subtle)}
 .fs .fb{clear:both;padding:16px;display:flex;flex-direction:column;gap:22px}
-.fld h3{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:var(--fs-lg)}
-.fld h3 em{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent-soft-bg);color:var(--accent-fg);font-size:11px;font-style:normal}
+.fld h2{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:var(--fs-lg)}
+.fld h2 em{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent-soft-bg);color:var(--accent-fg);font-size:11px;font-style:normal}
 .fld .help{margin-top:8px;font-size:var(--fs-xs);color:var(--text-muted)}
 .in{width:100%;min-height:38px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--r-ctl);background:var(--surface-sunken);color:var(--text);font:inherit;font-size:var(--fs-sm)}
 .in:focus{outline:0;border-color:var(--accent-fg);box-shadow:0 0 0 1px var(--accent-fg)}
@@ -386,9 +380,19 @@ textarea.in{min-height:96px;resize:vertical;line-height:1.5}
 @media (max-width:640px){.pagehead h1{font-size:var(--fs-2xl)}.stat .v{font-size:var(--fs-2xl)}.chart{gap:5px}}
 /* narrow screens: a table scrolls sideways before its columns are squeezed, and the bar keeps room for the tabs */
 @media (max-width:760px){table.dt{min-width:760px}.panel table.dt{min-width:560px}.modepill{display:none}.rail{width:100vw}}
+
+/* browser surfaces: the parts the page does not draw still follow the palette */
+input,textarea{caret-color:var(--accent-fg)}
+
+/* keyboard: let a keyboard user jump the nav straight to the content */
+.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--text-1);color:var(--bg-app);font-size:14px;text-decoration:none}
+.skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
 </style>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
@@ -798,9 +802,9 @@ function pageNewScan(){
   return '<div class="pagehead"><h1>New scan</h1><p>Point at an authorized target: triage, scope, then the goal supervisor.</p></div><form class="fwrap" id="scanForm" autocomplete="off">'
     +'<div class="fbar"><button class="btn-solid" type="submit">'+ic('target')+'Start scan</button><span class="sp" id="scanChips"></span></div>'
     +'<fieldset class="fs"><legend class="label">Essentials</legend><div class="fb">'
-    +'<div class="fld"><h3><em>1</em>What to scan</h3><input class="in" name="target" type="text" value="'+esc(s.target)+'" placeholder="acme.test  or  10.0.0.0/24  or  https://api.acme.test/item?id=1" aria-label="Target" spellcheck="false"><p class="help">A URL, host, domain, IP or CIDR. Leave it blank to start from the prompt alone: scope is read from the hosts the sentence names.</p></div>'
-    +'<div class="fld"><h3><em>2</em>Intensity</h3><div class="icards" role="radiogroup" aria-label="Intensity">'+INT.map(i=>'<label class="icard"><input type="radio" name="intensity" value="'+i[0]+'"'+(s.intensity===i[0]?' checked':'')+'><b>'+ic(i[1])+i[0].charAt(0).toUpperCase()+i[0].slice(1)+'</b>'+i[2]+'<span class="meter">'+[1,2,3,4].map(n=>'<i class="'+(n<=i[3]?'on':'')+'"></i>').join('')+'<span>$'+(POOL[i[0]]/1000)+'K'+(i[0]==='balanced'?' DEFAULT':'')+'</span></span></label>').join('')+'</div><p class="help">Sets the specialist pack, the budget pool and the turn caps. Everything left blank below is derived from it.</p></div>'
-    +'<div class="fld"><h3><em>3</em>Prompt</h3><textarea class="in" name="prompt" placeholder="pentest api.acme.test - focus on IDOR and broken access control" aria-label="Prompt">'+esc(s.prompt)+'</textarea><div class="starters"><span class="label">Start from</span>'+STARTERS.map(t=>'<button type="button" data-starter="'+esc(t)+'">'+t+'</button>').join('')+'</div><p class="help">Optional. Steers the goal supervisor and overrides the auto-derived brief. Prose never widens scope: only a host it names does.</p></div></div></fieldset>'
+    +'<div class="fld"><h2><em>1</em>What to scan</h2><input class="in" name="target" type="text" value="'+esc(s.target)+'" placeholder="acme.test  or  10.0.0.0/24  or  https://api.acme.test/item?id=1" aria-label="Target" spellcheck="false"><p class="help">A URL, host, domain, IP or CIDR. Leave it blank to start from the prompt alone: scope is read from the hosts the sentence names.</p></div>'
+    +'<div class="fld"><h2><em>2</em>Intensity</h2><div class="icards" role="radiogroup" aria-label="Intensity">'+INT.map(i=>'<label class="icard"><input type="radio" name="intensity" value="'+i[0]+'"'+(s.intensity===i[0]?' checked':'')+'><b>'+ic(i[1])+i[0].charAt(0).toUpperCase()+i[0].slice(1)+'</b>'+i[2]+'<span class="meter">'+[1,2,3,4].map(n=>'<i class="'+(n<=i[3]?'on':'')+'"></i>').join('')+'<span>$'+(POOL[i[0]]/1000)+'K'+(i[0]==='balanced'?' DEFAULT':'')+'</span></span></label>').join('')+'</div><p class="help">Sets the specialist pack, the budget pool and the turn caps. Everything left blank below is derived from it.</p></div>'
+    +'<div class="fld"><h2><em>3</em>Prompt</h2><textarea class="in" name="prompt" placeholder="pentest api.acme.test - focus on IDOR and broken access control" aria-label="Prompt">'+esc(s.prompt)+'</textarea><div class="starters"><span class="label">Start from</span>'+STARTERS.map(t=>'<button type="button" data-starter="'+esc(t)+'">'+t+'</button>').join('')+'</div><p class="help">Optional. Steers the goal supervisor and overrides the auto-derived brief. Prose never widens scope: only a host it names does.</p></div></div></fieldset>'
     +'<fieldset class="fs"><legend class="label">Budget and autonomy</legend><div class="fb"><div class="row2">'
     +'<label><span>Spend cap, USD (--spend-cap-usd)</span><input class="in" name="cap" type="number" min="0" step="5" inputmode="decimal" value="'+esc(s.cap)+'" placeholder="default for the intensity"></label>'
     +'<label><span>Autonomy (--autonomy)</span><select class="in" name="autonomy">'+['unrestricted','standard','strict'].map(a=>opt(a,s.autonomy)).join('')+'</select></label>'

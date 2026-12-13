@@ -30,8 +30,8 @@
   --line-2:#323232;
   --ink:#ececec;
   --ink-2:#b0b0b0;
-  --mute:#8a8a8a;
-  --dim:#6c6c6c;
+  --mute:#9a9a9a;
+  --dim:#828282;
   --accent:#f0643c;
   --cream:#e6d8b4;
   --wy:#c9b660;
@@ -66,6 +66,7 @@ button{cursor:pointer}
 .brand{font:600 17px/1 var(--sans);letter-spacing:-.015em;text-decoration:none;color:var(--ink)}
 .crumb{display:flex;align-items:baseline;gap:12px;font:400 12px/1 var(--mono);letter-spacing:.04em;color:var(--dim);white-space:nowrap}
 .crumb b{font-weight:400;color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .cap{margin-left:auto;min-width:0;font:400 11.5px/1 var(--mono);letter-spacing:.03em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav{display:flex;gap:2px;flex:none}
 .nav a{font:400 11.5px/1 var(--mono);letter-spacing:.05em;color:var(--mute);text-decoration:none;padding:8px 10px;border-radius:var(--r-sm)}
@@ -123,7 +124,7 @@ button{cursor:pointer}
 .clg{margin-left:auto;display:flex;gap:14px;font:400 11px/1 var(--mono);color:var(--mute)}
 .clg span{display:inline-flex;align-items:center;gap:6px}
 .cv{display:block;width:100%;overflow:visible}
-.cfoot{margin:12px 0 0;font:400 11px/1.5 var(--mono);color:var(--dim)}
+.cfoot{margin:12px 0 0;font:400 12px/1.5 var(--mono);color:var(--dim);text-wrap:pretty}
 .cv [data-tip]{transition:opacity .15s}
 .cv:hover [data-tip]{opacity:.55}
 .cv:hover [data-tip]:hover{opacity:1}
@@ -214,6 +215,7 @@ button{cursor:pointer}
 .sel{height:32px;padding:0 28px 0 10px;background:var(--inset) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238a8a8a' stroke-width='1.3'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid var(--line-2);border-radius:var(--r-sm);font:400 11.5px/1 var(--mono);color:var(--ink-2);appearance:none;-webkit-appearance:none}
 .tscroll{flex:1;min-height:0;overflow:auto}
 table.ft{width:100%;border-collapse:collapse}
+.ft th,.ft td{font-variant-numeric:tabular-nums}
 .ft th{position:sticky;top:0;z-index:1;background:var(--panel);text-align:left;font:400 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
 .ft th button{all:unset;cursor:pointer}
 .ft th button:hover{color:var(--ink)}
@@ -300,6 +302,14 @@ table.ft{width:100%;border-collapse:collapse}
   .live{animation:none}
   .wire,.node,.tip,.toast{transition:none}
 }
+
+/* browser surfaces: the parts the page does not draw still follow the palette */
+input{caret-color:var(--accent)}
+
+/* keyboard: let a keyboard user jump the nav straight to the content */
+.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:14px;text-decoration:none}
+.skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
 </style>
 <!-- tweaks:start -->
 <script>
@@ -338,12 +348,14 @@ html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(12
 .tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
 .tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
-.tw button.tw-val{display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0;background:linear-gradient(45deg,transparent 50%,var(--tw-dim) 50%) calc(100% - 4px) 55%/4px 4px no-repeat,linear-gradient(135deg,var(--tw-dim) 50%,transparent 50%) 100% 55%/4px 4px no-repeat}
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
 .tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
 .tw-seg{display:flex;gap:2px}
-.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.72}
+.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
 .tw-seg button:hover{background:var(--tw-hover);opacity:1}
-.tw-seg button[aria-pressed="true"]{background:var(--tw-hover);color:var(--tw-acc);font-weight:700;opacity:1}
+/* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
+.tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
 .tw-sws{display:flex;align-items:center;gap:8px}
 .tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
 .tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
@@ -358,7 +370,7 @@ html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(12
 .tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
 .tw-menu [role="option"].act{background:var(--tw-hover)}
 .tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
-.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 .tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
 @media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
 @media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
@@ -643,6 +655,8 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
 <!-- tweaks:end -->
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
 <header class="top">
   <a class="brand" href="#charts">gimorra</a>
   <div class="crumb"><span id="pgN">01 / 04</span><span>·</span><b id="pgT">The charts</b></div>
@@ -655,7 +669,8 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
   </nav>
 </header>
 
-<main>
+<main id="main">
+  <h1 class="sr" id="vTitle">The charts</h1>
   <section class="view" id="v-charts" aria-label="Charts" hidden>
     <div class="board" id="chartsGrid"></div>
   </section>
@@ -893,9 +908,9 @@ let fsk=1;
 const tw=(s,px)=>String(s).length*px*.6*fsk;
 const lw=(list,px)=>Math.max(...list.map(s=>tw(s,px)));
 const spark=(vals,o)=>{o=o||{};const W=160,H=34,mx=Math.max(...vals,1e-9),mn=o.zero?0:Math.min(...vals),X=i=>2+i*(W-6)/(vals.length-1),Y=v=>H-3-(v-mn)/(mx-mn||1)*(H-8);
-  if(o.bars)return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+vals.map((v,i)=>'<rect '+box(2+i*(W-4)/vals.length,H-2-v/mx*(H-6),(W-4)/vals.length-4,v/mx*(H-6))+' style="fill:var(--ink-2)" fill-opacity=".55"/>').join('')+'</svg>';
+  if(o.bars)return '<svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+vals.map((v,i)=>'<rect '+box(2+i*(W-4)/vals.length,H-2-v/mx*(H-6),(W-4)/vals.length-4,v/mx*(H-6))+' style="fill:var(--ink-2)" fill-opacity=".55"/>').join('')+'</svg>';
   const d=vals.map((v,i)=>(i?'L':'M')+r1(X(i))+' '+r1(Y(v))).join('');
-  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path d="'+d+'" fill="none" style="stroke:var(--ink-2)" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg><i class="kdot" style="top:'+r1(Y(vals[vals.length-1])/H*100)+'%"></i>';};
+  return '<svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><path d="'+d+'" fill="none" style="stroke:var(--ink-2)" stroke-width="1.3" vector-effect="non-scaling-stroke"/></svg><i class="kdot" style="top:'+r1(Y(vals[vals.length-1])/H*100)+'%"></i>';};
 
 function kpis(){
   const T=totals(),days=steps(1,NOW,1),cum=fn=>days.map(d=>count(F,f=>f.t<=d&&fn(f)));
@@ -1119,18 +1134,18 @@ function nodeBody(n,e){
   switch(n.id){
     case 'scope':return kvl([['Target',esc(e.target)],['Allow',e.apex?'*.'+e.apex:esc(e.target)],['Deny',e.apex?'pay.'+e.apex:'10.20.9.0/24'],['Autonomy','unrestricted']],'sm')+'<p class="nprose">Deny wins over every allow. An ambiguous target blocks the run.</p>';
     case 'budget':{const k=POOL[e.intensity];let x=0;const segs=e.jobList.filter(j=>j.cost).map(j=>{const w=j.cost/k*230*8,s='<rect '+box(x,0,Math.max(1,w-1),10)+' style="fill:var('+KC[j.kind]+')"/>';x+=w;return s;}).join('');
-      return '<span class="nbox pad"><svg class="nbar" viewBox="0 0 230 10" preserveAspectRatio="none">'+segs+'</svg></span>'+kvl([['Pool','$'+fmt(k)],['Spent',money(e.spend)],['Cap','pool default']],'sm')+'<p class="nprose">The bar is drawn 8× so the spend shows.</p>';}
+      return '<span class="nbox pad"><svg aria-hidden="true" class="nbar" viewBox="0 0 230 10" preserveAspectRatio="none">'+segs+'</svg></span>'+kvl([['Pool','$'+fmt(k)],['Spent',money(e.spend)],['Cap','pool default']],'sm')+'<p class="nprose">The bar is drawn 8× so the spend shows.</p>';}
     case 'subs':return '<span class="nbox hosts">'+A.slice(0,5).map(esc).join('<br>')+'<br><span>+ '+(A.length-5)+' more · '+A.length+' resolved</span></span>'+jobRows;
     case 'ports':{let s='';for(let r=0;r<5;r++)for(let c=0;c<18;c++){const v=R();s+='<rect '+box(4+c*12.6,4+r*12.6,10,10,1)+' style="fill:var('+(v>.82?'--wy':'--line-2')+')" fill-opacity="'+(v>.82?r1(.5+v*.5):.6)+'"/>';}
-      return '<span class="nbox"><svg viewBox="0 0 234 70">'+s+'</svg></span>'+kvl([['Open services',Math.round(e.surface*1.6)]],'sm')+jobRows;}
+      return '<span class="nbox"><svg aria-hidden="true" viewBox="0 0 234 70">'+s+'</svg></span>'+kvl([['Open services',Math.round(e.surface*1.6)]],'sm')+jobRows;}
     case 'dast':{let s='';for(let i=0;i<32;i++){const v=.15+R()*.85;s+='<rect '+box(4+i*7.1,56-v*50,5,v*50)+' style="fill:var(--wb)" fill-opacity=".7"/>';}
-      return '<span class="nbox"><svg viewBox="0 0 234 60">'+s+'</svg></span>'+kvl([['Requests',fmt(e.surface*412)],['Leads',fs.length]],'sm')+jobRows;}
+      return '<span class="nbox"><svg aria-hidden="true" viewBox="0 0 234 60">'+s+'</svg></span>'+kvl([['Requests',fmt(e.surface*412)],['Leads',fs.length]],'sm')+jobRows;}
     case 'plan':return '<p class="nprose">Plans the engagement and deals work to three specialists, each with a slice of the $'+fmt(POOL[e.intensity])+' pool.</p>'+jobRows;
     case 'walk':return '<p class="nprose">Walks the authenticated surface and widens the input set the others test.</p>'+jobRows;
     case 'authz':{let s='';['anon','user A','user B','admin'].forEach((p,r)=>{s+='<text class="n-ax" x="4" y="'+(15+r*16)+'">'+p+'</text>';for(let c=0;c<8;c++){const v=R(),leak=r===2&&c===(hs(e.id)%8)||v>.94;s+='<rect '+box(60+c*21,5+r*16,17,12,1.5)+' style="fill:var('+(leak?'--accent':v>(r===3?.1:r===0?.75:.4)?'--line-2':'--inset')+');stroke:var(--line-2)" stroke-width=".6"/>';}});
-      return '<span class="nbox pad-sm"><svg viewBox="0 0 234 70">'+s+'</svg></span><p class="nprose">Four principals against eight routes. A lit cell is a read that should have been refused.</p>'+jobRows;}
+      return '<span class="nbox pad-sm"><svg aria-hidden="true" viewBox="0 0 234 70">'+s+'</svg></span><p class="nprose">Four principals against eight routes. A lit cell is a read that should have been refused.</p>'+jobRows;}
     case 'inj':return '<p class="ncode">email=qa@…<b>\' AND 1=1-- -</b>\nemail=qa@…<b>\' AND 1=2-- -</b></p><p class="nprose">Two requests that differ only in the condition.</p>'+jobRows;
-    case 'proof':return '<span class="nbox"><svg viewBox="0 0 234 72"><text class="n-ax" x="6" y="12">true</text><text class="n-ax" x="6" y="66">false</text><path d="M34 60H58V14H92V60H124V14H158V60H190V14H226" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/><path d="M34 60H226" style="stroke:var(--line-2)" stroke-dasharray="2 3"/></svg></span>'
+    case 'proof':return '<span class="nbox"><svg aria-hidden="true" viewBox="0 0 234 72"><text class="n-ax" x="6" y="12">true</text><text class="n-ax" x="6" y="66">false</text><path d="M34 60H58V14H92V60H124V14H158V60H190V14H226" fill="none" style="stroke:var(--accent)" stroke-width="1.6"/><path d="M34 60H226" style="stroke:var(--line-2)" stroke-dasharray="2 3"/></svg></span>'
         +kvl([['Replayed',count(fs,proven)],['Verdict','boolean differential'],['Repeats','3 of 3']],'sm')+jobRows;
     case 'settle':return '<p class="ncode"><b>verdict</b> = differential ∧ replay</p><p class="nprose">Settles what the engine left open: '+count(fs,f=>f.status==='open')+' candidates still wait on a person or a rerun.</p>'+jobRows;
     case 'notes':return '<p class="nprose">Reads the run’s own record and writes the analyst notes.</p>'+jobRows;
@@ -1150,7 +1165,7 @@ function drawPipeline(){
     pipeFor=e.id;hlId=null;
     const gc=PCOLS.find(c=>c.group);
     cv.style.width=CW+'px';
-    cv.innerHTML='<div class="group" style="left:'+(gc.x-24)+'px;width:'+(gc.w+48)+'px"><span>'+gc.group+'</span></div><svg class="wires" id="wires"></svg>'
+    cv.innerHTML='<div class="group" style="left:'+(gc.x-24)+'px;width:'+(gc.w+48)+'px"><span>'+gc.group+'</span></div><svg aria-hidden="true" class="wires" id="wires"></svg>'
       +PN.map(n=>{const j=n.j!=null?e.jobList[n.j]:null,w=j?JWORD[j.st]:[n.word,''],c=j?KC[j.kind]:n.c,col=PCOLS[n.col],name=j?j.name:n.title;
         return '<article class="node'+(n.out?' out':'')+(j&&j.st==='Q'?' q':'')+'" data-n="'+n.id+'" tabindex="0" style="left:'+col.x+'px;width:'+col.w+'px" aria-label="'+name+', '+w[0]+'">'
           +'<header><i class="dot" style="--c:var('+c+')"></i>'+name+'<span class="st '+w[1]+'">'+(j&&j.st==='R'?'<i class="dot sm live" style="--c:var(--accent)"></i>':'')+w[0]+'</span></header>'
@@ -1315,7 +1330,7 @@ function route(){
   ui.view=v;hideTip();
   $$('.view').forEach(s=>{s.hidden=s.id!=='v-'+v;});
   $$('.nav a').forEach(x=>{const k=x.dataset.v;if(k===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');x.href=hrefOf(k);});
-  $('#pgN').textContent=VIEWS[v].n+' / '+String(VKEYS.length).padStart(2,'0');$('#pgT').textContent=VIEWS[v].title;
+  $('#pgN').textContent=VIEWS[v].n+' / '+String(VKEYS.length).padStart(2,'0');$('#pgT').textContent=$('#vTitle').textContent=VIEWS[v].title;
   document.title='Gimorra · Console · Schematic · '+VIEWS[v].title.replace('The ','');
   VIEWS[v].draw();
 }

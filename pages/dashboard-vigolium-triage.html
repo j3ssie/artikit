@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../assets/vigolium-mark.png">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f1011">
 <meta name="description" content="Sample Vigolium dashboard: current open findings, fix time and age of findings by severity.">
@@ -32,6 +33,7 @@ img,svg{display:block}
 .ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .skip{position:absolute;left:-999px;top:8px;z-index:200;background:#5e6ad2;color:#fff;padding:8px 12px;border-radius:6px;font-weight:510}
 .skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
 
 /* ---------- top bar ---------- */
 .bar{flex:none;display:flex;align-items:center;gap:6px;height:48px;padding:0 16px 0 20px;border-bottom:1px solid var(--line);font-weight:510;white-space:nowrap}
@@ -174,6 +176,7 @@ img,svg{display:block}
 </head>
 <body>
 <a class="skip" href="#main">Skip to dashboard</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
   <symbol id="i-link" viewBox="0 0 16 16"><path d="M6.800 9.200a2.600 2.600 0 003.700 0l2-2a2.600 2.600 0 00-3.700-3.700l-.8.800M9.200 6.800a2.600 2.600 0 00-3.700 0l-2 2a2.600 2.600 0 003.700 3.700l.8-.8"/></symbol>
   <symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2.500v7M5 7l3 3 3-3M3 12.500h10"/></symbol>
@@ -188,23 +191,23 @@ img,svg{display:block}
   <div class="mwrap">
     <button class="ibtn" type="button" id="more" aria-label="Dashboard actions" aria-haspopup="menu" aria-expanded="false" aria-controls="moreMenu"><i class="d"></i></button>
     <div class="menu" id="moreMenu" role="menu" hidden>
-      <button type="button" role="menuitem" data-act="copy"><svg class="ic"><use href="#i-link"/></svg>Copy link</button>
-      <button type="button" role="menuitem" data-act="csv"><svg class="ic"><use href="#i-download"/></svg>Export findings as CSV…</button>
+      <button type="button" role="menuitem" data-act="copy"><svg aria-hidden="true" class="ic"><use href="#i-link"/></svg>Copy link</button>
+      <button type="button" role="menuitem" data-act="csv"><svg aria-hidden="true" class="ic"><use href="#i-download"/></svg>Export findings as CSV…</button>
       <hr>
-      <button type="button" role="menuitem" data-act="refresh"><svg class="ic"><use href="#i-refresh"/></svg>Refresh</button>
+      <button type="button" role="menuitem" data-act="refresh"><svg aria-hidden="true" class="ic"><use href="#i-refresh"/></svg>Refresh</button>
     </div>
   </div>
-  <button class="ibtn" type="button" id="star" aria-label="Favorite" aria-pressed="false"><svg class="ic"><use href="#i-star"/></svg></button>
+  <button class="ibtn" type="button" id="star" aria-label="Favorite" aria-pressed="false"><svg aria-hidden="true" class="ic"><use href="#i-star"/></svg></button>
   <span class="sp"></span>
   <span class="upd" role="status"><i aria-hidden="true"></i><span id="upd">Updated just now</span></span>
-  <button class="tbtn" type="button" id="refresh" aria-label="Refresh"><svg class="ic"><use href="#i-refresh"/></svg><span class="hide-s">Refresh</span></button>
-  <button class="tbtn" type="button" id="export" aria-label="Export findings as CSV"><svg class="ic"><use href="#i-download"/></svg><span class="hide-s">Export CSV</span></button>
+  <button class="tbtn" type="button" id="refresh" aria-label="Refresh"><svg aria-hidden="true" class="ic"><use href="#i-refresh"/></svg><span class="hide-s">Refresh</span></button>
+  <button class="tbtn" type="button" id="export" aria-label="Export findings as CSV"><svg aria-hidden="true" class="ic"><use href="#i-download"/></svg><span class="hide-s">Export CSV</span></button>
 </header>
 
 <main class="page" id="main">
   <div class="dh">
     <div>
-      <h1><i><svg class="ic"><use href="#i-radar"/></svg></i>Scan &amp; Triage Performance</h1>
+      <h1><i><svg aria-hidden="true" class="ic"><use href="#i-radar"/></svg></i>Scan &amp; Triage Performance</h1>
       <p>Current open findings, fix time &amp; age of findings</p>
     </div>
     <div class="filters" id="filters" role="group" aria-label="Project filter">

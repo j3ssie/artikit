@@ -40,7 +40,7 @@ html[data-theme="dark"]{
 html[data-theme="light"]{
   color-scheme:light;
   --bg:#f6edda; --surface:#ede4d1; --text:#005661; --muted:#4b6364; --border:#bbc3c4; --well:#e4dac5;
-  --accent:#0066a5; --secondary:#00598f; --tertiary:#964f08; --success:#007a47; --error:#bb4017; --warn:#896408; --cyan:#007584;
+  --accent:#0066a5; --secondary:#00598f; --tertiary:#964f08; --success:#007344; --error:#bb4017; --warn:#896408; --cyan:#007584;
   --mark:#00935a;
   --sev-critical:#c62828; --sev-high:#c56621; --sev-medium:#8a6d00; --sev-low:#738383; --sev-info:#0078c8;
   --s-2xx:#00935a; --s-3xx:#0078c8; --s-4xx:#aa7700; --s-5xx:#c62828;
@@ -342,12 +342,14 @@ html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(12
 .tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
 .tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
-.tw button.tw-val{display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0;background:linear-gradient(45deg,transparent 50%,var(--tw-dim) 50%) calc(100% - 4px) 55%/4px 4px no-repeat,linear-gradient(135deg,var(--tw-dim) 50%,transparent 50%) 100% 55%/4px 4px no-repeat}
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
 .tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
 .tw-seg{display:flex;gap:2px}
-.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.72}
+.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
 .tw-seg button:hover{background:var(--tw-hover);opacity:1}
-.tw-seg button[aria-pressed="true"]{background:var(--tw-hover);color:var(--tw-acc);font-weight:700;opacity:1}
+/* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
+.tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
 .tw-sws{display:flex;align-items:center;gap:8px}
 .tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
 .tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
@@ -362,7 +364,7 @@ html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(12
 .tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
 .tw-menu [role="option"].act{background:var(--tw-hover)}
 .tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
-.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 .tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
 @media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
 @media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}

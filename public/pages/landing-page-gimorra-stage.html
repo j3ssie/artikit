@@ -158,7 +158,7 @@ h1{min-width:0;margin:28px 0 0;font-size:clamp(34px,5.4vw,58px);font-weight:650;
 
 .tag{position:absolute;z-index:3;padding:3px 7px;border-radius:6px;background:color-mix(in srgb,var(--wall) 94%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--steel) 75%,transparent),0 6px 16px var(--k40);color:var(--steel-ink);font:500 11px/15px var(--mono);white-space:nowrap;opacity:0;transform:translateY(4px) scale(.96);transition:opacity .2s,transform .25s cubic-bezier(.2,.9,.3,1.2);pointer-events:none}
 .tag.on{opacity:1;transform:none}
-.pin{position:absolute;z-index:4;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--white),0 4px 12px var(--k55);color:var(--white);font:700 11.5px/1 var(--sans);opacity:0;transform:scale(.3);transition:opacity .15s,transform .3s cubic-bezier(.2,1.4,.4,1),background .25s,color .25s;pointer-events:none}
+.pin{position:absolute;z-index:4;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--ink) 80%,#000);box-shadow:0 0 0 2px var(--white),0 4px 12px var(--k55);color:var(--white);font:700 11.5px/1 var(--sans);opacity:0;transform:scale(.3);transition:opacity .15s,transform .3s cubic-bezier(.2,1.4,.4,1),background .25s,color .25s;pointer-events:none}
 .pin.on{opacity:1;transform:none}
 .pin.p1{top:-3px;left:72px}
 .pin b{position:absolute;top:2px;left:30px;padding:2px 7px;border-radius:6px;background:color-mix(in srgb,var(--wall) 94%,transparent);box-shadow:0 0 0 1px var(--w16);color:var(--fg);font:500 11px/15px var(--mono);white-space:nowrap;opacity:0;transition:opacity .25s}
@@ -362,9 +362,16 @@ h1{min-width:0;margin:28px 0 0;font-size:clamp(34px,5.4vw,58px);font-weight:650;
 @keyframes s6{0%,70%{opacity:0;transform:translateY(4px)}76%,93%{opacity:1;transform:none}100%{opacity:0}}
 @keyframes scan{0%,6%{opacity:0;transform:translateY(0)}12%,24%{opacity:1;transform:translateY(0)}30%,42%{transform:translateY(32px)}48%,93%{opacity:1;transform:translateY(64px)}100%{opacity:0;transform:translateY(64px)}}
 @keyframes type{0%,8%{clip-path:inset(0 100% 0 0)}30%,93%{clip-path:inset(0);opacity:1}100%{clip-path:inset(0);opacity:0}}
+
+/* keyboard: let a keyboard user jump the nav straight to the content */
+.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:14px;text-decoration:none}
+.skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
 </style>
 </head>
 <body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
 
 <header class="nav">
   <a class="brand" href="#top"><img src="../assets/gimorra-logo.png" alt="" width="26" height="26" />Gimorra</a>
@@ -377,7 +384,7 @@ h1{min-width:0;margin:28px 0 0;font-size:clamp(34px,5.4vw,58px);font-weight:650;
   </nav>
 </header>
 
-<main>
+<main id="main">
 <section class="hero">
   <img class="hero-mark" src="../assets/gimorra-logo.png" alt="" width="84" height="84" />
   <h1>Point an agent at the target.</h1>

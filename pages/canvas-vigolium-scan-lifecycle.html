@@ -249,6 +249,7 @@ svg { display: block; }
 .legend li { display: grid; gap: var(--space-2xs); color: var(--color-ink-2); }
 .legend .pill { position: static; transform: none; justify-self: start; }
 .side .btn { margin-top: var(--space-md); }
+.route-head h2 { font-size: var(--text-body); font-weight: 500; }
 .route-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-sm); }
 .route-head span { color: var(--color-muted); font-size: var(--text-xs); }
 .route { list-style: none; padding: 0; margin: var(--space-sm) calc(-1 * var(--space-xs)) 0; counter-reset: s; }
@@ -285,9 +286,16 @@ svg { display: block; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* keyboard: let a keyboard user jump the nav straight to the content */
+.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--color-ink);color:var(--color-paper);font-size:14px;text-decoration:none}
+.skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
 <svg class="sprite" aria-hidden="true">
   <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M5 17l6-5-6-5M13 18.5h7"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.500-7-10V6z"/><path d="M9.200 12l2 2 3.600-4"/></symbol>
@@ -332,7 +340,7 @@ svg { display: block; }
   </div>
 </header>
 
-<main class="stage">
+<main id="main" class="stage">
   <section class="canvas" id="canvas" aria-label="Diagram canvas. Drag to pan, pinch or hold Ctrl and scroll to zoom.">
     <div class="world" id="world"></div>
     <div class="hud zoom" role="group" aria-label="Zoom">
@@ -364,7 +372,7 @@ svg { display: block; }
   <aside class="side" aria-label="Details">
     <section id="detail" aria-live="polite"></section>
     <section>
-      <div class="route-head"><h3>Route</h3><span id="routeName"></span></div>
+      <div class="route-head"><h2>Route</h2><span id="routeName"></span></div>
       <ol class="route" id="route"></ol>
     </section>
   </aside>

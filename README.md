@@ -14,12 +14,13 @@ Every page is in [`pages/`](pages/). The file name starts with the kind of page.
 | Dashboard | `dashboard-` | Gimorra · Console, Gimorra · Console · Copperplate, Gimorra · Console · Activity, Gimorra · Console · Schematic, Vigolium · Workbench, Vigolium · Triage, Delivery analytics |
 | Data | `data-` | Observability, Model Data, Prompt analytics, Evals, Analysis workbench, Vigolium · Charts, Vigolium · Text charts, Copperplate · Runs, Surface · Isometric, Console · Activity |
 | Canvas | `canvas-` | Gimorra · Architecture, Vigolium · Scan lifecycle, Gimorra · Workflows, Status filter · Component tree |
-| Blog | `blog-` | Release post, Research note, Terminal playbook, Workbench post |
+| Blog | `blog-` | Release post, Research note, Terminal playbook, Workbench post, Docs guide, Panel feature |
 | Docs | `docs-` | Gimorra · Report |
 | Slides | `slides-` | Vigolium · Charts · Slides, Console · Activity · Slides, Gimorra · Copperplate · Slides, Vigolium · Workbench · Slides |
 | Terminal | `terminal-` | Terminal Design System, Terminal Design System · Field Notes |
 
 [`llms.txt`](llms.txt) has the full list with a description, size and preview image for each page.
+[`index.json`](index.json) is the same catalogue as JSON, for picking a page from a program.
 
 ## Use a page
 
@@ -43,11 +44,13 @@ All names, numbers and install commands in the pages are invented sample content
 ```
 index.html      the chooser: grid and list views, filter by kind
 llms.txt        the same catalogue as plain text, for agents
+index.json      the same catalogue as JSON, written by make-index.py
 pages/          the sample pages, one HTML file each
 assets/         logos used by the Gimorra and Vigolium pages
 thumbs/         720×450 preview per page, plus make-thumbs.mjs
-tweaks/         shared tweak dock for the data pages, plus inject.py
+tweaks/         shared tweak dock and one adapter per page, plus inject.py
 public/         the copy that gets deployed
+make-index.py   writes index.json from the THEMES array in index.html
 wrangler.jsonc  Cloudflare Worker config
 ```
 
@@ -55,6 +58,7 @@ wrangler.jsonc  Cloudflare Worker config
 
 1. Put the file in `pages/`, named with one of the prefixes above.
 2. Add an entry to the `THEMES` array in `index.html` and a line to `llms.txt`.
+   `THEMES` is what `index.json` is built from, so a new page needs nothing else there.
 3. Capture its preview. This needs Playwright and a local Chrome:
 
    ```sh
@@ -62,11 +66,12 @@ wrangler.jsonc  Cloudflare Worker config
    node thumbs/make-thumbs.mjs data-evals.html@light      # light scheme
    ```
 
-4. Copy everything to `public/` (see Deploy).
+4. Run `python3 make-index.py` to rewrite `index.json`.
+5. Copy everything to `public/` (see Deploy).
 
 ## Tweak dock
 
-The data pages, the slide decks, the Gimorra · Console · Copperplate, · Activity and · Schematic dashboards and the Gimorra · Report docs page carry a floating tweak dock with the same controls as the terminal design system's config bar, plus a gutter switch between a boxed and a full-width layout. It is built from `tweaks/module.html`, the token sets in `tweaks/themes.json` and one adapter per page in `tweaks/adapters/`. After editing any of those, inject the block again:
+The data pages, the slide decks, the Gimorra · Console · Copperplate, · Activity and · Schematic dashboards the Gimorra · Report docs page and the blog templates carry a floating tweak dock with the same controls as the terminal design system's config bar, plus a gutter switch between a boxed and a full-width layout. It is built from `tweaks/module.html`, the token sets in `tweaks/themes.json` and one adapter per page in `tweaks/adapters/`. After editing any of those, inject the block again:
 
 ```sh
 python3 tweaks/inject.py                                                        # every page that has an adapter
@@ -90,7 +95,7 @@ Every data page has one table with a search box, a row of switches, choosers, so
 The site is a Cloudflare Worker that serves `public/` as static assets. `public/` is a plain copy of the working files, so refresh it before deploying:
 
 ```sh
-cp index.html llms.txt public/
+cp index.html llms.txt index.json public/
 cp pages/*.html public/pages/
 cp assets/* public/assets/
 cp thumbs/*.png public/thumbs/

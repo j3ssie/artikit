@@ -30,16 +30,22 @@
     --border-1: light-dark(#ddd8d0, color-mix(in oklab, #332917 91%, var(--text-1)));
     --border-2: light-dark(#c2bab0, color-mix(in oklab, #54432a 92.5%, var(--text-1)));
     --text-2: color-mix(in oklab, light-dark(#6b655c, #b59c7a) 78%, var(--text-1));
-    --text-dim: color-mix(in oklab, light-dark(#a39c90, #77664c) 55%, var(--text-1));
+    --text-dim: color-mix(in oklab, light-dark(#a39c90, #77664c) 50%, var(--text-1));
     --green: light-dark(#3d8b3d, #a4c26f);
     --red: light-dark(#c53a3a, #e0705a);
     --yellow: light-dark(#a37414, #d8a24a);
     --orange: light-dark(#bb6a1e, #cf8236);
     --blue: light-dark(#3565c0, #8aa8bd);
+    /* the same hues as text: lightened for dark, deepened for light so 11px labels hold 4.5:1 */
+    --green-ink: light-dark(#367b36, var(--green));
+    --red-ink: light-dark(var(--red), var(--red));
+    --yellow-ink: light-dark(#916812, var(--yellow));
+    --orange-ink: light-dark(#a25b1a, var(--orange));
+    --blue-ink: light-dark(var(--blue), var(--blue));
     --cyan: light-dark(#175f68, #7fd6e4);
     --purple: light-dark(#6a4fc0, #b9a3e0);
     --accent: #78d670;
-    --accent-fg: light-dark(color-mix(in oklab, var(--accent) 58%, var(--text-1)), var(--accent));
+    --accent-fg: light-dark(color-mix(in oklab, var(--accent) 34%, var(--text-1)), var(--accent));
     --accent-fill: light-dark(color-mix(in oklab, var(--accent) 90%, var(--text-1)), var(--accent));
     --accent-soft: light-dark(color-mix(in oklab, var(--accent) 16%, var(--bg-terminal)), color-mix(in oklab, var(--accent) 22%, var(--bg-terminal)));
     --focus: var(--accent-fg);
@@ -108,7 +114,7 @@
   .tab.on { color: var(--text-1); background: var(--bg-hover); }
   .num {
     width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
-    font-family: var(--mono); font-size: 10px; color: var(--text-dim); box-shadow: inset 0 0 0 1px var(--border-2);
+    font-family: var(--mono); font-size: 11px; color: var(--text-dim); box-shadow: inset 0 0 0 1px var(--border-2);
   }
   .tab.on .num { color: var(--accent-fg); box-shadow: inset 0 0 0 1px var(--accent-fg); }
   .nav-act { display: flex; align-items: center; gap: 6px; flex: none; margin-left: auto; position: relative; }
@@ -137,9 +143,9 @@
   .navbtn:hover::after, .legend-btn:hover::after { transform: translateX(110%); }
   .legend-btn svg { width: 15px; height: 15px; display: block; flex: none; }
   .legend-btn.on { background: var(--accent-soft); color: var(--accent-fg); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent); }
-  .legend-btn.layers { --halo: var(--blue); } .legend-btn.layers.on { color: var(--blue); background: color-mix(in oklab, var(--blue) 14%, var(--bg-terminal)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--blue) 30%, transparent); }
+  .legend-btn.layers { --halo: var(--blue); } .legend-btn.layers.on { color: var(--blue-ink); background: color-mix(in oklab, var(--blue) 14%, var(--bg-terminal)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--blue) 30%, transparent); }
   .legend-btn.decide { --halo: var(--accent); }
-  .legend-btn.help { --halo: var(--orange); } .legend-btn.help.on { color: var(--orange); background: color-mix(in oklab, var(--orange) 14%, var(--bg-terminal)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--orange) 30%, transparent); }
+  .legend-btn.help { --halo: var(--orange); } .legend-btn.help.on { color: var(--orange-ink); background: color-mix(in oklab, var(--orange) 14%, var(--bg-terminal)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--orange) 30%, transparent); }
   .themebtn {
     display: inline-flex; align-items: center; justify-content: center; flex: none; width: 30px; height: 30px; padding: 0;
     border: 0; border-radius: var(--r-pill); background: none; color: var(--text-dim); cursor: pointer; transition: color 0.16s, background 0.16s;
@@ -176,15 +182,15 @@
   .step.is-end { box-shadow: var(--shadow-surface), 0 0 0 2px var(--blue); }
   .tag {
     position: absolute; top: -8px; right: 10px; background: var(--bg-raised); font-family: var(--mono);
-    font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; padding: 2px 6px; border-radius: var(--r-pill);
+    font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; padding: 2px 6px; border-radius: var(--r-pill);
   }
-  .is-start .tag { color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
-  .is-end .tag { color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+  .is-start .tag { color: var(--green-ink); box-shadow: inset 0 0 0 1px var(--green); }
+  .is-end .tag { color: var(--blue-ink); box-shadow: inset 0 0 0 1px var(--blue); }
   .step > span:last-child { min-width: 0; flex: 1; }
   .stepno {
     display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; margin-right: 5px;
     border-radius: var(--r-pill); background: var(--accent-soft); color: var(--accent-fg);
-    font-family: var(--mono); font-size: 10px; font-weight: 700; vertical-align: 1px;
+    font-family: var(--mono); font-size: 11px; font-weight: 700; vertical-align: 1px;
   }
   .step .name { font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.25; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .step .sub { margin-top: 3px; color: var(--text-1); font-size: 11.75px; font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -206,11 +212,8 @@
   .who .ico.tech img, .layer .ico.tech img, .opt .ico.tech img, .decide-pop .ico.tech img { width: 14px; height: 14px; }
   .who .ico.mono, .opt .ico.mono, .decide-pop .ico.mono { font-size: 8.5px; }
   .react-flow__node-card { background: transparent; border: none; padding: 0; border-radius: var(--r-panel); box-shadow: none; }
-  .step.is-key { animation: keyglow 2.4s ease-in-out infinite; }
-  @keyframes keyglow {
-    0%, 100% { box-shadow: var(--shadow-surface), 0 0 0 2px var(--orange), 0 0 14px 2px color-mix(in oklab, var(--orange) 45%, transparent); }
-    50% { box-shadow: var(--shadow-surface), 0 0 0 3px var(--orange), 0 0 28px 8px color-mix(in oklab, var(--orange) 55%, transparent); }
-  }
+  /* a key node is marked with a steady ring, not a pulse: the diagram is read, not watched */
+  .step.is-key { box-shadow: var(--shadow-surface), 0 0 0 2px var(--orange), 0 0 18px 3px color-mix(in oklab, var(--orange) 45%, transparent); }
   .react-flow__node.selected .step:not(.is-key) { box-shadow: var(--shadow-surface), 0 0 0 2px var(--accent-fg); }
   .react-flow__node:focus { outline: none; }
   .react-flow__handle { opacity: 0; pointer-events: none; }
@@ -224,21 +227,21 @@
     font-family: var(--mono); font-size: 11px; padding: 2px 9px; border-radius: var(--r-pill); white-space: nowrap;
   }
   /* Edge kinds: the line and its label share one colour so a flow can be followed by eye. */
-  .pill[data-kind] { color: var(--k); box-shadow: 0 0 0 1px color-mix(in oklab, var(--k) 60%, transparent); background: color-mix(in oklab, var(--k) 9%, var(--bg-raised)); font-weight: 600; }
-  .k-auth { --k: var(--purple); } .k-api { --k: var(--blue); } .k-data { --k: var(--orange); } .k-flow { --k: var(--cyan); } .k-ai { --k: var(--green); }
+  .pill[data-kind] { color: var(--k-ink, var(--k)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--k) 60%, transparent); background: color-mix(in oklab, var(--k) 9%, var(--bg-raised)); font-weight: 600; }
+  .k-auth { --k: var(--purple); --k-ink: var(--purple); } .k-api { --k: var(--blue); --k-ink: var(--blue-ink); } .k-data { --k: var(--orange); --k-ink: var(--orange-ink); } .k-flow { --k: var(--cyan); --k-ink: var(--cyan); } .k-ai { --k: var(--green); --k-ink: var(--green-ink); }
   .pill.drag { pointer-events: auto; cursor: grab; user-select: none; touch-action: none; }
   .pill.drag:hover { box-shadow: 0 0 0 1.5px var(--k, var(--border-2)); }
   .pill.drag:active { cursor: grabbing; }
   .fixed {
     position: absolute; bottom: -8px; right: 10px; display: inline-flex; align-items: center; gap: 4px;
-    background: var(--bg-raised); color: var(--yellow); box-shadow: inset 0 0 0 1px var(--yellow);
-    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; padding: 2px 6px; border-radius: var(--r-pill); white-space: nowrap;
+    background: var(--bg-raised); color: var(--yellow-ink); box-shadow: inset 0 0 0 1px var(--yellow);
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; padding: 2px 6px; border-radius: var(--r-pill); white-space: nowrap;
   }
-  .legend-pop h3 { margin: 14px 0 4px; font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); }
+  .legend-pop h3 { margin: 14px 0 4px; font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); }
   .lines { display: flex; flex-direction: column; gap: 4px; }
   .line { display: flex; align-items: center; gap: 10px; padding: 3px 2px; font-size: 12.5px; color: var(--text-2); }
   .line .sw { flex: none; width: 26px; height: 0; border-top: 2px solid var(--k); }
-  .line .pill { position: static; font-size: 10px; padding: 1px 7px; }
+  .line .pill { position: static; font-size: 11px; padding: 1px 7px; }
   .line .fixed { position: static; flex: none; }
   .react-flow__node-band { pointer-events: none; }
   .band {
@@ -291,8 +294,8 @@
   }
   .tok { font-family: var(--mono); font-size: 0.9em; padding: 0.09em 0.35em; border-radius: var(--r-code); white-space: nowrap; background: var(--bg-hover); color: var(--text-1); }
   .tok-repo { color: var(--cyan); background: color-mix(in oklab, var(--cyan) 12%, var(--bg-terminal)); }
-  .tok-env { color: var(--orange); background: color-mix(in oklab, var(--orange) 12%, var(--bg-terminal)); }
-  .tok-fn { color: var(--blue); background: color-mix(in oklab, var(--blue) 12%, var(--bg-terminal)); }
+  .tok-env { color: var(--orange-ink); background: color-mix(in oklab, var(--orange) 12%, var(--bg-terminal)); }
+  .tok-fn { color: var(--blue-ink); background: color-mix(in oklab, var(--blue) 12%, var(--bg-terminal)); }
   .tok-id { color: var(--purple); background: color-mix(in oklab, var(--purple) 12%, var(--bg-terminal)); }
   .who { display: flex; align-items: center; gap: 8px; }
   .who .ico { width: 26px; height: 26px; border-radius: 7px; }
@@ -325,15 +328,15 @@
   .opt-body { min-width: 0; flex: 1; }
   .opt-name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--text-1); }
   .opt-name .rec, .opt-name .warn {
-    font-style: normal; font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: var(--r-pill);
+    font-style: normal; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; padding: 2px 7px; border-radius: var(--r-pill);
   }
   .opt-name .rec { color: var(--accent-fg); background: color-mix(in oklab, var(--accent) 14%, transparent); }
-  .opt-name .warn { color: var(--red); background: color-mix(in oklab, var(--red) 14%, transparent); }
+  .opt-name .warn { color: var(--red-ink); background: color-mix(in oklab, var(--red) 14%, transparent); }
   .opt-line { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.45; color: var(--text-2); }
   .opt-detail { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .opt-detail .pc b { display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 2px; }
-  .opt-detail .pc.pros b { color: var(--green); }
-  .opt-detail .pc.cons b { color: var(--red); }
+  .opt-detail .pc b { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 2px; }
+  .opt-detail .pc.pros b { color: var(--green-ink); }
+  .opt-detail .pc.cons b { color: var(--red-ink); }
   .opt-detail ul { margin: 0; padding: 0; list-style: none; }
   .opt-detail li { padding: 3px 0; font-size: 12.5px; line-height: 1.45; color: var(--text-2); border: 0; }
   .opt-detail li::before { content: "·"; margin-right: 6px; color: var(--text-dim); }
@@ -344,19 +347,19 @@
   .reco .ico { width: 30px; height: 30px; border-radius: 8px; flex: none; }
   .reco .ico svg { width: 15px; height: 15px; }
   .reco-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
-  .reco-k { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-fg); }
+  .reco-k { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-fg); }
   .reco-body b { font-size: 14px; font-weight: 500; color: var(--text-1); line-height: 1.3; }
   .reco-line { font-size: 12px; line-height: 1.4; color: var(--text-2); }
   .reco-use { flex: none; border: 0; border-radius: var(--r-pill); padding: 8px 12px; cursor: pointer; background: var(--accent-fill); color: light-dark(#fff, #14100b); font-size: 12px; font-weight: 500; }
   .reco-use:hover { filter: brightness(1.05); }
   .reco-check { flex: none; font-family: var(--mono); font-size: 12px; color: var(--accent-fg); }
-  .decide-pop h4 { margin: 14px 0 4px; font-family: var(--mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); }
+  .decide-pop h4 { margin: 14px 0 4px; font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-dim); }
   .decide-pop table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
   .decide-pop td { padding: 6px 4px; border-top: 1px solid var(--border-1); vertical-align: top; }
   .decide-pop td.k { color: var(--text-2); width: 44%; }
   .decide-pop td.v { font-weight: 500; cursor: pointer; color: var(--text-1); }
   .decide-pop td.v:hover { color: var(--accent-fg); }
-  .decide-pop td.v .off { font-weight: 400; color: var(--red); font-size: 11px; margin-left: 6px; }
+  .decide-pop td.v .off { font-weight: 400; color: var(--red-ink); font-size: 11px; margin-left: 6px; }
   .decide-pop .ico { width: 20px; height: 20px; border-radius: 5px; display: inline-grid; vertical-align: middle; margin-right: 7px; }
   .decide-pop .ico svg { width: 11px; height: 11px; }
   .decide-actions { display: flex; gap: 8px; margin-top: 12px; }
@@ -365,6 +368,7 @@
   .decide-actions button:hover { filter: brightness(0.97); }
 
   /* ── markdown view (the reference page, rendered) ────────────────────── */
+  .stage:focus { outline: none; }
   .main { max-width: calc(var(--measure) + 48px); margin-inline: auto; padding: 0 24px 32px; width: 100%; }
   .ref-head { padding: 48px 0 0; max-width: 760px; }
   .ref-head h1 { font-size: clamp(28px, 3.4vw, 36px); line-height: 1.1; letter-spacing: -0.025em; margin-bottom: 14px; }
@@ -418,7 +422,7 @@
   .copybtn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .copybtn .lbl { display: none; }
   .copybtn:hover { background: var(--bg-hover); color: var(--text-1); }
-  .copybtn.done { color: var(--green); }
+  .copybtn.done { color: var(--green-ink); }
   .copybtn.done .lbl { display: inline; }
   .md .tablewrap { margin: 0 0 1.4em; overflow-x: auto; border-radius: var(--r-panel); background: var(--bg-terminal); box-shadow: var(--shadow-surface); }
   .md table { width: 100%; border-collapse: collapse; font-size: 13.5px; line-height: 1.5; }
@@ -446,9 +450,23 @@
     .legend-pop { width: min(300px, calc(100vw - 24px)); }
     .zoombar { left: 10px; bottom: 10px; }
   }
+
+/* browser surfaces: the parts the page does not draw still follow the palette */
+table{font-variant-numeric:tabular-nums}
+
+/* keyboard: let a keyboard user jump the nav straight to the content */
+.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--text-1);color:var(--bg-app);font-size:14px;text-decoration:none}
+.skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
 <div id="root"></div>
 <script type="importmap">
 {
@@ -478,12 +496,12 @@ const svgProps = {
 };
 
 function Glyph({ name }) {
-  if (name === "surface") return html`<svg ...${svgProps}><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`;
-  if (name === "store") return html`<svg ...${svgProps}><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path d="M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>`;
-  if (name === "platform") return html`<svg ...${svgProps}><path d="m12 3-8 5 8 5 8-5-8-5z"/><path d="m4 12 8 5 8-5"/><path d="m4 16 8 5 8-5"/></svg>`;
-  if (name === "control") return html`<svg ...${svgProps}><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M8 6h3.5A2.5 2.5 0 0 1 14 8.5V8.5"/><path d="M8 18h3.5a2.5 2.5 0 0 0 2.5-2.5V15.5"/></svg>`;
-  if (name === "engine") return html`<svg ...${svgProps}><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H13L13 2z"/></svg>`;
-  return html`<svg ...${svgProps}><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>`;
+  if (name === "surface") return html`<svg aria-hidden="true" ...${svgProps}><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`;
+  if (name === "store") return html`<svg aria-hidden="true" ...${svgProps}><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6"/><path d="M4.5 12v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6"/></svg>`;
+  if (name === "platform") return html`<svg aria-hidden="true" ...${svgProps}><path d="m12 3-8 5 8 5 8-5-8-5z"/><path d="m4 12 8 5 8-5"/><path d="m4 16 8 5 8-5"/></svg>`;
+  if (name === "control") return html`<svg aria-hidden="true" ...${svgProps}><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="12" r="2"/><path d="M8 6h3.5A2.5 2.5 0 0 1 14 8.5V8.5"/><path d="M8 18h3.5a2.5 2.5 0 0 0 2.5-2.5V15.5"/></svg>`;
+  if (name === "engine") return html`<svg aria-hidden="true" ...${svgProps}><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H13L13 2z"/></svg>`;
+  return html`<svg aria-hidden="true" ...${svgProps}><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>`;
 }
 
 const SI = (slug) => ({ si: slug });
@@ -1468,7 +1486,7 @@ function App() {
   return html`<div class="app">
     ${header}
     ${scene.note ? html`<p class="note"><b>${scene.label}.</b> ${scene.blurb} ${scene.note}</p>` : null}
-    <div class="stage">
+    <main class="stage" id="main" tabindex="-1">
       <div class="canvas">
         <${EdgeCtx.Provider} value=${edgeCtx}>
         <${ReactFlow}
@@ -1514,7 +1532,7 @@ function App() {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   </div>`;
 }
 
@@ -1536,7 +1554,7 @@ function ZoomBar() {
     <button type="button" aria-label="Zoom in" onClick=${() => zoomIn({ duration: 150 })}>+</button>
     <span class="div"></span>
     <button type="button" class="fit" aria-label="Fit" onClick=${() => fitView({ padding: 0.16, duration: 250 })}>
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
   </div>`;
 }
@@ -1632,7 +1650,7 @@ function Decisions({ picks, onJump, onReset, onCopy, onClose }) {
       <button class="x" type="button" onClick=${onClose} aria-label="Close">×</button>
     </div>
     ${Object.entries(scenes).map(([sid, s]) => html`<div key=${sid}>
-      <h4>${s.label}</h4>
+      <h3>${s.label}</h3>
       <table><tbody>
         ${s.nodes.filter((n) => n.data.options && n.data.options.length).map((n) => {
           const p = pickOf(n.data, picks[sid + ":" + n.id]);
@@ -1821,7 +1839,7 @@ function DocsView({ docId, anchor, onAnchor, onOpen, onDiagram }) {
   }
   const jumpTo = (id) => (e) => { e.preventDefault(); onAnchor(id); const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); };
 
-  return html`<main class="main">
+  return html`<main id="main" class="main">
     <div class="ref-head">
       <p class="eyebrow">document · <code>${docId}.md</code></p>
       <h1>${doc.title}</h1>

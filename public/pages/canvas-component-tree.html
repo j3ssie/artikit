@@ -39,11 +39,11 @@
   --ink: light-dark(#171717, #ededed);
   --ink-2: light-dark(#3f3f3f, #c9c9cc);
   --muted: light-dark(#6b6b6b, #9a9aa0);
-  --faint: light-dark(#a3a3a3, #6a6a70);
+  --faint: light-dark(#767676, #8a8a90);
   --edge: light-dark(#8c8c8c, #6f6f75);
   --ring: light-dark(#6b9be8, #6b9be8);
   --ring-soft: light-dark(rgb(107 155 232 / 0.16), rgb(107 155 232 / 0.22));
-  --hud: light-dark(rgb(246 246 246 / 0.92), rgb(28 28 30 / 0.92));
+  --hud: light-dark(rgb(246 246 246 / 0.97), rgb(28 28 30 / 0.97));
   --hud-line: light-dark(#e4e4e4, #2e2e32);
   --hud-hover: light-dark(#ebebeb, #2a2a2e);
   --hud-on: light-dark(#ffffff, #3a3a3f);
@@ -57,7 +57,7 @@
   /* source pills */
   --src-shadcn-bg: light-dark(#eeeeee, #2a2a2d); --src-shadcn: light-dark(#333333, #d4d4d8);
   --src-custom-bg: light-dark(#e5eefc, rgb(80 130 235 / 0.18)); --src-custom: light-dark(#2f66d6, #8fb3ff);
-  --src-huge-bg: light-dark(#fcebdd, rgb(230 128 60 / 0.18)); --src-huge: light-dark(#ad5418, #f2a46c);
+  --src-huge-bg: light-dark(#fcebdd, rgb(230 128 60 / 0.18)); --src-huge: light-dark(#a95117, #f2a46c);
   --src-app-bg: light-dark(#e3f3e6, rgb(70 170 100 / 0.18)); --src-app: light-dark(#2d7a42, #7fd498);
   /* count chips in the dock */
   --c-props: light-dark(#d9406f, #f27aa0); --c-props-bg: light-dark(#fce6ee, rgb(242 122 160 / 0.16));
@@ -192,7 +192,7 @@ body.no-wells .well { display: none; }
 .brand small { margin-left: auto; font: 11.5px var(--mono); color: var(--muted); white-space: nowrap; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
 .legend button { height: 24px; border: 0; cursor: pointer; transition: box-shadow 140ms, opacity 140ms; }
-.legend button em { font: 500 11px var(--mono); font-style: normal; opacity: 0.75; }
+.legend button em { font: 500 11px var(--mono); font-style: normal; }
 .legend button[aria-pressed="true"] { box-shadow: 0 0 0 1.5px currentColor; }
 body[data-focus] .legend button[aria-pressed="false"] { opacity: 0.45; }
 .sel-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--hud-line); color: var(--ink-2); }
@@ -249,9 +249,20 @@ body[data-focus] .legend button[aria-pressed="false"] { opacity: 0.45; }
   .sel-note { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .world.ease, .slot.appear { transition: none; animation: none; } }
+
+/* browser surfaces: the parts the page does not draw still follow the palette */
+::selection{background:color-mix(in srgb,var(--ink) 24%,transparent)}
+html{scrollbar-width:thin;scrollbar-color:var(--track-line) transparent}
+
+/* keyboard: let a keyboard user jump the nav straight to the content */
+.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--ink);color:var(--card);font-size:14px;text-decoration:none}
+.skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
 </style>
 </head>
 <body>
+<a class="skip" href="#canvas">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <symbol id="i-zout" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M5 7h4M10.5 10.5 13.5 13.5"/></symbol>
@@ -301,13 +312,13 @@ body[data-focus] .legend button[aria-pressed="false"] { opacity: 0.45; }
 
 <div class="hud hud-tools">
   <div class="cluster" role="toolbar" aria-label="View">
-    <button class="tb" id="bFit" type="button" title="Fit tree (0)" aria-label="Fit the tree"><svg class="ic"><use href="#i-fit"/></svg></button>
-    <button class="tb" id="bEye" type="button" title="Previews (E)" aria-label="Show previews" aria-pressed="true"><svg class="ic"><use href="#i-eye"/></svg></button>
-    <button class="tb" id="bFrame" type="button" title="Frame selection (F)" aria-label="Frame the selected branch"><svg class="ic"><use href="#i-frame"/></svg></button>
+    <button class="tb" id="bFit" type="button" title="Fit tree (0)" aria-label="Fit the tree"><svg aria-hidden="true" class="ic"><use href="#i-fit"/></svg></button>
+    <button class="tb" id="bEye" type="button" title="Previews (E)" aria-label="Show previews" aria-pressed="true"><svg aria-hidden="true" class="ic"><use href="#i-eye"/></svg></button>
+    <button class="tb" id="bFrame" type="button" title="Frame selection (F)" aria-label="Frame the selected branch"><svg aria-hidden="true" class="ic"><use href="#i-frame"/></svg></button>
   </div>
   <div class="cluster">
-    <button class="tb" id="bKeys" type="button" title="Keys (?)" aria-label="Keyboard shortcuts" aria-expanded="false" aria-controls="keys"><svg class="ic"><use href="#i-keys"/></svg></button>
-    <button class="tb" id="bTheme" type="button" title="Scheme" aria-label="Switch colour scheme"><svg class="ic t-sun"><use href="#i-sun"/></svg><svg class="ic t-moon"><use href="#i-moon"/></svg></button>
+    <button class="tb" id="bKeys" type="button" title="Keys (?)" aria-label="Keyboard shortcuts" aria-expanded="false" aria-controls="keys"><svg aria-hidden="true" class="ic"><use href="#i-keys"/></svg></button>
+    <button class="tb" id="bTheme" type="button" title="Scheme" aria-label="Switch colour scheme"><svg aria-hidden="true" class="ic t-sun"><use href="#i-sun"/></svg><svg aria-hidden="true" class="ic t-moon"><use href="#i-moon"/></svg></button>
   </div>
   <dl class="keys" id="keys" hidden>
     <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Sibling on the same row</dd>
@@ -323,17 +334,17 @@ body[data-focus] .legend button[aria-pressed="false"] { opacity: 0.45; }
 </div>
 
 <div class="hud dock" role="toolbar" aria-label="Canvas">
-  <button class="tb" id="zout" type="button" title="Zoom out (−)" aria-label="Zoom out"><svg class="ic"><use href="#i-zout"/></svg></button>
+  <button class="tb" id="zout" type="button" title="Zoom out (−)" aria-label="Zoom out"><svg aria-hidden="true" class="ic"><use href="#i-zout"/></svg></button>
   <span class="zlabel" id="zlabel" aria-live="polite">100%</span>
-  <button class="tb" id="zin" type="button" title="Zoom in (+)" aria-label="Zoom in"><svg class="ic"><use href="#i-zin"/></svg></button>
+  <button class="tb" id="zin" type="button" title="Zoom in (+)" aria-label="Zoom in"><svg aria-hidden="true" class="ic"><use href="#i-zin"/></svg></button>
   <span class="sep"></span>
   <div class="selname" id="selName"></div>
   <div class="chips" id="chips"></div>
   <span class="sep"></span>
-  <button class="tb" id="bReset" type="button" title="Revert to saved layout" aria-label="Revert to saved layout" disabled><svg class="ic"><use href="#i-reset"/></svg></button>
+  <button class="tb" id="bReset" type="button" title="Revert to saved layout" aria-label="Revert to saved layout" disabled><svg aria-hidden="true" class="ic"><use href="#i-reset"/></svg></button>
   <button class="save" id="bSave" type="button" disabled>Save</button>
   <span class="sep"></span>
-  <button class="tb box" id="bLayout" type="button" title="Layout (L)" aria-label="Switch to left-to-right layout"><svg class="ic"><use href="#i-lr"/></svg></button>
+  <button class="tb box" id="bLayout" type="button" title="Layout (L)" aria-label="Switch to left-to-right layout"><svg aria-hidden="true" class="ic"><use href="#i-lr"/></svg></button>
 </div>
 
 <script>
@@ -363,13 +374,13 @@ const NODES = [
 const CHIPS = [["props", "props", "c-props"], ["vars", "variants", "c-vars"], ["toks", "tokens", "c-toks"], ["uses", "usages", "c-uses"]];
 
 const ICONS = {
-  queued: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.6 3"/></svg>',
-  sched: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor" stroke="none"/></svg>',
-  running: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" opacity=".3"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/></svg>',
-  done: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.3 4.6-4.8"/></svg>',
-  failed: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/></svg>',
+  queued: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" stroke-dasharray="2.6 3"/></svg>',
+  sched: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17Z" fill="currentColor" stroke="none"/></svg>',
+  running: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5" opacity=".3"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5"/></svg>',
+  done: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.3 4.6-4.8"/></svg>',
+  failed: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="m9.2 9.2 5.6 5.6M14.8 9.2l-5.6 5.6"/></svg>',
 };
-const use = (id, cls = "ic") => `<svg class="${cls}"><use href="#${id}"/></svg>`;
+const use = (id, cls = "ic") => `<svg aria-hidden="true" class="${cls}"><use href="#${id}"/></svg>`;
 const segs = (mini) => `<div class="pv-seg${mini ? " mini" : ""}"><span>All <em>24</em></span><span>Running <em>3</em></span><span class="on">Scheduled <em>8</em></span><span>Failed <em>2</em></span></div>`;
 const PREVIEW = {
   toolbar: () => `<div class="pv-toolbar"><div class="pv-input" style="width:96px">${use("i-search")}Search</div>${segs(true)}<span class="pv-btn" style="height:26px;padding:0 7px">${use("i-cal")}</span></div>`,

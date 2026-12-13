@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 28"><rect width="28" height="28" rx="7" fill="%2310120f"/><rect x="7" y="16" width="3.4" height="6" rx="1.2" fill="%23959aff"/><rect x="12.3" y="12" width="3.4" height="10" rx="1.2" fill="%23d6ae3c"/><rect x="17.6" y="7" width="3.4" height="15" rx="1.2" fill="%23f0694f"/></svg>'>
+<title>Findings · Report</title>
+<meta name="description" content="Sample findings report: a quarter of security findings as summary tiles and twelve chart forms — severity over time, verdict split, classes, heat grid, backlog, fix-time spread, window meters, CVSS scatter, coverage, change by class and a records table.">
+<meta name="theme-color" content="#10120f">
+<meta name="color-scheme" content="dark light">
+
+<!--
+  Findings · Report — a data page in the Gimorra · Report theme.
+
+  Blocks: header.nav (mark, .links, actions) · .hero (h1, .scope, .sums) · section per band,
+  each a .grid of .card · #c-records (the shared recordsTable) · footer.
+
+  Every chart is drawn as inline SVG by one of the helpers under "chart forms" and carries a
+  screen-reader table of the same numbers. Colours are the severity tokens in :root; the scheme
+  button and the tweak dock's mode write data-theme on <html>.
+
+  All names, numbers and hosts are invented sample content.
+-->
+
+<style>
+:root{
+  --bg:#f5f5f4;
+  --ink:#181d16;
+  --soft:rgba(24,29,22,.74);
+  --faint:rgba(24,29,22,.62);
+  --wash:rgba(24,29,22,.05);
+  --wash-2:rgba(24,29,22,.08);
+  --line:rgba(24,29,22,.09);
+  --card:#ffffff;
+  --btn:#181d16;
+  --btn-ink:#f5f5f4;
+  --accent:#5157fd;
+  --sev-critical:#c4321c;
+  --sev-high:#c04704;
+  --sev-medium:#a07400;
+  --sev-low:#5157fd;
+  --sev-info:#6f756c;
+  --grid-line:rgba(24,29,22,.11);
+  --shadow-icon:0 1px 2px rgba(0,0,0,.08),0 2px 8px -2px rgba(0,0,0,.1);
+  --shadow-pop:0 0 0 1px rgba(0,0,0,.06),0 24px 60px -12px rgba(0,0,0,.35);
+  --sans:"Geist","Suisse Intl",-apple-system,system-ui,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --wrap:1360px;
+  --nav-h:64px;
+  --edge:clamp(1rem,4vw,3rem);
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#10120f;--ink:#ececea;--soft:rgba(236,236,234,.72);--faint:rgba(236,236,234,.56);
+  --wash:rgba(236,236,234,.06);--wash-2:rgba(236,236,234,.1);--line:rgba(236,236,234,.08);
+  --card:#1a1c19;--btn:#ececea;--btn-ink:#10120f;--accent:#959aff;
+  --sev-critical:#f0694f;--sev-high:#f0894a;--sev-medium:#d6ae3c;--sev-low:#959aff;--sev-info:#9aa097;
+  --grid-line:rgba(236,236,234,.11);
+  --shadow-icon:0 1px 2px rgba(0,0,0,.4);--shadow-pop:0 0 0 1px rgba(255,255,255,.08),0 24px 60px -12px rgba(0,0,0,.7);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+::selection{background:color-mix(in srgb,var(--accent) 24%,transparent)}
+input{caret-color:var(--accent)}
+html{scrollbar-width:thin;scrollbar-color:var(--wash-2) transparent}
+table{font-variant-numeric:tabular-nums}
+.sr{position:absolute;display:block;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* keyboard: let a keyboard user jump the nav straight to the content */
+.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:14px;text-decoration:none}
+.skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
+
+/* ---------- shell ---------- */
+.nav{position:sticky;top:0;z-index:30;height:var(--nav-h);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+.nav.stuck{border-bottom-color:var(--line)}
+.nav-in{display:flex;align-items:center;gap:8px;height:100%;max-width:var(--wrap);margin:0 auto;padding:0 var(--edge)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:16px;letter-spacing:-.02em;flex:none}
+.brand .mk{width:30px;height:30px;border-radius:8px;box-shadow:var(--shadow-icon)}
+.brand .crumb{color:var(--faint)}
+.links{position:relative;display:flex;gap:2px;margin-left:28px;font-size:14px;letter-spacing:-.01em;overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;color:var(--soft);text-decoration:none;white-space:nowrap;transition:color .12s,background .12s}
+.links a:hover{color:var(--ink);background:var(--wash)}
+.links a[aria-current]{color:var(--ink);background:var(--wash-2)}
+.links svg.i{width:15px;height:15px}
+.nav .sp{margin-left:auto}
+.icon-btn{display:grid;place-items:center;width:34px;height:34px;border-radius:999px;color:var(--soft);text-decoration:none;transition:color .12s,background .12s}
+.icon-btn:hover{color:var(--ink);background:var(--wash)}
+.icon-btn svg.i{width:17px;height:17px}
+.icon-btn .moon,[data-theme=dark] .icon-btn .sun{display:none}
+[data-theme=dark] .icon-btn .moon{display:block}
+
+main{max-width:var(--wrap);margin:0 auto;padding:0 var(--edge) 72px}
+section{margin-top:56px;scroll-margin-top:calc(var(--nav-h) + 24px)}
+h1{margin:0;text-wrap:balance;font-size:clamp(26px,3.4vw,34px);font-weight:400;line-height:1.14;letter-spacing:-.022em}
+h2{margin:0;font-size:19px;font-weight:400;line-height:1.25;letter-spacing:-.015em;text-wrap:balance}
+.bandhead{margin:0 0 18px}
+.bandhead p{margin:4px 0 0;font-size:15px;color:var(--soft);max-width:72ch;text-wrap:pretty}
+p{margin:16px 0 0;font-size:16px;line-height:1.55;color:var(--soft);text-wrap:pretty}
+
+/* ---------- hero ---------- */
+.hero{padding-top:44px}
+.hero .lede{max-width:66ch;color:var(--soft);margin-top:14px}
+.scope{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.scope b{font-weight:400;color:var(--soft)}
+.range{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--wash)}
+.range button{padding:4px 11px;border-radius:999px;font-size:13px;color:var(--soft);transition:color .12s,background .12s}
+.range button:hover{color:var(--ink)}
+.range button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow-icon)}
+
+/* the five-up summary with its share bar, the report's own block */
+.sums-card{margin-top:24px;padding:0;overflow:hidden}
+.sums{display:grid;grid-template-columns:repeat(5,1fr)}
+.sums > div{display:flex;flex-direction:column;padding:16px 18px 15px;border-left:1px solid var(--line)}
+.sums > div:first-child{border-left:0}
+.sums .k{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--soft)}
+.sums .k::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--c,var(--sev-info))}
+.sums .v{margin-top:6px;font-size:28px;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sums small{font-size:13px;color:var(--faint)}
+.split{display:flex;height:6px;gap:2px;margin:0 18px 16px;border-radius:3px;overflow:hidden}
+.split i{background:var(--c);min-width:2px}
+
+/* ---------- cards and grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.grid + .grid{margin-top:16px}
+.card{display:flex;flex-direction:column;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px 20px}
+.s4{grid-column:span 4}.s5{grid-column:span 5}.s6{grid-column:span 6}.s7{grid-column:span 7}.s8{grid-column:span 8}.s12{grid-column:span 12}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.ch h3{margin:0;font-size:15px;font-weight:400;letter-spacing:-.01em}
+.ch .form{margin:3px 0 0;font-family:var(--mono);font-size:12px;color:var(--faint)}
+.ch .val{flex:none;font-size:15px;font-variant-numeric:tabular-nums;color:var(--soft)}
+.fig{margin-top:auto}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+.fig svg.cap-sm{max-width:240px;margin-inline:auto}
+
+/* chart furniture */
+.gl{stroke:var(--grid-line);stroke-width:1}
+.ax{fill:var(--faint);font-family:var(--mono);font-size:11px}
+.ax.mid{text-anchor:middle}.ax.end{text-anchor:end}
+.ax.lbl{fill:var(--soft);font-family:var(--sans);font-size:13px}
+.ax.on{fill:var(--ink)}
+.ax.sub{font-size:12px}
+.ax.big{fill:var(--ink);font-size:30px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--soft)}
+.lg span{display:inline-flex;align-items:center;gap:7px}
+.lg i{width:9px;height:9px;border-radius:2px;background:var(--c);flex:none}
+.lg b{font-weight:400;color:var(--faint);font-variant-numeric:tabular-nums}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:20px}
+.team{display:flex;flex-direction:column;gap:8px;min-width:0}
+.team + .team{padding-left:20px;border-left:1px solid var(--line)}
+.team b{font-weight:400;font-size:13.5px;color:var(--soft)}
+.team svg{display:block;width:100%;height:auto}
+.team small{font-size:12.5px;color:var(--faint);font-variant-numeric:tabular-nums}
+
+/* ---------- severity marks ---------- */
+.sevdot{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.sevdot::before{content:"";width:7px;height:7px;border-radius:2px;background:var(--c,var(--sev-info));flex:none}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:var(--wash);font-size:12.5px;color:var(--soft);white-space:nowrap}
+.tag.ok{background:color-mix(in srgb,var(--sev-low) 14%,transparent);color:var(--sev-low)}
+.tag.open{background:color-mix(in srgb,var(--sev-high) 16%,transparent);color:var(--sev-high)}
+.tag.shut{background:var(--wash-2);color:var(--faint)}
+
+/* ---------- records table ---------- */
+.rt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rt-search{display:flex;align-items:center;gap:8px;flex:1 1 200px;max-width:280px;height:32px;padding:0 12px;border-radius:999px;background:var(--wash);color:var(--faint);transition:box-shadow .15s,color .15s}
+.rt-search:focus-within{box-shadow:inset 0 0 0 1px var(--accent);color:var(--ink)}
+.rt-search svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.rt-search input{all:unset;flex:1;min-width:0;font-size:14px;color:var(--ink)}
+.rt-search input::placeholder{color:var(--faint)}
+.rt-search input::-webkit-search-cancel-button{display:none}
+.rt-seg{display:flex;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.rt-seg button{flex:none;padding:5px 11px;border-radius:999px;font-size:13.5px;color:var(--soft);transition:color .12s,background .12s}
+.rt-seg button:hover{color:var(--ink);background:var(--wash)}
+.rt-seg button[aria-pressed=true]{background:var(--wash-2);color:var(--ink)}
+.rt-seg b{margin-left:7px;font-weight:400;color:var(--faint);font-variant-numeric:tabular-nums}
+.rt-pick{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:999px;background:var(--wash);font-size:13.5px;color:var(--soft);transition:color .12s,background .12s}
+.rt-pick:hover,.rt-pick[aria-expanded=true]{color:var(--ink);background:var(--wash-2)}
+.rt-pick b{max-width:18ch;overflow:hidden;text-overflow:ellipsis;font-weight:400;color:var(--ink)}
+.rt-pick i{width:0;height:0;margin-top:1px;border:3.5px solid transparent;border-top:4px solid currentColor;border-bottom:0}
+.rt-reset{margin-left:auto;padding:5px 11px;border-radius:999px;font-size:13.5px;color:var(--soft)}
+.rt-reset:hover{background:var(--wash);color:var(--ink)}
+.rt-reset[hidden]{display:none}
+.rt-scroll{margin-top:16px;overflow-x:auto;scrollbar-width:thin}
+.rt-table{width:100%;border-collapse:collapse;font-size:14px}
+.rt-table th,.rt-table td{padding:11px 14px;text-align:left;white-space:nowrap}
+.rt-table th{font-weight:400;font-size:13px;color:var(--faint);border-bottom:1px solid var(--line)}
+.rt-table .num{text-align:right}
+.rt-table td{border-bottom:1px solid var(--line);color:var(--soft)}
+.rt-table tbody tr:last-child td{border-bottom:0}
+.rt-table th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:color .12s}
+.rt-table th.num button{flex-direction:row-reverse}
+.rt-table th button:hover,.rt-table th[aria-sort$=ending] button{color:var(--ink)}
+.rt-table th i{width:0;height:0;border:3.5px solid transparent;border-bottom:4.5px solid currentColor;border-top:0;opacity:0;transition:opacity .15s}
+.rt-table th button:hover i{opacity:.45}
+.rt-table th[aria-sort$=ending] i{opacity:1}
+.rt-table th[aria-sort=descending] i{transform:rotate(180deg)}
+.rt-table tbody tr:hover td{background:var(--wash)}
+.rt-table td b{font-weight:400;color:var(--ink)}
+.rt-table td small{margin-left:9px;font-size:inherit;color:var(--faint)}
+.rt-meter{display:inline-flex;align-items:center;gap:10px}
+.rt-meter i{display:block;width:46px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--sev-low) var(--v),var(--wash-2) 0)}
+.rt-none td{padding:34px 14px;text-align:center;color:var(--faint)}
+.rt-none:hover td{background:none!important}
+.rt-clear{all:unset;cursor:pointer;margin-left:6px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:3px}
+.rt-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:14px;font-size:13.5px;color:var(--faint)}
+.rt-pager{display:flex;align-items:center;gap:8px}
+.rt-page{min-width:7ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--soft)}
+.rt-step{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:32px;height:32px;border-radius:999px;background:var(--wash);color:var(--soft);transition:color .12s,background .12s}
+.rt-step:hover:not(:disabled){background:var(--wash-2);color:var(--ink)}
+.rt-step:disabled{opacity:.4;cursor:default}
+.rt-step svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rt-count{font-variant-numeric:tabular-nums}
+.rt-menu{position:fixed;z-index:60;min-width:168px;max-width:calc(100vw - 16px);max-height:min(60vh,340px);overflow-y:auto;padding:5px;border-radius:14px;background:var(--card);box-shadow:var(--shadow-pop);font-size:14px}
+.rt-menu[hidden]{display:none}
+.rt-menu [role=option]{display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:9px;color:var(--soft);cursor:pointer;white-space:nowrap}
+.rt-menu [role=option]:hover,.rt-menu [role=option].act{background:var(--wash)}
+.rt-menu [role=option][aria-selected=true]{color:var(--ink)}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);margin-top:64px}
+.foot{display:flex;flex-wrap:wrap;gap:8px 24px;max-width:var(--wrap);margin:0 auto;padding:24px var(--edge) 48px;font-size:13.5px;color:var(--faint)}
+
+@media (max-width:1100px){
+  .s4,.s5{grid-column:span 6}
+  .s7,.s8{grid-column:span 12}
+}
+@media (max-width:760px){
+  .sums{grid-template-columns:repeat(2,1fr)}
+  .sums > div{border-left:0;border-top:1px solid var(--line)}
+  .sums > div:nth-child(-n+2){border-top:0}
+  .sums > div:nth-child(odd){border-right:1px solid var(--line)}
+  .split{display:none}
+  .grid > *{grid-column:span 12!important}
+  .links{margin-left:12px}
+  .brand .crumb{display:none}
+  main{padding-bottom:48px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+@media print{.nav,.range{display:none}.card{break-inside:avoid}}
+</style>
+<!-- tweaks:start -->
+<script>
+/* how this page's tokens line up with the shared tweak palettes */
+window.TWEAK_PAGE = (() => {
+  /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn) */
+  const own = {
+    light: 'f5f5f4 ffffff ffffff efefed e9e9e7 e4e4e2 d6d6d3 181d16 515550 8d8f8a 2f8a3a c4321c a07400 5157fd 9d5a6f c04704',
+    dark: '10120f 1a1c19 1f211e 0c0d0b 262825 252724 333531 ececea aeafad 60615f 78d670 f0694f d6ae3c 959aff d39aad f0894a',
+  };
+  return {
+    key: 'report-findings',
+    modes: ['dark', 'light'], /* the page ships both, on data-theme */
+    getMode: () => document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark',
+    setMode: m => {
+      document.documentElement.setAttribute('data-theme', m);
+      try { localStorage.setItem('artikit-report-scheme', m); } catch (e) {}
+    },
+    sans: '--sans', mono: '--mono',
+    chrome: { bg: 'var(--card)', fg: 'var(--ink)', dim: 'var(--soft)', line: 'var(--wash-2)', hover: 'var(--wash-2)', accent: 'var(--accent)' },
+    accentOwn: { light: '#5157fd', dark: '#959aff' },
+    own,
+    /* `own` holds the page's :root composited over its own background, because map() runs on it
+       whenever the page's own theme is picked with glass on. text2 is --soft and dim is the input
+       --faint is mixed from, not --faint itself.
+       the severities are the page's series: they carry the summary, every chart and the records table,
+       so a theme's five hues take their places in the same order the report ranks them */
+    map: (p, mix) => {
+      const light = p.mode === 'light';
+      return {
+        '--bg': p.app, '--card': p.surf, '--ink': p.text,
+        '--soft': p.text2, '--faint': mix(p.text2, 55, p.dim),
+        '--wash': mix(p.text, light ? 5 : 6), '--wash-2': mix(p.text, light ? 8 : 10),
+        '--line': mix(p.text, light ? 9 : 8), '--grid-line': mix(p.text, light ? 11 : 11),
+        '--btn': p.text, '--btn-ink': p.solid,
+        '--sev-critical': p.red, '--sev-high': p.warn, '--sev-medium': p.yellow,
+        '--sev-low': p.blue, '--sev-info': mix(p.text2, 62, p.dim),
+      };
+    },
+    /* the accent marks focus, selection, the records meter and the confirmed tag; severity keeps its own hues */
+    accent: c => ({ '--accent': c }),
+    gutter: { own: 'full-width', css: 'html[data-tw-gutter="boxed"]{--wrap:1080px}' },
+    glass: '.rt-menu', /* only the chooser floats over other content */
+  };
+})();
+</script>
+<style id="tw-css">
+/* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
+.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 6px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
+.tw[hidden],.tw-chip[hidden]{display:none}
+.tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
+.tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
+.tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
+.tw-seg{display:flex;gap:2px}
+.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
+.tw-seg button:hover{background:var(--tw-hover);opacity:1}
+/* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
+.tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
+.tw-sws{display:flex;align-items:center;gap:8px}
+.tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
+.tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
+.tw button.tw-x{margin-left:2px;padding:4px 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
+.tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
+.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px 10px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+.tw-chip:hover{color:var(--tw-acc)}
+.tw-space{height:56px}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 16px 40px -14px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.14);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu[hidden]{display:none}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"].act{background:var(--tw-hover)}
+.tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
+.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
+@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
+@media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
+/* glass surface: a soft backdrop behind translucent panels */
+html[data-tw-surface="glass"]{background:var(--tw-app)!important}
+html[data-tw-surface="glass"] body{background:transparent!important}
+html[data-tw-surface="glass"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 50% at 18% 0%,color-mix(in srgb,var(--tw-acc) 16%,transparent),transparent 70%),radial-gradient(50% 45% at 100% 100%,color-mix(in srgb,var(--tw-warn) 13%,transparent),transparent 70%)}
+</style>
+<script id="tw-js">
+/* Tweaks: mode / theme / surface / font / size / corners / density / gutter / accent. All but gutter are the terminal design system page's controls.
+   Each page describes itself in window.TWEAK_PAGE (which of its tokens mean what); everything else here is shared.
+   With every control on its default the page's own CSS is untouched.
+   The look is also written to the address as ?mode=&theme=&surface=&font=&size=&corners=&density=&gutter=&accent=, and read back from it, so a link carries it. */
+(function(){
+'use strict';
+const P = window.TWEAK_PAGE, root = document.documentElement, KEY = 'artikit-tweaks:' + P.key;
+/* palettes, in this order: */
+const ROLES = ['app','surf','raised','inset','hover','line','line2','text','text2','dim','green','red','yellow','blue','magenta','warn','primary']; /* primary: the hue a theme is known by. It is the theme's accent until the accent control picks another */
+const THEMES = {
+ "dark": {
+  "Copperplate": "14100b 1a150e 241d14 100c08 2c2418 332917 54432a ead9c0 b59c7a 77664c a4c26f e0705a d8a24a 8aa8bd c98da4 cf8236 cf8236",
+  "Midnight": "0d0d13 16161e 1d1d28 12121a 232330 2a2a38 383848 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 6f9ef1",
+  "Graphite": "101012 151517 1c1c1f 0c0c0e 232326 2a2a2e 3a3a40 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f b9c0d0",
+  "Phosphor": "060a06 0a120a 101a10 050905 152415 1c301c 2a462a b8e0b0 7aa874 4a6a46 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 78d670",
+  "Dracula": "1e1f29 282a36 343746 21222c 3c3f52 3a3d4f 4d5069 f8f8f2 a8abc7 6272a4 50fa7b ff5555 f1fa8c 8be9fd ff79c6 ffb86c bd93f9",
+  "Nord": "242933 2e3440 3b4252 272c37 434c5e 3b4252 4c566a e5e9f0 aeb8cc 616e88 a3be8c bf616a ebcb8b 81a1c1 b48ead d08770 88c0d0",
+  "Solarized Dark": "00212b 002b36 073642 001f27 0a4050 073642 586e75 93a1a1 839496 586e75 859900 dc322f b58900 268bd2 d33682 cb4b16 2aa198",
+  "Tidewatch": "0a1220 0e1728 16233a 091020 1c2c47 1e2f4a 2e4368 d7e3f2 93a8c4 54688a 4fd6be ff6b7f e5c07b 56b3fa c792ea e5a45b 4fd6be",
+  "Iris": "14121f 191627 221e35 110f1c 2a2542 2b2545 413866 e6e1f5 a79fc7 675f8a 72e0a5 ff6b9d f0c674 82aaff c792ea f0a35e a99cf5",
+  "Emberline": "0c1210 101915 18241e 0a0f0d 1f2e26 22332a 35503f d8e6dc 96ad9d 587263 7fce6f f26d4f f0a848 6db2c9 d78ab0 f08c3a f08c3a",
+  "Oceanic": "0b141f 0f1a29 172538 0a111c 1d3049 203450 31507a d9e6f5 8ea9c4 526b88 5fd39b f2708a e8c268 58a6ff bc8cff e09a4e 58a6ff",
+  "Grove": "0d130c 121a10 1a2618 0b100a 21301e 263a22 3b5a35 dde8d6 a2b797 647a5a 9ccb72 e06c5f d9b656 72aec4 c194bd d19042 9ccb72",
+  "Rosewire": "170f14 1e1319 291b23 130c10 32212b 36242e 523847 f0dfe8 bd9cab 7c6070 7fd2a0 ff5c8a e8b465 7ba6e0 e56ba8 e0955a ef6fa0",
+  "Halide": "0c0c0c 111111 1a1a1a 080808 222222 262626 3d3d3d e8e8e8 a0a0a0 606060 a9c4a9 cf9a9a c9bd9a 9ab1c4 bda4b8 c4ad8f c4ad8f"
+ },
+ "light": {
+  "Porcelain": "efece8 fbf9f6 ffffff f4f1ec e9e5df ddd8d0 c2bab0 33302b 6b655c a39c90 3d8b3d c53a3a a37414 3565c0 ad3d8d bb6a1e 3565c0",
+  "Paper": "eceff1 fafbfc ffffff f0f2f4 e4e8ec d5dade b8c0c8 2a3138 5a656e 9aa4ac 188038 c5221f a86a00 1a63d0 b8207e c26401 1a63d0",
+  "Solarized Light": "eee8d5 fdf6e3 ffffff f3edda e8e1cc ddd6c1 c0b99f 586e75 657b83 93a1a1 859900 dc322f b58900 268bd2 d33682 cb4b16 1b817a",
+  "Frost": "e8edf3 f6f9fc ffffff eef2f7 dfe7ef d0dae4 aabccd 26313c 54687a 93a5b5 2e9440 d13b45 ad7a12 3a6ec4 b8459a c47222 2b7a9e",
+  "Dawn": "f2eae8 fcf7f5 ffffff f5edeb ecdfdc e2d3cf c8b1ab 3a2d2a 75605b ab948e 2c8a44 cc3344 a86e10 3565c0 c03a7e bd6420 c2456b",
+  "Linen": "efe9dd faf6ec fffdf6 f3eee1 e8e1d0 ded5c1 bfb298 38321f 6e6650 a49a80 4c7f22 bd3e2e 976a08 2e6a9e a5498a af6a12 a4532a",
+  "Sage": "e9eee6 f6f9f3 ffffff eef3ea dfe7da d2ddcb adbfa3 2b352a 5c6c58 93a58c 347a34 c04040 9c7212 33689e 9c4a8a b06a1c 347a34",
+  "Lavender": "edeaf3 f9f7fc ffffff f2eff7 e4dfee d9d3e4 b5aacb 312b3d 655c78 a096b3 2f8a48 cc3550 a06d10 4a5ecc a63cae bb681e 6d55c9"
+ }
+};
+const ACCENTS = { cyan:['#66c7d6','#1a7f8e'], green:['#78d670','#2f8a3a'], magenta:['#ec6bb4','#b8328a'], blue:['#6f9ef1','#3565c0'], orange:['#e2953f','#b5651a'] };
+const FONTS = { mono:['JetBrains Mono','Fira Code','IBM Plex Mono','Source Code Pro','Space Mono','Inconsolata','Ubuntu Mono','Victor Mono','Red Hat Mono'], sans:['Inter','Geist','IBM Plex Sans','Hanken Grotesk','Figtree','Manrope'] };
+const TWO_WEIGHTS = ['Space Mono','Ubuntu Mono']; /* static families with only regular and bold */
+const GUTTERS = ['boxed', 'full-width'], OWN_GUTTER = P.gutter ? P.gutter.own : null; /* P.gutter: { own: which of the two the page ships, css: rules for the other, keyed on html[data-tw-gutter] } */
+const SIZE = { small:.9, default:1, large:1.12, 'x-large':1.25 }, CORNER = { sharp:0, default:1, round:1.8 }, DENSITY = P.density || { compact:.72, default:1, relaxed:1.32 }; /* P.density: a page may list its own levels, in menu order */
+const pal = s => Object.fromEntries(s.split(' ').map((h, i) => [ROLES[i], '#' + h]));
+const mix = (a, pct, b) => `color-mix(in srgb, ${a} ${pct}%, ${b || 'transparent'})`;
+
+/* ---- one pass over the page's own rules: px font sizes, radii and spacing get a multiplier that defaults to 1,
+        so nothing moves until size, corners or density is changed ---- */
+const FAMILY = [[/^font-size$/, 'fs'], [/^border-(top|bottom|start|end)-(left|right|start|end)-radius$/, 'r'], [/^(padding|margin)-(top|right|bottom|left|block-start|block-end|inline-start|inline-end)$|^(row|column)-gap$/, 'd']];
+const PX = /-?\d*\.?\d+px/g, tokens = P.scale || {};
+/* negative margins are left alone: they pull a box out to an edge whose gutter is fixed, so scaling them would overshoot */
+const scaled = (v, k) => v.replace(PX, m => parseFloat(m) > 0 ? `calc(${m}*var(--tw-${k},1))` : m);
+(function walk(rules){
+  for (const r of rules){
+    if (r instanceof CSSKeyframesRule) continue;
+    const st = r.style;
+    if (st) for (const prop of Array.from(st)){
+      const k = prop.startsWith('--') ? Object.keys(tokens).find(k => tokens[k].includes(prop)) : (FAMILY.find(f => f[0].test(prop)) || [])[1];
+      if (!k) continue;
+      const v = st.getPropertyValue(prop);
+      if (v && !v.includes('--tw-') && v.search(PX) >= 0) st.setProperty(prop, scaled(v, k), st.getPropertyPriority(prop));
+    }
+    if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+  }
+})(Array.from(document.styleSheets).flatMap(s => { try { return s.ownerNode && s.ownerNode.id === 'tw-css' ? [] : Array.from(s.cssRules); } catch (e) { return []; } }));
+
+/* ---- state ---- */
+const themesFor = m => (P.modes.includes(m) ? ['page'] : []).concat(Object.keys(THEMES[m]));
+const cfg = { mode: P.getMode(), theme: null, surface: 'solid', font: 'default', size: 'default', corner: 'default', density: 'default', gutter: OWN_GUTTER, accent: 'page', open: null };
+/* one address parameter per control. Values are matched loosely (case, spaces and dashes ignored); "default" means the page's own */
+const QK = { mode: 'mode', theme: 'theme', surface: 'surface', font: 'font', size: 'size', corner: 'corners', density: 'density', gutter: 'gutter', accent: 'accent' };
+const norm = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, ''), among = (v, list) => list.find(o => norm(o) === norm(v));
+function fromURL(){
+  let q; try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+  if (!Object.values(QK).some(name => q.has(name))) return null;
+  const g = k => q.get(QK[k]) || '', own = v => ['default', 'page', 'pagedefault'].includes(norm(v)), th = g('theme');
+  /* a link is a complete look: anything it leaves out is the default, not what this browser had saved */
+  const out = { mode: among(g('mode'), ['dark', 'light']) || (own(th) ? null : ['dark', 'light'].find(m => among(th, Object.keys(THEMES[m])))) || cfg.mode }; /* ?theme=Nord alone implies dark */
+  out.theme = own(th) ? 'page' : among(th, Object.keys(THEMES[out.mode])) || null;
+  out.surface = among(g('surface'), ['solid', 'glass']) || 'solid';
+  out.font = among(g('font'), FONTS.mono.concat(FONTS.sans)) || 'default';
+  out.size = among(g('size'), Object.keys(SIZE)) || 'default'; out.corner = among(g('corner'), Object.keys(CORNER)) || 'default'; out.density = among(g('density'), Object.keys(DENSITY)) || 'default';
+  out.accent = among(g('accent'), Object.keys(ACCENTS)) || 'page';
+  out.gutter = among(g('gutter'), GUTTERS) || (norm(g('gutter')) === 'full' ? 'full-width' : OWN_GUTTER);
+  return out;
+}
+let inURL = false;
+function toURL(){
+  try {
+    const q = new URLSearchParams(location.search);
+    for (const k in QK) if (cfg[k] != null) q.set(QK[k], cfg[k] === 'page' ? 'default' : cfg[k]);
+    history.replaceState(history.state, '', '?' + q + location.hash); inURL = true; /* the page's own #section stays */
+  } catch (e) {}
+}
+let stored = {}; try { stored = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const linked = fromURL();
+Object.assign(cfg, linked ? { ...linked, open: stored.open == null ? null : stored.open } : stored);
+function settle(){
+  if (!THEMES[cfg.mode]) cfg.mode = P.getMode();
+  if (!themesFor(cfg.mode).includes(cfg.theme)) cfg.theme = themesFor(cfg.mode)[0];
+  if (cfg.surface !== 'glass') cfg.surface = 'solid';
+  if (cfg.font !== 'default' && !FONTS.mono.concat(FONTS.sans).includes(cfg.font)) cfg.font = 'default';
+  if (!(cfg.size in SIZE)) cfg.size = 'default'; if (!(cfg.corner in CORNER)) cfg.corner = 'default'; if (!(cfg.density in DENSITY)) cfg.density = 'default';
+  if (cfg.accent !== 'page' && !ACCENTS[cfg.accent]) cfg.accent = 'page';
+  cfg.gutter = P.gutter ? (GUTTERS.includes(cfg.gutter) ? cfg.gutter : OWN_GUTTER) : null;
+}
+settle();
+
+/* glass: the page names which boxes are panels (they blur what is behind them) and which wrappers must stop painting an opaque fill.
+   gutter: the page gives the rules for the layout it does not ship (boxed for a full-width page, full-width for a boxed one) */
+if (P.glass || P.clear || P.gutter){
+  const st = document.createElement('style'); st.id = 'tw-dyn';
+  st.textContent = (P.glass ? `html[data-tw-surface="glass"] :is(${P.glass}){-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}` : '') +
+    (P.clear ? `html[data-tw-surface="glass"] :is(${P.clear}){background:transparent!important}` : '') + (P.gutter ? P.gutter.css : '');
+  document.head.append(st);
+}
+const applied = new Set(), loaded = new Set(); let baseAccent;
+function loadFont(name){
+  if (loaded.has(name)) return; loaded.add(name);
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + ':wght@' + (TWO_WEIGHTS.includes(name) ? '400;700' : '400;500;600;700') + '&display=swap';
+  document.head.append(l);
+}
+function apply(){
+  const c = cfg, light = c.mode === 'light', own = c.theme === 'page', glass = c.surface === 'glass';
+  applied.forEach(k => root.style.removeProperty(k)); applied.clear();
+  const put = (k, v) => { if (k && v != null){ root.style.setProperty(k, String(v)); applied.add(k); } }, putAll = o => Object.entries(o).forEach(([k, v]) => put(k, v));
+  P.setMode(c.mode);
+  root.dataset.twMode = c.mode; if (glass) root.dataset.twSurface = 'glass'; else delete root.dataset.twSurface;
+  if (P.gutter && c.gutter !== OWN_GUTTER) root.dataset.twGutter = c.gutter; else delete root.dataset.twGutter;
+  const accent = c.accent === 'page' ? null : ACCENTS[c.accent][light ? 1 : 0];
+  let chrome = P.chrome, warn = 'transparent', app = 'transparent', p = null, tokens = null; /* the palette in force and what map() made of it: both stay null while the page's own look is untouched */
+  baseAccent = P.accentOwn[c.mode] || P.accentOwn[P.modes[0]];
+  if (!own || glass){
+    p = pal(own ? P.own[c.mode] : THEMES[c.mode][c.theme]);
+    if (!p.primary) p.primary = own ? baseAccent : p.blue; /* the page's own palette lists sixteen colours: its primary is its accent */
+    p.solid = p.surf; p.mode = c.mode; p.glass = glass; app = p.app; warn = p.warn;
+    if (glass){ /* same recipe as the terminal kit: translucent surface, tinted raised/hover layers, hairlines from the text colour */
+      const t = p.text;
+      p.surf = mix(p.surf, light ? 64 : 72); p.raised = light ? 'rgba(255,255,255,.6)' : mix(t, 5); p.inset = light ? mix(t, 4) : 'rgba(0,0,0,.18)';
+      p.hover = mix(t, light ? 7 : 9); p.line = mix(t, light ? 10 : 9); p.line2 = mix(t, light ? 18 : 16);
+    }
+    putAll(tokens = P.map(p, mix));
+    put('color-scheme', c.mode);
+    chrome = { bg: glass ? mix(p.solid, 82) : p.raised, fg: p.text, dim: mix(p.text2, 62, p.dim), line: p.line2, hover: p.hover, accent: own ? P.accentOwn[c.mode] : p.primary, menu: p.solid };
+    if (!own) baseAccent = p.primary; /* a shared theme brings its own default accent: its primary */
+  }
+  const hue = accent || (own ? null : p.primary);
+  if (hue) putAll(P.accent(hue, mix, c.mode, p, tokens));
+  put('--tw-bg', chrome.bg); put('--tw-fg', chrome.fg); put('--tw-dim', chrome.dim); put('--tw-line', chrome.line); put('--tw-hover', chrome.hover);
+  put('--tw-acc', accent || chrome.accent); put('--tw-menu', chrome.menu || chrome.bg); put('--tw-app', app); put('--tw-warn', warn);
+  if (P.mono) put('--tw-font', `var(${P.mono})`);
+  if (c.font !== 'default'){
+    const mono = FONTS.mono.includes(c.font), stack = `"${c.font}",` + (mono ? 'ui-monospace,SFMono-Regular,Menlo,monospace' : 'system-ui,-apple-system,"Segoe UI",sans-serif');
+    loadFont(c.font); put(P.sans, stack); if (mono) put(P.mono, stack);
+  }
+  if (SIZE[c.size] !== 1) put('--tw-fs', SIZE[c.size]);
+  if (CORNER[c.corner] !== 1) put('--tw-r', CORNER[c.corner]);
+  if (DENSITY[c.density] !== 1) put('--tw-d', DENSITY[c.density]);
+}
+apply();
+if (linked || cfg.theme !== 'page' || cfg.surface !== 'solid' || cfg.accent !== 'page' || cfg.gutter !== OWN_GUTTER || ['font', 'size', 'corner', 'density'].some(k => cfg[k] !== 'default')) toURL();
+
+/* ---- dock ---- */
+let dock, chip, space;
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+const seg = (k, opts) => `<span class="tw-seg">${opts.map(o => `<button type="button" data-k="${k}" data-v="${o}" aria-pressed="${cfg[k] === o}">${o}</button>`).join('')}</span>`;
+const NAME = { theme: 'theme', font: 'font', size: 'size', corner: 'corners', density: 'density' };
+const sw = (hexes, b) => { const h = hexes.split(' '); return { a: '#' + h[1], b: b || '#' + (h[16] || h[13]) }; }; /* surface + primary of a palette */
+const choices = k => k === 'theme' ? themesFor(cfg.mode).map(t => t === 'page' ? { v: t, label: 'page default', sw: P.own && P.own[cfg.mode] ? sw(P.own[cfg.mode], P.accentOwn[cfg.mode]) : null } : { v: t, label: t, sw: sw(THEMES[cfg.mode][t]) })
+  : k === 'font' ? [{ v: 'default', label: 'default' }, { group: 'mono, whole page' }].concat(FONTS.mono.map(f => ({ v: f, label: f })), [{ group: 'sans' }], FONTS.sans.map(f => ({ v: f, label: f })))
+  : Object.keys({ size: SIZE, corner: CORNER, density: DENSITY }[k]).map(o => ({ v: o, label: o }));
+const pick = k => { const now = (choices(k).find(o => o.v === cfg[k]) || { label: cfg[k] }).label; return `<button type="button" class="tw-val" data-k="${k}" aria-haspopup="listbox" aria-expanded="false" aria-controls="tw-menu" aria-label="${NAME[k]}: ${esc(now)}">${esc(now)}</button>`; };
+
+/* the list of a chooser: a listbox the page draws, so it wears the active theme. Arrow keys, Home/End, typing a name, Enter, Escape */
+let menu, menuFor = null, opts = [], at = -1, typed = '', typedAt = 0;
+function setAt(i, quiet){
+  at = i; opts.forEach((o, n) => o.classList.toggle('act', n === i));
+  const o = opts[i]; if (!o) return; menu.setAttribute('aria-activedescendant', o.id);
+  if (quiet) return; /* the pointer is already on it */
+  if (o.offsetTop < menu.scrollTop + 4) menu.scrollTop = o.offsetTop - 4; else if (o.offsetTop + o.offsetHeight > menu.scrollTop + menu.clientHeight - 4) menu.scrollTop = o.offsetTop + o.offsetHeight - menu.clientHeight + 4;
+}
+function place(){ /* above the control when the dock sits at the bottom, kept inside the window */
+  const r = menuFor.getBoundingClientRect(), up = r.top > innerHeight - r.bottom;
+  menu.style.minWidth = Math.max(132, Math.round(r.width) + 18) + 'px';
+  menu.style.maxHeight = Math.max(120, Math.min(480, (up ? r.top : innerHeight - r.bottom) - 14)) + 'px';
+  menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left - 9)) + 'px';
+  menu.style.top = up ? 'auto' : r.bottom + 6 + 'px'; menu.style.bottom = up ? innerHeight - r.top + 6 + 'px' : 'auto';
+}
+function openMenu(btn){
+  closeMenu(); const k = btn.dataset.k;
+  menu.innerHTML = choices(k).map((o, i) => o.group ? `<div class="tw-grp" role="presentation">${esc(o.group)}</div>` :
+    `<div role="option" id="tw-o${i}" data-v="${esc(o.v)}" aria-selected="${cfg[k] === o.v}">${o.sw ? `<i class="tw-dot" style="--a:${o.sw.a};--b:${o.sw.b}"></i>` : ''}${esc(o.label)}</div>`).join('');
+  opts = Array.from(menu.querySelectorAll('[role="option"]')); menuFor = btn; typed = '';
+  btn.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-label', NAME[k]); menu.hidden = false; menu.scrollTop = 0;
+  place(); setAt(Math.max(0, opts.findIndex(o => o.getAttribute('aria-selected') === 'true'))); menu.focus({ preventScroll: true });
+}
+function closeMenu(refocus){
+  if (!menuFor) return; const b = menuFor; menuFor = null; menu.hidden = true;
+  if (b.isConnected){ b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus({ preventScroll: true }); }
+}
+function choose(i){ const b = menuFor, o = opts[i]; closeMenu(true); if (b && o && cfg[b.dataset.k] !== o.dataset.v) set({ [b.dataset.k]: o.dataset.v }); }
+function menuKey(e){
+  const n = opts.length, k = e.key;
+  if (k === 'ArrowDown') setAt((at + 1) % n); else if (k === 'ArrowUp') setAt((at - 1 + n) % n);
+  else if (k === 'Home' || k === 'PageUp') setAt(0); else if (k === 'End' || k === 'PageDown') setAt(n - 1);
+  else if (k === 'Enter' || k === ' ') choose(at); else if (k === 'Escape') closeMenu(true);
+  else if (k === 'Tab'){ closeMenu(true); return; } /* focus is back on the control, so Tab moves on from there */
+  else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey){ /* type a name to jump to it */
+    const t = Date.now(); typed = (t - typedAt > 700 ? '' : typed) + k.toLowerCase(); typedAt = t;
+    for (let j = 0, from = typed.length > 1 ? at : at + 1; j < n; j++){ const i = (from + j) % n; if (opts[i].textContent.trim().toLowerCase().startsWith(typed)){ setAt(i); break; } }
+  } else return;
+  e.preventDefault(); e.stopPropagation();
+}
+
+function render(){
+  if (!dock) return;
+  closeMenu();
+  const light = cfg.mode === 'light', had = document.activeElement, keep = had && dock.contains(had) ? [had.dataset.k, had.dataset.v] : null;
+  dock.innerHTML =
+    `<div class="tw-ctl">mode ${seg('mode', ['dark', 'light'])}</div>` +
+    `<div class="tw-ctl">theme ${pick('theme')}</div>` +
+    `<div class="tw-ctl">surface ${seg('surface', ['solid', 'glass'])}</div>` +
+    `<div class="tw-ctl">font ${pick('font')}</div>` +
+    `<div class="tw-ctl">size ${pick('size')}</div>` +
+    `<div class="tw-ctl">corners ${pick('corner')}</div>` +
+    `<div class="tw-ctl">density ${pick('density')}</div>` +
+    (P.gutter ? `<div class="tw-ctl">gutter ${seg('gutter', GUTTERS)}</div>` : '') +
+    `<div class="tw-ctl">accent <span class="tw-sws">${['page'].concat(Object.keys(ACCENTS)).map(a => `<button type="button" class="tw-sw" data-k="accent" data-v="${a}" title="${a === 'page' ? 'default' : a}" aria-label="${a === 'page' ? 'default' : a} accent" aria-pressed="${cfg.accent === a}" style="--c:${a === 'page' ? baseAccent : ACCENTS[a][light ? 1 : 0]}"></button>`).join('')}</span></div>` +
+    `<button type="button" class="tw-x" data-k="open" data-v="" aria-label="Hide tweaks" title="Hide tweaks">hide</button>`;
+  dock.hidden = !cfg.open; chip.hidden = !!cfg.open; if (space) space.hidden = !cfg.open;
+  if (keep){ const el = keep[1] != null ? dock.querySelector(`[data-k="${keep[0]}"][data-v="${keep[1]}"]`) : dock.querySelector(`.tw-val[data-k="${keep[0]}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+function set(patch){
+  const before = { ...cfg };
+  Object.assign(cfg, patch);
+  if (patch.mode && patch.mode !== before.mode && !('theme' in patch)) cfg.theme = cfg.theme === 'page' && P.modes.includes(cfg.mode) ? 'page' : themesFor(cfg.mode)[0];
+  settle(); apply(); render();
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+  if (inURL || Object.keys(QK).some(k => cfg[k] !== before[k])) toURL();
+  document.dispatchEvent(new CustomEvent('tweakchange', { detail: { ...cfg } }));
+  /* text, spacing, font and width changes move boxes: let the page redraw anything it sized in script */
+  if (['font', 'size', 'density', 'corner', 'gutter'].some(k => cfg[k] !== before[k])){
+    const again = () => window.dispatchEvent(new Event('resize'));
+    requestAnimationFrame(() => requestAnimationFrame(again));
+    if (cfg.font !== before.font && document.fonts) document.fonts.ready.then(() => setTimeout(again, 60));
+  }
+}
+function mount(){
+  dock = document.createElement('div'); dock.className = 'tw'; dock.id = 'tweaks'; dock.setAttribute('role', 'group'); dock.setAttribute('aria-label', 'Theme tweaks');
+  chip = document.createElement('button'); chip.type = 'button'; chip.className = 'tw-chip'; chip.textContent = 'tweaks'; chip.setAttribute('aria-label', 'Show tweaks');
+  if (P.spacer !== false){ space = document.createElement('div'); space.className = 'tw-space'; space.setAttribute('aria-hidden', 'true'); document.body.append(space); }
+  menu = document.createElement('div'); menu.className = 'tw-menu'; menu.id = 'tw-menu'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1; menu.hidden = true;
+  document.body.append(dock, chip, menu);
+  if (cfg.open == null) cfg.open = innerWidth > 720;
+  dock.addEventListener('click', e => {
+    const v = e.target.closest('.tw-val'); if (v){ if (menuFor === v) closeMenu(true); else openMenu(v); return; }
+    const b = e.target.closest('button[data-k]'); if (!b) return; set({ [b.dataset.k]: b.dataset.k === 'open' ? false : b.dataset.v }); if (b.dataset.k === 'open') chip.focus();
+  });
+  dock.addEventListener('keydown', e => { const v = e.target.closest('.tw-val'); if (v && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); openMenu(v); } });
+  menu.addEventListener('keydown', menuKey);
+  menu.addEventListener('click', e => { const o = e.target.closest('[role="option"]'); if (o) choose(opts.indexOf(o)); });
+  menu.addEventListener('pointermove', e => { const o = e.target.closest('[role="option"]'), i = opts.indexOf(o); if (o && i !== at) setAt(i, true); });
+  menu.addEventListener('focusout', e => { if (menuFor && e.relatedTarget !== menuFor && !menu.contains(e.relatedTarget)) closeMenu(); });
+  document.addEventListener('pointerdown', e => { if (menuFor && !menu.contains(e.target) && !menuFor.contains(e.target)) closeMenu(); }, true);
+  addEventListener('resize', () => closeMenu()); addEventListener('blur', () => closeMenu());
+  chip.addEventListener('click', () => { set({ open: true }); const f = dock.querySelector('button'); if (f) f.focus(); });
+  render();
+}
+if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
+})();
+</script>
+<!-- tweaks:end -->
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-grid" viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="5.5" height="5.5" rx="1.5"/><rect x="11" y="3.5" width="5.5" height="5.5" rx="1.5"/><rect x="3.5" y="11" width="5.5" height="5.5" rx="1.5"/><rect x="11" y="11" width="5.5" height="5.5" rx="1.5"/></symbol>
+  <symbol id="i-bug" viewBox="0 0 20 20"><rect x="6.5" y="6.5" width="7" height="10" rx="3.5"/><path d="M8 6.5a2 2 0 0 1 4 0M10 9.5v7M6.5 10H3.5M16.5 10h-3M6.6 13.5l-2.6 1.6M13.4 13.5l2.6 1.6M6.8 7.6 4.5 6M13.2 7.6 15.5 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 6.5V10l2.5 1.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 20 20"><path d="M4 6h12M4 10h12M4 14h8"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.5"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 20 20"><path d="M16 11.6A6.5 6.5 0 0 1 8.4 4a6.5 6.5 0 1 0 7.6 7.6z"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 20 20"><path d="M10 2.6a7.4 7.4 0 0 0-2.34 14.43c.37.07.5-.16.5-.36v-1.26c-2.06.45-2.5-.99-2.5-.99-.34-.86-.83-1.09-.83-1.09-.68-.46.05-.45.05-.45.75.05 1.14.77 1.14.77.67 1.14 1.75.81 2.18.62.07-.48.26-.81.47-1-1.64-.19-3.37-.82-3.37-3.66 0-.81.29-1.47.76-1.99-.08-.19-.33-.94.07-1.96 0 0 .62-.2 2.03.76a7.07 7.07 0 0 1 3.7 0c1.4-.96 2.02-.76 2.02-.76.4 1.02.15 1.77.08 1.96.48.52.76 1.18.76 1.99 0 2.85-1.74 3.47-3.39 3.65.27.23.5.69.5 1.39v2.06c0 .2.13.44.51.36A7.4 7.4 0 0 0 10 2.6z" fill="currentColor" stroke="none"/></symbol>
+</defs></svg>
+
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top">
+      <svg class="mk" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="var(--ink)"/><rect x="7" y="16" width="3.4" height="6" rx="1.2" fill="var(--card)" opacity=".55"/><rect x="12.3" y="12" width="3.4" height="10" rx="1.2" fill="var(--card)" opacity=".78"/><rect x="17.6" y="7" width="3.4" height="15" rx="1.2" fill="var(--card)"/></svg>
+      <span>acme</span><span class="crumb">/ Findings</span>
+    </a>
+    <nav class="links" id="links" aria-label="Sections">
+      <a href="#top"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg>Overview</a>
+      <a href="#severity"><svg class="i" aria-hidden="true"><use href="#i-bug"/></svg>Severity</a>
+      <a href="#response"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg>Response</a>
+      <a href="#records"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg>Records</a>
+    </nav>
+    <span class="sp"></span>
+    <button class="icon-btn" type="button" id="scheme" aria-label="Switch colour scheme">
+      <svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      <svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg>
+    </button>
+    <a class="icon-btn" href="https://github.com/j3ssie" rel="noopener" aria-label="Source on GitHub"><svg class="i" aria-hidden="true"><use href="#i-gh"/></svg></a>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <h1>Every finding this quarter, and what happened to it.</h1>
+  <p class="lede">One sample estate, read end to end: what was reported, what survived a re-run, how long each severity took to close, and what is still open past its window.</p>
+  <div class="scope" aria-live="polite">
+    <span id="scope-range"></span>
+    <span class="range" role="group" aria-label="Range">
+      <button type="button" data-days="30">30 days</button>
+      <button type="button" data-days="90" aria-pressed="true">Quarter</button>
+      <button type="button" data-days="180">Half year</button>
+    </span>
+  </div>
+  <div class="card sums-card">
+    <div class="sums" id="sums"></div>
+    <div class="split" id="split" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section id="severity">
+  <header class="bandhead">
+    <h2>What came in, and how it was judged.</h2>
+    <p>Reported findings by week and severity, the verdict each one ended on, and the classes they fell into.</p>
+  </header>
+  <div class="grid">
+    <article class="card s8" id="c-volume">
+      <header class="ch"><div><h3>Reported per week</h3><p class="form">stacked columns · by severity</p></div><span class="val" id="v-volume"></span></header>
+      <div class="fig" id="f-volume"></div>
+      <div class="lg" id="l-volume"></div>
+    </article>
+    <article class="card s4" id="c-verdict">
+      <header class="ch"><div><h3>Verdict</h3><p class="form">donut · where every finding stands</p></div></header>
+      <div class="fig" id="f-verdict"></div>
+      <div class="lg" id="l-verdict"></div>
+    </article>
+  </div>
+  <div class="grid">
+    <article class="card s5" id="c-class">
+      <header class="ch"><div><h3>Classes</h3><p class="form">ranked bars · proven over reported</p></div></header>
+      <div class="fig" id="f-class"></div>
+    </article>
+    <article class="card s7" id="c-heat">
+      <header class="ch"><div><h3>Severity against asset kind</h3><p class="form">heat grid · count per cell</p></div></header>
+      <div class="fig" id="f-heat"></div>
+    </article>
+  </div>
+  <div class="grid">
+    <article class="card s6" id="c-butterfly">
+      <header class="ch"><div><h3>Reported against proven</h3><p class="form">butterfly · one row per severity</p></div></header>
+      <div class="fig" id="f-butterfly"></div>
+    </article>
+    <article class="card s6" id="c-change">
+      <header class="ch"><div><h3>Change by class</h3><p class="form">diverging bars · percentage points</p></div></header>
+      <div class="fig" id="f-change"></div>
+    </article>
+  </div>
+</section>
+
+<section id="response">
+  <header class="bandhead">
+    <h2>How long it took, and what is still open.</h2>
+    <p>Time to fix by severity, the backlog against its window, and where the quarter's effort actually went.</p>
+  </header>
+  <div class="grid">
+    <article class="card s7" id="c-backlog">
+      <header class="ch"><div><h3>Open backlog</h3><p class="form">line · against the window it owes</p></div><span class="val" id="v-backlog"></span></header>
+      <div class="fig" id="f-backlog"></div>
+      <div class="lg" id="l-backlog"></div>
+    </article>
+    <article class="card s5" id="c-box">
+      <header class="ch"><div><h3>Days to fix</h3><p class="form">box plot · square-root axis · dashed line is the window</p></div></header>
+      <div class="fig" id="f-box"></div>
+    </article>
+  </div>
+  <div class="grid">
+    <article class="card s4" id="c-sla">
+      <header class="ch"><div><h3>Closed inside the window</h3><p class="form">meters · per severity</p></div></header>
+      <div class="fig" id="f-sla"></div>
+    </article>
+    <article class="card s4" id="c-scatter">
+      <header class="ch"><div><h3>CVSS against days to fix</h3><p class="form">scatter · one mark per finding</p></div></header>
+      <div class="fig" id="f-scatter"></div>
+    </article>
+    <article class="card s4" id="c-waffle">
+      <header class="ch"><div><h3>Estate covered</h3><p class="form">waffle · one square is one asset</p></div></header>
+      <div class="fig" id="f-waffle"></div>
+      <div class="lg" id="l-waffle"></div>
+    </article>
+  </div>
+  <div class="grid">
+    <article class="card s12" id="c-teams">
+      <header class="ch"><div><h3>By owning team</h3><p class="form">sparklines · open findings across the range</p></div></header>
+      <div class="fig" id="f-teams"></div>
+    </article>
+  </div>
+</section>
+
+<section id="records">
+  <header class="bandhead">
+    <h2>Every finding in the range, one row each.</h2>
+    <p>Search, filter and sort the same records the charts above are drawn from.</p>
+  </header>
+  <div class="grid"><article class="card s12" id="c-records">
+    <header class="ch"><div><h3>All findings</h3><p class="form">table · search · filters · sort</p></div></header>
+    <div id="records-table"></div>
+  </article></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="foot">
+    <span>Sample page: every name, host and number on it is invented.</span>
+    <span>Generated in the script from a fixed seed (<code>SEED</code>).</span>
+  </div>
+</footer>
+
+<script>
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const sum = a => a.reduce((x, y) => x + y, 0);
+const nf = n => n.toLocaleString('en-US');
+const r1 = n => Math.round(n * 10) / 10;
+
+/* ================= sample data =================
+   One deterministic quarter of findings. SEED fixes it, so the page draws the same every load. */
+const SEED = 20261210;
+let _s = SEED;
+const rnd = () => (_s = (_s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+const pick = a => a[Math.floor(rnd() * a.length)];
+const between = (a, b) => a + rnd() * (b - a);
+
+const SEV = [
+  { k: 'critical', n: 'Critical', c: '--sev-critical', sla: 7 },
+  { k: 'high', n: 'High', c: '--sev-high', sla: 14 },
+  { k: 'medium', n: 'Medium', c: '--sev-medium', sla: 30 },
+  { k: 'low', n: 'Low', c: '--sev-low', sla: 60 },
+  { k: 'info', n: 'Info', c: '--sev-info', sla: 90 },
+];
+const SEVI = Object.fromEntries(SEV.map((s, i) => [s.k, i]));
+const VERDICT = [
+  { k: 'confirmed', n: 'Confirmed', c: '--sev-low' },
+  { k: 'open', n: 'Open', c: '--sev-high' },
+  { k: 'false positive', n: 'False positive', c: '--sev-info' },
+  { k: 'not pursued', n: 'Not pursued', c: '--sev-medium' },
+];
+const CLASS = ['Broken access control', 'Injection', 'Secret exposure', 'SSRF', 'Auth bypass', 'Misconfiguration', 'Dependency', 'Information leak'];
+const KIND = ['Web app', 'API', 'Host', 'Repo', 'Bucket'];
+const TEAM = ['Platform', 'Payments', 'Identity', 'Storefront', 'Data'];
+const DAY = 864e5;
+/* one formatter, reused: building an Intl.DateTimeFormat per call cost ~58us against under 1us */
+const DF = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const dl = t => DF.format(t);
+const TODAY = Date.UTC(2026, 11, 10);
+
+const ALL = (() => {
+  const out = [];
+  for (let i = 0; i < 540; i++) {
+    const age = Math.floor(rnd() * 180);
+    const w = rnd();
+    const sev = w < .06 ? 0 : w < .24 ? 1 : w < .56 ? 2 : w < .84 ? 3 : 4;
+    const s = SEV[sev];
+    const v = rnd();
+    const verdict = v < .62 ? 'confirmed' : v < .78 ? 'open' : v < .9 ? 'false positive' : 'not pursued';
+    const base = s.sla * between(.35, 1.9);
+    const fixed = verdict === 'confirmed' ? Math.max(1, Math.round(base)) : null;
+    out.push({
+      id: 'F-' + String(2100 + i),
+      sev: s.k, severity: s.n, verdict,
+      cls: pick(CLASS), kind: pick(KIND), team: pick(TEAM),
+      host: pick(['app', 'api', 'edge', 'admin', 'cdn', 'auth']) + '.sample.test',
+      cvss: r1(clamp(10 - sev * 1.75 + between(-1.1, 1.1), .7, 9.9)),
+      reported: TODAY - age * DAY,
+      age, days: fixed,
+      label: DF.format(TODAY - age * DAY),
+      inSla: fixed != null ? fixed <= s.sla : age <= s.sla,
+    });
+  }
+  return out.sort((a, b) => b.reported - a.reported);
+})();
+
+let DAYS = 90;
+let R = [];
+const inRange = () => ALL.filter(f => f.age < DAYS);
+
+/* ================= chart forms =================
+   Each helper returns an <svg> string for a viewBox of W×H; the card scales it to its width.
+   Every figure is followed by a .sr table of the same numbers, so the chart is never the only copy. */
+const sv = (W, H, body, label, cls = '') =>
+  `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"${cls ? ` class="${cls}"` : ''}>${body}</svg>`;
+const srTable = (caption, head, rows) =>
+  `<table class="sr"><caption>${esc(caption)}</caption><thead><tr>${head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>` +
+  `<tbody>${rows.map(r => `<tr>${r.map((c, i) => i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join('')}</tr>`).join('')}</tbody></table>`;
+const fill = c => `var(${c})`;
+
+/* stacked columns */
+function volume() {
+  const weeks = Math.ceil(DAYS / 7), W = 720, H = 240, B = 26, T = 8, L = 30;
+  const b = Array.from({ length: weeks }, (_, i) => ({ t: TODAY - (weeks - 1 - i) * 7 * DAY, v: SEV.map(() => 0) }));
+  R.forEach(f => b[weeks - 1 - Math.floor(f.age / 7)].v[SEVI[f.sev]]++);
+  const top = Math.max(...b.map(x => sum(x.v)), 1);
+  const step = top <= 20 ? 5 : top <= 50 ? 10 : 20, max = Math.ceil(top / step) * step;
+  const pw = W - L, ph = H - B - T, y = v => T + ph - v / max * ph;
+  const band = pw / weeks, bw = Math.min(26, band * .56);
+  let g = '';
+  for (let v = 0; v <= max; v += step) g += `<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="ax end" x="${L - 8}" y="${y(v) + 4}">${v}</text>`;
+  b.forEach((wk, i) => {
+    const cx = L + band * (i + .5); let acc = 0;
+    for (let s = SEV.length - 1; s >= 0; s--) {
+      const n = wk.v[s]; if (!n) continue;
+      const y1 = y(acc + n), h = Math.max(1.5, y(acc) - y1 - 1.5);
+      g += `<rect x="${cx - bw / 2}" y="${y1}" width="${bw}" height="${h}" rx="2" fill="${fill(SEV[s].c)}"/>`;
+      acc += n;
+    }
+    if (i % Math.ceil(weeks / 7) === 0 || i === weeks - 1)
+      g += `<text class="ax mid" x="${cx}" y="${H - 7}">${dl(wk.t)}</text>`;
+  });
+  $('#f-volume').innerHTML = sv(W, H, g, 'Findings reported per week, stacked by severity.') +
+    srTable('Findings reported per week by severity', ['Week of', ...SEV.map(s => s.n)],
+      b.map(wk => [dl(wk.t), ...wk.v.map(String)]));
+  $('#v-volume').textContent = nf(R.length) + ' reported';
+  $('#l-volume').innerHTML = SEV.map((s, i) =>
+    `<span style="--c:${fill(s.c)}"><i></i>${s.n}<b>${sum(b.map(w => w.v[i]))}</b></span>`).join('');
+}
+
+/* donut */
+function verdict() {
+  const W = 220, H = 220, cx = 110, cy = 110, r = 78, w = 24;
+  const counts = VERDICT.map(v => R.filter(f => f.verdict === v.k).length);
+  const tot = sum(counts) || 1;
+  let a0 = -Math.PI / 2, g = '';
+  counts.forEach((n, i) => {
+    if (!n) return;
+    const a1 = a0 + n / tot * Math.PI * 2, big = a1 - a0 > Math.PI ? 1 : 0;
+    const p = (ang, rad) => `${cx + Math.cos(ang) * rad} ${cy + Math.sin(ang) * rad}`;
+    g += `<path d="M${p(a0, r)}A${r} ${r} 0 ${big} 1 ${p(a1, r)}L${p(a1, r - w)}A${r - w} ${r - w} 0 ${big} 0 ${p(a0, r - w)}Z" fill="${fill(VERDICT[i].c)}"/>`;
+    a0 = a1 + .018;
+  });
+  const conf = counts[VERDICT.findIndex(v => v.k === 'confirmed')];
+  g += `<text class="ax mid big" x="${cx}" y="${cy - 2}">${conf}</text>`;
+  g += `<text x="${cx}" y="${cy + 20}" text-anchor="middle" class="ax">confirmed</text>`;
+  $('#f-verdict').innerHTML = sv(W, H, g, 'Verdict split across every finding in the range.', 'cap-sm') +
+    srTable('Findings by verdict', ['Verdict', 'Findings', 'Share'],
+      VERDICT.map((v, i) => [v.n, String(counts[i]), Math.round(counts[i] / tot * 100) + '%']));
+  $('#l-verdict').innerHTML = VERDICT.map((v, i) =>
+    `<span style="--c:${fill(v.c)}"><i></i>${v.n}<b>${Math.round(counts[i] / tot * 100)}%</b></span>`).join('');
+}
+
+/* ranked bars, proven over reported */
+function classes() {
+  const rows = CLASS.map(c => {
+    const all = R.filter(f => f.cls === c);
+    return { c, n: all.length, ok: all.filter(f => f.verdict === 'confirmed').length };
+  }).sort((a, b) => b.n - a.n);
+  const W = 420, rowH = 34, H = rows.length * rowH + 6, L = 168;
+  const max = Math.max(...rows.map(r => r.n), 1), bw = W - L - 34;
+  let g = '';
+  rows.forEach((r, i) => {
+    const y = i * rowH + 8;
+    g += `<text class="ax lbl" x="0" y="${y + 13}">${esc(r.c)}</text>`;
+    g += `<rect x="${L}" y="${y + 3}" width="${Math.max(2, r.n / max * bw)}" height="13" rx="3" fill="var(--wash-2)"/>`;
+    g += `<rect x="${L}" y="${y + 3}" width="${Math.max(2, r.ok / max * bw)}" height="13" rx="3" fill="var(--sev-low)"/>`;
+    g += `<text class="ax end" x="${W - 30}" y="${y + 14}">${r.ok}/${r.n}</text>`;
+  });
+  $('#f-class').innerHTML = sv(W, H, g, 'Findings per class, with the proven share filled.') +
+    srTable('Findings by class', ['Class', 'Proven', 'Reported'], rows.map(r => [r.c, String(r.ok), String(r.n)]));
+}
+
+/* heat grid */
+function heat() {
+  const cells = KIND.map(() => SEV.map(() => 0));
+  const KI = Object.fromEntries(KIND.map((k, i) => [k, i]));
+  for (const f of R) cells[KI[f.kind]][SEVI[f.sev]]++;
+  const max = Math.max(...cells.flat(), 1);
+  const W = 560, L = 92, T = 26, cw = (W - L) / SEV.length, chh = 40, H = T + KIND.length * chh + 8;
+  let g = '';
+  SEV.forEach((s, j) => g += `<text class="ax mid" x="${L + cw * (j + .5)}" y="${T - 10}">${s.n}</text>`);
+  KIND.forEach((k, i) => {
+    g += `<text class="ax lbl" x="0" y="${T + chh * i + chh / 2 + 4}">${esc(k)}</text>`;
+    SEV.forEach((s, j) => {
+      const n = cells[i][j], a = n / max;
+      g += `<rect x="${L + cw * j + 2}" y="${T + chh * i + 2}" width="${cw - 4}" height="${chh - 4}" rx="5" fill="${fill(s.c)}" opacity="${r1(.1 + a * .8)}"/>`;
+      if (n) g += `<text class="ax mid on" x="${L + cw * (j + .5)}" y="${T + chh * i + chh / 2 + 4}">${n}</text>`;
+    });
+  });
+  $('#f-heat').innerHTML = sv(W, H, g, 'Findings per asset kind and severity.') +
+    srTable('Findings by asset kind and severity', ['Asset kind', ...SEV.map(s => s.n)],
+      KIND.map((k, i) => [k, ...cells[i].map(String)]));
+}
+
+/* butterfly */
+function butterfly() {
+  const rows = SEV.map(s => {
+    const all = R.filter(f => f.sev === s.k);
+    return { s, n: all.length, ok: all.filter(f => f.verdict === 'confirmed').length };
+  });
+  const max = Math.max(...rows.map(r => r.n), 1);
+  const W = 460, mid = W / 2, rowH = 38, H = rows.length * rowH + 24, half = mid - 58;
+  let g = `<text class="ax mid" x="${mid / 2}" y="12">reported</text><text class="ax mid" x="${mid + half / 2}" y="12">proven</text>`;
+  rows.forEach((r, i) => {
+    const y = 24 + i * rowH;
+    g += `<rect x="${mid - 46 - r.n / max * half}" y="${y + 4}" width="${Math.max(2, r.n / max * half)}" height="15" rx="3" fill="${fill(r.s.c)}" opacity=".42"/>`;
+    g += `<rect x="${mid + 46}" y="${y + 4}" width="${Math.max(2, r.ok / max * half)}" height="15" rx="3" fill="${fill(r.s.c)}"/>`;
+    g += `<text class="ax mid lbl" x="${mid}" y="${y + 16}">${r.s.n}</text>`;
+    g += `<text class="ax end" x="${mid - 52 - r.n / max * half}" y="${y + 16}">${r.n}</text>`;
+    g += `<text class="ax" x="${mid + 52 + r.ok / max * half}" y="${y + 16}">${r.ok}</text>`;
+  });
+  $('#f-butterfly').innerHTML = sv(W, H, g, 'Reported against proven findings, one row per severity.') +
+    srTable('Reported against proven by severity', ['Severity', 'Reported', 'Proven'],
+      rows.map(r => [r.s.n, String(r.n), String(r.ok)]));
+}
+
+/* change by class, diverging from zero */
+function change() {
+  const half = Math.floor(DAYS / 2);
+  const share = set => CLASS.map(c => set.length ? set.filter(f => f.cls === c).length / set.length * 100 : 0);
+  const a = share(R.filter(f => f.age >= half)), b = share(R.filter(f => f.age < half));
+  const rows = CLASS.map((c, i) => ({ c, a: a[i], b: b[i], d: b[i] - a[i] })).sort((x, z) => z.d - x.d);
+  const max = Math.max(...rows.map(r => Math.abs(r.d)), 1);
+  const W = 460, L = 168, rowH = 30, H = rows.length * rowH + 30, pw = W - L - 46, mid = L + pw / 2;
+  let g = `<line class="gl" x1="${mid}" x2="${mid}" y1="18" y2="${H - 14}"/>` +
+          `<text class="ax mid" x="${mid}" y="12">no change</text>`;
+  rows.forEach((r, i) => {
+    const y = 22 + i * rowH, w = Math.abs(r.d) / max * (pw / 2), up = r.d >= 0;
+    const col = up ? 'var(--sev-high)' : 'var(--sev-low)';
+    g += `<text class="ax lbl" x="0" y="${y + 14}">${esc(r.c)}</text>`;
+    g += `<rect x="${up ? mid : mid - w}" y="${y + 4}" width="${Math.max(1.5, w)}" height="14" rx="3" fill="${col}"/>`;
+    g += `<text class="ax${up ? '' : ' end'}" x="${up ? mid + w + 7 : mid - w - 7}" y="${y + 15}">${(up ? '+' : '') + r.d.toFixed(1)}</text>`;
+  });
+  $('#f-change').innerHTML = sv(W, H, g, 'Change in each class\u2019s share of findings, in percentage points, from the earlier half of the range to the recent half.') +
+    srTable('Share by class, earlier against recent', ['Class', 'Earlier', 'Recent', 'Change'],
+      rows.map(r => [r.c, r.a.toFixed(1) + '%', r.b.toFixed(1) + '%', (r.d >= 0 ? '+' : '') + r.d.toFixed(1) + ' pts']));
+}
+
+/* ---------- per-day series ----------
+   Every record is open over one contiguous stretch of days, so one walk per record fills
+   the open-per-day, past-the-window and per-team counts that backlog() and teams() draw. */
+function daily() {
+  const n = DAYS, open = new Int32Array(n), late = new Int32Array(n), byTeam = {};
+  TEAM.forEach(t => byTeam[t] = new Int32Array(n));
+  const day = t => Math.round((t - (TODAY - (n - 1) * DAY)) / DAY);
+  for (const f of ALL) {
+    const a = Math.max(0, day(f.reported));
+    const b = f.days == null ? n : Math.min(n, day(f.reported + f.days * DAY));
+    if (b <= 0 || a >= n) continue;
+    const team = byTeam[f.team], sla = SEV[SEVI[f.sev]].sla;
+    const overdue = Math.max(a, day(f.reported) + sla + 1);
+    for (let i = a; i < b; i++) { open[i]++; team[i]++; if (i >= overdue) late[i]++; }
+  }
+  return { open, late, byTeam, t: i => TODAY - (n - 1 - i) * DAY };
+}
+
+/* backlog line */
+function backlog() {
+  const pts = Array.from(D.open, (v, i) => ({ t: D.t(i), v })), late = Array.from(D.late);
+  const W = 660, H = 220, T = 10, B = 24, L = 34;
+  const max = Math.ceil(Math.max(...D.open, 1) / 20) * 20;
+  const x = i => L + i / (pts.length - 1) * (W - L), y = v => T + (1 - v / max) * (H - T - B);
+  let g = '';
+  for (let v = 0; v <= max; v += max / 4) g += `<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="ax end" x="${L - 8}" y="${y(v) + 4}">${v}</text>`;
+  const area = pts.map((p, i) => `${i ? 'L' : 'M'}${r1(x(i))} ${r1(y(p.v))}`).join('');
+  g += `<path d="${area}L${x(pts.length - 1)} ${y(0)}L${L} ${y(0)}Z" fill="var(--sev-low)" opacity=".1"/>`;
+  g += `<path d="${late.map((v, i) => `${i ? 'L' : 'M'}${r1(x(i))} ${r1(y(v))}`).join('')}" fill="none" stroke="var(--sev-critical)" stroke-width="1.6"/>`;
+  g += `<path d="${area}" fill="none" stroke="var(--sev-low)" stroke-width="2"/>`;
+  [0, Math.floor(pts.length / 2), pts.length - 1].forEach(i => g += `<text class="ax ${i === 0 ? '' : i === pts.length - 1 ? 'end' : 'mid'}" x="${i === 0 ? L : x(i)}" y="${H - 6}">${dl(pts[i].t)}</text>`);
+  $('#f-backlog').innerHTML = sv(W, H, g, 'Open findings across the range, with the share already past its window.') +
+    srTable('Open findings and overdue, by day', ['Day', 'Open', 'Past window'],
+      pts.filter((_, i) => i % 7 === 0).map((p, i) => [dl(p.t), String(p.v), String(late[i * 7])]));
+  $('#v-backlog').textContent = pts[pts.length - 1].v + ' open';
+  $('#l-backlog').innerHTML =
+    `<span style="--c:var(--sev-low)"><i></i>Open<b>${pts[pts.length - 1].v}</b></span>` +
+    `<span style="--c:var(--sev-critical)"><i></i>Past its window<b>${late[late.length - 1]}</b></span>`;
+}
+
+/* box plots */
+function box() {
+  const q = (a, p) => { if (!a.length) return 0; const i = (a.length - 1) * p, lo = Math.floor(i); return a[lo] + (a[Math.ceil(i)] - a[lo]) * (i - lo); };
+  const rows = SEV.map(s => {
+    const d = R.filter(f => f.sev === s.k && f.days != null).map(f => f.days).sort((a, b) => a - b);
+    return { s, n: d.length, min: d[0] || 0, q1: q(d, .25), med: q(d, .5), q3: q(d, .75), max: d[d.length - 1] || 0 };
+  });
+  const max = Math.max(...rows.map(r => r.max), 1);
+  const W = 400, L = 76, rowH = 40, H = rows.length * rowH + 22, pw = W - L - 30;
+  /* square-root axis: the Info tail runs past 160 days and would leave Critical a sliver */
+  const x = v => L + Math.sqrt(Math.max(0, v)) / Math.sqrt(max) * pw;
+  let g = '';
+  [0, 7, 30, 90, max].filter((v, i, a) => v <= max && a.indexOf(v) === i).forEach(v =>
+    g += `<line class="gl" x1="${x(v)}" x2="${x(v)}" y1="14" y2="${H - 16}"/><text class="ax mid" x="${x(v)}" y="${H - 4}">${Math.round(v)}d</text>`);
+  rows.forEach((r, i) => {
+    const y = 18 + i * rowH, cy = y + 11;
+    g += `<text class="ax lbl" x="0" y="${cy + 4}">${r.s.n}</text>`;
+    g += `<line x1="${x(r.min)}" x2="${x(r.max)}" y1="${cy}" y2="${cy}" stroke="${fill(r.s.c)}" stroke-width="1.2" opacity=".55"/>`;
+    g += `<rect x="${x(r.q1)}" y="${cy - 8}" width="${Math.max(2, x(r.q3) - x(r.q1))}" height="16" rx="3" fill="${fill(r.s.c)}" opacity=".3"/>`;
+    g += `<line x1="${x(r.med)}" x2="${x(r.med)}" y1="${cy - 9}" y2="${cy + 9}" stroke="${fill(r.s.c)}" stroke-width="2.4"/>`;
+    g += `<line x1="${x(r.s.sla)}" x2="${x(r.s.sla)}" y1="${cy - 12}" y2="${cy + 12}" stroke="var(--faint)" stroke-width="1" stroke-dasharray="2 3"/>`;
+  });
+  $('#f-box').innerHTML = sv(W, H, g, 'Days to fix per severity: whiskers the range, box the quartiles, the thick line the median, the dashed line the window.') +
+    srTable('Days to fix by severity', ['Severity', 'Fixed', 'Fastest', 'Median', 'Slowest', 'Window'],
+      rows.map(r => [r.s.n, String(r.n), r.min + 'd', Math.round(r.med) + 'd', r.max + 'd', r.s.sla + 'd']));
+}
+
+/* meters */
+function sla() {
+  const rows = SEV.map(s => {
+    const d = R.filter(f => f.sev === s.k);
+    return { s, n: d.length, ok: d.filter(f => f.inSla).length };
+  });
+  const W = 320, rowH = 44, H = rows.length * rowH + 4, L = 76, bw = W - L - 48;
+  let g = '';
+  rows.forEach((r, i) => {
+    const y = i * rowH + 14, p = r.n ? r.ok / r.n : 0;
+    g += `<text class="ax lbl" x="0" y="${y + 12}">${r.s.n}</text>`;
+    g += `<rect x="${L}" y="${y + 2}" width="${bw}" height="10" rx="5" fill="var(--wash-2)"/>`;
+    g += `<rect x="${L}" y="${y + 2}" width="${Math.max(3, p * bw)}" height="10" rx="5" fill="${fill(r.s.c)}"/>`;
+    g += `<text class="ax" x="${W - 42}" y="${y + 11}">${Math.round(p * 100)}%</text>`;
+    g += `<text class="ax sub" x="${L}" y="${y + 28}">${r.ok} of ${r.n} inside ${r.s.sla} days</text>`;
+  });
+  $('#f-sla').innerHTML = sv(W, H, g, 'Share of findings closed inside their window, per severity.') +
+    srTable('Closed inside the window', ['Severity', 'Inside', 'Total', 'Window'],
+      rows.map(r => [r.s.n, String(r.ok), String(r.n), r.s.sla + 'd']));
+}
+
+/* scatter */
+function scatter() {
+  const d = R.filter(f => f.days != null);
+  const W = 320, H = 230, L = 32, B = 26, T = 10;
+  const maxD = Math.max(...d.map(f => f.days), 1);
+  const x = v => L + v / maxD * (W - L - 8), y = v => T + (1 - v / 10) * (H - T - B);
+  let g = '';
+  [0, 2.5, 5, 7.5, 10].forEach(v => g += `<line class="gl" x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text class="ax end" x="${L - 7}" y="${y(v) + 4}">${v}</text>`);
+  d.forEach(f => g += `<circle cx="${r1(x(f.days))}" cy="${r1(y(f.cvss))}" r="2.6" fill="${fill(SEV[SEVI[f.sev]].c)}" opacity=".62"/>`);
+  g += `<text class="ax mid" x="${(L + W) / 2}" y="${H - 5}">days to fix</text>`;
+  $('#f-scatter').innerHTML = sv(W, H, g, 'CVSS score against days to fix, one mark per fixed finding, coloured by severity.') +
+    srTable('CVSS against days to fix, by severity', ['Severity', 'Fixed', 'Median CVSS', 'Median days'],
+      SEV.map(s => {
+        const a = d.filter(f => f.sev === s.k);
+        const md = a.map(f => f.days).sort((p, q) => p - q), mc = a.map(f => f.cvss).sort((p, q) => p - q);
+        return [s.n, String(a.length), a.length ? String(mc[Math.floor(mc.length / 2)]) : '—', a.length ? md[Math.floor(md.length / 2)] + 'd' : '—'];
+      }));
+}
+
+/* waffle */
+function waffle() {
+  const total = 100, scanned = 78, findings = 41;
+  const W = 240, cell = 22, gap = 4, cols = 10;
+  const H = Math.ceil(total / cols) * cell;
+  let g = '';
+  for (let i = 0; i < total; i++) {
+    const c = i % cols, r = Math.floor(i / cols);
+    const col = i < findings ? 'var(--sev-high)' : i < scanned ? 'var(--sev-low)' : 'var(--wash-2)';
+    g += `<rect x="${c * cell}" y="${r * cell}" width="${cell - gap}" height="${cell - gap}" rx="3" fill="${col}" opacity="${i < scanned ? .9 : 1}"/>`;
+  }
+  $('#f-waffle').innerHTML = sv(W, H, g, 'Of a hundred assets, seventy-eight were scanned and forty-one hold at least one open finding.', 'cap-sm') +
+    srTable('Estate coverage', ['Group', 'Assets'], [['With an open finding', String(findings)], ['Scanned, nothing open', String(scanned - findings)], ['Not scanned', String(total - scanned)]]);
+  $('#l-waffle').innerHTML =
+    `<span style="--c:var(--sev-high)"><i></i>Has a finding<b>${findings}</b></span>` +
+    `<span style="--c:var(--sev-low)"><i></i>Clean<b>${scanned - findings}</b></span>` +
+    `<span style="--c:var(--wash-2)"><i></i>Not scanned<b>${total - scanned}</b></span>`;
+}
+
+/* sparkline per team: real text beside a small figure, so nothing scales with the viewport */
+function teams() {
+  const out = TEAM.map(t => {
+    const pts = Array.from(D.byTeam[t]);
+    const max = Math.max(...pts, 1), W = 200, H = 46;
+    const px = j => j / (pts.length - 1) * W, py = v => H - 3 - v / max * (H - 8);
+    const d = pts.map((v, j) => `${j ? 'L' : 'M'}${r1(px(j))} ${r1(py(v))}`).join('');
+    const fig = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Open findings for ${esc(t)} across the range, now ${pts[pts.length - 1]}, peak ${max}." >` +
+      `<path d="${d}L${W} ${H}L0 ${H}Z" fill="var(--sev-low)" opacity=".1"/>` +
+      `<path d="${d}" fill="none" stroke="var(--sev-low)" stroke-width="1.6"/>` +
+      `<circle cx="${W}" cy="${py(pts[pts.length - 1])}" r="3" fill="var(--sev-low)"/></svg>`;
+    return { t, fig, now: pts[pts.length - 1], max };
+  });
+  $('#f-teams').innerHTML =
+    `<div class="teams">${out.map(o =>
+      `<div class="team"><b>${esc(o.t)}</b>${o.fig}<small>${o.now} open now · peak ${o.max}</small></div>`).join('')}</div>` +
+    srTable('Open findings now, by team', ['Team', 'Open now', 'Peak'], out.map(o => [o.t, String(o.now), String(o.max)]));
+}
+
+/* ================= summary ================= */
+function sums() {
+  const counts = SEV.map(s => R.filter(f => f.sev === s.k).length);
+  const tot = sum(counts) || 1;
+  $('#sums').innerHTML = SEV.map((s, i) => {
+    const open = R.filter(f => f.sev === s.k && f.verdict === 'open').length;
+    return `<div style="--c:${fill(s.c)}"><span class="k">${s.n}</span><span class="v">${counts[i]}</span><small>${open} still open · ${s.sla}-day window</small></div>`;
+  }).join('');
+  $('#split').innerHTML = SEV.map((s, i) => `<i style="--c:${fill(s.c)};flex:${counts[i] || .01}"></i>`).join('');
+  const first = R.length ? R[R.length - 1].reported : TODAY;
+  $('#scope-range').innerHTML = `<b>${nf(R.length)}</b> findings · ${dl(first)} to ${dl(TODAY)} ·<b> ${R.filter(f => f.verdict === 'confirmed').length}</b> proven`;
+}
+
+/* ================= records table: recordsTable(root, options) =================
+   One table with a search box, a segmented filter, choosers, sortable columns and pages. It only writes markup and rt-* classes: the look is the page's CSS.
+   options  rows      the records, plain objects
+            columns   [{ key, label, num, cls, cell(row), sort(row) }]  cell returns the cell's HTML and sort what to order by; both default to row[key]. sort: false leaves a column unsortable
+            search    the keys the search box reads
+            seg       { key, label, options }  one filter as a row of switches, each with its count
+            picks     [{ key, label, options }]  filters as choosers; without options they list the values found in the rows
+            sort      { key, dir }   size, sizes  rows a page   noun  ['run', 'runs']   glyph  { search, prev, next } as HTML
+            cls       { search, seg, pick, reset, table, step }  class names to add, so a part can wear a control the page already has
+   Returns { rows(next) }: swap the records, keep the filters and the sort, and go back to the first page. */
+function recordsTable(root, o) {
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cols = o.columns, picks = o.picks || [], noun = o.noun || ['row', 'rows'], sizes = o.sizes || [10, 25, 50], id = 'rt' + (recordsTable.n = (recordsTable.n || 0) + 1);
+  const G = Object.assign({ search: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>', prev: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.500"/></svg>', next: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.500 4.500 4.500-4.500 4.500"/></svg>' }, o.glyph);
+  const K = o.cls || {}, cl = k => 'rt-' + k + (K[k] ? ' ' + K[k] : '');
+  const st = { q: '', seg: '', pick: {}, sort: o.sort ? { ...o.sort } : null, page: 0, size: o.size || sizes[0] };
+  let rows = o.rows;
+  const found = k => Array.from(new Set(rows.map(r => String(r[k])))).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  /* does a row pass every filter, leaving out the one whose options are being counted */
+  const pass = (r, skip) => (!st.q || o.search.some(k => String(r[k]).toLowerCase().includes(st.q)))
+    && (!o.seg || skip === o.seg.key || !st.seg || String(r[o.seg.key]) === st.seg)
+    && picks.every(p => skip === p.key || !st.pick[p.key] || String(r[p.key]) === st.pick[p.key]);
+  const tally = k => { const n = { '': 0 }; for (const r of rows) if (pass(r, k)) { n[r[k]] = (n[r[k]] || 0) + 1; n['']++; } return n; };
+  const pick = (k, label) => `<button type="button" class="${cl('pick')}" data-k="${k}" aria-haspopup="listbox" aria-expanded="false"><span>${esc(label)}</span><b></b><i aria-hidden="true"></i></button>`;
+  const nf = n => (n || 0).toLocaleString('en-US');
+  const tdc = c => [c.num ? 'num' : '', c.cls || ''].join(' ').trim();
+
+  root.classList.add('rt');
+  root.innerHTML = `<div class="rt-bar"><label class="${cl('search')}">${G.search}<input type="search" placeholder="${esc(o.placeholder || 'Filter ' + noun[1])}" aria-label="${esc(o.placeholder || 'Filter ' + noun[1])}" spellcheck="false" autocomplete="off"></label>`
+    + (o.seg ? `<div class="${cl('seg')}" role="group" aria-label="${esc(o.seg.label)}">${[''].concat(o.seg.options || found(o.seg.key)).map(v => `<button type="button" data-v="${esc(v)}" aria-pressed="${!v}">${esc(v || 'All')}<b></b></button>`).join('')}</div>` : '')
+    + picks.map(p => pick(p.key, p.label)).join('') + `<button type="button" class="${cl('reset')}" hidden>Reset</button></div>`
+    + `<div class="rt-scroll"><table class="${cl('table')}" aria-label="${esc(o.label || noun[1])}"><thead><tr>${cols.map(c => `<th scope="col"${tdc(c) ? ` class="${tdc(c)}"` : ''}${c.sort === false ? `>${esc(c.label)}` : ` aria-sort="none"><button type="button" data-k="${c.key}">${esc(c.label)}<i aria-hidden="true"></i></button>`}</th>`).join('')}</tr></thead><tbody></tbody></table></div>`
+    + `<div class="rt-foot"><span class="rt-count" role="status"></span><span class="rt-pager">${pick('#size', 'Rows')}<button type="button" class="${cl('step')}" data-d="-1" aria-label="Previous page">${G.prev}</button><span class="rt-page"></span><button type="button" class="${cl('step')}" data-d="1" aria-label="Next page">${G.next}</button></span></div>`;
+  const $ = s => root.querySelector(s), input = $('input'), body = $('tbody'), steps = root.querySelectorAll('.rt-step');
+
+  function draw() {
+    const c = st.sort && cols.find(c => c.key === st.sort.key), dir = st.sort && st.sort.dir === 'desc' ? -1 : 1, by = r => typeof c.sort === 'function' ? c.sort(r) : r[c.key];
+    const all = rows.filter(r => pass(r));
+    if (c) all.sort((a, b) => { const x = by(a), y = by(b); return dir * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })); });
+    const pages = Math.max(1, Math.ceil(all.length / st.size)); st.page = Math.max(0, Math.min(st.page, pages - 1));
+    const from = st.page * st.size, part = all.slice(from, from + st.size);
+    body.innerHTML = part.length ? part.map(r => '<tr>' + cols.map(c => `<td${tdc(c) ? ` class="${tdc(c)}"` : ''}>${c.cell ? c.cell(r) : esc(r[c.key])}</td>`).join('') + '</tr>').join('')
+      : `<tr class="rt-none"><td colspan="${cols.length}">No ${esc(noun[1])} match these filters. <button type="button" class="rt-clear">Clear filters</button></td></tr>`;
+    $('.rt-count').textContent = (all.length ? `${from + 1}–${from + part.length} of ${nf(all.length)}` : '0') + ' ' + noun[all.length === 1 ? 0 : 1] + (all.length < rows.length ? `, filtered from ${nf(rows.length)}` : '');
+    $('.rt-page').textContent = `${st.page + 1} / ${pages}`; steps[0].disabled = st.page === 0; steps[1].disabled = st.page >= pages - 1;
+    if (o.seg) { const n = tally(o.seg.key); root.querySelectorAll('.rt-seg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.v === st.seg); b.lastElementChild.textContent = nf(n[b.dataset.v]); }); }
+    root.querySelectorAll('.rt-pick').forEach(b => { const k = b.dataset.k; b.querySelector('b').textContent = k === '#size' ? st.size : st.pick[k] || 'All'; b.classList.toggle('on', k !== '#size' && !!st.pick[k]); });
+    root.querySelectorAll('th[aria-sort]').forEach(th => th.setAttribute('aria-sort', c && th.firstElementChild.dataset.k === c.key ? (dir > 0 ? 'ascending' : 'descending') : 'none'));
+    $('.rt-reset').hidden = !(st.q || st.seg || picks.some(p => st.pick[p.key]));
+  }
+
+  /* a chooser's list: a listbox the page draws, so it wears the theme and never the system's popup. Arrow keys, Home/End, typing a name, Enter, Escape */
+  const menu = document.createElement('div'); menu.className = 'rt-menu'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1; menu.hidden = true; document.body.append(menu);
+  let forBtn = null, opts = [], at = -1, typed = '', typedAt = 0;
+  const setAt = (i, quiet) => { at = i; opts.forEach((el, n) => el.classList.toggle('act', n === i)); const el = opts[i]; if (!el) return; menu.setAttribute('aria-activedescendant', el.id); if (!quiet) el.scrollIntoView({ block: 'nearest' }); };
+  function open(btn) {
+    close(); const k = btn.dataset.k, p = picks.find(p => p.key === k), n = p && tally(k), cur = p ? st.pick[k] || '' : String(st.size);
+    const list = p ? [['', 'All']].concat((p.options || found(k)).map(v => [v, v])) : sizes.map(v => [String(v), v + ' rows']);
+    menu.innerHTML = list.map(([v, label], i) => `<div role="option" id="${id}-${i}" data-v="${esc(v)}" aria-selected="${v === cur}"><span>${esc(label)}</span>${n ? `<b>${nf(n[v])}</b>` : ''}</div>`).join('');
+    opts = Array.from(menu.children); forBtn = btn; typed = ''; btn.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-label', p ? p.label : 'Rows a page'); menu.hidden = false; menu.scrollTop = 0;
+    const r = btn.getBoundingClientRect(), below = innerHeight - r.bottom, up = below < 200 && r.top > below; /* above the control only when there is no room under it */
+    menu.style.minWidth = Math.round(r.width) + 'px'; menu.style.maxHeight = Math.max(120, Math.min(340, (up ? r.top : below) - 12)) + 'px';
+    menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left)) + 'px';
+    menu.style.top = up ? 'auto' : r.bottom + 4 + 'px'; menu.style.bottom = up ? innerHeight - r.top + 4 + 'px' : 'auto';
+    setAt(Math.max(0, opts.findIndex(el => el.getAttribute('aria-selected') === 'true'))); menu.focus({ preventScroll: true });
+  }
+  function close(refocus) { if (!forBtn) return; const b = forBtn; forBtn = null; menu.hidden = true; b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus({ preventScroll: true }); }
+  function choose(i) { const b = forBtn, el = opts[i]; close(true); if (!b || !el) return; if (b.dataset.k === '#size') st.size = +el.dataset.v; else st.pick[b.dataset.k] = el.dataset.v; st.page = 0; draw(); }
+  menu.addEventListener('keydown', e => {
+    const n = opts.length, k = e.key;
+    if (k === 'ArrowDown') setAt((at + 1) % n); else if (k === 'ArrowUp') setAt((at - 1 + n) % n);
+    else if (k === 'Home' || k === 'PageUp') setAt(0); else if (k === 'End' || k === 'PageDown') setAt(n - 1);
+    else if (k === 'Enter' || k === ' ') choose(at); else if (k === 'Escape') close(true);
+    else if (k === 'Tab') { close(true); return; } /* focus is back on the control, so Tab moves on from there */
+    else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) { /* type a name to jump to it */
+      const t = Date.now(); typed = (t - typedAt > 700 ? '' : typed) + k.toLowerCase(); typedAt = t;
+      for (let j = 0, from = typed.length > 1 ? at : at + 1; j < n; j++) { const i = (from + j) % n; if (opts[i].textContent.trim().toLowerCase().startsWith(typed)) { setAt(i); break; } }
+    } else return;
+    e.preventDefault(); e.stopPropagation();
+  });
+  menu.addEventListener('click', e => { const el = e.target.closest('[role="option"]'); if (el) choose(opts.indexOf(el)); });
+  menu.addEventListener('pointermove', e => { const i = opts.indexOf(e.target.closest('[role="option"]')); if (i >= 0 && i !== at) setAt(i, true); });
+  menu.addEventListener('focusout', e => { if (forBtn && e.relatedTarget !== forBtn && !menu.contains(e.relatedTarget)) close(); });
+  document.addEventListener('pointerdown', e => { if (forBtn && !menu.contains(e.target) && !forBtn.contains(e.target)) close(); }, true);
+  addEventListener('resize', () => close()); addEventListener('scroll', e => { if (e.target !== menu) close(); }, true);
+
+  root.addEventListener('keydown', e => { const b = e.target.closest('.rt-pick'); if (b && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); open(b); } });
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.classList.contains('rt-pick')) return forBtn === b ? close(true) : open(b);
+    if (b.classList.contains('rt-step')) st.page += +b.dataset.d;
+    else {
+      if (b.closest('.rt-seg')) st.seg = b.dataset.v;
+      else if (b.closest('thead')) { const k = b.dataset.k, same = st.sort && st.sort.key === k; st.sort = { key: k, dir: same ? (st.sort.dir === 'asc' ? 'desc' : 'asc') : cols.find(c => c.key === k).num ? 'desc' : 'asc' }; } /* numbers start from the largest */
+      else if (b.matches('.rt-reset, .rt-clear')) { st.q = input.value = ''; st.seg = ''; st.pick = {}; input.focus({ preventScroll: true }); } /* the button is about to go */
+      else return;
+      st.page = 0;
+    }
+    draw();
+  });
+  input.addEventListener('input', () => { st.q = input.value.trim().toLowerCase(); st.page = 0; draw(); });
+  draw();
+  return { rows(next) { rows = next; st.page = 0; draw(); } };
+}
+
+let recs;
+function records() {
+  const rows = R.map(f => ({
+    id: f.id, host: f.host, severity: f.severity, sev: f.sev, verdict: f.verdict,
+    cls: f.cls, kind: f.kind, team: f.team, cvss: f.cvss,
+    days: f.days == null ? '\u2014' : f.days, order: f.days == null ? 1e6 : f.days,
+    window: f.inSla ? 'inside' : 'past', sla: SEV[SEVI[f.sev]].sla,
+    reported: f.label, t: f.reported,
+  }));
+  if (recs) return recs.rows(rows);
+  recs = recordsTable($('#records-table'), {
+    rows, noun: ['finding', 'findings'], label: 'Every finding in the range', placeholder: 'Filter findings',
+    search: ['id', 'host', 'cls', 'team', 'severity'], sort: { key: 't', dir: 'desc' },
+    seg: { key: 'severity', label: 'Severity', options: SEV.map(s => s.n) },
+    picks: [{ key: 'verdict', label: 'Verdict', options: VERDICT.map(v => v.k) }, { key: 'team', label: 'Team', options: TEAM }, { key: 'kind', label: 'Asset', options: KIND }],
+    columns: [
+      { key: 'id', label: 'Finding', cell: r => `<b>${esc(r.id)}</b><small>${esc(r.host)}</small>` },
+      { key: 'severity', label: 'Severity', cell: r => `<span class="sevdot" style="--c:${fill(SEV[SEVI[r.sev]].c)}">${esc(r.severity)}</span>` },
+      { key: 'cls', label: 'Class' },
+      { key: 'kind', label: 'Asset' },
+      { key: 'team', label: 'Team' },
+      { key: 'verdict', label: 'Verdict', cell: r => `<span class="tag ${r.verdict === 'confirmed' ? 'ok' : r.verdict === 'open' ? 'open' : 'shut'}">${esc(r.verdict)}</span>` },
+      { key: 'cvss', label: 'CVSS', num: true },
+      { key: 'days', label: 'Days to fix', num: true, sort: r => r.order, cell: r => r.days === '\u2014' ? '\u2014' : `<span class="rt-meter">${r.days}<i style="--v:${clamp(r.days / r.sla * 100, 4, 100)}%"></i></span>` },
+      { key: 'window', label: 'Window', cell: r => `<span class="tag ${r.window === 'inside' ? 'ok' : 'open'}">${r.window}</span>` },
+      { key: 't', label: 'Reported', num: true, cell: r => r.reported },
+    ],
+  });
+}
+
+/* ================= boot ================= */
+let D;
+function renderAll() {
+  R = inRange();
+  D = daily();
+  sums(); volume(); verdict(); classes(); heat(); butterfly(); change();
+  backlog(); box(); sla(); scatter(); teams(); records();
+}
+
+$$('.range button').forEach(b => b.addEventListener('click', () => {
+  $$('.range button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  DAYS = +b.dataset.days; renderAll();
+}));
+
+/* the tweak dock owns the scheme when it is on the page: going through it keeps its mode
+   segment, its stored config and the ?mode= in the address in step with the nav button */
+$('#scheme').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  if (window.Tweaks) Tweaks.set({ mode: next });
+  else { document.documentElement.dataset.theme = next; try { localStorage.setItem('artikit-report-scheme', next); } catch (e) {} }
+});
+
+/* the nav gains its rule once the page has moved, and marks the section in view */
+const nav = $('#nav');
+addEventListener('scroll', () => nav.classList.toggle('stuck', scrollY > 8), { passive: true });
+const links = $$('#links a');
+const spy = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + e.target.id));
+  });
+}, { rootMargin: '-30% 0px -60% 0px' });
+$$('main section').forEach(s => spy.observe(s));
+
+waffle(); /* constant: the estate it counts does not move with the range */
+renderAll();
+</script>
+</body>
+</html>

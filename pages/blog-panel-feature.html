@@ -1,0 +1,1219 @@
+<!doctype html>
+<html lang="en" id="top">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14"><style>rect{fill:%23776f63}rect.a{fill:%234e8a4a}@media(prefers-color-scheme:dark){rect{fill:%23a89a86}rect.a{fill:%2378d670}}</style><rect class="a" x="0" y="0" width="6" height="6" rx="1.5"/><rect x="8" y="0" width="6" height="6" rx="1.5"/><rect x="0" y="8" width="6" height="6" rx="1.5"/><rect x="8" y="8" width="6" height="6" rx="1.5"/></svg>'>
+<title>Meet the tweak dock</title>
+<meta name="description" content="A feature-story blog template built from rounded panels: a split hero, a dark statement panel, two-up panels, a step list beside a live console, and the notes.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400..600&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<script>
+(function () {
+  var d = document.documentElement;
+  d.classList.add("js");
+  try {
+    var t = localStorage.getItem("artikit-blog-theme");
+    if (t === "light" || t === "dark") d.setAttribute("data-theme", t);
+  } catch (e) {}
+})();
+</script>
+<!--
+  Artikit, blog-panel-feature.html
+  A feature story told in rounded panels on a white ground, 6px apart: a split
+  hero, a dark statement panel, two-up panels, a step list beside a live
+  console, the page kinds and the notes.
+  To write your own document, replace what is inside <article class="post">.
+
+  Blocks
+    .tile               one rounded panel on the ground; .deep makes it dark
+    section.hero        three panels: .t-title (title, buttons, glyph row),
+                        .t-art (gradient, a drawn window, the mini dock) and
+                        .t-phone (the same page on a phone; hidden below 1180px)
+    .crumbs, .byline    breadcrumb and date at the top of .t-title
+    h1 > .grey          title; the second sentence runs on in grey
+    .btn, .btn.soft     dark pill and grey pill
+    .glyphs             small linked icons in a row
+    .intro              a .deep panel: an h2 lead sentence that runs on into a
+                        grey .big paragraph, then the .persp art
+    .duo                two panels side by side; one column below 900px
+    .menu               a list of buttons that each set something on the page
+    .feats              two feature columns, a line icon over each
+    .fine, .pill-link   small print with a pill link
+    .drive              a .deep panel with a dot grid: .steps (one open at a
+                        time, each with a .cmd box) beside .term, the console
+                        that shows what the open step does
+    .pills              a row of pill links with arrows
+    #kinds              tabs (.tabs) over lists (.kind-list)
+    #notes              .notes: a grid of 21px grey paragraphs with dark lead-ins
+    .foot               one line: the wordmark, the author and a way back up
+
+  Colours, faces, sizes and spacing are tokens in :root. The dark scheme
+  overrides only the colour tokens.
+-->
+<style>
+:root {
+  color-scheme: light;
+  --ground: #ffffff;
+  --tile: #f1f1ef;
+  --tile-2: #e6e6e3;
+  --menu: #ffffff;
+  --ink: #181a17;
+  --ink-2: #5d5d5b;
+  --ink-3: #8d8e8a;
+  --rule: #e0e0dc;
+  --deep: #171916;
+  --deep-2: #20221f;
+  --deep-ink: #ecece9;
+  --deep-ink-2: #9a9b96;
+  --deep-rule: #2f312d;
+  --accent: #4b55d6;
+  --accent-ink: #ffffff;
+  --focus: #4b55d6;
+  --t-cmd: #f0735e;
+  --t-flag: #949ffa;
+  --t-str: #6fcf8e;
+  --t-num: #e0b85a;
+  --g1: #a9b3f4;
+  --g2: #cbb3f0;
+  --g3: #f2b0cc;
+  --g4: #f4a67e;
+
+  --font-sans: var(--tw-sans, "Inter Tight", "Inter", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", sans-serif);
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --text-title: 2.125rem;
+  --text-head: 1.75rem;
+  --text-big: 1.3125rem;
+  --text-body: 1rem;
+  --text-small: 0.9375rem;
+  --text-label: 0.8125rem;
+  --text-code: 0.8125rem;
+
+  --gap: 6px;
+  --pad: 64px;
+  --pad-s: 40px;
+  --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px;
+  --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px;
+
+  --r-tile: 14px;
+  --r-box: 10px;
+  --r-chip: 6px;
+  --r-pill: 999px;
+
+  --bar-h: 54px;
+  --control: 40px;
+  --dur: 160ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #0b0c0b;
+  --tile: #1a1b19;
+  --tile-2: #262724;
+  --menu: #232422;
+  --ink: #ecece9;
+  --ink-2: #9fa09b;
+  --ink-3: #6c6d69;
+  --rule: #2c2d2a;
+  --deep: #121311;
+  --deep-2: #1c1d1b;
+  --deep-ink: #ecece9;
+  --deep-ink-2: #9a9b96;
+  --deep-rule: #2a2b28;
+  --accent: #8f9bff;
+  --accent-ink: #0b0c0b;
+  --focus: #8f9bff;
+  --g1: #313b80;
+  --g2: #4d397b;
+  --g3: #7a3559;
+  --g4: #86472b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --ground: #0b0c0b;
+    --tile: #1a1b19;
+    --tile-2: #262724;
+    --menu: #232422;
+    --ink: #ecece9;
+    --ink-2: #9fa09b;
+    --ink-3: #6c6d69;
+    --rule: #2c2d2a;
+    --deep: #121311;
+    --deep-2: #1c1d1b;
+    --deep-ink: #ecece9;
+    --deep-ink-2: #9a9b96;
+    --deep-rule: #2a2b28;
+    --accent: #8f9bff;
+    --accent-ink: #0b0c0b;
+    --focus: #8f9bff;
+    --g1: #313b80;
+    --g2: #4d397b;
+    --g3: #7a3559;
+    --g4: #86472b;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { font-size: calc(100% * var(--tw-fs, 1)); scroll-padding-top: calc(var(--bar-h) + 12px); -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: var(--text-body); line-height: 1.5; letter-spacing: -0.01em; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+::selection { background: color-mix(in srgb, var(--accent) 26%, transparent); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+h1, h2, h3 { font-weight: 400; text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+button { font: inherit; color: inherit; letter-spacing: inherit; }
+code, kbd { font-family: var(--font-mono); font-size: 0.92em; letter-spacing: 0; }
+[hidden] { display: none !important; }
+html:not(.js) .js-only { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* bar */
+.bar { position: sticky; top: 0; z-index: 50; background: var(--ground); transition: background-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.bar.is-over { background: color-mix(in srgb, var(--ground) 80%, transparent); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); box-shadow: 0 1px 0 var(--rule); }
+.bar-in { height: var(--bar-h); display: flex; align-items: center; justify-content: space-between; gap: var(--space-lg); padding-inline: calc(var(--pad) + var(--gap)); }
+.mark { display: inline-flex; align-items: center; gap: 10px; font-size: 1.3125rem; letter-spacing: -0.03em; text-decoration: none; }
+.mark svg { width: 24px; height: 24px; flex: none; }
+.nav { display: flex; align-items: center; gap: var(--space-lg); font-size: var(--text-small); }
+.nav a { text-decoration: none; transition: color var(--dur) var(--ease); }
+.nav a:hover { color: var(--ink-2); }
+.nav .ext::after { content: "↗"; margin-left: 2px; font-size: 0.8em; }
+.iconbtn { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-2); cursor: pointer; transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease); }
+.iconbtn:hover { color: var(--ink); background: var(--tile); }
+.iconbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.iconbtn svg .half { fill: currentColor; stroke: none; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border: 0; border-radius: var(--r-pill); background: var(--ink); color: var(--ground); font-size: 1.125rem; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+.btn:hover { background: color-mix(in srgb, var(--ink) 82%, var(--ground)); }
+.btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+.btn.soft { background: var(--tile-2); color: var(--ink-2); }
+.btn.soft:hover { color: var(--ink); background: color-mix(in srgb, var(--tile-2) 80%, var(--ink)); }
+.btn.sm { height: 30px; padding: 0 14px; font-size: var(--text-small); }
+
+/* panels */
+.post { display: grid; gap: var(--gap); padding: 0 var(--gap) var(--gap); }
+.tile { position: relative; min-width: 0; overflow: hidden; border-radius: var(--r-tile); background: var(--tile); }
+.deep { background: var(--deep); color: var(--deep-ink); box-shadow: inset 0 0 0 1px var(--deep-rule); }
+.big { font-size: var(--text-big); line-height: 1.3; letter-spacing: -0.01em; }
+.grey { color: var(--ink-2); }
+.deep .grey { color: var(--deep-ink-2); }
+.head { font-size: var(--text-head); line-height: 1.15; letter-spacing: -0.025em; }
+
+/* hero */
+.hero { display: grid; grid-template-columns: minmax(330px, 27fr) 44fr minmax(280px, 27fr); gap: var(--gap); min-height: max(620px, calc(100svh - var(--bar-h) - 56px)); } /* ends above the tweak dock, so the next panel shows */
+.t-title { display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-xl); padding: var(--pad-s) var(--pad-s) var(--pad); padding-left: var(--pad); }
+.crumbs ol { display: flex; flex-wrap: wrap; gap: var(--space-xs); padding: 0; list-style: none; font-size: var(--text-label); color: var(--ink-2); }
+.crumbs li + li::before { content: "/"; margin-right: var(--space-xs); color: var(--ink-3); }
+.crumbs a { text-decoration: none; transition: color var(--dur) var(--ease); }
+.crumbs a:hover { color: var(--ink); }
+.byline { margin-top: var(--space-2xs); font-size: var(--text-label); color: var(--ink-2); }
+.byline a { text-decoration: none; transition: color var(--dur) var(--ease); }
+.byline a:hover { color: var(--ink); }
+h1 { font-size: var(--text-title); line-height: 1.06; letter-spacing: -0.035em; }
+h1 .grey { display: block; }
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: var(--space-xl); }
+.glyphs { display: flex; flex-wrap: wrap; gap: 4px; margin: var(--space-xl) 0 0 -6px; padding: 0; list-style: none; }
+.glyphs a { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-chip); color: var(--ink-2); transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease); }
+.glyphs a:hover { color: var(--ink); background: var(--tile-2); }
+.glyphs svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
+
+/* the drawn page: --w-* are set per theme by the preview cycle. The window and phone frames round in pt so the corners control leaves the drawings alone */
+.t-art, .t-phone { --w-bg: #fbf9f6; --w-app: #efece8; --w-raised: #ffffff; --w-inset: #f4f1ec; --w-ink: #33302b; --w-ink-2: #6b655c; --w-line: #ddd8d0; --w-acc: #3565c0; }
+.t-art { background: radial-gradient(120% 80% at 0% 0%, var(--g1), transparent 60%), radial-gradient(90% 90% at 100% 15%, var(--g2), transparent 65%), radial-gradient(100% 70% at 40% 115%, var(--g3), transparent 70%), linear-gradient(160deg, var(--g1), var(--g2) 55%, var(--g3)); }
+.t-phone { display: grid; place-items: center; background: radial-gradient(90% 60% at 20% 0%, var(--g2), transparent 70%), linear-gradient(172deg, var(--g2), var(--g3) 55%, var(--g4)); }
+.win, .mdock, .phone-screen, .phone-screen * { transition: background-color 420ms var(--ease), color 420ms var(--ease), border-color 420ms var(--ease); }
+.win { position: absolute; left: 9%; top: 18%; width: 640px; height: 61%; display: flex; flex-direction: column; overflow: hidden; border-radius: 9pt; background: var(--w-bg); color: var(--w-ink); box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 30px 60px -24px rgba(20,16,40,.42), 0 2px 6px rgba(20,16,40,.12); font-family: "Inter Tight", "Inter", ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.01em; }
+.win-top { display: flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px; flex: none; background: var(--w-app); border-bottom: 1px solid var(--w-line); font-size: 11px; color: var(--w-ink-2); white-space: nowrap; }
+.win-top i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; flex: none; }
+.win-top i:nth-child(2) { background: #febc2e; }
+.win-top i:nth-child(3) { background: #28c840; margin-right: 10px; }
+.win-tab { padding: 5px 10px; border-radius: 6px; overflow: hidden; text-overflow: ellipsis; }
+.win-tab.on { background: var(--w-raised); color: var(--w-ink); box-shadow: 0 0 0 1px var(--w-line); }
+.win-body { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 28px; padding: 22px 26px; min-height: 0; flex: 1; }
+.wb-kick { font-size: 10px; color: var(--w-ink-2); white-space: nowrap; overflow: hidden; }
+.wb-h { margin: 10px 0 14px; font-size: 19px; line-height: 1.12; letter-spacing: -0.035em; font-weight: 500; }
+.wb-line { display: block; height: 7px; margin-top: 8px; border-radius: 4px; background: var(--w-line); width: var(--w, 90%); }
+.wb-code { margin: 14px 0 6px; padding: 8px 10px; border-radius: 7px; background: var(--w-inset); box-shadow: inset 0 0 0 1px var(--w-line); font: 10.5px/1.4 var(--font-mono); white-space: nowrap; overflow: hidden; color: var(--w-ink); }
+.wb-code span { color: var(--w-acc); }
+.wb-bars { display: flex; align-items: end; gap: 6px; height: 54px; margin-top: 14px; }
+.wb-bars i { flex: 1; border-radius: 3px 3px 0 0; background: var(--w-acc); opacity: var(--o, 1); height: var(--h); }
+.wb-side { padding-left: 16px; border-left: 1px solid var(--w-line); }
+.wb-side p { font-size: 10px; color: var(--w-ink-2); }
+.wb-side b { display: block; margin-top: 9px; font-size: 10.5px; font-weight: 400; color: var(--w-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wb-side b.on { color: var(--w-acc); font-weight: 500; }
+.mdock { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: calc(100% - 132px); padding: 7px 12px; border-radius: 10px; background: var(--w-raised); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--w-ink) 14%, transparent), 0 14px 30px -14px rgba(20,16,40,.45); font: 500 10.5px/1 var(--font-mono); color: var(--w-ink-2); white-space: nowrap; overflow: hidden; }
+.mdock b { font-weight: 700; color: var(--w-acc); }
+.mdock .sw { display: inline-flex; gap: 5px; }
+.mdock .sw i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.mdock .sw i:first-child { box-shadow: 0 0 0 1.5px var(--w-raised), 0 0 0 2.5px var(--w-ink); }
+.art-cap { position: absolute; left: 22px; top: 20px; right: 22px; display: flex; align-items: center; gap: 10px; }
+.art-cap .now { padding: 6px 12px; border-radius: var(--r-pill); background: rgba(255,255,255,.5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #1b1d2b; font-size: var(--text-label); white-space: nowrap; }
+.art-cap .use { height: 30px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: #15161c; color: #fff; font-size: var(--text-label); cursor: pointer; white-space: nowrap; transition: background-color var(--dur) var(--ease); }
+.art-cap .use:hover { background: #33354a; }
+.pause { position: absolute; right: 18px; bottom: 18px; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: rgba(20,20,28,.62); color: #fff; cursor: pointer; transition: background-color var(--dur) var(--ease); }
+.pause:hover { background: rgba(20,20,28,.86); }
+.pause svg { width: 12px; height: 12px; fill: currentColor; }
+.phone { position: relative; width: 218px; height: 448px; padding: 8px; border-radius: 30pt; background: #131316; box-shadow: 0 0 0 1px rgba(255,255,255,.14) inset, 0 30px 50px -24px rgba(0,0,0,.45); }
+.phone::before { content: ""; position: absolute; left: 50%; top: 16px; width: 68px; height: 20px; margin-left: -34px; border-radius: 9pt; background: #131316; z-index: 2; }
+.phone-screen { position: relative; height: 100%; overflow: hidden; border-radius: 24pt; background: var(--w-bg); color: var(--w-ink); font-family: "Inter Tight", "Inter", ui-sans-serif, system-ui, sans-serif; }
+.ps-status { display: flex; justify-content: space-between; padding: 15px 22px 0; font-size: 11px; font-weight: 600; }
+.ps-body { padding: 30px 18px 0; }
+.ps-body .wb-h { font-size: 16px; margin-top: 6px; }
+.ps-body .wb-line { height: 6px; margin-top: 7px; }
+.ps-dock { position: absolute; left: 7px; right: 7px; bottom: 10px; padding: 7px 8px; border-radius: 8px; background: var(--w-raised); box-shadow: 0 0 0 1px var(--w-line); font: 500 8.5px/1.75 var(--font-mono); color: var(--w-ink-2); }
+.ps-dock b, .ps-dock .on { color: var(--w-acc); font-weight: 700; }
+
+/* intro: lead sentence, then the dock drawn at an angle */
+.intro { padding: var(--pad) var(--pad) 0; }
+.intro-text { max-width: 40rem; }
+.intro-text h2, .intro-text p:first-of-type { display: inline; font: inherit; letter-spacing: inherit; }
+.intro-text p + p { margin-top: var(--space-md); }
+.persp { position: relative; height: 560px; margin: var(--space-xl) calc(var(--pad) * -1) 0; overflow: hidden; -webkit-mask-image: radial-gradient(85% 90% at 45% 55%, #000 45%, transparent 100%); mask-image: radial-gradient(85% 90% at 45% 55%, #000 45%, transparent 100%); }
+.plane { position: absolute; left: 8%; top: 0; width: 1500px; transform-origin: 0 0; transform: perspective(1500px) rotateX(48deg) rotateZ(-22deg) translate(-60px, 260px); font-family: var(--font-mono); letter-spacing: 0; }
+.p-dock { display: inline-flex; align-items: center; gap: 22px; padding: 16px 26px; border-radius: 18px; background: var(--deep-2); box-shadow: 0 0 0 1px var(--deep-rule); font-size: 30px; color: var(--deep-ink-2); white-space: nowrap; }
+.p-dock b { font-weight: 500; color: var(--deep-ink); }
+.p-dock .hot { color: var(--t-cmd); }
+.p-dock .dots { display: inline-flex; gap: 12px; }
+.p-dock .dots i { width: 20px; height: 20px; border-radius: 50%; }
+.p-dock .dots i:nth-child(1) { background: #ff5f57; } .p-dock .dots i:nth-child(2) { background: #febc2e; } .p-dock .dots i:nth-child(3) { background: #28c840; }
+.p-menu { width: 540px; margin: 18px 0 0 330px; padding: 12px; border-radius: 22px; background: var(--deep-2); box-shadow: 0 0 0 1px var(--deep-rule); list-style: none; font-size: 28px; color: var(--deep-ink-2); }
+.p-menu li { display: flex; align-items: center; gap: 18px; padding: 10px 16px; border-radius: 14px; white-space: nowrap; }
+.p-menu li i { width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); flex: none; }
+.p-menu li.hot { background: color-mix(in srgb, var(--t-cmd) 16%, var(--deep-2)); color: var(--t-cmd); }
+.p-menu li.hot::after { content: "✓"; margin-left: auto; }
+
+/* two-up */
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+.duo > .tile { min-height: 640px; }
+.t-menu { display: grid; place-items: center; padding: var(--pad-s); background-color: var(--tile); background-image: radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1.3px); background-size: 14px 14px; }
+.menu-wrap { width: min(400px, 100%); }
+.menu { max-height: 500px; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 6px; border-radius: 14px; background: var(--menu); box-shadow: 0 0 0 1px var(--rule), 0 24px 50px -24px rgba(0,0,0,.35); list-style: none; scrollbar-width: thin; scrollbar-color: var(--ink-3) transparent; }
+.mgrp { display: flex; align-items: center; gap: 10px; padding: 12px 10px 6px; font-size: var(--text-label); color: var(--ink-2); }
+.mgrp svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.mgrp span { margin-left: auto; font-variant-numeric: tabular-nums; }
+.mrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 36px; padding: 0 10px 0 12px; border: 0; border-radius: 8px; background: transparent; font-size: 1.0625rem; letter-spacing: -0.015em; text-align: left; cursor: pointer; transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+.mrow:hover { background: var(--tile); }
+.mrow[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.mdot { width: 12px; height: 12px; flex: none; border-radius: 50%; background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent); }
+.mrow[aria-pressed="true"] .mdot { box-shadow: 0 0 0 1px var(--accent-ink); }
+.mhex { margin-left: auto; font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-2); }
+.mrow[aria-pressed="true"] .mhex { color: inherit; }
+.menu-cap { margin-top: var(--space-md); font-size: var(--text-label); color: var(--ink-2); text-align: center; }
+.t-link { display: flex; flex-direction: column; padding: var(--pad); }
+.t-link h2 { font-size: var(--text-big); line-height: 1.3; letter-spacing: -0.015em; }
+.t-link h2 code { font-size: 0.95em; }
+.t-link > .big { margin-top: var(--space-lg); }
+.feats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl); margin: var(--space-2xl) 0 var(--space-xl); padding: 0; list-style: none; }
+.feats svg { width: 52px; height: 52px; margin-bottom: var(--space-lg); fill: none; stroke: currentColor; stroke-width: 1.2; }
+.feats h3 { font-size: var(--text-small); font-weight: 500; }
+.feats p { margin-top: var(--space-2xs); font-size: var(--text-small); line-height: 1.45; color: var(--ink-2); }
+.fine { margin-top: auto; font-size: var(--text-label); line-height: 1.7; color: var(--ink-2); }
+.pill-link { display: inline-flex; align-items: center; gap: 6px; padding: 1px 9px; border-radius: var(--r-pill); box-shadow: inset 0 0 0 1px var(--rule); background: var(--ground); color: var(--ink); text-decoration: none; transition: box-shadow var(--dur) var(--ease); }
+.pill-link::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.pill-link:hover { box-shadow: inset 0 0 0 1px var(--ink-3); }
+
+/* drive: steps beside a live console */
+.drive { display: grid; grid-template-columns: minmax(0, 36rem) minmax(0, 1fr); gap: var(--space-2xl); padding: var(--pad); }
+.drive::before { content: ""; position: absolute; inset: 0 0 0 45%; pointer-events: none; background-image: radial-gradient(color-mix(in srgb, var(--deep-ink) 13%, transparent) 1px, transparent 1.3px); background-size: 16px 16px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
+.drive > * { position: relative; }
+.drive h2 { max-width: 17ch; }
+.steps { margin: var(--space-xl) 0 0; padding: 0; list-style: none; }
+.step-btn { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 42px; padding: 0; border: 0; background: none; color: var(--deep-ink-2); font-size: 1.0625rem; letter-spacing: -0.015em; text-align: left; cursor: pointer; transition: color var(--dur) var(--ease); }
+.step-btn:hover, .step-btn[aria-expanded="true"] { color: var(--deep-ink); }
+.step-btn svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; transform: rotate(-90deg); transition: transform var(--dur) var(--ease); }
+.step-btn[aria-expanded="true"] svg { transform: none; }
+.step-body { padding: 4px 0 14px 28px; }
+.cmd { padding: 11px 14px; border-radius: var(--r-box); background: var(--deep-2); box-shadow: inset 0 0 0 1px var(--deep-rule); font: 0.8125rem/1.55 var(--font-mono); color: var(--deep-ink); overflow-wrap: anywhere; }
+.cmd .pr { color: var(--deep-ink-2); margin-right: 8px; }
+.k-cmd { color: var(--t-cmd); } .k-flag { color: var(--t-flag); } .k-str { color: var(--t-str); } .k-num { color: var(--t-num); } .k-dim { color: var(--deep-ink-2); }
+.drive-note { margin-top: var(--space-xl); font-size: 1.0625rem; line-height: 1.45; color: var(--deep-ink-2); max-width: 30rem; }
+.drive-note code { color: var(--deep-ink); }
+.pills { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-lg); }
+.pills a { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: var(--r-pill); background: var(--deep-2); box-shadow: inset 0 0 0 1px var(--deep-rule); color: var(--deep-ink-2); font-size: 1.0625rem; text-decoration: none; transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease); }
+.pills a:hover { color: var(--deep-ink); background: color-mix(in srgb, var(--deep-2) 80%, var(--deep-ink)); }
+.term { align-self: start; display: flex; flex-direction: column; min-height: 440px; border-radius: 12px; background: color-mix(in srgb, var(--deep) 70%, #000); box-shadow: 0 0 0 1px var(--deep-rule), 0 30px 60px -30px rgba(0,0,0,.6); font: 0.8125rem/1.6 var(--font-mono); letter-spacing: 0; color: var(--deep-ink); overflow: hidden; }
+.term-top { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px 8px 4px 14px; border-bottom: 1px solid var(--deep-rule); font-family: var(--font-sans); font-size: var(--text-label); letter-spacing: -0.01em; }
+.term-top svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; flex: none; }
+.term-top .ttl { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.term-top .state { margin-left: auto; font-family: var(--font-mono); font-size: 0.75rem; color: var(--t-str); white-space: nowrap; }
+.term-body { flex: 1; padding: 16px 18px; overflow-wrap: anywhere; }
+.term-body .ln { display: block; min-height: 1.6em; white-space: pre-wrap; }
+.term-body .out { color: var(--deep-ink-2); }
+.term-body .ok { color: var(--t-str); }
+.term-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--deep-rule); font-family: var(--font-sans); font-size: var(--text-label); color: var(--deep-ink-2); }
+.term-foot:empty { display: none; }
+.tbtn { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: var(--deep-ink); color: var(--deep); font-size: var(--text-label); text-decoration: none; cursor: pointer; transition: background-color var(--dur) var(--ease); }
+.tbtn:hover { background: color-mix(in srgb, var(--deep-ink) 82%, var(--deep)); }
+.tbtn.ghost { background: transparent; color: var(--deep-ink); box-shadow: inset 0 0 0 1px var(--deep-rule); }
+.tbtn.ghost:hover { background: var(--deep-2); }
+.term-foot .hint { margin-left: auto; }
+
+/* kinds */
+.kinds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-2xl); padding: var(--pad); }
+.kinds > div:first-child .big { margin-top: var(--space-lg); max-width: 32rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-xl); }
+.tab { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--rule); font-size: var(--text-small); cursor: pointer; transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease); }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--ground); box-shadow: none; }
+.tab span { font-variant-numeric: tabular-nums; opacity: 0.7; }
+.kind-list { margin: 0; padding: 0; list-style: none; }
+.kind-list li { padding: 13px 0; border-bottom: 1px solid var(--rule); font-size: var(--text-big); letter-spacing: -0.015em; }
+.kind-list li:first-child { padding-top: 0; }
+.kind-more { display: inline-block; margin-top: var(--space-lg); font-size: var(--text-small); color: var(--ink-2); text-decoration: none; transition: color var(--dur) var(--ease); }
+.kind-more:hover { color: var(--ink); }
+
+/* notes */
+.notes-tile { padding: var(--pad); }
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl) var(--space-2xl); margin-top: var(--space-xl); }
+.notes p { font-size: var(--text-big); line-height: 1.3; letter-spacing: -0.01em; color: var(--ink-2); }
+.notes strong { font-weight: 400; color: var(--ink); }
+
+/* foot */
+.foot-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-lg) calc(var(--pad) + var(--gap)); font-size: var(--text-label); color: var(--ink-2); }
+.foot-in a { text-decoration: none; transition: color var(--dur) var(--ease); }
+.foot-in a:hover { color: var(--ink); }
+.foot-in .r { display: flex; gap: var(--space-lg); }
+
+/* the real dock answers "Open the dock" with a short ring */
+.tw.pf-ring { animation: pf-ring 1.1s var(--ease); }
+@keyframes pf-ring { 0% { outline: 2px solid var(--accent); outline-offset: 0; } 70% { outline: 2px solid var(--accent); outline-offset: 6px; } 100% { outline: 2px solid transparent; outline-offset: 6px; } }
+
+@media (max-width: 1180px) {
+  .hero { grid-template-columns: minmax(320px, 40fr) 60fr; }
+  .t-phone { display: none; }
+  .drive { grid-template-columns: minmax(0, 1fr); }
+  .drive::before { inset: 40% 0 0 0; -webkit-mask-image: linear-gradient(180deg, transparent, #000 30%); mask-image: linear-gradient(180deg, transparent, #000 30%); }
+  .term { min-height: 380px; }
+}
+@media (max-width: 900px) {
+  .duo, .kinds, .notes { grid-template-columns: minmax(0, 1fr); }
+  .duo > .tile { min-height: 0; }
+  .t-menu { padding-block: var(--pad); }
+}
+@media (max-width: 760px) {
+  :root { --pad: 28px; --pad-s: 28px; --bar-h: 52px; --text-title: 1.875rem; --text-big: 1.1875rem; --text-head: 1.5rem; }
+  .nav .opt { display: none; }
+  .hero { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .t-title { min-height: 540px; }
+  .t-art { height: 420px; }
+  .win { left: 22px; top: 70px; width: 560px; height: 250px; }
+  .persp { height: 340px; }
+  .plane { left: 0; transform: perspective(1500px) rotateX(48deg) rotateZ(-22deg) translate(-170px, 60px) scale(.62); }
+  .mdock { left: 18px; right: 60px; transform: none; max-width: none; bottom: 20px; }
+  .feats { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); margin-top: var(--space-xl); }
+  .feats svg { width: 40px; height: 40px; margin-bottom: var(--space-sm); }
+  .kinds { gap: var(--space-xl); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@media print {
+  .bar, .pause, .art-cap, .js-only { display: none !important; }
+  .tile { break-inside: avoid; }
+}
+
+/* keyboard: let a keyboard user jump the nav straight to the content */
+.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--ink);color:var(--ground);font-size:14px;text-decoration:none}
+.skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
+</style>
+<!-- tweaks:start -->
+<script>
+/* how this page's tokens line up with the shared tweak palettes */
+window.TWEAK_PAGE = {
+  key: 'blog-panel-feature',
+  modes: ['light', 'dark'], /* the page ships its own palette for both */
+  /* no data-theme means the page follows the system, and the blogs share one stored scheme */
+  getMode: () => { const t = document.documentElement.getAttribute('data-theme'); return t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; },
+  setMode: m => {
+    const root = document.documentElement;
+    if (!root.hasAttribute('data-theme') && m === window.TWEAK_PAGE.getMode()) return; /* still following the system: leave it so */
+    root.setAttribute('data-theme', m); try { localStorage.setItem('artikit-blog-theme', m); } catch (e) {}
+  },
+  sans: '--tw-sans', mono: '--font-mono',
+  scale: { d: ['--gap', '--pad', '--pad-s', '--space-2xs', '--space-xs', '--space-sm', '--space-md', '--space-lg', '--space-xl', '--space-2xl'], r: ['--r-tile', '--r-box', '--r-chip', '--r-pill'] },
+  chrome: { bg: 'var(--menu)', fg: 'var(--ink)', dim: 'var(--ink-2)', line: 'var(--rule)', hover: 'var(--tile-2)', accent: 'var(--accent)' },
+  accentOwn: { light: '#4b55d6', dark: '#8f9bff' },
+  /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass.
+     Light: app is the grey panel, surf the white ground. Dark: app is the ground, surf the panel */
+  own: {
+    light: 'f1f1ef ffffff ffffff ebebe8 e6e6e3 e0e0dc d0d0cc 181a17 5d5d5b 8d8e8a 2f8a4a c8402e a87a12 4b55d6 b0469a c8612a',
+    dark: '0b0c0b 1a1b19 232422 121311 262724 2c2d2a 3a3b37 ecece9 9fa09b 6c6d69 6fcf8e f0735e e0b85a 8f9bff e08ad0 f09a5c',
+  },
+  map: (p, mix) => {
+    const light = p.mode === 'light';
+    /* the dark panels stay dark in a light theme: they are drawn from the theme's ink */
+    const deep = light ? mix(p.text, 92, '#000') : p.inset, deepInk = light ? p.solid : p.text;
+    const lift = c => light ? mix(c, 58, p.solid) : c; /* code colours sit on the dark panels in both modes */
+    const g = (c, pct) => mix(c, pct, light ? p.solid : p.app);
+    return {
+      '--ground': p.glass ? mix(p.solid, light ? 60 : 70) : light ? p.solid : p.app,
+      '--tile': light && !p.glass ? p.app : p.surf, '--tile-2': p.hover, '--menu': p.glass ? p.solid : p.raised,
+      '--ink': p.text, '--ink-2': p.text2, '--ink-3': mix(p.text2, 55, p.dim), '--rule': p.line,
+      '--deep': deep, '--deep-2': mix(deepInk, 7, deep), '--deep-ink': deepInk, '--deep-ink-2': mix(deepInk, 62, deep), '--deep-rule': mix(deepInk, 13, deep),
+      '--t-cmd': lift(p.warn), '--t-flag': lift(p.blue), '--t-str': lift(p.green), '--t-num': lift(p.yellow),
+      '--g1': g(p.blue, light ? 42 : 48), '--g2': g(p.magenta, light ? 34 : 40), '--g3': g(p.red, light ? 30 : 38), '--g4': g(p.warn, light ? 46 : 46),
+    };
+  },
+  /* the accent marks focus, the picked theme, the pill dots and the hero mark; buttons stay ink */
+  accent: (c, mix, mode, p) => ({ '--accent': c, '--focus': c, '--accent-ink': mode === 'light' ? '#ffffff' : (p ? p.app : '#0b0c0b') }),
+  /* the panels span the window like the reference; boxed centres them */
+  gutter: { own: 'full-width', css: 'html[data-tw-gutter="boxed"] :is(.bar-in,.post,.foot-in){max-width:1240px;margin-inline:auto}html[data-tw-gutter="boxed"] .bar-in,html[data-tw-gutter="boxed"] .foot-in{padding-inline:calc(var(--pad) + var(--gap))}' },
+  glass: '.bar', /* the only box that floats over other content */
+};
+</script>
+<style id="tw-css">
+/* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
+.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 6px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
+.tw[hidden],.tw-chip[hidden]{display:none}
+.tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
+.tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
+.tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
+.tw-seg{display:flex;gap:2px}
+.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
+.tw-seg button:hover{background:var(--tw-hover);opacity:1}
+/* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
+.tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
+.tw-sws{display:flex;align-items:center;gap:8px}
+.tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
+.tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
+.tw button.tw-x{margin-left:2px;padding:4px 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
+.tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
+.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px 10px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+.tw-chip:hover{color:var(--tw-acc)}
+.tw-space{height:56px}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 16px 40px -14px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.14);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu[hidden]{display:none}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"].act{background:var(--tw-hover)}
+.tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
+.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
+@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
+@media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
+/* glass surface: a soft backdrop behind translucent panels */
+html[data-tw-surface="glass"]{background:var(--tw-app)!important}
+html[data-tw-surface="glass"] body{background:transparent!important}
+html[data-tw-surface="glass"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 50% at 18% 0%,color-mix(in srgb,var(--tw-acc) 16%,transparent),transparent 70%),radial-gradient(50% 45% at 100% 100%,color-mix(in srgb,var(--tw-warn) 13%,transparent),transparent 70%)}
+</style>
+<script id="tw-js">
+/* Tweaks: mode / theme / surface / font / size / corners / density / gutter / accent. All but gutter are the terminal design system page's controls.
+   Each page describes itself in window.TWEAK_PAGE (which of its tokens mean what); everything else here is shared.
+   With every control on its default the page's own CSS is untouched.
+   The look is also written to the address as ?mode=&theme=&surface=&font=&size=&corners=&density=&gutter=&accent=, and read back from it, so a link carries it. */
+(function(){
+'use strict';
+const P = window.TWEAK_PAGE, root = document.documentElement, KEY = 'artikit-tweaks:' + P.key;
+/* palettes, in this order: */
+const ROLES = ['app','surf','raised','inset','hover','line','line2','text','text2','dim','green','red','yellow','blue','magenta','warn','primary']; /* primary: the hue a theme is known by. It is the theme's accent until the accent control picks another */
+const THEMES = {
+ "dark": {
+  "Copperplate": "14100b 1a150e 241d14 100c08 2c2418 332917 54432a ead9c0 b59c7a 77664c a4c26f e0705a d8a24a 8aa8bd c98da4 cf8236 cf8236",
+  "Midnight": "0d0d13 16161e 1d1d28 12121a 232330 2a2a38 383848 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 6f9ef1",
+  "Graphite": "101012 151517 1c1c1f 0c0c0e 232326 2a2a2e 3a3a40 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f b9c0d0",
+  "Phosphor": "060a06 0a120a 101a10 050905 152415 1c301c 2a462a b8e0b0 7aa874 4a6a46 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 78d670",
+  "Dracula": "1e1f29 282a36 343746 21222c 3c3f52 3a3d4f 4d5069 f8f8f2 a8abc7 6272a4 50fa7b ff5555 f1fa8c 8be9fd ff79c6 ffb86c bd93f9",
+  "Nord": "242933 2e3440 3b4252 272c37 434c5e 3b4252 4c566a e5e9f0 aeb8cc 616e88 a3be8c bf616a ebcb8b 81a1c1 b48ead d08770 88c0d0",
+  "Solarized Dark": "00212b 002b36 073642 001f27 0a4050 073642 586e75 93a1a1 839496 586e75 859900 dc322f b58900 268bd2 d33682 cb4b16 2aa198",
+  "Tidewatch": "0a1220 0e1728 16233a 091020 1c2c47 1e2f4a 2e4368 d7e3f2 93a8c4 54688a 4fd6be ff6b7f e5c07b 56b3fa c792ea e5a45b 4fd6be",
+  "Iris": "14121f 191627 221e35 110f1c 2a2542 2b2545 413866 e6e1f5 a79fc7 675f8a 72e0a5 ff6b9d f0c674 82aaff c792ea f0a35e a99cf5",
+  "Emberline": "0c1210 101915 18241e 0a0f0d 1f2e26 22332a 35503f d8e6dc 96ad9d 587263 7fce6f f26d4f f0a848 6db2c9 d78ab0 f08c3a f08c3a",
+  "Oceanic": "0b141f 0f1a29 172538 0a111c 1d3049 203450 31507a d9e6f5 8ea9c4 526b88 5fd39b f2708a e8c268 58a6ff bc8cff e09a4e 58a6ff",
+  "Grove": "0d130c 121a10 1a2618 0b100a 21301e 263a22 3b5a35 dde8d6 a2b797 647a5a 9ccb72 e06c5f d9b656 72aec4 c194bd d19042 9ccb72",
+  "Rosewire": "170f14 1e1319 291b23 130c10 32212b 36242e 523847 f0dfe8 bd9cab 7c6070 7fd2a0 ff5c8a e8b465 7ba6e0 e56ba8 e0955a ef6fa0",
+  "Halide": "0c0c0c 111111 1a1a1a 080808 222222 262626 3d3d3d e8e8e8 a0a0a0 606060 a9c4a9 cf9a9a c9bd9a 9ab1c4 bda4b8 c4ad8f c4ad8f"
+ },
+ "light": {
+  "Porcelain": "efece8 fbf9f6 ffffff f4f1ec e9e5df ddd8d0 c2bab0 33302b 6b655c a39c90 3d8b3d c53a3a a37414 3565c0 ad3d8d bb6a1e 3565c0",
+  "Paper": "eceff1 fafbfc ffffff f0f2f4 e4e8ec d5dade b8c0c8 2a3138 5a656e 9aa4ac 188038 c5221f a86a00 1a63d0 b8207e c26401 1a63d0",
+  "Solarized Light": "eee8d5 fdf6e3 ffffff f3edda e8e1cc ddd6c1 c0b99f 586e75 657b83 93a1a1 859900 dc322f b58900 268bd2 d33682 cb4b16 1b817a",
+  "Frost": "e8edf3 f6f9fc ffffff eef2f7 dfe7ef d0dae4 aabccd 26313c 54687a 93a5b5 2e9440 d13b45 ad7a12 3a6ec4 b8459a c47222 2b7a9e",
+  "Dawn": "f2eae8 fcf7f5 ffffff f5edeb ecdfdc e2d3cf c8b1ab 3a2d2a 75605b ab948e 2c8a44 cc3344 a86e10 3565c0 c03a7e bd6420 c2456b",
+  "Linen": "efe9dd faf6ec fffdf6 f3eee1 e8e1d0 ded5c1 bfb298 38321f 6e6650 a49a80 4c7f22 bd3e2e 976a08 2e6a9e a5498a af6a12 a4532a",
+  "Sage": "e9eee6 f6f9f3 ffffff eef3ea dfe7da d2ddcb adbfa3 2b352a 5c6c58 93a58c 347a34 c04040 9c7212 33689e 9c4a8a b06a1c 347a34",
+  "Lavender": "edeaf3 f9f7fc ffffff f2eff7 e4dfee d9d3e4 b5aacb 312b3d 655c78 a096b3 2f8a48 cc3550 a06d10 4a5ecc a63cae bb681e 6d55c9"
+ }
+};
+const ACCENTS = { cyan:['#66c7d6','#1a7f8e'], green:['#78d670','#2f8a3a'], magenta:['#ec6bb4','#b8328a'], blue:['#6f9ef1','#3565c0'], orange:['#e2953f','#b5651a'] };
+const FONTS = { mono:['JetBrains Mono','Fira Code','IBM Plex Mono','Source Code Pro','Space Mono','Inconsolata','Ubuntu Mono','Victor Mono','Red Hat Mono'], sans:['Inter','Geist','IBM Plex Sans','Hanken Grotesk','Figtree','Manrope'] };
+const TWO_WEIGHTS = ['Space Mono','Ubuntu Mono']; /* static families with only regular and bold */
+const GUTTERS = ['boxed', 'full-width'], OWN_GUTTER = P.gutter ? P.gutter.own : null; /* P.gutter: { own: which of the two the page ships, css: rules for the other, keyed on html[data-tw-gutter] } */
+const SIZE = { small:.9, default:1, large:1.12, 'x-large':1.25 }, CORNER = { sharp:0, default:1, round:1.8 }, DENSITY = P.density || { compact:.72, default:1, relaxed:1.32 }; /* P.density: a page may list its own levels, in menu order */
+const pal = s => Object.fromEntries(s.split(' ').map((h, i) => [ROLES[i], '#' + h]));
+const mix = (a, pct, b) => `color-mix(in srgb, ${a} ${pct}%, ${b || 'transparent'})`;
+
+/* ---- one pass over the page's own rules: px font sizes, radii and spacing get a multiplier that defaults to 1,
+        so nothing moves until size, corners or density is changed ---- */
+const FAMILY = [[/^font-size$/, 'fs'], [/^border-(top|bottom|start|end)-(left|right|start|end)-radius$/, 'r'], [/^(padding|margin)-(top|right|bottom|left|block-start|block-end|inline-start|inline-end)$|^(row|column)-gap$/, 'd']];
+const PX = /-?\d*\.?\d+px/g, tokens = P.scale || {};
+/* negative margins are left alone: they pull a box out to an edge whose gutter is fixed, so scaling them would overshoot */
+const scaled = (v, k) => v.replace(PX, m => parseFloat(m) > 0 ? `calc(${m}*var(--tw-${k},1))` : m);
+(function walk(rules){
+  for (const r of rules){
+    if (r instanceof CSSKeyframesRule) continue;
+    const st = r.style;
+    if (st) for (const prop of Array.from(st)){
+      const k = prop.startsWith('--') ? Object.keys(tokens).find(k => tokens[k].includes(prop)) : (FAMILY.find(f => f[0].test(prop)) || [])[1];
+      if (!k) continue;
+      const v = st.getPropertyValue(prop);
+      if (v && !v.includes('--tw-') && v.search(PX) >= 0) st.setProperty(prop, scaled(v, k), st.getPropertyPriority(prop));
+    }
+    if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+  }
+})(Array.from(document.styleSheets).flatMap(s => { try { return s.ownerNode && s.ownerNode.id === 'tw-css' ? [] : Array.from(s.cssRules); } catch (e) { return []; } }));
+
+/* ---- state ---- */
+const themesFor = m => (P.modes.includes(m) ? ['page'] : []).concat(Object.keys(THEMES[m]));
+const cfg = { mode: P.getMode(), theme: null, surface: 'solid', font: 'default', size: 'default', corner: 'default', density: 'default', gutter: OWN_GUTTER, accent: 'page', open: null };
+/* one address parameter per control. Values are matched loosely (case, spaces and dashes ignored); "default" means the page's own */
+const QK = { mode: 'mode', theme: 'theme', surface: 'surface', font: 'font', size: 'size', corner: 'corners', density: 'density', gutter: 'gutter', accent: 'accent' };
+const norm = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, ''), among = (v, list) => list.find(o => norm(o) === norm(v));
+function fromURL(){
+  let q; try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+  if (!Object.values(QK).some(name => q.has(name))) return null;
+  const g = k => q.get(QK[k]) || '', own = v => ['default', 'page', 'pagedefault'].includes(norm(v)), th = g('theme');
+  /* a link is a complete look: anything it leaves out is the default, not what this browser had saved */
+  const out = { mode: among(g('mode'), ['dark', 'light']) || (own(th) ? null : ['dark', 'light'].find(m => among(th, Object.keys(THEMES[m])))) || cfg.mode }; /* ?theme=Nord alone implies dark */
+  out.theme = own(th) ? 'page' : among(th, Object.keys(THEMES[out.mode])) || null;
+  out.surface = among(g('surface'), ['solid', 'glass']) || 'solid';
+  out.font = among(g('font'), FONTS.mono.concat(FONTS.sans)) || 'default';
+  out.size = among(g('size'), Object.keys(SIZE)) || 'default'; out.corner = among(g('corner'), Object.keys(CORNER)) || 'default'; out.density = among(g('density'), Object.keys(DENSITY)) || 'default';
+  out.accent = among(g('accent'), Object.keys(ACCENTS)) || 'page';
+  out.gutter = among(g('gutter'), GUTTERS) || (norm(g('gutter')) === 'full' ? 'full-width' : OWN_GUTTER);
+  return out;
+}
+let inURL = false;
+function toURL(){
+  try {
+    const q = new URLSearchParams(location.search);
+    for (const k in QK) if (cfg[k] != null) q.set(QK[k], cfg[k] === 'page' ? 'default' : cfg[k]);
+    history.replaceState(history.state, '', '?' + q + location.hash); inURL = true; /* the page's own #section stays */
+  } catch (e) {}
+}
+let stored = {}; try { stored = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const linked = fromURL();
+Object.assign(cfg, linked ? { ...linked, open: stored.open == null ? null : stored.open } : stored);
+function settle(){
+  if (!THEMES[cfg.mode]) cfg.mode = P.getMode();
+  if (!themesFor(cfg.mode).includes(cfg.theme)) cfg.theme = themesFor(cfg.mode)[0];
+  if (cfg.surface !== 'glass') cfg.surface = 'solid';
+  if (cfg.font !== 'default' && !FONTS.mono.concat(FONTS.sans).includes(cfg.font)) cfg.font = 'default';
+  if (!(cfg.size in SIZE)) cfg.size = 'default'; if (!(cfg.corner in CORNER)) cfg.corner = 'default'; if (!(cfg.density in DENSITY)) cfg.density = 'default';
+  if (cfg.accent !== 'page' && !ACCENTS[cfg.accent]) cfg.accent = 'page';
+  cfg.gutter = P.gutter ? (GUTTERS.includes(cfg.gutter) ? cfg.gutter : OWN_GUTTER) : null;
+}
+settle();
+
+/* glass: the page names which boxes are panels (they blur what is behind them) and which wrappers must stop painting an opaque fill.
+   gutter: the page gives the rules for the layout it does not ship (boxed for a full-width page, full-width for a boxed one) */
+if (P.glass || P.clear || P.gutter){
+  const st = document.createElement('style'); st.id = 'tw-dyn';
+  st.textContent = (P.glass ? `html[data-tw-surface="glass"] :is(${P.glass}){-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}` : '') +
+    (P.clear ? `html[data-tw-surface="glass"] :is(${P.clear}){background:transparent!important}` : '') + (P.gutter ? P.gutter.css : '');
+  document.head.append(st);
+}
+const applied = new Set(), loaded = new Set(); let baseAccent;
+function loadFont(name){
+  if (loaded.has(name)) return; loaded.add(name);
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + ':wght@' + (TWO_WEIGHTS.includes(name) ? '400;700' : '400;500;600;700') + '&display=swap';
+  document.head.append(l);
+}
+function apply(){
+  const c = cfg, light = c.mode === 'light', own = c.theme === 'page', glass = c.surface === 'glass';
+  applied.forEach(k => root.style.removeProperty(k)); applied.clear();
+  const put = (k, v) => { if (k && v != null){ root.style.setProperty(k, String(v)); applied.add(k); } }, putAll = o => Object.entries(o).forEach(([k, v]) => put(k, v));
+  P.setMode(c.mode);
+  root.dataset.twMode = c.mode; if (glass) root.dataset.twSurface = 'glass'; else delete root.dataset.twSurface;
+  if (P.gutter && c.gutter !== OWN_GUTTER) root.dataset.twGutter = c.gutter; else delete root.dataset.twGutter;
+  const accent = c.accent === 'page' ? null : ACCENTS[c.accent][light ? 1 : 0];
+  let chrome = P.chrome, warn = 'transparent', app = 'transparent', p = null, tokens = null; /* the palette in force and what map() made of it: both stay null while the page's own look is untouched */
+  baseAccent = P.accentOwn[c.mode] || P.accentOwn[P.modes[0]];
+  if (!own || glass){
+    p = pal(own ? P.own[c.mode] : THEMES[c.mode][c.theme]);
+    if (!p.primary) p.primary = own ? baseAccent : p.blue; /* the page's own palette lists sixteen colours: its primary is its accent */
+    p.solid = p.surf; p.mode = c.mode; p.glass = glass; app = p.app; warn = p.warn;
+    if (glass){ /* same recipe as the terminal kit: translucent surface, tinted raised/hover layers, hairlines from the text colour */
+      const t = p.text;
+      p.surf = mix(p.surf, light ? 64 : 72); p.raised = light ? 'rgba(255,255,255,.6)' : mix(t, 5); p.inset = light ? mix(t, 4) : 'rgba(0,0,0,.18)';
+      p.hover = mix(t, light ? 7 : 9); p.line = mix(t, light ? 10 : 9); p.line2 = mix(t, light ? 18 : 16);
+    }
+    putAll(tokens = P.map(p, mix));
+    put('color-scheme', c.mode);
+    chrome = { bg: glass ? mix(p.solid, 82) : p.raised, fg: p.text, dim: mix(p.text2, 62, p.dim), line: p.line2, hover: p.hover, accent: own ? P.accentOwn[c.mode] : p.primary, menu: p.solid };
+    if (!own) baseAccent = p.primary; /* a shared theme brings its own default accent: its primary */
+  }
+  const hue = accent || (own ? null : p.primary);
+  if (hue) putAll(P.accent(hue, mix, c.mode, p, tokens));
+  put('--tw-bg', chrome.bg); put('--tw-fg', chrome.fg); put('--tw-dim', chrome.dim); put('--tw-line', chrome.line); put('--tw-hover', chrome.hover);
+  put('--tw-acc', accent || chrome.accent); put('--tw-menu', chrome.menu || chrome.bg); put('--tw-app', app); put('--tw-warn', warn);
+  if (P.mono) put('--tw-font', `var(${P.mono})`);
+  if (c.font !== 'default'){
+    const mono = FONTS.mono.includes(c.font), stack = `"${c.font}",` + (mono ? 'ui-monospace,SFMono-Regular,Menlo,monospace' : 'system-ui,-apple-system,"Segoe UI",sans-serif');
+    loadFont(c.font); put(P.sans, stack); if (mono) put(P.mono, stack);
+  }
+  if (SIZE[c.size] !== 1) put('--tw-fs', SIZE[c.size]);
+  if (CORNER[c.corner] !== 1) put('--tw-r', CORNER[c.corner]);
+  if (DENSITY[c.density] !== 1) put('--tw-d', DENSITY[c.density]);
+}
+apply();
+if (linked || cfg.theme !== 'page' || cfg.surface !== 'solid' || cfg.accent !== 'page' || cfg.gutter !== OWN_GUTTER || ['font', 'size', 'corner', 'density'].some(k => cfg[k] !== 'default')) toURL();
+
+/* ---- dock ---- */
+let dock, chip, space;
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+const seg = (k, opts) => `<span class="tw-seg">${opts.map(o => `<button type="button" data-k="${k}" data-v="${o}" aria-pressed="${cfg[k] === o}">${o}</button>`).join('')}</span>`;
+const NAME = { theme: 'theme', font: 'font', size: 'size', corner: 'corners', density: 'density' };
+const sw = (hexes, b) => { const h = hexes.split(' '); return { a: '#' + h[1], b: b || '#' + (h[16] || h[13]) }; }; /* surface + primary of a palette */
+const choices = k => k === 'theme' ? themesFor(cfg.mode).map(t => t === 'page' ? { v: t, label: 'page default', sw: P.own && P.own[cfg.mode] ? sw(P.own[cfg.mode], P.accentOwn[cfg.mode]) : null } : { v: t, label: t, sw: sw(THEMES[cfg.mode][t]) })
+  : k === 'font' ? [{ v: 'default', label: 'default' }, { group: 'mono, whole page' }].concat(FONTS.mono.map(f => ({ v: f, label: f })), [{ group: 'sans' }], FONTS.sans.map(f => ({ v: f, label: f })))
+  : Object.keys({ size: SIZE, corner: CORNER, density: DENSITY }[k]).map(o => ({ v: o, label: o }));
+const pick = k => { const now = (choices(k).find(o => o.v === cfg[k]) || { label: cfg[k] }).label; return `<button type="button" class="tw-val" data-k="${k}" aria-haspopup="listbox" aria-expanded="false" aria-controls="tw-menu" aria-label="${NAME[k]}: ${esc(now)}">${esc(now)}</button>`; };
+
+/* the list of a chooser: a listbox the page draws, so it wears the active theme. Arrow keys, Home/End, typing a name, Enter, Escape */
+let menu, menuFor = null, opts = [], at = -1, typed = '', typedAt = 0;
+function setAt(i, quiet){
+  at = i; opts.forEach((o, n) => o.classList.toggle('act', n === i));
+  const o = opts[i]; if (!o) return; menu.setAttribute('aria-activedescendant', o.id);
+  if (quiet) return; /* the pointer is already on it */
+  if (o.offsetTop < menu.scrollTop + 4) menu.scrollTop = o.offsetTop - 4; else if (o.offsetTop + o.offsetHeight > menu.scrollTop + menu.clientHeight - 4) menu.scrollTop = o.offsetTop + o.offsetHeight - menu.clientHeight + 4;
+}
+function place(){ /* above the control when the dock sits at the bottom, kept inside the window */
+  const r = menuFor.getBoundingClientRect(), up = r.top > innerHeight - r.bottom;
+  menu.style.minWidth = Math.max(132, Math.round(r.width) + 18) + 'px';
+  menu.style.maxHeight = Math.max(120, Math.min(480, (up ? r.top : innerHeight - r.bottom) - 14)) + 'px';
+  menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left - 9)) + 'px';
+  menu.style.top = up ? 'auto' : r.bottom + 6 + 'px'; menu.style.bottom = up ? innerHeight - r.top + 6 + 'px' : 'auto';
+}
+function openMenu(btn){
+  closeMenu(); const k = btn.dataset.k;
+  menu.innerHTML = choices(k).map((o, i) => o.group ? `<div class="tw-grp" role="presentation">${esc(o.group)}</div>` :
+    `<div role="option" id="tw-o${i}" data-v="${esc(o.v)}" aria-selected="${cfg[k] === o.v}">${o.sw ? `<i class="tw-dot" style="--a:${o.sw.a};--b:${o.sw.b}"></i>` : ''}${esc(o.label)}</div>`).join('');
+  opts = Array.from(menu.querySelectorAll('[role="option"]')); menuFor = btn; typed = '';
+  btn.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-label', NAME[k]); menu.hidden = false; menu.scrollTop = 0;
+  place(); setAt(Math.max(0, opts.findIndex(o => o.getAttribute('aria-selected') === 'true'))); menu.focus({ preventScroll: true });
+}
+function closeMenu(refocus){
+  if (!menuFor) return; const b = menuFor; menuFor = null; menu.hidden = true;
+  if (b.isConnected){ b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus({ preventScroll: true }); }
+}
+function choose(i){ const b = menuFor, o = opts[i]; closeMenu(true); if (b && o && cfg[b.dataset.k] !== o.dataset.v) set({ [b.dataset.k]: o.dataset.v }); }
+function menuKey(e){
+  const n = opts.length, k = e.key;
+  if (k === 'ArrowDown') setAt((at + 1) % n); else if (k === 'ArrowUp') setAt((at - 1 + n) % n);
+  else if (k === 'Home' || k === 'PageUp') setAt(0); else if (k === 'End' || k === 'PageDown') setAt(n - 1);
+  else if (k === 'Enter' || k === ' ') choose(at); else if (k === 'Escape') closeMenu(true);
+  else if (k === 'Tab'){ closeMenu(true); return; } /* focus is back on the control, so Tab moves on from there */
+  else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey){ /* type a name to jump to it */
+    const t = Date.now(); typed = (t - typedAt > 700 ? '' : typed) + k.toLowerCase(); typedAt = t;
+    for (let j = 0, from = typed.length > 1 ? at : at + 1; j < n; j++){ const i = (from + j) % n; if (opts[i].textContent.trim().toLowerCase().startsWith(typed)){ setAt(i); break; } }
+  } else return;
+  e.preventDefault(); e.stopPropagation();
+}
+
+function render(){
+  if (!dock) return;
+  closeMenu();
+  const light = cfg.mode === 'light', had = document.activeElement, keep = had && dock.contains(had) ? [had.dataset.k, had.dataset.v] : null;
+  dock.innerHTML =
+    `<div class="tw-ctl">mode ${seg('mode', ['dark', 'light'])}</div>` +
+    `<div class="tw-ctl">theme ${pick('theme')}</div>` +
+    `<div class="tw-ctl">surface ${seg('surface', ['solid', 'glass'])}</div>` +
+    `<div class="tw-ctl">font ${pick('font')}</div>` +
+    `<div class="tw-ctl">size ${pick('size')}</div>` +
+    `<div class="tw-ctl">corners ${pick('corner')}</div>` +
+    `<div class="tw-ctl">density ${pick('density')}</div>` +
+    (P.gutter ? `<div class="tw-ctl">gutter ${seg('gutter', GUTTERS)}</div>` : '') +
+    `<div class="tw-ctl">accent <span class="tw-sws">${['page'].concat(Object.keys(ACCENTS)).map(a => `<button type="button" class="tw-sw" data-k="accent" data-v="${a}" title="${a === 'page' ? 'default' : a}" aria-label="${a === 'page' ? 'default' : a} accent" aria-pressed="${cfg.accent === a}" style="--c:${a === 'page' ? baseAccent : ACCENTS[a][light ? 1 : 0]}"></button>`).join('')}</span></div>` +
+    `<button type="button" class="tw-x" data-k="open" data-v="" aria-label="Hide tweaks" title="Hide tweaks">hide</button>`;
+  dock.hidden = !cfg.open; chip.hidden = !!cfg.open; if (space) space.hidden = !cfg.open;
+  if (keep){ const el = keep[1] != null ? dock.querySelector(`[data-k="${keep[0]}"][data-v="${keep[1]}"]`) : dock.querySelector(`.tw-val[data-k="${keep[0]}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+function set(patch){
+  const before = { ...cfg };
+  Object.assign(cfg, patch);
+  if (patch.mode && patch.mode !== before.mode && !('theme' in patch)) cfg.theme = cfg.theme === 'page' && P.modes.includes(cfg.mode) ? 'page' : themesFor(cfg.mode)[0];
+  settle(); apply(); render();
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+  if (inURL || Object.keys(QK).some(k => cfg[k] !== before[k])) toURL();
+  document.dispatchEvent(new CustomEvent('tweakchange', { detail: { ...cfg } }));
+  /* text, spacing, font and width changes move boxes: let the page redraw anything it sized in script */
+  if (['font', 'size', 'density', 'corner', 'gutter'].some(k => cfg[k] !== before[k])){
+    const again = () => window.dispatchEvent(new Event('resize'));
+    requestAnimationFrame(() => requestAnimationFrame(again));
+    if (cfg.font !== before.font && document.fonts) document.fonts.ready.then(() => setTimeout(again, 60));
+  }
+}
+function mount(){
+  dock = document.createElement('div'); dock.className = 'tw'; dock.id = 'tweaks'; dock.setAttribute('role', 'group'); dock.setAttribute('aria-label', 'Theme tweaks');
+  chip = document.createElement('button'); chip.type = 'button'; chip.className = 'tw-chip'; chip.textContent = 'tweaks'; chip.setAttribute('aria-label', 'Show tweaks');
+  if (P.spacer !== false){ space = document.createElement('div'); space.className = 'tw-space'; space.setAttribute('aria-hidden', 'true'); document.body.append(space); }
+  menu = document.createElement('div'); menu.className = 'tw-menu'; menu.id = 'tw-menu'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1; menu.hidden = true;
+  document.body.append(dock, chip, menu);
+  if (cfg.open == null) cfg.open = innerWidth > 720;
+  dock.addEventListener('click', e => {
+    const v = e.target.closest('.tw-val'); if (v){ if (menuFor === v) closeMenu(true); else openMenu(v); return; }
+    const b = e.target.closest('button[data-k]'); if (!b) return; set({ [b.dataset.k]: b.dataset.k === 'open' ? false : b.dataset.v }); if (b.dataset.k === 'open') chip.focus();
+  });
+  dock.addEventListener('keydown', e => { const v = e.target.closest('.tw-val'); if (v && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); openMenu(v); } });
+  menu.addEventListener('keydown', menuKey);
+  menu.addEventListener('click', e => { const o = e.target.closest('[role="option"]'); if (o) choose(opts.indexOf(o)); });
+  menu.addEventListener('pointermove', e => { const o = e.target.closest('[role="option"]'), i = opts.indexOf(o); if (o && i !== at) setAt(i, true); });
+  menu.addEventListener('focusout', e => { if (menuFor && e.relatedTarget !== menuFor && !menu.contains(e.relatedTarget)) closeMenu(); });
+  document.addEventListener('pointerdown', e => { if (menuFor && !menu.contains(e.target) && !menuFor.contains(e.target)) closeMenu(); }, true);
+  addEventListener('resize', () => closeMenu()); addEventListener('blur', () => closeMenu());
+  chip.addEventListener('click', () => { set({ open: true }); const f = dock.querySelector('button'); if (f) f.focus(); });
+  render();
+}
+if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
+})();
+</script>
+<!-- tweaks:end -->
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
+<header class="bar">
+  <div class="bar-in">
+    <a class="mark" href="../index.html" aria-label="Artikit, all pages">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" fill="currentColor"/><rect x="5" y="14" width="14" height="5" rx="2.5" fill="var(--ground)"/><circle cx="8.5" cy="8.5" r="2" fill="var(--ground)"/></svg>
+      Artikit
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a class="opt" href="#drive">Drive it</a>
+      <a class="opt" href="#notes">Notes</a>
+      <a class="opt ext" href="https://github.com/j3ssie">GitHub</a>
+      <button class="iconbtn js-only" id="scheme" type="button" aria-label="Switch between light and dark">
+        <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.25"/><path class="half" d="M9 2.75a6.25 6.25 0 0 1 0 12.5z"/></svg>
+      </button>
+      <button class="btn sm js-only" type="button" data-open-dock>Open the dock</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<article class="post">
+
+  <section class="hero" aria-labelledby="title">
+    <div class="tile t-title">
+      <div>
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <ol>
+            <li><a href="../index.html#blog">Blog templates</a></li>
+            <li aria-current="page">Panel feature</li>
+          </ol>
+        </nav>
+        <p class="byline"><time datetime="2026-12-09">9 December 2026</time> · <a href="https://github.com/j3ssie" rel="author">j3ssie</a></p>
+      </div>
+      <div>
+        <h1 id="title">Meet the dock. <span class="grey">Restyle any page in place.</span></h1>
+        <div class="ctas">
+          <button class="btn js-only" type="button" data-open-dock>
+            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 12.5h12M5.5 9.5 9 6l3.5 3.5"/></svg>
+            Open the dock
+          </button>
+          <a class="btn soft" href="#notes">Notes</a>
+        </div>
+        <ul class="glyphs" aria-label="Page kinds that carry the dock">
+          <li><a href="../index.html#data" title="Data pages" aria-label="Data pages in the Artikit index"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 16.5h14M5.5 13.5V9M10 13.5V4.5M14.5 13.5V7"/></svg></a></li>
+          <li><a href="../index.html#slides" title="Slide decks" aria-label="Slide decks in the Artikit index"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="10" rx="1.5"/><path d="M10 14v3M7 17h6"/></svg></a></li>
+          <li><a href="../index.html#dashboard" title="Dashboards" aria-label="Dashboards in the Artikit index"><svg aria-hidden="true" viewBox="0 0 20 20"><rect x="3" y="3" width="6" height="6" rx="1.2"/><rect x="11" y="3" width="6" height="6" rx="1.2"/><rect x="3" y="11" width="6" height="6" rx="1.2"/><rect x="11" y="11" width="6" height="6" rx="1.2"/></svg></a></li>
+          <li><a href="../index.html#docs" title="Docs pages" aria-label="Docs pages in the Artikit index"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M5 2.5h7l3.5 3.5v11.5H5z"/><path d="M12 2.5V6h3.5M7.5 10h5M7.5 13h5"/></svg></a></li>
+          <li><a href="../index.html#blog" title="Blog templates" aria-label="Blog templates in the Artikit index"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3.5 5h13M3.5 9h13M3.5 13h8"/></svg></a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tile t-art" role="img" aria-label="An Artikit page in a browser window, its colours changing from theme to theme, with the tweak dock below it">
+      <div class="win" aria-hidden="true">
+        <div class="win-top"><i></i><i></i><i></i><span class="win-tab on">blog-release.html</span><span class="win-tab">data-evals.html</span><span class="win-tab">slides-vigolium-charts.html</span></div>
+        <div class="win-body">
+          <div>
+            <p class="wb-kick">Blog templates / Release</p>
+            <p class="wb-h">Artikit now has three article templates</p>
+            <span class="wb-line" style="--w:96%"></span>
+            <span class="wb-line" style="--w:88%"></span>
+            <span class="wb-line" style="--w:52%"></span>
+            <div class="wb-code"><span>$</span> cp pages/blog-release.html my-post.html</div>
+            <div class="wb-bars"><i style="--h:40%;--o:.45"></i><i style="--h:62%;--o:.6"></i><i style="--h:48%;--o:.45"></i><i style="--h:84%"></i><i style="--h:70%;--o:.6"></i><i style="--h:94%"></i><i style="--h:58%;--o:.45"></i></div>
+            <span class="wb-line" style="--w:92%;margin-top:18px"></span>
+            <span class="wb-line" style="--w:80%"></span>
+            <span class="wb-line" style="--w:86%"></span>
+            <span class="wb-line" style="--w:38%"></span>
+          </div>
+          <div class="wb-side">
+            <p>Contents</p>
+            <b class="on">What shipped</b><b>Who it is for</b><b>How to start</b><b>Limits</b>
+          </div>
+        </div>
+      </div>
+      <div class="mdock" aria-hidden="true">mode <b data-cyc="mode">dark</b> · theme <b data-cyc="theme">Nord</b> · surface solid · font default · accent <span class="sw"><i style="--c:var(--w-acc)"></i><i style="--c:#66c7d6"></i><i style="--c:#78d670"></i><i style="--c:#ec6bb4"></i><i style="--c:#e2953f"></i></span></div>
+      <div class="art-cap js-only">
+        <span class="now" aria-live="polite">Showing <span data-cyc="theme">Nord</span>, <span data-cyc="mode">dark</span></span>
+        <button class="use" type="button" id="use-look">Use this look</button>
+      </div>
+      <button class="pause js-only" type="button" id="pause" aria-pressed="false" aria-label="Pause the theme preview"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg></button>
+    </div>
+
+    <div class="tile t-phone" role="img" aria-label="The same page on a phone, where the dock spans the bottom edge">
+      <div class="phone" aria-hidden="true">
+        <div class="phone-screen">
+          <div class="ps-status"><span>9:41</span><span>●●●</span></div>
+          <div class="ps-body">
+            <p class="wb-kick">Blog templates / Release</p>
+            <p class="wb-h">Artikit now has three article templates</p>
+            <span class="wb-line" style="--w:96%"></span><span class="wb-line" style="--w:90%"></span><span class="wb-line" style="--w:70%"></span>
+            <span class="wb-line" style="--w:94%;margin-top:18px"></span><span class="wb-line" style="--w:84%"></span><span class="wb-line" style="--w:40%"></span>
+          </div>
+          <div class="ps-dock">mode <span data-seg="dark" class="on">dark</span> <span data-seg="light">light</span> · theme <b data-cyc="theme">Nord</b> · surface solid glass · font default · size default · corners default · density default · accent ●●●●●●</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tile deep intro" aria-labelledby="intro-h">
+    <div class="intro-text big">
+      <h2 id="intro-h">Every Artikit blog template now carries the tweak dock.</h2>
+      <p class="grey">Pick a mode, one of twenty-two themes, a surface, a font, a size, corners, density, a gutter and an accent, and the article you are reading redraws where it stands. Nothing reloads.</p>
+      <p class="grey">The data pages, the slide decks, three dashboards and the docs page had it already. The blog templates were the last pages without it.</p>
+    </div>
+    <div class="persp" aria-hidden="true">
+      <div class="plane">
+        <div class="p-dock"><span class="dots"><i></i><i></i><i></i></span><span>mode</span><b>dark</b><span>light</span><span>theme</span><b class="hot">Nord</b><span>surface</span><b>solid</b><span>glass</span><span>font</span><b>default</b><span>density</span><b>default</b></div>
+        <ul class="p-menu" id="p-menu"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="duo" aria-labelledby="link-h">
+    <div class="tile t-menu">
+      <div class="menu-wrap">
+        <ul class="menu js-only" id="theme-menu" aria-label="Themes"></ul>
+        <p class="menu-cap js-only">Pick one and this whole page follows.</p>
+      </div>
+    </div>
+    <div class="tile t-link">
+      <h2 id="link-h">Any look fits in one <code>?query</code>.</h2>
+      <p class="big grey">Each control writes itself to the address as you change it, so the address bar always holds the look you see. Send that link and the page opens the same way somewhere else.</p>
+      <ul class="feats">
+        <li>
+          <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="14" y="6" width="32" height="32" rx="4"/><rect x="10" y="10" width="32" height="32" rx="4" fill="var(--tile)"/><rect x="6" y="14" width="32" height="32" rx="4" fill="var(--tile)"/><path d="M12 38h20M12 33h14"/></svg>
+          <h3>One module</h3>
+          <p><code>tweaks/module.html</code> holds the dock's CSS and script, and <code>inject.py</code> puts it before <code>&lt;/head&gt;</code>.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="17" cy="33" r="11"/><circle cx="35" cy="17" r="11"/></svg>
+          <h3>One adapter a page</h3>
+          <p><code>window.TWEAK_PAGE</code> names which of the page's colours are its ground, its ink and its accent.</p>
+        </li>
+      </ul>
+      <p class="fine">With every control on its default, the page's own CSS is untouched. More on that in the <a class="pill-link" href="#notes">notes</a>.</p>
+    </div>
+  </section>
+
+  <section class="tile deep drive" id="drive" aria-labelledby="drive-h">
+    <div>
+      <h2 class="head" id="drive-h">A dock your own scripts can drive</h2>
+      <ol class="steps">
+        <li>
+          <button class="step-btn" type="button" id="s0" aria-expanded="true" aria-controls="s0-b"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg>Set any control from a script.</button>
+          <div class="step-body" id="s0-b" role="region" aria-labelledby="s0"><div class="cmd"><span class="pr">&gt;</span><span class="k-cmd">Tweaks</span>.set({ mode: <span class="k-str">'dark'</span>, theme: <span class="k-str">'Nord'</span> })</div></div>
+        </li>
+        <li>
+          <button class="step-btn" type="button" id="s1" aria-expanded="false" aria-controls="s1-b"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg>Read the look back.</button>
+          <div class="step-body" id="s1-b" role="region" aria-labelledby="s1" hidden><div class="cmd"><span class="pr">&gt;</span><span class="k-cmd">Tweaks</span>.get()</div></div>
+        </li>
+        <li>
+          <button class="step-btn" type="button" id="s2" aria-expanded="false" aria-controls="s2-b"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg>Hand the look to someone else.</button>
+          <div class="step-body" id="s2-b" role="region" aria-labelledby="s2" hidden><div class="cmd"><span class="k-dim">blog-panel-feature.html</span>?<span class="k-flag">mode</span>=dark&amp;<span class="k-flag">theme</span>=Nord&amp;<span class="k-flag">accent</span>=magenta</div></div>
+        </li>
+        <li>
+          <button class="step-btn" type="button" id="s3" aria-expanded="false" aria-controls="s3-b"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg>Redraw when the look changes.</button>
+          <div class="step-body" id="s3-b" role="region" aria-labelledby="s3" hidden><div class="cmd"><span class="pr">&gt;</span>document.addEventListener(<span class="k-str">'tweakchange'</span>, e =&gt; …)</div></div>
+        </li>
+        <li>
+          <button class="step-btn" type="button" id="s4" aria-expanded="false" aria-controls="s4-b"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4"/></svg>Put the dock on a new page.</button>
+          <div class="step-body" id="s4-b" role="region" aria-labelledby="s4" hidden><div class="cmd"><span class="pr">$</span><span class="k-cmd">python3</span> tweaks/inject.py pages/blog-panel-feature.html tweaks/adapters/blog-panel-feature.js</div></div>
+        </li>
+      </ol>
+      <p class="drive-note">The dock is a plain object on <code>window</code>: what it does from its buttons, a script can do too.</p>
+      <p class="pills"><a href="#kinds">Page kinds →</a><a href="#notes">How it stays out of the way →</a></p>
+    </div>
+    <div class="term" id="term">
+      <div class="term-top">
+        <svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1.5" y="2.5" width="11" height="9" rx="1.5"/><path d="M4 6l1.8 1.5L4 9M7.5 9H10"/></svg>
+        <span class="ttl" id="term-title">Console · this page</span>
+        <span class="state" id="term-state"></span>
+      </div>
+      <div class="term-body" id="term-body" aria-live="polite"><span class="ln out">Open a step to see what it does here.</span></div>
+      <div class="term-foot" id="term-foot"></div>
+    </div>
+  </section>
+
+  <section class="tile kinds" id="kinds" aria-labelledby="kinds-h">
+    <div>
+      <h2 class="head" id="kinds-h">Made for every kind of page.</h2>
+      <p class="big grey">One dock, five kinds of page. Each page keeps its own colours as the default and lists the dock's themes beside them.</p>
+      <div class="tabs" role="tablist" aria-label="Page kinds">
+        <button class="tab" type="button" role="tab" id="k-blog" aria-controls="kp-blog" aria-selected="true">Blog <span>6</span></button>
+        <button class="tab" type="button" role="tab" id="k-data" aria-controls="kp-data" aria-selected="false" tabindex="-1">Data <span>10</span></button>
+        <button class="tab" type="button" role="tab" id="k-slides" aria-controls="kp-slides" aria-selected="false" tabindex="-1">Slides <span>4</span></button>
+        <button class="tab" type="button" role="tab" id="k-dashboard" aria-controls="kp-dashboard" aria-selected="false" tabindex="-1">Dashboards <span>3</span></button>
+        <button class="tab" type="button" role="tab" id="k-docs" aria-controls="kp-docs" aria-selected="false" tabindex="-1">Docs <span>1</span></button>
+      </div>
+    </div>
+    <div>
+      <div role="tabpanel" id="kp-blog" aria-labelledby="k-blog" tabindex="0">
+        <ul class="kind-list"><li>Release post</li><li>Research note</li><li>Terminal playbook</li><li>Workbench post</li><li>Docs guide</li><li>Panel feature, this page</li></ul>
+        <a class="kind-more" href="../index.html#blog">See them in the index →</a>
+      </div>
+      <div role="tabpanel" id="kp-data" aria-labelledby="k-data" tabindex="0" hidden>
+        <ul class="kind-list"><li>Observability</li><li>Model Data</li><li>Prompt analytics</li><li>Evals</li><li>Analysis workbench</li><li>Vigolium · Charts</li><li>Vigolium · Text charts</li><li>Copperplate · Runs</li><li>Surface · Isometric</li><li>Console · Activity</li></ul>
+        <a class="kind-more" href="../index.html#data">See them in the index →</a>
+      </div>
+      <div role="tabpanel" id="kp-slides" aria-labelledby="k-slides" tabindex="0" hidden>
+        <ul class="kind-list"><li>Vigolium · Charts · Slides</li><li>Console · Activity · Slides</li><li>Gimorra · Copperplate · Slides</li><li>Vigolium · Workbench · Slides</li></ul>
+        <a class="kind-more" href="../index.html#slides">See them in the index →</a>
+      </div>
+      <div role="tabpanel" id="kp-dashboard" aria-labelledby="k-dashboard" tabindex="0" hidden>
+        <ul class="kind-list"><li>Gimorra · Console · Copperplate</li><li>Gimorra · Console · Activity</li><li>Gimorra · Console · Schematic</li></ul>
+        <a class="kind-more" href="../index.html#dashboard">See them in the index →</a>
+      </div>
+      <div role="tabpanel" id="kp-docs" aria-labelledby="k-docs" tabindex="0" hidden>
+        <ul class="kind-list"><li>Gimorra · Report</li></ul>
+        <a class="kind-more" href="../index.html#docs">See it in the index →</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="tile notes-tile" id="notes" aria-labelledby="notes-h">
+    <h2 class="head" id="notes-h">How it stays out of the way</h2>
+    <div class="notes">
+      <p><strong>Defaults change nothing.</strong> Until you pick something, the dock writes no colour onto the page, and the page's own CSS draws it exactly as it shipped.</p>
+      <p><strong>Size, corners and density scale what is there.</strong> On load the dock walks the page's rules once and gives every pixel font size, radius and spacing a factor that stays at one until you change it.</p>
+      <p><strong>Fonts arrive when you ask.</strong> A family from the font menu is fetched from Google Fonts when you pick it, not before. A mono font sets the whole page in mono.</p>
+      <p><strong>Glass is a surface, not a filter.</strong> A soft backdrop goes behind translucent panels, and only the boxes that float over other content blur, here the bar along the top.</p>
+      <p><strong>Hide it and it stays hidden.</strong> The hide button folds the dock to a chip in the corner, and the page remembers. Each page keeps its own settings.</p>
+      <p><strong>Print leaves it out.</strong> The dock, its chip and its menus are hidden on paper, so a styled page prints as the page.</p>
+    </div>
+  </section>
+
+</article>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <a href="../index.html">Artikit</a>
+    <span class="r"><a href="https://github.com/j3ssie">Written by j3ssie</a><a href="#top">Back to top</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var root = document.documentElement;
+  var $ = function (s, c) { return (c || document).querySelector(s); };
+  var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var TW = window.Tweaks || null;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var mode = function () { var t = root.getAttribute('data-theme'); return t === 'dark' || t === 'light' ? t : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); };
+  var look = function () { return TW ? TW.get() : { mode: mode(), theme: 'page' }; };
+  var themeName = function (t) { return !t || t === 'page' ? 'page default' : t; };
+
+  /* scheme switch: the dock owns the mode when it is there */
+  var scheme = $('#scheme');
+  function label() { scheme.setAttribute('aria-label', mode() === 'dark' ? 'Switch to light' : 'Switch to dark'); }
+  scheme.addEventListener('click', function () {
+    var next = mode() === 'dark' ? 'light' : 'dark';
+    if (TW) TW.set({ mode: next });
+    else { root.setAttribute('data-theme', next); try { localStorage.setItem('artikit-blog-theme', next); } catch (e) {} }
+    label();
+  });
+  label();
+
+  /* the bar turns translucent once content runs under it */
+  var bar = $('.bar');
+  var onScroll = function () { bar.classList.toggle('is-over', scrollY > 4); };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  /* open the real dock and ring it once */
+  $$('[data-open-dock]').forEach(function (b) {
+    if (!TW) { b.hidden = true; return; }
+    b.addEventListener('click', function () {
+      TW.set({ open: true });
+      var dock = $('.tw'); if (!dock) return;
+      dock.classList.remove('pf-ring'); void dock.offsetWidth; dock.classList.add('pf-ring');
+      var f = $('.tw button'); if (f) f.focus({ preventScroll: true });
+    });
+  });
+
+  /* palettes */
+  var ROLES = ['app', 'surf', 'raised', 'inset', 'hover', 'line', 'line2', 'text', 'text2', 'dim', 'green', 'red', 'yellow', 'blue', 'magenta', 'warn', 'primary'];
+  var pal = function (s) { var o = {}; s.split(' ').forEach(function (h, i) { o[ROLES[i]] = '#' + h; }); if (!o.primary) o.primary = o.blue; return o; };
+  var THEMES = TW ? TW.themes : null;
+
+  /* hero preview: the drawn page steps through a few themes */
+  var CYCLE = [['dark', 'Nord'], ['light', 'Paper'], ['dark', 'Dracula'], ['light', 'Linen'], ['dark', 'Tidewatch'], ['light', 'Sage'], ['dark', 'Emberline'], ['light', 'Lavender']];
+  var art = $('.t-art'), phone = $('.t-phone'), pauseBtn = $('#pause'), useBtn = $('#use-look');
+  var ci = 0, timer = null, playing = !reduce.matches, inView = true;
+  function paint(i) {
+    if (!THEMES) return;
+    var m = CYCLE[i][0], name = CYCLE[i][1], p = pal(THEMES[m][name]);
+    [art, phone].forEach(function (el) {
+      var s = el.style;
+      s.setProperty('--w-bg', p.surf); s.setProperty('--w-app', p.app); s.setProperty('--w-raised', p.raised); s.setProperty('--w-inset', p.inset);
+      s.setProperty('--w-ink', p.text); s.setProperty('--w-ink-2', p.text2); s.setProperty('--w-line', p.line2); s.setProperty('--w-acc', p.primary);
+    });
+    $$('[data-cyc="theme"]').forEach(function (e) { e.textContent = name; });
+    $$('[data-cyc="mode"]').forEach(function (e) { e.textContent = m; });
+    $$('[data-seg]').forEach(function (e) { e.classList.toggle('on', e.dataset.seg === m); });
+  }
+  function tick() { ci = (ci + 1) % CYCLE.length; paint(ci); }
+  function run() {
+    clearInterval(timer); timer = null;
+    if (playing && inView && !document.hidden) timer = setInterval(tick, 2600);
+    pauseBtn.setAttribute('aria-pressed', String(!playing));
+    pauseBtn.setAttribute('aria-label', playing ? 'Pause the theme preview' : 'Play the theme preview');
+    pauseBtn.innerHTML = playing
+      ? '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.8" height="9" rx=".6"/><rect x="7.2" y="1.5" width="2.8" height="9" rx=".6"/></svg>'
+      : '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.6v8.8a.5.5 0 0 0 .76.43l7-4.4a.5.5 0 0 0 0-.86l-7-4.4A.5.5 0 0 0 3 1.6z"/></svg>';
+  }
+  if (THEMES) {
+    paint(0);
+    pauseBtn.addEventListener('click', function () { playing = !playing; run(); });
+    useBtn.addEventListener('click', function () { TW.set({ mode: CYCLE[ci][0], theme: CYCLE[ci][1] }); });
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; run(); }).observe(art);
+    document.addEventListener('visibilitychange', run);
+    reduce.addEventListener('change', function () { if (reduce.matches) { playing = false; run(); } });
+    run();
+  } else { pauseBtn.hidden = true; $('.art-cap').hidden = true; }
+
+  /* the angled menu in the dark panel: every dark theme, Nord picked */
+  if (THEMES) $('#p-menu').innerHTML = Object.keys(THEMES.dark).slice(0, 9).map(function (n) {
+    var p = pal(THEMES.dark[n]);
+    return '<li' + (n === 'Nord' ? ' class="hot"' : '') + '><i style="--a:' + p.surf + ';--b:' + p.primary + '"></i>' + esc(n) + '</li>';
+  }).join('');
+
+  /* theme menu: each row sets the page's theme */
+  var menu = $('#theme-menu');
+  var SUN = '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg>';
+  var MOON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 9.6A5.5 5.5 0 0 1 6.4 3a5.5 5.5 0 1 0 6.6 6.6z"/></svg>';
+  function renderMenu() {
+    if (!THEMES) { menu.hidden = true; return; }
+    var c = look(), top = menu.scrollTop, had = document.activeElement, keep = had && menu.contains(had) ? [had.dataset.mode, had.dataset.theme] : null, h = '';
+    ['dark', 'light'].forEach(function (m) {
+      var names = Object.keys(THEMES[m]);
+      h += '<li class="mgrp" role="presentation">' + (m === 'dark' ? MOON : SUN) + (m === 'dark' ? 'Dark' : 'Light') + '<span>' + (names.length + 1) + '</span></li>';
+      h += '<li><button type="button" class="mrow" data-mode="' + m + '" data-theme="page" aria-pressed="' + (c.mode === m && c.theme === 'page') + '"><i class="mdot" style="--a:' + (m === 'dark' ? '#1a1b19' : '#f1f1ef') + ';--b:' + (m === 'dark' ? '#8f9bff' : '#4b55d6') + '"></i>Page default<span class="mhex">' + (m === 'dark' ? '8f9bff' : '4b55d6') + '</span></button></li>';
+      names.forEach(function (n) {
+        var p = pal(THEMES[m][n]);
+        h += '<li><button type="button" class="mrow" data-mode="' + m + '" data-theme="' + esc(n) + '" aria-pressed="' + (c.mode === m && c.theme === n) + '"><i class="mdot" style="--a:' + p.surf + ';--b:' + p.primary + '"></i>' + esc(n) + '<span class="mhex">' + p.primary.slice(1) + '</span></button></li>';
+      });
+    });
+    menu.innerHTML = h; menu.scrollTop = top;
+    if (keep) { var b = menu.querySelector('[data-mode="' + keep[0] + '"][data-theme="' + keep[1] + '"]'); if (b) b.focus({ preventScroll: true }); }
+  }
+  menu.addEventListener('click', function (e) {
+    var b = e.target.closest('.mrow'); if (!b || !TW) return;
+    TW.set({ mode: b.dataset.mode, theme: b.dataset.theme });
+  });
+
+  /* steps and the console beside them */
+  var stepBtns = $$('.step-btn'), cur = 0, before = null, ran = false, events = [];
+  var tBody = $('#term-body'), tFoot = $('#term-foot'), tTitle = $('#term-title'), tState = $('#term-state');
+  var BYTES = '31878';
+  var line = function (html, cls) { return '<span class="ln' + (cls ? ' ' + cls : '') + '">' + html + '</span>'; };
+  var here = function () { return location.href.split(/[?#]/)[0]; };
+  function drawTerm() {
+    var c = look(), body = '', foot = '', title = 'Console · this page';
+    tState.textContent = c.mode + ' · ' + themeName(c.theme);
+    if (!TW && cur < 4) {
+      body = line('The dock is not on this copy of the page.', 'out');
+    } else if (cur === 0) {
+      body = line('<span class="k-dim">&gt;</span> <span class="k-cmd">Tweaks</span>.set({ mode: <span class="k-str">\'dark\'</span>, theme: <span class="k-str">\'Nord\'</span> })');
+      if (ran) body += line('← undefined', 'out') + line('the page redrew: mode ' + esc(c.mode) + ', theme ' + esc(themeName(c.theme)), 'ok');
+      else body += line('Run it to send it to this page.', 'out');
+      foot = '<button class="tbtn" type="button" data-act="run">Run</button>' + (ran && before ? '<button class="tbtn ghost" type="button" data-act="undo">Undo</button>' : '') + '<span class="hint">Runs on this page</span>';
+    } else if (cur === 1) {
+      var keys = ['mode', 'theme', 'surface', 'font', 'size', 'corner', 'density', 'gutter', 'accent'];
+      body = line('<span class="k-dim">&gt;</span> <span class="k-cmd">Tweaks</span>.get()') + line('{', 'out');
+      keys.forEach(function (k, i) { body += line('  ' + k + ': <span class="k-str">\'' + esc(c[k]) + '\'</span>' + (i < keys.length - 1 ? ',' : ''), 'out'); });
+      body += line('}', 'out') + line('Live: change anything in the dock and this updates.', 'ok');
+    } else if (cur === 2) {
+      var url = here() + '?mode=dark&theme=Nord&accent=magenta';
+      body = line('<span class="k-dim">address</span>') + line(esc(url), 'out') + line('') +
+        line('Anything the link leaves out opens at its default,', 'out') + line('not at what this browser saved.', 'out');
+      foot = '<a class="tbtn" href="?mode=dark&amp;theme=Nord&amp;accent=magenta#drive">Open the link</a><span class="hint">Opens this page</span>';
+    } else if (cur === 3) {
+      body = line('<span class="k-dim">&gt;</span> document.addEventListener(<span class="k-str">\'tweakchange\'</span>, e =&gt; log(e.detail))');
+      if (!events.length) body += line('Nothing yet. Change anything in the dock and it lands here.', 'out');
+      else events.slice(-12).forEach(function (ev) { body += line('<span class="k-num">' + ev.t + '</span>  ' + esc(ev.what), 'out'); });
+      title = 'Console · tweakchange';
+    } else {
+      title = 'Terminal · repository';
+      body = line('<span class="k-dim">$</span> <span class="k-cmd">python3</span> tweaks/inject.py pages/blog-panel-feature.html tweaks/adapters/blog-panel-feature.js') +
+        line('replaced tweaks block in pages/blog-panel-feature.html (' + BYTES + ' bytes)', 'out') + line('') +
+        line('Run with no arguments, it does this for every adapter in tweaks/adapters/.', 'ok');
+    }
+    tTitle.textContent = title; tBody.innerHTML = body; tFoot.innerHTML = foot;
+  }
+  tFoot.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b || !TW) return;
+    if (b.dataset.act === 'run') { if (!ran) before = look(); ran = true; TW.set({ mode: 'dark', theme: 'Nord' }); }
+    else if (b.dataset.act === 'undo' && before) { TW.set({ mode: before.mode, theme: before.theme }); ran = false; before = null; }
+    drawTerm();
+    var f = tFoot.querySelector('[data-act="' + b.dataset.act + '"]') || tFoot.querySelector('[data-act]'); if (f) f.focus({ preventScroll: true });
+  });
+  function openStep(i) {
+    cur = i;
+    stepBtns.forEach(function (b, j) { b.setAttribute('aria-expanded', String(j === i)); $('#' + b.getAttribute('aria-controls')).hidden = j !== i; });
+    drawTerm();
+  }
+  stepBtns.forEach(function (b, i) {
+    b.addEventListener('click', function () { openStep(i); });
+    b.addEventListener('keydown', function (e) {
+      var n = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? stepBtns.length - 1 : null;
+      if (n == null) return; e.preventDefault(); n = (n + stepBtns.length) % stepBtns.length; stepBtns[n].focus(); openStep(n);
+    });
+  });
+
+  /* kinds tabs */
+  var tabs = $$('.tab');
+  function pickTab(t, focus) {
+    tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on; });
+    if (focus) t.focus();
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { pickTab(t); });
+    t.addEventListener('keydown', function (e) {
+      var n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+      if (n == null) return; e.preventDefault(); pickTab(tabs[(n + tabs.length) % tabs.length], true);
+    });
+  });
+
+  /* keep everything in step with the dock */
+  var prev = look();
+  document.addEventListener('tweakchange', function (e) {
+    var d = e.detail, changed = Object.keys(d).filter(function (k) { return d[k] !== prev[k] && !(k === 'open' && prev[k] == null); }); /* the dock settles open on mount without an event */
+    prev = Object.assign({}, d);
+    if (changed.length) events.push({ t: new Date().toTimeString().slice(0, 8), what: changed.map(function (k) { return k === 'open' ? (d.open ? 'dock shown' : 'dock hidden') : k + ' ' + (k === 'theme' ? themeName(d[k]) : d[k]); }).join(' · ') });
+    if (events.length > 40) events.shift();
+    label(); renderMenu(); drawTerm();
+  });
+  renderMenu(); openStep(0);
+})();
+</script>
+</body>
+</html>

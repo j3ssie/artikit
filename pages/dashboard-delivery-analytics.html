@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14"><style>rect{fill:%23776f63}rect.a{fill:%234e8a4a}@media(prefers-color-scheme:dark){rect{fill:%23a89a86}rect.a{fill:%2378d670}}</style><rect class="a" x="0" y="0" width="6" height="6" rx="1.5"/><rect x="8" y="0" width="6" height="6" rx="1.5"/><rect x="0" y="8" width="6" height="6" rx="1.5"/><rect x="8" y="8" width="6" height="6" rx="1.5"/></svg>'>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#121214">
 <meta name="description" content="Sample task dashboard: delivery analytics with throughput, cycle time, on-time rate and workload, filterable by date range and project.">
@@ -277,9 +278,16 @@ svg{display:block}
   .panel{padding:16px}
   .scroll{margin:0 -16px;padding:0 16px}
 }
+
+/* keyboard: let a keyboard user jump the nav straight to the content */
+.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--tx);color:var(--card);font-size:14px;text-decoration:none}
+.skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
   <symbol id="i-export" viewBox="0 0 24 24"><path d="M11 20.500H7.500a2.500 2.500 0 0 1-2.500-2.500V6a2.500 2.500 0 0 1 2.500-2.500H14l5 5v3"/><path d="M14 3.500v5h5M14.500 17.500H21M18.500 15l2.500 2.500-2.500 2.500"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><circle cx="17.500" cy="5.500" r="2.500"/><circle cx="6.500" cy="12" r="2.500"/><circle cx="17.500" cy="18.500" r="2.500"/><path d="m8.700 10.700 6.600-3.900M8.700 13.300l6.600 3.900"/></symbol>
@@ -308,7 +316,7 @@ svg{display:block}
   <button class="btn" aria-label="Export"><svg class="ic" aria-hidden="true"><use href="#i-export"/></svg><span>Export</span></button>
 </header>
 
-<main class="page">
+<main id="main" class="page">
   <section class="head rise">
     <div>
       <h1>Delivery analytics</h1>

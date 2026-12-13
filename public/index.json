@@ -1,0 +1,1015 @@
+{
+  "name": "Artikit",
+  "description": "Standalone HTML sample pages to use as starting points for new UI. Each page is one self-contained file with its CSS and JavaScript inline and sample data only.",
+  "url": "https://artikit.vigolium.com",
+  "count": 39,
+  "kinds": [
+    "landing",
+    "dashboard",
+    "data",
+    "canvas",
+    "blog",
+    "docs",
+    "slides",
+    "terminal"
+  ],
+  "pages": [
+    {
+      "id": "landing-page-gimorra-copperplate",
+      "name": "Gimorra · Copperplate",
+      "kind": "landing",
+      "description": "Copperplate and porcelain marketing page: one 920px column, figure plates on dot grounds that light under the pointer, a motion switch, an install line and a terminal replay.",
+      "tags": [
+        "sans + mono",
+        "dark + light",
+        "animated SVG"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#1a150e",
+        "#fbf9f6",
+        "#78d670"
+      ],
+      "path": "pages/landing-page-gimorra-copperplate.html",
+      "url": "https://artikit.vigolium.com/pages/landing-page-gimorra-copperplate.html",
+      "thumb": "thumbs/landing-page-gimorra-copperplate.png",
+      "bytes": 133540,
+      "tweakDock": false
+    },
+    {
+      "id": "dashboard-gimorra-console",
+      "name": "Gimorra · Console",
+      "kind": "dashboard",
+      "description": "All-monospace security console after the real Gimorra dashboard: a flush stat grid, severity, verdict and class charts, a nine-tab run view and findings with a proof rail.",
+      "tags": [
+        "JetBrains Mono",
+        "dark + light",
+        "hash routes + live triage"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#14100b",
+        "#efece8",
+        "#78d670"
+      ],
+      "path": "pages/dashboard-gimorra-console.html",
+      "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console.html",
+      "thumb": "thumbs/dashboard-gimorra-console.png",
+      "bytes": 94123,
+      "tweakDock": false
+    },
+    {
+      "id": "dashboard-gimorra-console-copperplate",
+      "name": "Gimorra · Console · Copperplate",
+      "kind": "dashboard",
+      "description": "The Gimorra · Console sample in the Copperplate theme: stat tiles, charts as flat plates on lit dot grounds, a nine-tab run view, findings with proofs and the tweak dock.",
+      "tags": [
+        "sans + mono",
+        "dark + light",
+        "SVG plates + live triage",
+        "tweak dock"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#1a150e",
+        "#fbf9f6",
+        "#78d670"
+      ],
+      "path": "pages/dashboard-gimorra-console-copperplate.html",
+      "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console-copperplate.html",
+      "thumb": "thumbs/dashboard-gimorra-console-copperplate.png",
+      "bytes": 170518,
+      "tweakDock": true
+    },
+    {
+      "id": "dashboard-gimorra-console-activity",
+      "name": "Gimorra · Console · Activity",
+      "kind": "dashboard",
+      "description": "The Gimorra · Console sample in the Console · Activity theme: quiet bordered cards, stat tiles with sparklines, a step card for parked decisions, records tables and a proof drawer.",
+      "tags": [
+        "Inter + Geist Mono",
+        "dark + light",
+        "SVG charts + live triage",
+        "tweak dock"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#161616",
+        "#1c1c1c",
+        "#4c5ff0"
+      ],
+      "path": "pages/dashboard-gimorra-console-activity.html",
+      "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console-activity.html",
+      "thumb": "thumbs/dashboard-gimorra-console-activity.png",
+      "bytes": 172160,
+      "tweakDock": true
+    },
+    {
+      "id": "dashboard-gimorra-console-schematic",
+      "name": "Gimorra · Console · Schematic",
+      "kind": "dashboard",
+      "description": "The Gimorra · Console sample as a behind-the-scenes schematic: a board of fourteen chart types, the job pipeline as a node graph, findings with a proof inspector, and engagements.",
+      "tags": [
+        "Inter + IBM Plex Mono",
+        "dark",
+        "SVG charts + node graph",
+        "tweak dock"
+      ],
+      "schemes": [
+        "dark"
+      ],
+      "swatches": [
+        "#0a0a0a",
+        "#171717",
+        "#f0643c"
+      ],
+      "path": "pages/dashboard-gimorra-console-schematic.html",
+      "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console-schematic.html",
+      "thumb": "thumbs/dashboard-gimorra-console-schematic.png",
+      "bytes": 116565,
+      "tweakDock": true
+    },
+    {
+      "id": "dashboard-vigolium-workbench",
+      "name": "Vigolium · Workbench",
+      "kind": "dashboard",
+      "description": "Terminal-style workbench: text-only header, pipe-separated nav, zero-radius panels and 50/50 master-detail views.",
+      "tags": [
+        "monospace",
+        "dark + light",
+        "ASCII charts"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#1c1b19",
+        "#f6edda",
+        "#7fd962"
+      ],
+      "path": "pages/dashboard-vigolium-workbench.html",
+      "url": "https://artikit.vigolium.com/pages/dashboard-vigolium-workbench.html",
+      "thumb": "thumbs/dashboard-vigolium-workbench.png",
+      "bytes": 88956,
+      "tweakDock": false
+    },
+    {
+      "id": "dashboard-vigolium-triage",
+      "name": "Vigolium · Triage",
+      "kind": "dashboard",
+      "description": "Full-screen Scan & Triage dashboard: stacked finding volume, open findings by severity, median triage time, a fix-time scatter and an SLA strip plot, with a project filter.",
+      "tags": [
+        "Inter",
+        "dark only",
+        "SVG charts + tooltips"
+      ],
+      "schemes": [
+        "dark"
+      ],
+      "swatches": [
+        "#0f1011",
+        "#1d1f22",
+        "#13a3b6"
+      ],
+      "path": "pages/dashboard-vigolium-triage.html",
+      "url": "https://artikit.vigolium.com/pages/dashboard-vigolium-triage.html",
+      "thumb": "thumbs/dashboard-vigolium-triage.png",
+      "bytes": 35782,
+      "tweakDock": false
+    },
+    {
+      "id": "dashboard-delivery-analytics",
+      "name": "Delivery analytics",
+      "kind": "dashboard",
+      "description": "Charcoal delivery-analytics dashboard: range and project filters, KPI tiles with sparklines, created-vs-completed lines, stacked columns, a cycle-time histogram and meters.",
+      "tags": [
+        "Inter",
+        "dark only",
+        "filters + chart tooltips"
+      ],
+      "schemes": [
+        "dark"
+      ],
+      "swatches": [
+        "#161618",
+        "#222225",
+        "#4c6bf0"
+      ],
+      "path": "pages/dashboard-delivery-analytics.html",
+      "url": "https://artikit.vigolium.com/pages/dashboard-delivery-analytics.html",
+      "thumb": "thumbs/dashboard-delivery-analytics.png",
+      "bytes": 50301,
+      "tweakDock": false
+    },
+    {
+      "id": "data-observability",
+      "name": "Observability",
+      "kind": "data",
+      "description": "Dark observability sample with trace, log, infrastructure and incident views and a validated series palette; the hosts table has search and status, region and role filters.",
+      "tags": [
+        "Inter + Geist Mono",
+        "dark first",
+        "SVG charts",
+        "tweak dock"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#09090b",
+        "#3b82f6"
+      ],
+      "path": "pages/data-observability.html",
+      "url": "https://artikit.vigolium.com/pages/data-observability.html",
+      "thumb": "thumbs/data-observability.png",
+      "bytes": 156847,
+      "tweakDock": true
+    },
+    {
+      "id": "data-model-usage",
+      "name": "Model Data",
+      "kind": "data",
+      "description": "Light-first data page with stat tiles, tables, range switches, categorical series and a catalog table of forty models with search, trend, lab and pricing filters. Flips to dark.",
+      "tags": [
+        "Geist",
+        "light + dark",
+        "tables",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#f6f6f4",
+        "#101010",
+        "#2f6fe4"
+      ],
+      "path": "pages/data-model-usage.html",
+      "url": "https://artikit.vigolium.com/pages/data-model-usage.html",
+      "thumb": "thumbs/data-model-usage.png",
+      "bytes": 167439,
+      "tweakDock": true
+    },
+    {
+      "id": "data-prompt-analytics",
+      "name": "Prompt analytics",
+      "kind": "data",
+      "description": "Prompt analytics on a warm cream surface: prompt cards with line and bar charts, request geography, latency and token meters, a range switch and a filterable request log.",
+      "tags": [
+        "Figtree",
+        "light first",
+        "SVG charts + tooltips",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#f6f2ed",
+        "#1b1a18",
+        "#e85a12"
+      ],
+      "path": "pages/data-prompt-analytics.html",
+      "url": "https://artikit.vigolium.com/pages/data-prompt-analytics.html",
+      "thumb": "thumbs/data-prompt-analytics.png",
+      "bytes": 124524,
+      "tweakDock": true
+    },
+    {
+      "id": "data-evals",
+      "name": "Evals",
+      "kind": "data",
+      "description": "Eval dashboard on oat with cream figure cards: paired hatched and solid columns, running-mean lines, reference lines and error bars by suite, and a filterable run log.",
+      "tags": [
+        "Hanken Grotesk",
+        "light + dark",
+        "SVG charts + tooltips",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#e8e6dc",
+        "#faf9f5",
+        "#d9623c"
+      ],
+      "path": "pages/data-evals.html",
+      "url": "https://artikit.vigolium.com/pages/data-evals.html",
+      "thumb": "thumbs/data-evals.png",
+      "bytes": 107921,
+      "tweakDock": true
+    },
+    {
+      "id": "data-analysis-workbench",
+      "name": "Analysis workbench",
+      "kind": "data",
+      "description": "Dense light analysis workbench: a contents tree, a canvas of linked filter, table, time-series, bar and heat-grid cards, a card inspector, a dependency graph and an object table.",
+      "tags": [
+        "Inter + Geist Mono",
+        "light first",
+        "linked cards + graph view",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#f4f5f7",
+        "#1c2127",
+        "#2d72d2"
+      ],
+      "path": "pages/data-analysis-workbench.html",
+      "url": "https://artikit.vigolium.com/pages/data-analysis-workbench.html",
+      "thumb": "thumbs/data-analysis-workbench.png",
+      "bytes": 154310,
+      "tweakDock": true
+    },
+    {
+      "id": "data-vigolium-charts",
+      "name": "Vigolium · Charts",
+      "kind": "data",
+      "description": "Chart catalogue in the vigolium.com theme: twenty-five chart forms on warm black, from stat tiles to Sankey, radar and Gantt, with a range switch and a records table.",
+      "tags": [
+        "Space Grotesk + Geist Mono",
+        "dark first",
+        "SVG charts + tooltips",
+        "tweak dock"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#1c1b19",
+        "#fce8c3",
+        "#ff9447"
+      ],
+      "path": "pages/data-vigolium-charts.html",
+      "url": "https://artikit.vigolium.com/pages/data-vigolium-charts.html",
+      "thumb": "thumbs/data-vigolium-charts.png",
+      "bytes": 140289,
+      "tweakDock": true
+    },
+    {
+      "id": "data-vigolium-text-charts",
+      "name": "Vigolium · Text charts",
+      "kind": "data",
+      "description": "The same dataset in the Workbench theme with every chart drawn in characters: block bars, eighth-block columns, shade heat grids, box plots and a Gantt, in twenty-two panels.",
+      "tags": [
+        "monospace",
+        "dark + light",
+        "text-mode charts",
+        "tweak dock"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#1c1b19",
+        "#fce8c3",
+        "#7fd962"
+      ],
+      "path": "pages/data-vigolium-text-charts.html",
+      "url": "https://artikit.vigolium.com/pages/data-vigolium-text-charts.html",
+      "thumb": "thumbs/data-vigolium-text-charts.png",
+      "bytes": 118596,
+      "tweakDock": true
+    },
+    {
+      "id": "data-copperplate-runs",
+      "name": "Copperplate · Runs",
+      "kind": "data",
+      "description": "Run telemetry in the Copperplate theme: nine figures as flat plates on lit dot grounds (tick rows, verdict columns, a funnel, a flow, a heat grid) and a run log.",
+      "tags": [
+        "sans + mono",
+        "dark + light",
+        "SVG plates + tooltips",
+        "tweak dock"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#1a150e",
+        "#fbf9f6",
+        "#78d670"
+      ],
+      "path": "pages/data-copperplate-runs.html",
+      "url": "https://artikit.vigolium.com/pages/data-copperplate-runs.html",
+      "thumb": "thumbs/data-copperplate-runs.png",
+      "bytes": 116175,
+      "tweakDock": true
+    },
+    {
+      "id": "data-surface-isometric",
+      "name": "Surface · Isometric",
+      "kind": "data",
+      "description": "Attack surface as isometric server racks, one platform per target and one rack per host, with status lights, pins on critical findings, agent and budget strips and finding tables.",
+      "tags": [
+        "Inter + JetBrains Mono",
+        "light + dark",
+        "canvas racks + SVG strips",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#e7e6e2",
+        "#1d1d1b",
+        "#e8821e",
+        "#c2452f"
+      ],
+      "path": "pages/data-surface-isometric.html",
+      "url": "https://artikit.vigolium.com/pages/data-surface-isometric.html",
+      "thumb": "thumbs/data-surface-isometric.png",
+      "bytes": 130676,
+      "tweakDock": true
+    },
+    {
+      "id": "data-console-activity",
+      "name": "Console · Activity",
+      "kind": "data",
+      "description": "Model gateway console on near-black: spend burn-up, latency scatter, stacked spend columns, a weekday-by-hour heat grid and a request log behind five views.",
+      "tags": [
+        "Inter + Geist Mono",
+        "dark + light",
+        "SVG charts + tooltips",
+        "tweak dock"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#161616",
+        "#1c1c1c",
+        "#4c5ff0"
+      ],
+      "path": "pages/data-console-activity.html",
+      "url": "https://artikit.vigolium.com/pages/data-console-activity.html",
+      "thumb": "thumbs/data-console-activity.png",
+      "bytes": 137577,
+      "tweakDock": true
+    },
+    {
+      "id": "data-report-findings",
+      "name": "Report · Findings",
+      "kind": "data",
+      "description": "The Gimorra · Report theme as a data page: a quarter of findings in summary tiles and twelve chart forms, from stacked weeks and a verdict donut to box plots and a records table.",
+      "tags": [
+        "Geist",
+        "dark first",
+        "SVG charts + records table",
+        "tweak dock"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#10120f",
+        "#f5f5f4",
+        "#959aff"
+      ],
+      "path": "pages/data-report-findings.html",
+      "url": "https://artikit.vigolium.com/pages/data-report-findings.html",
+      "thumb": "thumbs/data-report-findings.png",
+      "bytes": 93921,
+      "tweakDock": true
+    },
+    {
+      "id": "canvas-gimorra-architecture",
+      "name": "Gimorra · Architecture",
+      "kind": "canvas",
+      "description": "Interactive system-design page: three node-and-edge scenes on a pannable canvas, a rail of options per component, a decisions panel that copies as Markdown, and design docs.",
+      "tags": [
+        "React Flow from esm.sh",
+        "light + dark",
+        "pickable options + Markdown docs"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#14100b",
+        "#efece8",
+        "#78d670"
+      ],
+      "path": "pages/canvas-gimorra-architecture.html",
+      "url": "https://artikit.vigolium.com/pages/canvas-gimorra-architecture.html",
+      "thumb": "thumbs/canvas-gimorra-architecture.png",
+      "bytes": 120432,
+      "tweakDock": false
+    },
+    {
+      "id": "canvas-vigolium-scan-lifecycle",
+      "name": "Vigolium · Scan lifecycle",
+      "kind": "canvas",
+      "description": "Infrastructure diagram on a black canvas: hatched groups and pill-labelled edges follow one scan request, with a trace through four outcomes and a discovery scene.",
+      "tags": [
+        "Geist + Geist Mono",
+        "dark + light",
+        "pan and zoom + request trace"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#000000",
+        "#ededed",
+        "#3ecfb8"
+      ],
+      "path": "pages/canvas-vigolium-scan-lifecycle.html",
+      "url": "https://artikit.vigolium.com/pages/canvas-vigolium-scan-lifecycle.html",
+      "thumb": "thumbs/canvas-vigolium-scan-lifecycle.png",
+      "bytes": 60871,
+      "tweakDock": false
+    },
+    {
+      "id": "canvas-gimorra-workflows",
+      "name": "Gimorra · Workflows",
+      "kind": "canvas",
+      "description": "Agent workflows as loop and swimlane diagrams: mono steps in a dashed loop frame, a fan-out of specialists, and a run that ticks through each step into an activity feed.",
+      "tags": [
+        "Inter + JetBrains Mono",
+        "dark + light",
+        "runnable workflows"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#08090a",
+        "#f7f8f8",
+        "#3ecf6e"
+      ],
+      "path": "pages/canvas-gimorra-workflows.html",
+      "url": "https://artikit.vigolium.com/pages/canvas-gimorra-workflows.html",
+      "thumb": "thumbs/canvas-gimorra-workflows.png",
+      "bytes": 54817,
+      "tweakDock": false
+    },
+    {
+      "id": "canvas-component-tree",
+      "name": "Status filter · Component tree",
+      "kind": "canvas",
+      "description": "Component tree on a dot-grid canvas: preview cards with live mini renderings, elbow edges, branches that collapse, two layouts and a floating dock with zoom.",
+      "tags": [
+        "dot grid",
+        "light + dark",
+        "collapsible tree"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#f7f7f7",
+        "#171717",
+        "#6b9be8",
+        "#cf7189"
+      ],
+      "path": "pages/canvas-component-tree.html",
+      "url": "https://artikit.vigolium.com/pages/canvas-component-tree.html",
+      "thumb": "thumbs/canvas-component-tree.png",
+      "bytes": 53164,
+      "tweakDock": false
+    },
+    {
+      "id": "blog-release",
+      "name": "Release post",
+      "kind": "blog",
+      "description": "White release-note template: a flush-left title, a 32px lede, a download box, a rail with date, reading time and contents, code with file names and a wide table.",
+      "tags": [
+        "Geist + Geist Mono",
+        "light + dark",
+        "contents rail",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#fafafa",
+        "#171717",
+        "#0064d2"
+      ],
+      "path": "pages/blog-release.html",
+      "url": "https://artikit.vigolium.com/pages/blog-release.html",
+      "thumb": "thumbs/blog-release.png",
+      "bytes": 61118,
+      "tweakDock": true
+    },
+    {
+      "id": "blog-research-note",
+      "name": "Research note",
+      "kind": "blog",
+      "description": "Cream article template for a research write-up: serif prose, a meta rail, footnotes, a numbered table and figures drawn in cream panels on tan frames, with hover readouts.",
+      "tags": [
+        "Albert Sans + Source Serif 4",
+        "light + dark",
+        "charts + footnotes",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#faf9f5",
+        "#141413",
+        "#6fa8e3",
+        "#b9532f"
+      ],
+      "path": "pages/blog-research-note.html",
+      "url": "https://artikit.vigolium.com/pages/blog-research-note.html",
+      "thumb": "thumbs/blog-research-note.png",
+      "bytes": 102845,
+      "tweakDock": true
+    },
+    {
+      "id": "blog-terminal-playbook",
+      "name": "Terminal playbook",
+      "kind": "blog",
+      "description": "Cream article template in a terminal register: bracketed key-link shortcuts, a section tree with a block progress bar, mono capitals and hairline boxes for text-mode figures.",
+      "tags": [
+        "Figtree + Spline Sans Mono",
+        "light + dark",
+        "tree rail + key shortcuts",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#faf9f5",
+        "#141413",
+        "#c6613f"
+      ],
+      "path": "pages/blog-terminal-playbook.html",
+      "url": "https://artikit.vigolium.com/pages/blog-terminal-playbook.html",
+      "thumb": "thumbs/blog-terminal-playbook.png",
+      "bytes": 69933,
+      "tweakDock": true
+    },
+    {
+      "id": "blog-workbench-post",
+      "name": "Workbench post",
+      "kind": "blog",
+      "description": "All-monospace article template in the Workbench theme: a bracketed header, a contents row, square panels and five figures drawn in block, shade and box-drawing characters.",
+      "tags": [
+        "monospace",
+        "dark + light",
+        "text-mode figures",
+        "tweak dock"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#1c1b19",
+        "#f6edda",
+        "#7fd962"
+      ],
+      "path": "pages/blog-workbench-post.html",
+      "url": "https://artikit.vigolium.com/pages/blog-workbench-post.html",
+      "thumb": "thumbs/blog-workbench-post.png",
+      "bytes": 68814,
+      "tweakDock": true
+    },
+    {
+      "id": "blog-docs-guide",
+      "name": "Docs guide",
+      "kind": "blog",
+      "description": "Docs-style article template: a sidebar of [ ] pages, mono tabs and headings, a contents rail with scrollspy, ⌘K search, tabbed code with copy, a pager and Copy as Markdown.",
+      "tags": [
+        "Inter + IBM Plex Mono",
+        "light + dark",
+        "search + contents rail",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#fbfbfb",
+        "#161616",
+        "#5c5c5c"
+      ],
+      "path": "pages/blog-docs-guide.html",
+      "url": "https://artikit.vigolium.com/pages/blog-docs-guide.html",
+      "thumb": "thumbs/blog-docs-guide.png",
+      "bytes": 92989,
+      "tweakDock": true
+    },
+    {
+      "id": "blog-panel-feature",
+      "name": "Panel feature",
+      "kind": "blog",
+      "description": "Feature story in rounded panels on white: a split hero with a drawn window, dark statement panels, a theme menu, steps beside a live console, and notes.",
+      "tags": [
+        "Inter Tight + JetBrains Mono",
+        "light + dark",
+        "panels + live console",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#ffffff",
+        "#f1f1ef",
+        "#171916",
+        "#4b55d6"
+      ],
+      "path": "pages/blog-panel-feature.html",
+      "url": "https://artikit.vigolium.com/pages/blog-panel-feature.html",
+      "thumb": "thumbs/blog-panel-feature.png",
+      "bytes": 94997,
+      "tweakDock": true
+    },
+    {
+      "id": "docs-gimorra-report",
+      "name": "Gimorra · Report",
+      "kind": "docs",
+      "description": "The soylent-source engagement as a final report in a docs layout: contents sidebar, search, findings that open to replay commands, in-page views and print to PDF.",
+      "tags": [
+        "Geist + system mono",
+        "light + dark",
+        "search dialog + tabbed code",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#f5f5f4",
+        "#181d16",
+        "#ca4c04",
+        "#5a60fe"
+      ],
+      "path": "pages/docs-gimorra-report.html",
+      "url": "https://artikit.vigolium.com/pages/docs-gimorra-report.html",
+      "thumb": "thumbs/docs-gimorra-report.png",
+      "bytes": 125530,
+      "tweakDock": true
+    },
+    {
+      "id": "slides-vigolium-charts",
+      "name": "Vigolium · Charts · Slides",
+      "kind": "slides",
+      "description": "Twenty-two-slide review deck in the Vigolium · Charts theme: headlines from the data, twenty-three of the charts page's charts at slide size, three code slides and next steps. Keys, overview, notes and print.",
+      "tags": [
+        "Space Grotesk + Geist Mono",
+        "dark first",
+        "SVG charts + speaker notes",
+        "tweak dock"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#1c1b19",
+        "#fce8c3",
+        "#ff9447"
+      ],
+      "path": "pages/slides-vigolium-charts.html",
+      "url": "https://artikit.vigolium.com/pages/slides-vigolium-charts.html",
+      "thumb": "thumbs/slides-vigolium-charts.png",
+      "bytes": 161727,
+      "tweakDock": true
+    },
+    {
+      "id": "slides-console-activity",
+      "name": "Console · Activity · Slides",
+      "kind": "slides",
+      "description": "Twelve-slide usage review in the Console · Activity theme: a burn-up against the limit, spend donuts, a heat grid, a latency scatter. Keys, overview, notes and print.",
+      "tags": [
+        "Inter + Geist Mono",
+        "dark + light",
+        "16:9 slides + SVG charts",
+        "tweak dock"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#161616",
+        "#1c1c1c",
+        "#4c5ff0"
+      ],
+      "path": "pages/slides-console-activity.html",
+      "url": "https://artikit.vigolium.com/pages/slides-console-activity.html",
+      "thumb": "thumbs/slides-console-activity.png",
+      "bytes": 111828,
+      "tweakDock": true
+    },
+    {
+      "id": "slides-gimorra-copperplate",
+      "name": "Gimorra · Copperplate · Slides",
+      "kind": "slides",
+      "description": "Fourteen-slide engagement review in the Copperplate theme: stat tiles, chart plates, proven findings, one proof with replay commands, the raw HTTP exchange, the fix as a diff and next steps. Keys, overview, notes and print.",
+      "tags": [
+        "sans + mono",
+        "dark + light",
+        "16:9 deck + SVG plates",
+        "tweak dock"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#1a150e",
+        "#fbf9f6",
+        "#78d670"
+      ],
+      "path": "pages/slides-gimorra-copperplate.html",
+      "url": "https://artikit.vigolium.com/pages/slides-gimorra-copperplate.html",
+      "thumb": "thumbs/slides-gimorra-copperplate.png",
+      "bytes": 128369,
+      "tweakDock": true
+    },
+    {
+      "id": "slides-vigolium-workbench",
+      "name": "Vigolium · Workbench · Slides",
+      "kind": "slides",
+      "description": "Twelve-slide scan review in the Workbench theme, every chart drawn in text with hover tooltips: block bars, a confidence ring, shade grids and a fix list. Keys, overview, notes and print.",
+      "tags": [
+        "JetBrains Mono",
+        "dark + light",
+        "text-mode charts + slides",
+        "tweak dock"
+      ],
+      "schemes": [
+        "dark",
+        "light"
+      ],
+      "swatches": [
+        "#1c1b19",
+        "#fce8c3",
+        "#7fd962",
+        "#f6edda"
+      ],
+      "path": "pages/slides-vigolium-workbench.html",
+      "url": "https://artikit.vigolium.com/pages/slides-vigolium-workbench.html",
+      "thumb": "thumbs/slides-vigolium-workbench.png",
+      "bytes": 123209,
+      "tweakDock": true
+    },
+    {
+      "id": "terminal-design-system",
+      "name": "Terminal Design System",
+      "kind": "terminal",
+      "description": "Bundled design system in a warm terminal register, with a live control bar for theme, accent, font and density.",
+      "tags": [
+        "bundled app",
+        "warm dark",
+        "live controls"
+      ],
+      "schemes": [
+        "dark"
+      ],
+      "swatches": [
+        "#14100b",
+        "#78d670"
+      ],
+      "path": "pages/terminal-design-system.html",
+      "url": "https://artikit.vigolium.com/pages/terminal-design-system.html",
+      "thumb": "thumbs/terminal-design-system.png",
+      "bytes": 2333838,
+      "tweakDock": false
+    },
+    {
+      "id": "terminal-design-system-fieldnotes",
+      "name": "Terminal Design System · Field Notes",
+      "kind": "terminal",
+      "description": "The same design system as a light-first kraft-paper notebook: dot-grid backdrop, ink-strip panel headers, sharp corners.",
+      "tags": [
+        "IBM Plex Mono",
+        "light first",
+        "compact"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#e7dcc2",
+        "#14140d",
+        "#1f4e8c"
+      ],
+      "path": "pages/terminal-design-system-fieldnotes.html",
+      "url": "https://artikit.vigolium.com/pages/terminal-design-system-fieldnotes.html",
+      "thumb": "thumbs/terminal-design-system-fieldnotes.png",
+      "bytes": 2338291,
+      "tweakDock": false
+    },
+    {
+      "id": "landing-page-gimorra-verdicts",
+      "name": "Gimorra · Verdicts",
+      "kind": "landing",
+      "description": "White product page framed by hairline rails: paper-textured hero with a live verdict flow, a draggable threshold, benchmarks, quickstart tabs and a human or machine view.",
+      "tags": [
+        "Instrument Sans + DM Mono",
+        "light only",
+        "animated widgets"
+      ],
+      "schemes": [
+        "light"
+      ],
+      "swatches": [
+        "#ffffff",
+        "#ebe9e3",
+        "#fb631b"
+      ],
+      "path": "pages/landing-page-gimorra-verdicts.html",
+      "url": "https://artikit.vigolium.com/pages/landing-page-gimorra-verdicts.html",
+      "thumb": "thumbs/landing-page-gimorra-verdicts.png",
+      "bytes": 82497,
+      "tweakDock": false
+    },
+    {
+      "id": "landing-page-gimorra-stage",
+      "name": "Gimorra · Stage",
+      "kind": "landing",
+      "description": "Near-black product page built around a playable run: a centred hero, a target switch, a staged demo with a step scrubber, illustration cards, a command grid and install blocks.",
+      "tags": [
+        "system sans + mono",
+        "dark only",
+        "scripted demo"
+      ],
+      "schemes": [
+        "dark"
+      ],
+      "swatches": [
+        "#0a0a0b",
+        "#f4f4f5",
+        "#4a8fc4"
+      ],
+      "path": "pages/landing-page-gimorra-stage.html",
+      "url": "https://artikit.vigolium.com/pages/landing-page-gimorra-stage.html",
+      "thumb": "thumbs/landing-page-gimorra-stage.png",
+      "bytes": 59232,
+      "tweakDock": false
+    },
+    {
+      "id": "landing-page-coding-agents",
+      "name": "Coding agents",
+      "kind": "landing",
+      "description": "Dark landing page over a painting redrawn live in ASCII glyphs: a prompt box with an autonomy switch, a permission matrix, a scripted session replay and an install block.",
+      "tags": [
+        "Geist + Geist Mono",
+        "dark only",
+        "canvas ASCII + replay"
+      ],
+      "schemes": [
+        "dark"
+      ],
+      "swatches": [
+        "#070706",
+        "#f26a21",
+        "#ffab73"
+      ],
+      "path": "pages/landing-page-coding-agents.html",
+      "url": "https://artikit.vigolium.com/pages/landing-page-coding-agents.html",
+      "thumb": "thumbs/landing-page-coding-agents.png",
+      "bytes": 54559,
+      "tweakDock": false
+    }
+  ]
+}

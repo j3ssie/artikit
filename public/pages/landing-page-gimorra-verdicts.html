@@ -35,6 +35,7 @@ img,svg{display:block}
 ::selection{background:#fcddcf}
 .skip{position:absolute;left:-999px;top:8px;z-index:100;background:var(--ink);color:#fff;padding:8px 12px;border-radius:4px;font:400 13px var(--mono)}
 .skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ---------- layout primitives ---------- */
@@ -546,12 +547,13 @@ body.machine .mdoc{display:block}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
 
 <div class="wrap announce" id="announce">
   <div class="rails">
     <div class="bar">
       <p>Introducing Gimorra Verdicts: every finding re-proven on the live target before it reaches a report. <a href="#features">Learn more.</a></p>
-      <button type="button" aria-label="Dismiss announcement"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+      <button type="button" aria-label="Dismiss announcement"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
     </div>
   </div>
 </div>
@@ -934,7 +936,7 @@ body.machine .mdoc{display:block}
         <div class="prompt">
           <span class="caps">Agent onboarding prompt</span>
           <p id="promptText">Use curl to read <b>gimorra.dev/agents.md</b> and perform the setup to install Gimorra</p>
-          <button class="cp" type="button" id="copyPrompt" aria-label="Copy prompt"><svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M10 5V3.5A1.5 1.5 0 008.5 2h-5A1.5 1.5 0 002 3.5v5A1.5 1.5 0 003.5 10H5"/></svg></button>
+          <button class="cp" type="button" id="copyPrompt" aria-label="Copy prompt"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><rect x="5" y="5" width="8" height="8" rx="1.5"/><path d="M10 5V3.5A1.5 1.5 0 008.5 2h-5A1.5 1.5 0 002 3.5v5A1.5 1.5 0 003.5 10H5"/></svg></button>
           <ul aria-label="Works with"><li>Claude Code</li><li>Codex</li><li>Cursor</li><li>opencode</li><li>MCP</li></ul>
         </div>
       </div>
@@ -951,7 +953,7 @@ body.machine .mdoc{display:block}
       <h3><label for="updEmail">Get updates</label></h3>
       <form class="upd" id="upd" novalidate>
         <input id="updEmail" type="email" placeholder="you@company.com" autocomplete="email" aria-describedby="updMsg">
-        <button type="submit" aria-label="Subscribe"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M7.5 2.5L12 7l-4.5 4.5"/></svg></button>
+        <button type="submit" aria-label="Subscribe"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M7.5 2.5L12 7l-4.5 4.5"/></svg></button>
       </form>
       <p id="updMsg" role="status"></p>
     </div>

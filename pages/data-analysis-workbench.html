@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14"><style>rect{fill:%23776f63}rect.a{fill:%234e8a4a}@media(prefers-color-scheme:dark){rect{fill:%23a89a86}rect.a{fill:%2378d670}}</style><rect class="a" x="0" y="0" width="6" height="6" rx="1.5"/><rect x="8" y="0" width="6" height="6" rx="1.5"/><rect x="0" y="8" width="6" height="6" rx="1.5"/><rect x="8" y="8" width="6" height="6" rx="1.5"/></svg>'>
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <meta name="description" content="Sample analysis workspace: a dense three-pane canvas with filter, transform and chart cards, a contents tree and a card inspector.">
@@ -13,7 +14,7 @@
 <style>
 :root{
   --bg:#f4f5f7; --panel:#fff; --solid:#fff; --line:#e0e4e9; --line2:#cbd1d9;
-  --tx:#1c2127; --tx2:#47505c; --tx3:#5f6b7c; --tx4:#9aa3ae;
+  --tx:#1c2127; --tx2:#47505c; --tx3:#5a6575; --tx4:#9aa3ae;
   --blue:#2d72d2; --blue-d:#215db0; --blue-dd:#1b4f96; --on-blue:#fff; --sel:#e4eefc; --mark:#cfe0f8;
   --hover:#f0f2f5; --press:#e3e6eb;
   /* fills: controls sit on the panel, wells and bands a step under it; --solid is the panel colour where nothing may show through, --bare a control with no chrome of its own */
@@ -429,6 +430,11 @@ body{padding-bottom:var(--dock,0px)}
   #star::after{inset:-9px -6px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* keyboard: let a keyboard user jump the nav straight to the content */
+.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--tx);color:var(--bg);font-size:14px;text-decoration:none}
+.skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
 </style>
 <!-- tweaks:start -->
 <script>
@@ -444,7 +450,7 @@ window.TWEAK_PAGE = {
   accentOwn: { light: '#2d72d2' },
   /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass.
      text2 is the page's --tx3, so map() below lands on the page's own three greys */
-  own: { light: 'f4f5f7 ffffff ffffff eef0f3 f0f2f5 e0e4e9 cbd1d9 1c2127 5f6b7c 9aa3ae 12855b c23030 d99e0b 2d72d2 e87ba4 eb6834' },
+  own: { light: 'f4f5f7 ffffff ffffff eef0f3 f0f2f5 e0e4e9 cbd1d9 1c2127 5a6575 9aa3ae 12855b c23030 d99e0b 2d72d2 e87ba4 eb6834' },
   map: (p, mix) => {
     const dark = p.mode === 'dark', t = p.text, ink = mix(p.app, 45, '#000'), s1 = '#3987e5';
     /* opaque stand-in for a panel (sticky table head, sticky view tabs, rings round chart markers): on glass that is the panel tint over the backdrop, so the patch does not show */
@@ -490,12 +496,14 @@ html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(12
 .tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
 .tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
-.tw button.tw-val{display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0;background:linear-gradient(45deg,transparent 50%,var(--tw-dim) 50%) calc(100% - 4px) 55%/4px 4px no-repeat,linear-gradient(135deg,var(--tw-dim) 50%,transparent 50%) 100% 55%/4px 4px no-repeat}
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
 .tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
 .tw-seg{display:flex;gap:2px}
-.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.72}
+.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
 .tw-seg button:hover{background:var(--tw-hover);opacity:1}
-.tw-seg button[aria-pressed="true"]{background:var(--tw-hover);color:var(--tw-acc);font-weight:700;opacity:1}
+/* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
+.tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
 .tw-sws{display:flex;align-items:center;gap:8px}
 .tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
 .tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
@@ -510,7 +518,7 @@ html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(12
 .tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
 .tw-menu [role="option"].act{background:var(--tw-hover)}
 .tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
-.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 .tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
 @media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
 @media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
@@ -795,6 +803,8 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
 <!-- tweaks:end -->
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
 <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
   <symbol id="i-layers" viewBox="0 0 16 16"><path d="M8 2 2 5l6 3 6-3zM2 8l6 3 6-3M2 11l6 3 6-3"/></symbol>
   <symbol id="i-monitor" viewBox="0 0 16 16"><path d="M2.5 3.5h11v7h-11zM6 13h4M8 10.5V13"/></symbol>
@@ -844,51 +854,51 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
 </svg>
 
 <header class="top">
-  <span class="app" aria-hidden="true"><svg class="ic"><use href="#i-trend"/></svg></span>
-  <button class="ib mob s" id="mSide" aria-label="Analysis contents" aria-expanded="false"><svg class="ic"><use href="#i-menu"/></svg></button>
+  <span class="app" aria-hidden="true"><svg aria-hidden="true" class="ic"><use href="#i-trend"/></svg></span>
+  <button class="ib mob s" id="mSide" aria-label="Analysis contents" aria-expanded="false"><svg aria-hidden="true" class="ic"><use href="#i-menu"/></svg></button>
   <div class="doc">
-    <div class="l1"><svg class="ic hide-s"><use href="#i-doc"/></svg><span class="hide-s">Workspace</span><svg class="ic hide-s" style="width:11px;height:11px"><use href="#i-chev-r"/></svg><h1>Overview Analysis</h1><button class="ib" id="star" aria-label="Favorite" aria-pressed="false" style="width:22px;height:22px"><svg class="ic" style="width:14px;height:14px"><use href="#i-star"/></svg></button></div>
-    <div class="l2"><button>File<i class="car"></i></button><button>Help<i class="car"></i></button><button><svg class="ic" style="width:13px;height:13px"><use href="#i-grid"/></svg>1</button></div>
+    <div class="l1"><svg aria-hidden="true" class="ic hide-s"><use href="#i-doc"/></svg><span class="hide-s">Workspace</span><svg aria-hidden="true" class="ic hide-s" style="width:11px;height:11px"><use href="#i-chev-r"/></svg><h1>Overview Analysis</h1><button class="ib" id="star" aria-label="Favorite" aria-pressed="false" style="width:22px;height:22px"><svg aria-hidden="true" class="ic" style="width:14px;height:14px"><use href="#i-star"/></svg></button></div>
+    <div class="l2"><button>File<i class="car"></i></button><button>Help<i class="car"></i></button><button><svg aria-hidden="true" class="ic" style="width:13px;height:13px"><use href="#i-grid"/></svg>1</button></div>
   </div>
   <span class="sp"></span>
-  <button class="ib hide-s" aria-label="Undo"><svg class="ic"><use href="#i-undo"/></svg></button>
-  <button class="ib hide-s" aria-label="Redo"><svg class="ic"><use href="#i-redo"/></svg></button>
-  <button class="ib hide-s" aria-label="Version history" style="margin-right:8px"><svg class="ic"><use href="#i-history"/></svg></button>
+  <button class="ib hide-s" aria-label="Undo"><svg aria-hidden="true" class="ic"><use href="#i-undo"/></svg></button>
+  <button class="ib hide-s" aria-label="Redo"><svg aria-hidden="true" class="ic"><use href="#i-redo"/></svg></button>
+  <button class="ib hide-s" aria-label="Version history" style="margin-right:8px"><svg aria-hidden="true" class="ic"><use href="#i-history"/></svg></button>
   <button class="btn pri" id="save">Save</button>
-  <button class="btn min" aria-label="Share"><svg class="ic"><use href="#i-share"/></svg><span class="hide-x">Share</span></button>
-  <button class="ib" id="mInsp" aria-label="Toggle card settings" aria-expanded="true"><svg class="ic"><use href="#i-panel"/></svg></button>
-  <button class="ib hide-s" aria-label="Outline"><svg class="ic"><use href="#i-list"/></svg></button>
+  <button class="btn min" aria-label="Share"><svg aria-hidden="true" class="ic"><use href="#i-share"/></svg><span class="hide-x">Share</span></button>
+  <button class="ib" id="mInsp" aria-label="Toggle card settings" aria-expanded="true"><svg aria-hidden="true" class="ic"><use href="#i-panel"/></svg></button>
+  <button class="ib hide-s" aria-label="Outline"><svg aria-hidden="true" class="ic"><use href="#i-list"/></svg></button>
 </header>
 
 <nav class="rail" aria-label="Tools">
-  <button class="on" id="rSide" aria-label="Toggle analysis contents" aria-pressed="true"><svg class="ic"><use href="#i-layers"/></svg></button>
+  <button class="on" id="rSide" aria-label="Toggle analysis contents" aria-pressed="true"><svg aria-hidden="true" class="ic"><use href="#i-layers"/></svg></button>
   <button aria-label="Variables">(x)</button>
   <button aria-label="Functions">fx</button>
-  <button aria-label="Dashboards"><svg class="ic"><use href="#i-monitor"/></svg></button>
-  <button aria-label="Selections"><svg class="ic"><use href="#i-focus"/></svg></button>
-  <button aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
+  <button aria-label="Dashboards"><svg aria-hidden="true" class="ic"><use href="#i-monitor"/></svg></button>
+  <button aria-label="Selections"><svg aria-hidden="true" class="ic"><use href="#i-focus"/></svg></button>
+  <button aria-label="Settings"><svg aria-hidden="true" class="ic"><use href="#i-gear"/></svg></button>
 </nav>
 
 <aside class="side" aria-label="Analysis contents">
-  <div class="side-h"><b>ANALYSIS CONTENTS</b><span class="sp"></span><button class="ib" id="sideX" aria-label="Collapse panel"><svg class="ic"><use href="#i-side"/></svg></button></div>
+  <div class="side-h"><b>ANALYSIS CONTENTS</b><span class="sp"></span><button class="ib" id="sideX" aria-label="Collapse panel"><svg aria-hidden="true" class="ic"><use href="#i-side"/></svg></button></div>
   <div class="side-t"><input id="q" type="search" placeholder="Search…" aria-label="Search contents"><button class="sel s" id="kind"><span>All</span><i class="car"></i></button></div>
-  <div class="side-a"><button class="lk"><svg class="ic"><use href="#i-plus"/></svg>New canvas</button><span class="sp"></span><button class="lk" style="color:var(--tx2)">Sort<svg class="ic"><use href="#i-sort"/></svg></button><button class="ib" id="foldAll" aria-label="Collapse all"><svg class="ic"><use href="#i-fold"/></svg></button></div>
+  <div class="side-a"><button class="lk"><svg aria-hidden="true" class="ic"><use href="#i-plus"/></svg>New canvas</button><span class="sp"></span><button class="lk" style="color:var(--tx2)">Sort<svg aria-hidden="true" class="ic"><use href="#i-sort"/></svg></button><button class="ib" id="foldAll" aria-label="Collapse all"><svg aria-hidden="true" class="ic"><use href="#i-fold"/></svg></button></div>
   <div class="tree" id="tree"></div>
 </aside>
 
 <main class="main" id="main">
   <div class="tools" role="toolbar" aria-label="Canvas tools">
-    <button class="tb gen"><svg class="ic"><use href="#i-spark"/></svg>Generate</button>
+    <button class="tb gen"><svg aria-hidden="true" class="ic"><use href="#i-spark"/></svg>Generate</button>
     <i class="vsep"></i><span class="caps">Add data</span>
-    <button class="tb"><svg class="ic" style="color:var(--blue)"><use href="#i-cube"/></svg>Objects</button>
-    <button class="tb"><svg class="ic" style="color:var(--red)"><use href="#i-trend"/></svg>Time Series</button>
-    <button class="tb" aria-label="Manual Entry"><svg class="ic"><use href="#i-edit"/></svg><span class="lx">Manual Entry</span></button>
+    <button class="tb"><svg aria-hidden="true" class="ic" style="color:var(--blue)"><use href="#i-cube"/></svg>Objects</button>
+    <button class="tb"><svg aria-hidden="true" class="ic" style="color:var(--red)"><use href="#i-trend"/></svg>Time Series</button>
+    <button class="tb" aria-label="Manual Entry"><svg aria-hidden="true" class="ic"><use href="#i-edit"/></svg><span class="lx">Manual Entry</span></button>
     <i class="vsep"></i><span class="caps">Add card</span>
-    <button class="tb" aria-label="Search cards"><svg class="ic"><use href="#i-search"/></svg><span class="lx">Search cards</span></button>
+    <button class="tb" aria-label="Search cards"><svg aria-hidden="true" class="ic"><use href="#i-search"/></svg><span class="lx">Search cards</span></button>
     <span class="sp"></span>
     <div role="tablist" aria-label="View" id="views">
-      <button class="tb vt" role="tab" aria-selected="true" data-v="canvas"><svg class="ic"><use href="#i-panel"/></svg>Canvas</button>
-      <button class="tb vt" role="tab" aria-selected="false" data-v="graph"><svg class="ic"><use href="#i-graph"/></svg>Graph</button>
+      <button class="tb vt" role="tab" aria-selected="true" data-v="canvas"><svg aria-hidden="true" class="ic"><use href="#i-panel"/></svg>Canvas</button>
+      <button class="tb vt" role="tab" aria-selected="false" data-v="graph"><svg aria-hidden="true" class="ic"><use href="#i-graph"/></svg>Graph</button>
     </div>
   </div>
 
@@ -896,43 +906,43 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
     <div class="grid">
       <div class="col">
         <section class="card" id="card-G" data-id="G">
-          <header class="ch"><i class="grip"></i><span class="v">$G</span><h2>Filtered Roast Batches</h2><span class="sp"></span><span class="tag hide-m"><svg class="ic"><use href="#i-cube"/></svg>Object set</span>
-            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Present"><svg class="ic"><use href="#i-monitor"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg class="ic"><use href="#i-x"/></svg></button></span></header>
-          <div class="sub"><a class="lk" href="#"><svg class="ic"><use href="#i-table"/></svg>Show data</a><span class="sp"></span><span class="cnt"><svg class="ic"><use href="#i-arrow"/></svg><span><span class="num" data-n></span> Roast Batches</span></span><a href="#" class="hide-x">Properties (8 of 8)</a></div>
+          <header class="ch"><i class="grip"></i><span class="v">$G</span><h2>Filtered Roast Batches</h2><span class="sp"></span><span class="tag hide-m"><svg aria-hidden="true" class="ic"><use href="#i-cube"/></svg>Object set</span>
+            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg aria-hidden="true" class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Present"><svg aria-hidden="true" class="ic"><use href="#i-monitor"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg aria-hidden="true" class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg aria-hidden="true" class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button></span></header>
+          <div class="sub"><a class="lk" href="#"><svg aria-hidden="true" class="ic"><use href="#i-table"/></svg>Show data</a><span class="sp"></span><span class="cnt"><svg aria-hidden="true" class="ic"><use href="#i-arrow"/></svg><span><span class="num" data-n></span> Roast Batches</span></span><a href="#" class="hide-x">Properties (8 of 8)</a></div>
           <div class="fl">
-            <div class="r"><button class="sel"><svg class="ic"><use href="#i-filter"/></svg>Keep<i class="car" style="margin-left:14px"></i></button><span>objects that match</span><button class="sel">all filters<i class="car" style="margin-left:14px"></i></button></div>
+            <div class="r"><button class="sel"><svg aria-hidden="true" class="ic"><use href="#i-filter"/></svg>Keep<i class="car" style="margin-left:14px"></i></button><span>objects that match</span><button class="sel">all filters<i class="car" style="margin-left:14px"></i></button></div>
             <hr>
-            <div class="r"><button class="ib" aria-label="Remove filter"><svg class="ic"><use href="#i-trash"/></svg></button><b style="font-weight:600;margin-right:14px">Where</b><button class="sel" style="min-width:150px">Moisture<i class="car"></i></button><button class="sel" style="min-width:150px"><span><small class="mn" style="color:var(--tx3);margin-right:6px">123</small>is (numerical)</span><i class="car"></i></button></div>
+            <div class="r"><button class="ib" aria-label="Remove filter"><svg aria-hidden="true" class="ic"><use href="#i-trash"/></svg></button><b style="font-weight:600;margin-right:14px">Where</b><button class="sel" style="min-width:150px">Moisture<i class="car"></i></button><button class="sel" style="min-width:150px"><span><small class="mn" style="color:var(--tx3);margin-right:6px">123</small>is (numerical)</span><i class="car"></i></button></div>
             <div class="w">
               <button class="sel">between<i class="car"></i></button>
               <div style="display:grid;gap:8px">
-                <div class="pair"><button class="sel">greater than<i class="car"></i></button><label class="val"><i class="v">$H</i><span>Moisture lower bound</span><input id="lo" type="number" step="0.1" min="6" max="15" value="8" aria-label="Moisture lower bound"><button class="ib hide-m" type="button" aria-label="Use variable">(x)</button><button class="ib" type="button" aria-label="Clear"><svg class="ic"><use href="#i-x"/></svg></button></label></div>
-                <div class="pair"><button class="sel">less than<i class="car"></i></button><label class="val"><i class="v">$I</i><span>Moisture upper bound</span><input id="hi" type="number" step="0.1" min="6" max="15" value="13" aria-label="Moisture upper bound"><button class="ib hide-m" type="button" aria-label="Use variable">(x)</button><button class="ib" type="button" aria-label="Clear"><svg class="ic"><use href="#i-x"/></svg></button></label></div>
+                <div class="pair"><button class="sel">greater than<i class="car"></i></button><label class="val"><i class="v">$H</i><span>Moisture lower bound</span><input id="lo" type="number" step="0.1" min="6" max="15" value="8" aria-label="Moisture lower bound"><button class="ib hide-m" type="button" aria-label="Use variable">(x)</button><button class="ib" type="button" aria-label="Clear"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button></label></div>
+                <div class="pair"><button class="sel">less than<i class="car"></i></button><label class="val"><i class="v">$I</i><span>Moisture upper bound</span><input id="hi" type="number" step="0.1" min="6" max="15" value="13" aria-label="Moisture upper bound"><button class="ib hide-m" type="button" aria-label="Use variable">(x)</button><button class="ib" type="button" aria-label="Clear"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button></label></div>
               </div>
             </div>
             <hr>
-            <button class="add"><svg class="ic"><use href="#i-plus"/></svg>Add a filter</button>
+            <button class="add"><svg aria-hidden="true" class="ic"><use href="#i-plus"/></svg>Add a filter</button>
           </div>
         </section>
 
         <section class="card" id="card-AR" data-id="AR">
-          <header class="ch"><i class="grip"></i><span class="v">$AR</span><h2>Transform table</h2><span class="sp"></span><span class="tag hide-m"><svg class="ic"><use href="#i-table"/></svg>Transform table</span>
-            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Present"><svg class="ic"><use href="#i-monitor"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg class="ic"><use href="#i-x"/></svg></button></span></header>
-          <div class="sub"><button class="lk" id="dataT" aria-expanded="true"><svg class="ic"><use href="#i-table"/></svg><span>Hide data</span></button><span class="sp"></span><a href="#">Columns (4 of 15)</a></div>
+          <header class="ch"><i class="grip"></i><span class="v">$AR</span><h2>Transform table</h2><span class="sp"></span><span class="tag hide-m"><svg aria-hidden="true" class="ic"><use href="#i-table"/></svg>Transform table</span>
+            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg aria-hidden="true" class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Present"><svg aria-hidden="true" class="ic"><use href="#i-monitor"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg aria-hidden="true" class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg aria-hidden="true" class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button></span></header>
+          <div class="sub"><button class="lk" id="dataT" aria-expanded="true"><svg aria-hidden="true" class="ic"><use href="#i-table"/></svg><span>Hide data</span></button><span class="sp"></span><a href="#">Columns (4 of 15)</a></div>
           <div class="tt" id="ttBody">
             <div class="tw2"><table class="dt"><thead><tr><th>Roast Batch<small>Object</small></th><th>Roaster<small>Object</small></th><th>ambient_humidity<small>Time series</small></th><th style="border-right:0">temp_vs_humidity<small>Other</small></th></tr></thead><tbody id="rows"></tbody></table></div>
-            <div class="tx"><div class="h">Transformations<svg class="ic"><use href="#i-list"/></svg></div>
-              <ol><li><svg class="ic"><use href="#i-table"/></svg><span>Table from object set</span><small>+8</small></li><li><svg class="ic"><use href="#i-link"/></svg><span>Join to linked objects</span><small>+3</small></li><li><svg class="ic"><use href="#i-trend"/></svg><span>Linked time series sensor</span><small>+1</small></li><li><svg class="ic"><use href="#i-trend"/></svg><span>Linked time series sensor</span><small>+1</small></li><li><svg class="ic"><use href="#i-filter"/></svg><span>Filter time series</span><small>+1</small></li><li><svg class="ic"><use href="#i-scatter"/></svg><span>Time series scatter</span><small>+1</small></li></ol>
+            <div class="tx"><div class="h">Transformations<svg aria-hidden="true" class="ic"><use href="#i-list"/></svg></div>
+              <ol><li><svg aria-hidden="true" class="ic"><use href="#i-table"/></svg><span>Table from object set</span><small>+8</small></li><li><svg aria-hidden="true" class="ic"><use href="#i-link"/></svg><span>Join to linked objects</span><small>+3</small></li><li><svg aria-hidden="true" class="ic"><use href="#i-trend"/></svg><span>Linked time series sensor</span><small>+1</small></li><li><svg aria-hidden="true" class="ic"><use href="#i-trend"/></svg><span>Linked time series sensor</span><small>+1</small></li><li><svg aria-hidden="true" class="ic"><use href="#i-filter"/></svg><span>Filter time series</span><small>+1</small></li><li><svg aria-hidden="true" class="ic"><use href="#i-scatter"/></svg><span>Time series scatter</span><small>+1</small></li></ol>
               <button class="btn pri">Add Transformation</button></div>
           </div>
         </section>
 
         <section class="card" id="card-V" data-id="V">
-          <header class="ch"><i class="grip"></i><span class="v">$V</span><h2>Time Series Chart</h2><span class="sp"></span><span class="tag hide-m"><svg class="ic"><use href="#i-trend"/></svg>Time series chart</span><button class="tb hide-m" style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 7px;border-radius:4px"><svg class="ic"><use href="#i-plus"/></svg>Add plot</button>
-            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Present"><svg class="ic"><use href="#i-monitor"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg class="ic"><use href="#i-x"/></svg></button></span></header>
+          <header class="ch"><i class="grip"></i><span class="v">$V</span><h2>Time Series Chart</h2><span class="sp"></span><span class="tag hide-m"><svg aria-hidden="true" class="ic"><use href="#i-trend"/></svg>Time series chart</span><button class="tb hide-m" style="display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 7px;border-radius:4px"><svg aria-hidden="true" class="ic"><use href="#i-plus"/></svg>Add plot</button>
+            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg aria-hidden="true" class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Present"><svg aria-hidden="true" class="ic"><use href="#i-monitor"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg aria-hidden="true" class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg aria-hidden="true" class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button></span></header>
           <div class="tsc">
             <div class="plot" id="pTS" style="height:220px" tabindex="0" role="img" aria-label="Drum 0 temperature over three days with its rolling aggregate, Bollinger bands and the intervals found by the time series search. Use the arrow keys to read values."></div>
-            <div class="lgd"><div class="h">Legend<svg class="ic"><use href="#i-list"/></svg></div>
+            <div class="lgd"><div class="h">Legend<svg aria-hidden="true" class="ic"><use href="#i-list"/></svg></div>
               <div class="g"><i class="car"></i><i class="v">$U</i>Drum Roaster 0</div>
               <ul><li><i class="v c" style="--c:var(--s1)">$W</i><span>Drum 0 Temperature</span></li><li><i class="v c dk" style="--c:var(--s2)">$AF</i><span>Rolling aggregate</span></li><li><i class="v c dk" style="--c:var(--s4)">$AI</i><span>Bollinger bands</span></li></ul>
               <div class="g"><i class="car"></i>Events plots</div>
@@ -942,73 +952,73 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
         </section>
 
         <section class="card" id="card-BA" data-id="BA">
-          <header class="ch"><i class="grip"></i><span class="v">$BA</span><h2>Scatter plot</h2><span class="tag hide-m"><svg class="ic"><use href="#i-scatter"/></svg>Numeric chart</span><span class="sp"></span>
-            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg class="ic"><use href="#i-x"/></svg></button></span></header>
+          <header class="ch"><i class="grip"></i><span class="v">$BA</span><h2>Scatter plot</h2><span class="tag hide-m"><svg aria-hidden="true" class="ic"><use href="#i-scatter"/></svg>Numeric chart</span><span class="sp"></span>
+            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg aria-hidden="true" class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg aria-hidden="true" class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg aria-hidden="true" class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button></span></header>
           <div class="sub"><span class="st">Weight loss against moisture, with a linear fit</span><span class="sp"></span><span class="fit num" id="scFit"></span></div>
           <div class="bp"><div class="plot" id="pSc" style="height:236px" tabindex="0" role="img" aria-label="Scatter plot of weight loss against moisture"></div><ul aria-label="Series"><li><i class="d" style="--c:var(--s1)"></i>Roast batch</li><li><i class="l" style="--c:var(--s2)"></i>Linear fit</li></ul></div>
-          <div class="cf"><span><span class="num" data-n></span> Roast Batches</span><a href="#"><svg class="ic"><use href="#i-drill"/></svg><span>Select all objects<span class="hide-m"> for drill down</span></span></a></div>
+          <div class="cf"><span><span class="num" data-n></span> Roast Batches</span><a href="#"><svg aria-hidden="true" class="ic"><use href="#i-drill"/></svg><span>Select all objects<span class="hide-m"> for drill down</span></span></a></div>
         </section>
 
         <section class="card" id="card-BC" data-id="BC">
-          <header class="ch"><i class="grip"></i><span class="v">$BC</span><h2>Box plot</h2><span class="tag hide-m"><svg class="ic"><use href="#i-box"/></svg>Distribution chart</span><span class="sp"></span>
-            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg class="ic"><use href="#i-x"/></svg></button></span></header>
+          <header class="ch"><i class="grip"></i><span class="v">$BC</span><h2>Box plot</h2><span class="tag hide-m"><svg aria-hidden="true" class="ic"><use href="#i-box"/></svg>Distribution chart</span><span class="sp"></span>
+            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg aria-hidden="true" class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg aria-hidden="true" class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg aria-hidden="true" class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button></span></header>
           <div class="sub"><span class="st">Roast duration at each site, whiskers to 1.5 × IQR</span></div>
           <div class="bp"><div class="plot" id="pBox" style="height:198px" tabindex="0" role="img" aria-label="Box plot of roast duration by site"></div></div>
-          <div class="cf"><span><span class="num" data-n></span> Roast Batches</span><a href="#"><svg class="ic"><use href="#i-drill"/></svg><span>Select all objects<span class="hide-m"> for drill down</span></span></a></div>
+          <div class="cf"><span><span class="num" data-n></span> Roast Batches</span><a href="#"><svg aria-hidden="true" class="ic"><use href="#i-drill"/></svg><span>Select all objects<span class="hide-m"> for drill down</span></span></a></div>
         </section>
       </div>
 
       <div class="col">
         <div class="two">
-          <section class="card" id="card-AZ" data-id="AZ"><header class="ch"><i class="grip"></i><span class="tag"><small class="mn">1.0</small>Number</span><span class="sp"></span><span class="acts"><button class="ib" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button></span></header><div class="kn"><b id="kMin"></b><span>Min moisture</span></div></section>
-          <section class="card" id="card-AO" data-id="AO"><header class="ch"><i class="grip"></i><span class="tag"><small class="mn">1.0</small>Number</span><span class="sp"></span><span class="acts"><button class="ib" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button></span></header><div class="kn"><b id="kMax"></b><span>Max moisture</span></div></section>
+          <section class="card" id="card-AZ" data-id="AZ"><header class="ch"><i class="grip"></i><span class="tag"><small class="mn">1.0</small>Number</span><span class="sp"></span><span class="acts"><button class="ib" aria-label="More"><svg aria-hidden="true" class="ic"><use href="#i-more"/></svg></button></span></header><div class="kn"><b id="kMin"></b><span>Min moisture</span></div></section>
+          <section class="card" id="card-AO" data-id="AO"><header class="ch"><i class="grip"></i><span class="tag"><small class="mn">1.0</small>Number</span><span class="sp"></span><span class="acts"><button class="ib" aria-label="More"><svg aria-hidden="true" class="ic"><use href="#i-more"/></svg></button></span></header><div class="kn"><b id="kMax"></b><span>Max moisture</span></div></section>
         </div>
 
         <section class="card" id="card-J" data-id="J">
-          <header class="ch"><i class="grip"></i><span class="v">$J</span><h2>Bar plot</h2><span class="tag hide-m"><svg class="ic"><use href="#i-bars"/></svg>Categorical chart</span><span class="sp"></span>
-            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg class="ic"><use href="#i-x"/></svg></button></span></header>
+          <header class="ch"><i class="grip"></i><span class="v">$J</span><h2>Bar plot</h2><span class="tag hide-m"><svg aria-hidden="true" class="ic"><use href="#i-bars"/></svg>Categorical chart</span><span class="sp"></span>
+            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg aria-hidden="true" class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg aria-hidden="true" class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg aria-hidden="true" class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button></span></header>
           <div class="bp"><div class="plot" id="pBar" style="height:214px"></div><ul id="sites" aria-label="Site"></ul></div>
-          <div class="cf"><span><span class="num" data-n></span> Roast Batches</span><a href="#"><svg class="ic"><use href="#i-drill"/></svg><span>Select all objects<span class="hide-m"> for drill down</span></span></a></div>
+          <div class="cf"><span><span class="num" data-n></span> Roast Batches</span><a href="#"><svg aria-hidden="true" class="ic"><use href="#i-drill"/></svg><span>Select all objects<span class="hide-m"> for drill down</span></span></a></div>
         </section>
 
         <section class="card" id="card-AY" data-id="AY">
-          <header class="ch"><i class="grip"></i><span class="v">$AY</span><h2>Heat grid</h2><span class="tag hide-m"><svg class="ic"><use href="#i-focus"/></svg>Object selection</span><span class="sp"></span>
-            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg class="ic"><use href="#i-x"/></svg></button></span></header>
+          <header class="ch"><i class="grip"></i><span class="v">$AY</span><h2>Heat grid</h2><span class="tag hide-m"><svg aria-hidden="true" class="ic"><use href="#i-focus"/></svg>Object selection</span><span class="sp"></span>
+            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg aria-hidden="true" class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg aria-hidden="true" class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg aria-hidden="true" class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button></span></header>
           <div class="hg"><div class="plot" id="pHeat" style="height:268px"></div><div class="scale" aria-label="Batches per cell"><i></i><span class="num" id="hMax"></span><span></span><span class="num">1</span></div></div>
-          <div class="cf"><span><span class="num" data-n></span> Roast Batches</span><a href="#"><svg class="ic"><use href="#i-drill"/></svg><span>Select all objects<span class="hide-m"> for drill down</span></span></a></div>
+          <div class="cf"><span><span class="num" data-n></span> Roast Batches</span><a href="#"><svg aria-hidden="true" class="ic"><use href="#i-drill"/></svg><span>Select all objects<span class="hide-m"> for drill down</span></span></a></div>
         </section>
 
         <section class="card" id="card-BB" data-id="BB">
-          <header class="ch"><i class="grip"></i><span class="v">$BB</span><h2>Histogram</h2><span class="tag hide-m"><svg class="ic"><use href="#i-hist"/></svg>Distribution chart</span><span class="sp"></span>
-            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg class="ic"><use href="#i-x"/></svg></button></span></header>
+          <header class="ch"><i class="grip"></i><span class="v">$BB</span><h2>Histogram</h2><span class="tag hide-m"><svg aria-hidden="true" class="ic"><use href="#i-hist"/></svg>Distribution chart</span><span class="sp"></span>
+            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg aria-hidden="true" class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg aria-hidden="true" class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg aria-hidden="true" class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button></span></header>
           <div class="sub"><span class="st">Roast duration in half-minute bins</span></div>
           <div class="bp"><div class="plot" id="pHist" style="height:214px" tabindex="0" role="img" aria-label="Histogram of roast duration"></div></div>
-          <div class="cf"><span><span class="num" data-n></span> Roast Batches</span><a href="#"><svg class="ic"><use href="#i-drill"/></svg><span>Select all objects<span class="hide-m"> for drill down</span></span></a></div>
+          <div class="cf"><span><span class="num" data-n></span> Roast Batches</span><a href="#"><svg aria-hidden="true" class="ic"><use href="#i-drill"/></svg><span>Select all objects<span class="hide-m"> for drill down</span></span></a></div>
         </section>
 
         <section class="card" id="card-BD" data-id="BD">
-          <header class="ch"><i class="grip"></i><span class="v">$BD</span><h2>Share by site</h2><span class="tag hide-m"><svg class="ic"><use href="#i-parts"/></svg>Part-to-whole</span><span class="sp"></span>
-            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg class="ic"><use href="#i-x"/></svg></button></span></header>
+          <header class="ch"><i class="grip"></i><span class="v">$BD</span><h2>Share by site</h2><span class="tag hide-m"><svg aria-hidden="true" class="ic"><use href="#i-parts"/></svg>Part-to-whole</span><span class="sp"></span>
+            <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg aria-hidden="true" class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg aria-hidden="true" class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg aria-hidden="true" class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button></span></header>
           <div class="sub"><span class="st">Filtered batches split by site</span></div>
           <div class="shr"><div class="segs" id="pShare" tabindex="0" role="img" aria-label="Share of roast batches by site"></div><ul id="shareL" aria-label="Site"></ul></div>
-          <div class="cf"><span><span class="num" data-n></span> Roast Batches</span><a href="#"><svg class="ic"><use href="#i-drill"/></svg><span>Select all objects<span class="hide-m"> for drill down</span></span></a></div>
+          <div class="cf"><span><span class="num" data-n></span> Roast Batches</span><a href="#"><svg aria-hidden="true" class="ic"><use href="#i-drill"/></svg><span>Select all objects<span class="hide-m"> for drill down</span></span></a></div>
         </section>
       </div>
       <section class="card wide" id="card-BE" data-id="BE">
-        <header class="ch"><i class="grip"></i><span class="v">$BE</span><h2>Roast Batch table</h2><span class="sp"></span><span class="tag hide-m"><svg class="ic"><use href="#i-table"/></svg>Object table</span>
-          <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg class="ic"><use href="#i-x"/></svg></button></span></header>
+        <header class="ch"><i class="grip"></i><span class="v">$BE</span><h2>Roast Batch table</h2><span class="sp"></span><span class="tag hide-m"><svg aria-hidden="true" class="ic"><use href="#i-table"/></svg>Object table</span>
+          <span class="acts"><button class="ib hide-x" aria-label="Expand"><svg aria-hidden="true" class="ic"><use href="#i-expand"/></svg></button><button class="ib hide-x" aria-label="Settings"><svg aria-hidden="true" class="ic"><use href="#i-gear"/></svg></button><button class="ib" aria-label="More"><svg aria-hidden="true" class="ic"><use href="#i-more"/></svg></button><button class="ib" aria-label="Remove from canvas"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button></span></header>
         <div id="batch-table"></div>
       </section>
     </div>
     <div id="graph" role="img" aria-label="Dependency graph of the cards and parameters in this analysis"></div>
   </div>
-  <div class="cbar"><button class="ib" aria-label="New canvas"><svg class="ic"><use href="#i-plus"/></svg></button><button class="t">Canvas<i class="car"></i></button></div>
+  <div class="cbar"><button class="ib" aria-label="New canvas"><svg aria-hidden="true" class="ic"><use href="#i-plus"/></svg></button><button class="t">Canvas<i class="car"></i></button></div>
 </main>
 
 <aside class="insp" aria-label="Card settings">
-  <div class="insp-h"><button class="ib" aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button><span class="tag" style="box-shadow:none;background:var(--well)"><svg class="ic"><use href="#i-cal"/></svg><b class="caps" id="iType" style="color:var(--tx)"></b><svg class="ic"><use href="#i-info"/></svg></span><button class="ib" id="iClose" aria-label="Close panel"><svg class="ic"><use href="#i-x"/></svg></button></div>
+  <div class="insp-h"><button class="ib" aria-label="Back"><svg aria-hidden="true" class="ic"><use href="#i-back"/></svg></button><span class="tag" style="box-shadow:none;background:var(--well)"><svg aria-hidden="true" class="ic"><use href="#i-cal"/></svg><b class="caps" id="iType" style="color:var(--tx)"></b><svg aria-hidden="true" class="ic"><use href="#i-info"/></svg></span><button class="ib" id="iClose" aria-label="Close panel"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button></div>
   <div class="insp-s" id="iBody"></div>
-  <div class="deps"><div class="h"><b class="caps">Dependencies</b><span><svg class="ic"><use href="#i-graph"/></svg><a href="#" id="toGraph" style="color:var(--tx);white-space:nowrap">View <span class="hide-m">dependencies </span>in graph</a><svg class="ic"><use href="#i-chev-d"/></svg></span></div><ul id="deps"></ul></div>
+  <div class="deps"><div class="h"><b class="caps">Dependencies</b><span><svg aria-hidden="true" class="ic"><use href="#i-graph"/></svg><a href="#" id="toGraph" style="color:var(--tx);white-space:nowrap">View <span class="hide-m">dependencies </span>in graph</a><svg aria-hidden="true" class="ic"><use href="#i-chev-d"/></svg></span></div><ul id="deps"></ul></div>
 </aside>
 <div class="scrim" id="scrim"></div>
 <div class="tip" id="tip" role="status"></div>

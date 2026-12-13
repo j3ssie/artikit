@@ -29,7 +29,7 @@
   --line:rgba(252,232,195,.08); --line-2:rgba(252,232,195,.2); --hair:rgba(252,232,195,.05);
   --grid:rgba(252,232,195,.06); --axis:rgba(252,232,195,.2);
   /* text */
-  --ink:#fce8c3; --body:#c4b291; --muted:#918175; --faint:#6b6258; --on-fill:#16130f;
+  --ink:#fce8c3; --body:#c4b291; --muted:#a39384; --faint:#6b6258; --on-fill:#16130f;
   /* brand accents: small marks, focus and the backdrop only */
   --accent:#ff9447; --neon:#50fa7b; --sky:#53bdfa; --rule:#f75341; --focus:var(--neon);
   --good:#50fa7b; --bad:#f75341;
@@ -77,7 +77,7 @@ button{font:inherit;color:inherit}
 .seg button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 
 /* ---------- type ---------- */
-.eyebrow{margin:0;color:color-mix(in srgb,var(--body) 72%,transparent);font-size:13.6px;font-style:italic;font-weight:300}
+.eyebrow{margin:0;color:color-mix(in srgb,var(--body) 90%,transparent);font-size:13.6px;font-style:italic;font-weight:300}
 h1,h2,h3{margin:0;font-family:var(--sans);font-weight:700;text-transform:uppercase;color:var(--ink)}
 h1{margin-top:14px;font-size:clamp(30px,4.6vw,48px);line-height:1.08;letter-spacing:.08em;text-wrap:balance}
 h2{margin-top:10px;font-size:clamp(24px,3.2vw,32px);line-height:1.2;letter-spacing:.08em}
@@ -108,7 +108,7 @@ h3{font-size:15.2px;line-height:1.45;letter-spacing:.1em}
 .kl{margin:0;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .kv{margin:8px 0 0;font-size:34px;font-weight:600;line-height:1.1;letter-spacing:-.02em;color:var(--ink)}
 .kv small{margin-left:3px;font-size:17px;font-weight:500;color:var(--body);letter-spacing:0}
-.kd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:8px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.kd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:8px 0 0;font-family:var(--mono);font-size:12px;color:var(--muted)}
 .kd b{font-weight:500;color:var(--body)}
 .kd b.good{color:var(--good)} .kd b.bad{color:var(--bad)}
 .kpi svg{display:block;margin:12px 0 0;overflow:visible}
@@ -125,12 +125,12 @@ h3{font-size:15.2px;line-height:1.45;letter-spacing:.1em}
 .ch h3{display:flex;align-items:baseline;gap:10px}
 .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent);transform:translateY(-1px)}
 .form{margin:4px 0 0 17px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.tb{all:unset;box-sizing:border-box;flex:none;cursor:pointer;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:var(--r);transition:color .2s,border-color .2s,background-color .2s}
+.tb{all:unset;box-sizing:border-box;flex:none;cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:var(--r);transition:color .2s,border-color .2s,background-color .2s}
 .tb:hover{color:var(--ink);border-color:var(--line-2)}
 .tb[aria-pressed="true"]{color:var(--ink);border-color:var(--line-2);background:rgba(252,232,195,.07)}
 .tb:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .cap{margin:10px 0 0;color:var(--body);font-size:14.5px;line-height:1.55;text-wrap:pretty}
-.lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--body)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-family:var(--mono);font-size:12px;color:var(--body)}
 .lg:empty{display:none}
 .lg span{display:inline-flex;align-items:center;gap:7px}
 .lg b{font-weight:400;color:var(--muted)}
@@ -176,7 +176,7 @@ h3{font-size:15.2px;line-height:1.45;letter-spacing:.1em}
 table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px;font-variant-numeric:tabular-nums}
 th,td{padding:7px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--hair)}
 th:first-child,td:first-child{text-align:left}
-thead th{position:sticky;top:0;z-index:1;background:var(--pop);color:var(--muted);font-weight:400;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+thead th{position:sticky;top:0;z-index:1;background:var(--pop);color:var(--muted);font-weight:400;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
 tbody td{color:var(--body)}
 tbody td:first-child{color:var(--ink)}
 tbody tr:last-child td{border-bottom:0}
@@ -226,7 +226,7 @@ tbody tr:hover td{background:rgba(252,232,195,.03)}
 .rt-sev i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--c)}
 .rt-cvss{display:inline-flex;align-items:center;gap:10px}
 .rt-cvss i{display:block;width:46px;height:4px;border-radius:var(--mr);background:linear-gradient(90deg,var(--c) var(--v),color-mix(in srgb,var(--ink) 10%,transparent) 0)}
-.rt-st{display:inline-flex;align-items:center;gap:7px;padding:0 7px;border:1px solid var(--line);border-radius:var(--r);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--body)}
+.rt-st{display:inline-flex;align-items:center;gap:7px;padding:0 7px;border:1px solid var(--line);border-radius:var(--r);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--body)}
 .rt-st::before{content:"";width:5px;height:5px;border-radius:var(--mr);background:var(--c)}
 .rt-st.open{--c:var(--accent);color:var(--ink)} .rt-st.fixed{--c:var(--good)} .rt-st.accepted{--c:var(--faint);color:var(--muted)}
 .rt-none td{padding:32px 14px;text-align:center;color:var(--muted)}
@@ -251,7 +251,7 @@ tbody tr:hover td{background:rgba(252,232,195,.03)}
 /* ---------- tooltip ---------- */
 .tip{position:fixed;left:0;top:0;z-index:60;min-width:132px;max-width:280px;padding:9px 11px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--pop);box-shadow:0 14px 32px -12px rgba(0,0,0,.6);font-family:var(--mono);font-size:11.5px;line-height:1.4;color:var(--body);pointer-events:none;opacity:0;transition:opacity .12s}
 .tip.show{opacity:1}
-.tip-t{margin:0 0 6px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tip-t{margin:0 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .tip-r{display:flex;align-items:center;gap:8px}
 .tip-r+.tip-r{margin-top:3px}
 .tip-r i{flex:none;width:10px;height:2px;background:var(--c)}
@@ -288,6 +288,15 @@ html[data-tw-mode="light"] .fig .on{filter:brightness(.9) saturate(1.1)}
 @media (max-width:420px){.kpis{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 @media print{.top{position:static}.tb,.seg,.rt-bar,.rt-pager{display:none}body::before{display:none}}
+
+/* browser surfaces: the parts the page does not draw still follow the palette */
+input{caret-color:var(--accent)}
+::selection{background:color-mix(in srgb,var(--accent) 24%,transparent)}
+
+/* keyboard: let a keyboard user jump the nav straight to the content */
+.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:14px;text-decoration:none}
+.skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
 </style>
 <!-- tweaks:start -->
 <script>
@@ -335,12 +344,14 @@ html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(12
 .tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
 .tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
-.tw button.tw-val{display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0;background:linear-gradient(45deg,transparent 50%,var(--tw-dim) 50%) calc(100% - 4px) 55%/4px 4px no-repeat,linear-gradient(135deg,var(--tw-dim) 50%,transparent 50%) 100% 55%/4px 4px no-repeat}
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
 .tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
 .tw-seg{display:flex;gap:2px}
-.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.72}
+.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
 .tw-seg button:hover{background:var(--tw-hover);opacity:1}
-.tw-seg button[aria-pressed="true"]{background:var(--tw-hover);color:var(--tw-acc);font-weight:700;opacity:1}
+/* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
+.tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
 .tw-sws{display:flex;align-items:center;gap:8px}
 .tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
 .tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
@@ -355,7 +366,7 @@ html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(12
 .tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
 .tw-menu [role="option"].act{background:var(--tw-hover)}
 .tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
-.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:10px;letter-spacing:.06em;text-transform:uppercase}
+.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 .tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
 @media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
 @media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
@@ -640,13 +651,15 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
 <!-- tweaks:end -->
 </head>
 <body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
 <header class="top"><div class="wrap top-in">
   <a class="brand" href="#top" aria-label="Acme charts, back to top"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><circle cx="14" cy="14" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M14 14h6.5A6.5 6.5 0 0 0 14 7.5z" fill="currentColor"/></svg><span>Acme</span><em>Charts</em></a>
   <nav class="nav" aria-label="Sections"><a href="#trend">Trend</a><a href="#compare">Compare</a><a href="#distribution">Distribution</a><a href="#composition">Composition</a><a href="#flow">Flow</a><a href="#records">Records</a></nav>
   <div class="seg" id="range" role="group" aria-label="Date range"><button type="button" data-n="7" aria-pressed="false">7D</button><button type="button" data-n="30" aria-pressed="true">30D</button><button type="button" data-n="90" aria-pressed="false">90D</button></div>
 </div></header>
 
-<main>
+<main id="main">
 <section class="hero"><div class="wrap">
   <div class="hero-top">
     <div>

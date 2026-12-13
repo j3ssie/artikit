@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14"><style>rect{fill:%23776f63}rect.a{fill:%234e8a4a}@media(prefers-color-scheme:dark){rect{fill:%23a89a86}rect.a{fill:%2378d670}}</style><rect class="a" x="0" y="0" width="6" height="6" rx="1.5"/><rect x="8" y="0" width="6" height="6" rx="1.5"/><rect x="0" y="8" width="6" height="6" rx="1.5"/><rect x="8" y="8" width="6" height="6" rx="1.5"/></svg>'>
 <title>Artikit</title>
 <meta name="description" content="Artikit: a chooser for standalone single-file HTML sample pages: landing pages, dashboards, data pages, canvas pages, blog templates and a terminal design system.">
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
@@ -105,7 +106,7 @@ header.nav.stuck{border-bottom-color:var(--border-1)}
 .row h2 a{transition:color .16s}
 .row h2 a:hover{color:var(--accent-fg)}
 .desc{color:var(--text-2);font-size:14.5px;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;line-clamp:5;overflow:hidden} /* a backstop: descs are kept to DESC_MAX characters, about 4 lines at the narrowest card */
-.tags{margin-top:10px;font-family:var(--mono);font-size:12px;color:var(--text-dim)}
+.tags{margin-top:10px;font-family:var(--mono);font-size:12px;color:var(--text-dim);text-wrap:pretty}
 .act{display:flex;align-items:center;gap:14px;margin-top:auto;padding-top:18px}
 .btn{flex:none;position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 15px;border-radius:var(--r-pill);background:var(--bg-raised);box-shadow:var(--shadow-surface);font-size:14px;white-space:nowrap;transition:background .2s,box-shadow .25s var(--ease)}
 .btn:hover{background:var(--bg-hover);box-shadow:var(--shadow-surface),0 0 0 1px color-mix(in oklab, var(--accent) 12%, transparent)}
@@ -165,9 +166,16 @@ header.nav.stuck{border-bottom-color:var(--border-1)}
 @media (max-width:460px){.mark span{display:none}}
 @media (pointer:coarse){.filters button{padding-block:9px}.file{padding-block:11px;margin-block:-11px}.tbl .c-page .file{margin-top:-9px}}
 @media (prefers-reduced-motion:reduce){.ghbtn{transition:none}.ghbtn:active{transform:none}.row{animation:none;transition:none}.tbl tbody tr,.views button{transition:none}.btn,.btn svg{transition:none}.row:hover,.btn:active,.themebtn:active{transform:none}}
+
+/* keyboard: let a keyboard user jump the nav straight to the content */
+.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--text-1);color:var(--bg-app);font-size:14px;text-decoration:none}
+.skip:focus{left:8px}
+[tabindex="-1"]:focus{outline:none}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
+<script>document.currentScript.previousElementSibling.addEventListener("click",function(e){var t=document.querySelector(this.getAttribute("href"));if(!t)return;e.preventDefault();var f=function(el){el.setAttribute("tabindex","-1");el.focus();return document.activeElement===el};if(!f(t)){/* a display:contents wrapper has no box to focus: take its first rendered child */for(var c=t.firstElementChild;c;c=c.nextElementSibling){if(c.getClientRects().length&&f(c))break;}}t.scrollIntoView();});</script>
 <header class="nav" id="nav"><div class="nav-inner">
   <a class="mark" href="./" aria-label="Artikit"><svg viewBox="0 0 14 14" aria-hidden="true"><rect class="a" x="0" y="0" width="6" height="6" rx="1.5"/><rect x="8" y="0" width="6" height="6" rx="1.5"/><rect x="0" y="8" width="6" height="6" rx="1.5"/><rect x="8" y="8" width="6" height="6" rx="1.5"/></svg><span>Artikit</span></a>
   <span class="ver" id="count" aria-live="polite"></span>
@@ -187,12 +195,12 @@ header.nav.stuck{border-bottom-color:var(--border-1)}
     <button type="button" data-v="list" aria-pressed="false" aria-label="List view" title="List view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
   </div>
   <button class="themebtn" id="themebtn" type="button" aria-label="Toggle color scheme">
-    <svg class="sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3.05 3.05l1.13 1.13M11.82 11.82l1.13 1.13M12.95 3.05l-1.13 1.13M4.18 11.82l-1.13 1.13"/></svg>
-    <svg class="moon" viewBox="0 0 16 16"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z"/></svg>
+    <svg aria-hidden="true" class="sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3.05 3.05l1.13 1.13M11.82 11.82l1.13 1.13M12.95 3.05l-1.13 1.13M4.18 11.82l-1.13 1.13"/></svg>
+    <svg aria-hidden="true" class="moon" viewBox="0 0 16 16"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z"/></svg>
   </button>
   <a class="ghbtn" href="https://github.com/j3ssie/artikit" target="_blank" rel="noopener" aria-label="Artikit on GitHub" title="Artikit on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
 </div></header>
-<main class="main">
+<main id="main" class="main">
   <section class="hero">
     <h1>Standalone pages, one file each. <span class="hl">Pick one and open it full size.</span></h1>
     <p>Every entry is a single self-contained HTML page with sample data. Nothing to build and nothing to install.</p>
@@ -227,14 +235,17 @@ const THEMES=[
  {file:'data-copperplate-runs.html',name:'Copperplate · Runs',kind:'data',desc:'Run telemetry in the Copperplate theme: nine figures as flat plates on lit dot grounds (tick rows, verdict columns, a funnel, a flow, a heat grid) and a run log.',tags:['sans + mono','dark + light','SVG plates + tooltips','tweak dock'],sw:['#1a150e','#fbf9f6','#78d670']},
  {file:'data-surface-isometric.html',name:'Surface · Isometric',kind:'data',desc:'Attack surface as isometric server racks, one platform per target and one rack per host, with status lights, pins on critical findings, agent and budget strips and finding tables.',tags:['Inter + JetBrains Mono','light + dark','canvas racks + SVG strips','tweak dock'],sw:['#e7e6e2','#1d1d1b','#e8821e','#c2452f']},
  {file:'data-console-activity.html',name:'Console · Activity',kind:'data',desc:'Model gateway console on near-black: spend burn-up, latency scatter, stacked spend columns, a weekday-by-hour heat grid and a request log behind five views.',tags:['Inter + Geist Mono','dark + light','SVG charts + tooltips','tweak dock'],sw:['#161616','#1c1c1c','#4c5ff0']},
+ {file:'data-report-findings.html',name:'Report · Findings',kind:'data',desc:'The Gimorra · Report theme as a data page: a quarter of findings in summary tiles and twelve chart forms, from stacked weeks and a verdict donut to box plots and a records table.',tags:['Geist','dark first','SVG charts + records table','tweak dock'],sw:['#10120f','#f5f5f4','#959aff']},
  {file:'canvas-gimorra-architecture.html',name:'Gimorra · Architecture',kind:'canvas',desc:'Interactive system-design page: three node-and-edge scenes on a pannable canvas, a rail of options per component, a decisions panel that copies as Markdown, and design docs.',tags:['React Flow from esm.sh','light + dark','pickable options + Markdown docs'],sw:['#14100b','#efece8','#78d670']},
  {file:'canvas-vigolium-scan-lifecycle.html',name:'Vigolium · Scan lifecycle',kind:'canvas',desc:'Infrastructure diagram on a black canvas: hatched groups and pill-labelled edges follow one scan request, with a trace through four outcomes and a discovery scene.',tags:['Geist + Geist Mono','dark + light','pan and zoom + request trace'],sw:['#000000','#ededed','#3ecfb8']},
  {file:'canvas-gimorra-workflows.html',name:'Gimorra · Workflows',kind:'canvas',desc:'Agent workflows as loop and swimlane diagrams: mono steps in a dashed loop frame, a fan-out of specialists, and a run that ticks through each step into an activity feed.',tags:['Inter + JetBrains Mono','dark + light','runnable workflows'],sw:['#08090a','#f7f8f8','#3ecf6e']},
  {file:'canvas-component-tree.html',name:'Status filter · Component tree',kind:'canvas',desc:'Component tree on a dot-grid canvas: preview cards with live mini renderings, elbow edges, branches that collapse, two layouts and a floating dock with zoom.',tags:['dot grid','light + dark','collapsible tree'],sw:['#f7f7f7','#171717','#6b9be8','#cf7189']},
- {file:'blog-release.html',name:'Release post',kind:'blog',desc:'White release-note template: a flush-left title, a 32px lede, a download box, a rail with date, reading time and contents, code with file names and a wide table.',tags:['Geist + Geist Mono','light + dark','contents rail'],sw:['#fafafa','#171717','#0064d2']},
- {file:'blog-research-note.html',name:'Research note',kind:'blog',desc:'Cream article template for a research write-up: serif prose, a meta rail, footnotes, a numbered table and figures drawn in cream panels on tan frames, with hover readouts.',tags:['Albert Sans + Source Serif 4','light + dark','charts + footnotes'],sw:['#faf9f5','#141413','#6fa8e3','#b9532f']},
- {file:'blog-terminal-playbook.html',name:'Terminal playbook',kind:'blog',desc:'Cream article template in a terminal register: bracketed key-link shortcuts, a section tree with a block progress bar, mono capitals and hairline boxes for text-mode figures.',tags:['Figtree + Spline Sans Mono','light + dark','tree rail + key shortcuts'],sw:['#faf9f5','#141413','#c6613f']},
- {file:'blog-workbench-post.html',name:'Workbench post',kind:'blog',desc:'All-monospace article template in the Workbench theme: a bracketed header, a contents row, square panels and five figures drawn in block, shade and box-drawing characters.',tags:['monospace','dark + light','text-mode figures'],sw:['#1c1b19','#f6edda','#7fd962']},
+ {file:'blog-release.html',name:'Release post',kind:'blog',desc:'White release-note template: a flush-left title, a 32px lede, a download box, a rail with date, reading time and contents, code with file names and a wide table.',tags:['Geist + Geist Mono','light + dark','contents rail','tweak dock'],sw:['#fafafa','#171717','#0064d2']},
+ {file:'blog-research-note.html',name:'Research note',kind:'blog',desc:'Cream article template for a research write-up: serif prose, a meta rail, footnotes, a numbered table and figures drawn in cream panels on tan frames, with hover readouts.',tags:['Albert Sans + Source Serif 4','light + dark','charts + footnotes','tweak dock'],sw:['#faf9f5','#141413','#6fa8e3','#b9532f']},
+ {file:'blog-terminal-playbook.html',name:'Terminal playbook',kind:'blog',desc:'Cream article template in a terminal register: bracketed key-link shortcuts, a section tree with a block progress bar, mono capitals and hairline boxes for text-mode figures.',tags:['Figtree + Spline Sans Mono','light + dark','tree rail + key shortcuts','tweak dock'],sw:['#faf9f5','#141413','#c6613f']},
+ {file:'blog-workbench-post.html',name:'Workbench post',kind:'blog',desc:'All-monospace article template in the Workbench theme: a bracketed header, a contents row, square panels and five figures drawn in block, shade and box-drawing characters.',tags:['monospace','dark + light','text-mode figures','tweak dock'],sw:['#1c1b19','#f6edda','#7fd962']},
+ {file:'blog-docs-guide.html',name:'Docs guide',kind:'blog',desc:'Docs-style article template: a sidebar of [ ] pages, mono tabs and headings, a contents rail with scrollspy, ⌘K search, tabbed code with copy, a pager and Copy as Markdown.',tags:['Inter + IBM Plex Mono','light + dark','search + contents rail','tweak dock'],sw:['#fbfbfb','#161616','#5c5c5c']},
+ {file:'blog-panel-feature.html',name:'Panel feature',kind:'blog',desc:'Feature story in rounded panels on white: a split hero with a drawn window, dark statement panels, a theme menu, steps beside a live console, and notes.',tags:['Inter Tight + JetBrains Mono','light + dark','panels + live console','tweak dock'],sw:['#ffffff','#f1f1ef','#171916','#4b55d6']},
  {file:'docs-gimorra-report.html',name:'Gimorra · Report',kind:'docs',desc:'The soylent-source engagement as a final report in a docs layout: contents sidebar, search, findings that open to replay commands, in-page views and print to PDF.',tags:['Geist + system mono','light + dark','search dialog + tabbed code','tweak dock'],sw:['#f5f5f4','#181d16','#ca4c04','#5a60fe']},
  {file:'slides-vigolium-charts.html',name:'Vigolium · Charts · Slides',kind:'slides',desc:'Twenty-two-slide review deck in the Vigolium · Charts theme: headlines from the data, twenty-three of the charts page\'s charts at slide size, three code slides and next steps. Keys, overview, notes and print.',tags:['Space Grotesk + Geist Mono','dark first','SVG charts + speaker notes','tweak dock'],sw:['#1c1b19','#fce8c3','#ff9447']},
  {file:'slides-console-activity.html',name:'Console · Activity · Slides',kind:'slides',desc:'Twelve-slide usage review in the Console · Activity theme: a burn-up against the limit, spend donuts, a heat grid, a latency scatter. Keys, overview, notes and print.',tags:['Inter + Geist Mono','dark + light','16:9 slides + SVG charts','tweak dock'],sw:['#161616','#1c1c1c','#4c5ff0']},
