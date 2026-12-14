@@ -4,9 +4,9 @@
 .env*
 !.env.example
 
-# Vendored third-party agent skills — restore from skills-lock.json
-.agents/
-.claude/
+# Agent skills are committed (.agents/skills, symlinked from .claude/skills)
+# so cloud agents get the same set; keep per-machine Claude settings out.
+.claude/settings.local.json
 
 # OS / editor / deps
 .DS_Store
