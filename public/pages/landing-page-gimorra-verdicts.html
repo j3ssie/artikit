@@ -1,4 +1,51 @@
 <!doctype html>
+<!-- Artikit design guardrails
+
+Artikit pages are starting points. When you build from one, keep its system and keep out the patterns below: they are the defaults that make a page look generated. Any one of them can be a fair choice on its own; several together make a page that could belong to any product. Where a sample page still shows one, do not carry it forward.
+
+Colour and effects
+- No purple, violet or indigo gradient fading into blue or pink, and no gradient text.
+- No coloured glow around boxes or buttons, no glassmorphism (blur over a translucent panel), no glowing blobs or soft orbs in the background, no grain over a gradient.
+- No cursor-following beams. No sections that fade or slide in as you scroll. No buttons that fade on hover: show a state change, not a dissolve.
+- Every colour comes from a token in :root. No pure black or white literals, no framework stock swatch (Tailwind indigo-500, violet-600 and the like).
+
+Type
+- Not Inter, Geist or the system font as the only typeface, and never Inter at a heavy weight as the display face.
+- One face per headline: no second font mixed in, no italic serif accent word, no Space Grotesk paired with Instrument Serif.
+- No small uppercase, letter-spaced label above a heading (the eyebrow). Labels, table heads, tags and nav links use the body face, a step smaller, sentence case, untracked.
+- A heading is one colour and one weight: no word or phrase picked out in the accent colour, in bold or on a highlight.
+- Text sizes on a scale with clear steps, not sizes that are almost the same. One ink and two greys at most, not a different grey per element. Text at 4.5:1 contrast or better, in dark mode too.
+
+Layout
+- No centred hero of pill badge, headline, subheading and two buttons. No small pill or "New" badge above the headline. No giant hero taller than its screen.
+- No row of three or four matching feature cards with an icon on top, no grid of identical cards or identical three-column bento boxes, no card inside a card, no row of big stat numbers.
+- Not everything centred. Not the stock order of hero, three cards, logos, pricing, FAQ and footer.
+- Dark mode is a decision the page makes, not an always-on template default.
+
+Components and icons
+- No untouched shadcn styling and colours, and not the stack of Next.js, Tailwind, shadcn and a purple gradient.
+- Not Lucide as the only icon set at its defaults. No icon in a coloured square on every card. No emoji as icons, in the nav or in headings. No sparkle, lightning or brain icons.
+- No pill-shaped buttons and pills everywhere, and not the same rounded corners on everything.
+- No coloured card borders that mean nothing, no chips that do nothing, no decorative lines, dots or status dots.
+- No drawn browser bar or window with traffic-light dots: show a real screenshot.
+
+Copy and content
+- No vague buzzwords: unlock the power of, supercharge, seamless, robust, empower, elevate, effortless, unleash, next-generation, world-class, best-in-class.
+- No hero that says "the AI-native platform for X". Say what the product does, in its own nouns.
+- No stock second action beside the main one (Learn more, Get started, Book a demo). Name what the button does: Install, Get an API key, Read the docs.
+- No em dashes or en dashes in copy, no meta strings joined with middle dots, no arrows glued to link text, no "not X, Y" cadence more than once a page.
+- No placeholder claims such as "Trusted by 10,000+ teams", and no invented metrics, testimonials or logo walls.
+- Keep copy on cards and navigation short: one idea per screen, about 80 words in a 900px window.
+- Show original photos or real product screenshots, and give every page an image for link previews (og:image).
+
+Spacing
+- Every padding, margin and gap comes from one spacing scale (4px steps). No one-off values.
+
+Motion and access
+- Animate transform and opacity only: never width, height, top or left, and never transition: all. Every animation has a prefers-reduced-motion fallback, and the content is visible with scripting off.
+- Every control has a :focus-visible ring that appears instantly.
+
+Kept in make-guardrails.py; run it again after changing the list. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -95,7 +142,7 @@ h1{font-size:36px;line-height:40px;letter-spacing:-.01em}
 .half{width:50%;height:16px;display:flex;align-items:center}
 .half .eyebrow{display:inline-flex;align-items:center;gap:7px}
 .head{margin-top:48px;padding-bottom:0}
-.typed{color:var(--orange)}
+.typed{color:inherit}
 .caret{display:inline-block;width:2px;height:.86em;margin:0 1px 0 2px;background:var(--orange);vertical-align:-.06em;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .lede{margin-top:16px;max-width:1040px}
@@ -393,8 +440,6 @@ footer.site{margin-top:var(--gap);padding-bottom:104px}
 .upd button:hover{color:var(--ink);background:#ebebeb}
 .upd+p{margin-top:8px;min-height:16px;font:400 12px/16px var(--mono);color:var(--green)}
 .fbase{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:72px;border-inline:1px solid var(--rail);padding:4px 23px;font:400 13px/16px var(--mono);letter-spacing:.04em;color:var(--mut)}
-.fbase span:first-child{display:inline-flex;align-items:center;gap:8px}
-.fbase i{width:7px;height:7px;border-radius:50%;background:#4bb96a}
 
 /* ---------- human / machine ---------- */
 .hm{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:60;display:flex;gap:14px;height:28px;padding:0 9px;align-items:center;border-radius:4px;background:var(--dark);color:#fff;box-shadow:0 5px 1px rgba(0,0,0,.08),0 3px 1px rgba(0,0,0,.1),0 1.5px 1.5px rgba(0,0,0,.12)}
@@ -552,7 +597,7 @@ body.machine .mdoc{display:block}
 <div class="wrap announce" id="announce">
   <div class="rails">
     <div class="bar">
-      <p>Introducing Gimorra Verdicts: every finding re-proven on the live target before it reaches a report. <a href="#features">Learn more.</a></p>
+      <p>Gimorra Verdicts re-runs every finding against the live target before it reaches a report. <a href="#features">How a verdict is settled</a></p>
       <button type="button" aria-label="Dismiss announcement"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
     </div>
   </div>
@@ -587,8 +632,8 @@ body.machine .mdoc{display:block}
       <h1 aria-label="Findings proven on the live target"><span class="typed-line" aria-hidden="true"><span class="typed" id="typed">SQL injection</span><span class="caret"></span></span> <span aria-hidden="true">proven on the live target</span></h1>
       <p class="p lede">Deterministic validators replay every suspected finding against the running app. Ask about one endpoint or a whole surface, and every verdict comes back with its evidence.</p>
       <div class="actions">
-        <a class="btn dark" href="#start" data-key="g">Get started <span class="kbd" aria-hidden="true">G</span></a>
-        <a class="btn line" href="#quickstart" data-key="d">View docs <span class="kbd" aria-hidden="true">D</span></a>
+        <a class="btn dark" href="#start" data-key="g">Get an API key <span class="kbd" aria-hidden="true">G</span></a>
+        <a class="btn line" href="#quickstart" data-key="d">Read the docs <span class="kbd" aria-hidden="true">D</span></a>
       </div>
     </div>
     <div class="rails stagewrap">
@@ -642,7 +687,7 @@ body.machine .mdoc{display:block}
   <section class="wrap sec first" id="features">
     <div class="feat">
       <div class="txt l">
-        <h2 class="h3">Verdicts grounded in the live target</h2>
+        <h2 class="h3">Each verdict comes from the running app</h2>
         <p class="p">Gimorra replays the request against the running app to settle what a scanner signature alone can’t.</p>
       </div>
       <div class="mid2">
@@ -724,11 +769,10 @@ body.machine .mdoc{display:block}
   <!-- ================= benchmarks ================= -->
   <section class="wrap sec split bench" id="benchmarks">
     <div class="l">
-      <p class="eyebrow">Benchmarks</p>
-      <h2 class="h3">The most accurate verdicts on stateful bugs</h2>
+      <h2 class="h3">Benchmarks on bugs that need a session</h2>
       <p class="p">Proof-Bench is 300 seeded vulnerabilities that only show up with session state, tenant boundaries or multi-step flows. Each one was confirmed by a manual exploit, and systems are scored by exact match. On Static-Bench, where a single response gives the bug away, the three systems land within two points of each other.</p>
       <div class="actions">
-        <a class="btn dark" href="#quickstart">Learn more</a>
+        <a class="btn dark" href="#quickstart">Method</a>
         <a class="btn line" href="#quickstart">Dataset</a>
         <a class="btn line" href="#quickstart">Code</a>
       </div>
@@ -757,16 +801,14 @@ body.machine .mdoc{display:block}
   <!-- ================= use cases ================= -->
   <section class="wrap sec" id="use-cases">
     <div class="rails uhead">
-      <p class="eyebrow">Use cases</p>
       <h2 class="h2">Hand routine triage to a workflow</h2>
     </div>
 
     <div class="use">
       <div class="txt">
-        <p class="eyebrow">AppSec</p>
         <h3 class="h3">Perpetual retest</h3>
-        <p class="p">A platform team re-ran 312 open findings after a release, looking for regressions and new variants. It took under four minutes and cost $0.62, and 96% of the flags survived manual review.</p>
-        <a class="btn line" href="#demo" data-key="t">Try it free <span class="kbd" aria-hidden="true">T</span></a>
+        <p class="p">An AppSec team re-ran 312 open findings after a release, looking for regressions and new variants. It took under four minutes and cost $0.62, and 96% of the flags survived manual review.</p>
+        <a class="btn line" href="#demo" data-key="t">Try this workflow <span class="kbd" aria-hidden="true">T</span></a>
       </div>
       <div class="pn">
         <div class="panel">
@@ -824,10 +866,9 @@ body.machine .mdoc{display:block}
         </div>
       </div>
       <div class="txt">
-        <p class="eyebrow">Bug bounty</p>
         <h3 class="h3">Report routing</h3>
-        <p class="p">A program reproduced 740 inbound reports and sorted them by severity in under two minutes for about $0.74. 95% of the auto-routed reports reached the right queue.</p>
-        <a class="btn line" href="#demo">Try it free <span class="kbd" aria-hidden="true">T</span></a>
+        <p class="p">A bug bounty program reproduced 740 inbound reports and sorted them by severity in under two minutes for about $0.74. 95% of the auto-routed reports reached the right queue.</p>
+        <a class="btn line" href="#demo">Try this workflow <span class="kbd" aria-hidden="true">T</span></a>
       </div>
     </div>
   </section>
@@ -847,8 +888,7 @@ body.machine .mdoc{display:block}
           </form>
           <div class="dbody" aria-live="polite">
             <div class="dintro">
-              <p class="caps">Gimorra Verdicts API</p>
-              <h3>See how your team could use <em>live-proven findings</em></h3>
+              <h3>Three questions against a sample app</h3>
             </div>
             <div class="dres">
               <div class="hd"><span class="dom" id="dDom">app.acme.dev</span><span class="caps">3 questions · 1 run</span></div>
@@ -868,8 +908,7 @@ body.machine .mdoc{display:block}
   <!-- ================= quickstart ================= -->
   <section class="wrap sec split" id="quickstart">
     <div class="l">
-      <p class="eyebrow">Quickstart</p>
-      <h2 class="h3">Try one run</h2>
+      <h2 class="h3">Your first run</h2>
       <p class="p">Send state and named questions with your API key in the x-api-key header. Each answer comes back typed, with a probability, and the response lists the proofs behind it.</p>
       <dl class="defs">
         <div><dt>state</dt><dd>Shared context for every question, such as a target and a session</dd></div>
@@ -897,7 +936,6 @@ body.machine .mdoc{display:block}
   <!-- ================= pricing ================= -->
   <section class="wrap sec price" id="pricing">
     <div class="rails">
-      <p class="eyebrow">Pricing</p>
       <h2 class="h3">$1 per 1,000 verdicts</h2>
       <p class="p">A run can carry up to 100 questions, and they all share one session, so a finding costs the same whether you ask one question about it or ten. Start with 5,000 free verdicts in the console.</p>
     </div>
@@ -926,8 +964,8 @@ body.machine .mdoc{display:block}
   <!-- ================= start ================= -->
   <section class="wrap sec use start" id="start" style="margin-top:var(--gap)">
     <div class="txt">
-      <h2 class="h3">Start building</h2>
-      <p class="p">Get 5,000 free verdicts in the console or dive into the documentation.</p>
+      <h2 class="h3">The first 5,000 verdicts are free</h2>
+      <p class="p">Open the console for an API key, or read the docs first.</p>
       <div class="actions"><a class="btn org" href="dashboard-gimorra-console.html">Open console</a><a class="btn line" href="#quickstart">Docs</a></div>
     </div>
     <div class="pn">
@@ -976,7 +1014,7 @@ body.machine .mdoc{display:block}
       <a href="#">Terms of service</a><a href="#">Privacy policy</a><a href="#">Report a security issue</a>
     </div>
   </div>
-  <p class="fbase"><span><i></i>All systems operational</span><span>Sample page · Gimorra 2026</span></p>
+  <p class="fbase"><span>Sample page, Gimorra 2026</span></p>
 </footer>
 
 <section class="mdoc" id="mdoc" aria-label="Machine-readable version">

@@ -1,4 +1,51 @@
 <!doctype html>
+<!-- Artikit design guardrails
+
+Artikit pages are starting points. When you build from one, keep its system and keep out the patterns below: they are the defaults that make a page look generated. Any one of them can be a fair choice on its own; several together make a page that could belong to any product. Where a sample page still shows one, do not carry it forward.
+
+Colour and effects
+- No purple, violet or indigo gradient fading into blue or pink, and no gradient text.
+- No coloured glow around boxes or buttons, no glassmorphism (blur over a translucent panel), no glowing blobs or soft orbs in the background, no grain over a gradient.
+- No cursor-following beams. No sections that fade or slide in as you scroll. No buttons that fade on hover: show a state change, not a dissolve.
+- Every colour comes from a token in :root. No pure black or white literals, no framework stock swatch (Tailwind indigo-500, violet-600 and the like).
+
+Type
+- Not Inter, Geist or the system font as the only typeface, and never Inter at a heavy weight as the display face.
+- One face per headline: no second font mixed in, no italic serif accent word, no Space Grotesk paired with Instrument Serif.
+- No small uppercase, letter-spaced label above a heading (the eyebrow). Labels, table heads, tags and nav links use the body face, a step smaller, sentence case, untracked.
+- A heading is one colour and one weight: no word or phrase picked out in the accent colour, in bold or on a highlight.
+- Text sizes on a scale with clear steps, not sizes that are almost the same. One ink and two greys at most, not a different grey per element. Text at 4.5:1 contrast or better, in dark mode too.
+
+Layout
+- No centred hero of pill badge, headline, subheading and two buttons. No small pill or "New" badge above the headline. No giant hero taller than its screen.
+- No row of three or four matching feature cards with an icon on top, no grid of identical cards or identical three-column bento boxes, no card inside a card, no row of big stat numbers.
+- Not everything centred. Not the stock order of hero, three cards, logos, pricing, FAQ and footer.
+- Dark mode is a decision the page makes, not an always-on template default.
+
+Components and icons
+- No untouched shadcn styling and colours, and not the stack of Next.js, Tailwind, shadcn and a purple gradient.
+- Not Lucide as the only icon set at its defaults. No icon in a coloured square on every card. No emoji as icons, in the nav or in headings. No sparkle, lightning or brain icons.
+- No pill-shaped buttons and pills everywhere, and not the same rounded corners on everything.
+- No coloured card borders that mean nothing, no chips that do nothing, no decorative lines, dots or status dots.
+- No drawn browser bar or window with traffic-light dots: show a real screenshot.
+
+Copy and content
+- No vague buzzwords: unlock the power of, supercharge, seamless, robust, empower, elevate, effortless, unleash, next-generation, world-class, best-in-class.
+- No hero that says "the AI-native platform for X". Say what the product does, in its own nouns.
+- No stock second action beside the main one (Learn more, Get started, Book a demo). Name what the button does: Install, Get an API key, Read the docs.
+- No em dashes or en dashes in copy, no meta strings joined with middle dots, no arrows glued to link text, no "not X, Y" cadence more than once a page.
+- No placeholder claims such as "Trusted by 10,000+ teams", and no invented metrics, testimonials or logo walls.
+- Keep copy on cards and navigation short: one idea per screen, about 80 words in a 900px window.
+- Show original photos or real product screenshots, and give every page an image for link previews (og:image).
+
+Spacing
+- Every padding, margin and gap comes from one spacing scale (4px steps). No one-off values.
+
+Motion and access
+- Animate transform and opacity only: never width, height, top or left, and never transition: all. Every animation has a prefers-reduced-motion fallback, and the content is visible with scripting off.
+- Every control has a :focus-visible ring that appears instantly.
+
+Kept in make-guardrails.py; run it again after changing the list. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -97,10 +144,8 @@ header.nav.stuck{background:rgba(7,7,6,.84);-webkit-backdrop-filter:blur(14px);b
 /* ---------- bands ---------- */
 section.band{padding-block:84px;border-top:1px solid var(--line)}
 section.band.first{border-top:0}
-.eyebrow{font-family:var(--mono);font-size:12.5px;color:var(--fg-3)}
 .band-title{max-width:25ch;margin-top:10px;font-size:clamp(25px,3.1vw,33px);line-height:1.18;letter-spacing:-.024em;text-wrap:balance}
-.hl{color:var(--acc-fg)}
-.hl.line{display:block}
+.line{display:block}
 .lede{max-width:60ch;margin-top:14px;color:var(--fg-2);text-wrap:pretty}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:38px}
 .framed{display:flex;flex-direction:column;justify-content:center;gap:9px;height:178px;padding:18px;border-radius:var(--r);background:var(--panel);box-shadow:var(--sh);font-family:var(--mono);font-size:12.5px;line-height:1.5;overflow:hidden}
@@ -244,7 +289,7 @@ section.band.first{border-top:0}
   <nav class="nav-links" aria-label="Sections">
     <a href="#how">How it works</a><a href="#autonomy">Autonomy</a><a href="#run">A run</a><a href="#install">Install</a>
   </nav>
-  <a class="btn" href="#install">Get started <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+  <a class="btn" href="#install">Install <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
 </div></header>
 
 <main id="main">
@@ -269,8 +314,7 @@ section.band.first{border-top:0}
   </section>
 
   <section class="band first" id="how"><div class="wrap reveal">
-    <p class="eyebrow">how it works</p>
-    <h2 class="band-title">A task goes in as a sentence and comes back as <span class="hl">a pull request</span>.</h2>
+    <h2 class="band-title">A task goes in as a sentence and comes back as a pull request.</h2>
     <div class="steps">
       <article class="step">
         <div class="framed" aria-hidden="true">
@@ -307,8 +351,7 @@ section.band.first{border-top:0}
   </div></section>
 
   <section class="band" id="autonomy"><div class="wrap reveal">
-    <p class="eyebrow">autonomy</p>
-    <h2 class="band-title">You set how far it may go. <span class="hl line">It asks for the rest.</span></h2>
+    <h2 class="band-title">You set how far it may go. <span class="line">It asks for the rest.</span></h2>
     <p class="lede">Three levels, chosen per session. When an action sits above the level, the agent stops and waits for a yes.</p>
     <div class="matrix"><div class="mscroll" id="mscroll" role="region" aria-label="What each autonomy level may do"><table>
       <thead><tr><th scope="col">Action</th><th scope="col" data-l="0"></th><th scope="col" data-l="1"></th><th scope="col" data-l="2"></th></tr></thead>
@@ -317,10 +360,9 @@ section.band.first{border-top:0}
   </div></section>
 
   <section class="band" id="run"><div class="wrap reveal">
-    <p class="eyebrow">what a run looks like</p>
-    <h2 class="band-title">Every step is on the record, <span class="hl">including the one that failed</span>.</h2>
+    <h2 class="band-title">Every step is on the record, including the one that failed.</h2>
     <div class="term" id="term">
-      <div class="term-bar"><span><span class="pre">agent · </span>session</span><span class="tag" title="A scripted replay with invented numbers">illustrative</span>
+      <div class="term-bar"><span><span class="pre">agent </span>session</span><span class="tag" title="A scripted replay with invented numbers">illustrative</span>
         <button type="button" id="replay"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.7-4M2.5 2.500V5H5"/></svg>replay</button></div>
       <dl class="fields">
         <dt>task</dt><dd id="f-task"></dd>
@@ -334,7 +376,6 @@ section.band.first{border-top:0}
   </div></section>
 
   <section class="band" id="fleet"><div class="wrap reveal">
-    <p class="eyebrow">the fleet</p>
     <h2 class="band-title">Ten tasks do not queue behind one.</h2>
     <div class="facts">
       <div class="fact"><span class="m">▸</span><span><b>Sessions run in parallel.</b> Each has its own worktree and container, so they cannot step on each other.</span></div>
@@ -347,7 +388,6 @@ section.band.first{border-top:0}
   </div></section>
 
   <section class="band" id="install"><div class="wrap reveal">
-    <p class="eyebrow">install</p>
     <h2 class="band-title">Three commands to the first pull request.</h2>
     <div class="shell">
       <div class="sline"><span class="cmd"><span class="dollar">$ </span><span id="cmd">curl -fsSL cdn.sample.test/agent/install.sh | sh</span></span>

@@ -30,6 +30,8 @@ To reuse a page, copy its HTML file and adapt it. Colours, fonts and radii are C
 
 To write a document with a blog template, replace what is inside `<article class="post">`. An HTML comment above the page's `<style>` lists the blocks and their class names.
 
+Every page opens with a second comment, right after the doctype: the design guardrails, a list of patterns that make a page look generated (purple gradients, glass panels, eyebrow labels, accent-coloured headline words, centred pill-badge heroes, stock copy, em dashes and so on). Keep them out of what you build from a page. The same list is the Design guardrails section of [`llms.txt`](llms.txt). It is kept in `make-guardrails.py`: change the list there and run `python3 make-guardrails.py` to rewrite it everywhere.
+
 Things a copied page still depends on:
 
 - Most pages load web fonts from Google Fonts and fall back to system fonts without them.
@@ -42,16 +44,17 @@ All names, numbers and install commands in the pages are invented sample content
 ## Layout
 
 ```
-index.html      the chooser: grid and list views, filter by kind
-llms.txt        the same catalogue as plain text, for agents
-index.json      the same catalogue as JSON, written by make-index.py
-pages/          the sample pages, one HTML file each
-assets/         logos used by the Gimorra and Vigolium pages
-thumbs/         720×450 preview per page, plus make-thumbs.mjs
-tweaks/         shared tweak dock and one adapter per page, plus inject.py
-public/         the copy that gets deployed
-make-index.py   writes index.json from the THEMES array in index.html
-wrangler.jsonc  Cloudflare Worker config
+index.html          the chooser: grid and list views, filter by kind
+llms.txt            the same catalogue as plain text, for agents
+index.json          the same catalogue as JSON, written by make-index.py
+pages/              the sample pages, one HTML file each
+assets/             logos used by the Gimorra and Vigolium pages
+thumbs/             720×450 preview per page, plus make-thumbs.mjs
+tweaks/             shared tweak dock and one adapter per page, plus inject.py
+public/             the copy that gets deployed
+make-index.py       writes index.json from the THEMES array in index.html
+make-guardrails.py  writes the design guardrails into every page and llms.txt
+wrangler.jsonc      Cloudflare Worker config
 ```
 
 ## Add a page
@@ -66,7 +69,7 @@ wrangler.jsonc  Cloudflare Worker config
    node thumbs/make-thumbs.mjs data-evals.html@light      # light scheme
    ```
 
-4. Run `python3 make-index.py` to rewrite `index.json`.
+4. Run `python3 make-guardrails.py` to give the page the guardrails comment, then `python3 make-index.py` to rewrite `index.json`.
 5. Copy everything to `public/` (see Deploy).
 
 ## Tweak dock

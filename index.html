@@ -1,4 +1,51 @@
 <!doctype html>
+<!-- Artikit design guardrails
+
+Artikit pages are starting points. When you build from one, keep its system and keep out the patterns below: they are the defaults that make a page look generated. Any one of them can be a fair choice on its own; several together make a page that could belong to any product. Where a sample page still shows one, do not carry it forward.
+
+Colour and effects
+- No purple, violet or indigo gradient fading into blue or pink, and no gradient text.
+- No coloured glow around boxes or buttons, no glassmorphism (blur over a translucent panel), no glowing blobs or soft orbs in the background, no grain over a gradient.
+- No cursor-following beams. No sections that fade or slide in as you scroll. No buttons that fade on hover: show a state change, not a dissolve.
+- Every colour comes from a token in :root. No pure black or white literals, no framework stock swatch (Tailwind indigo-500, violet-600 and the like).
+
+Type
+- Not Inter, Geist or the system font as the only typeface, and never Inter at a heavy weight as the display face.
+- One face per headline: no second font mixed in, no italic serif accent word, no Space Grotesk paired with Instrument Serif.
+- No small uppercase, letter-spaced label above a heading (the eyebrow). Labels, table heads, tags and nav links use the body face, a step smaller, sentence case, untracked.
+- A heading is one colour and one weight: no word or phrase picked out in the accent colour, in bold or on a highlight.
+- Text sizes on a scale with clear steps, not sizes that are almost the same. One ink and two greys at most, not a different grey per element. Text at 4.5:1 contrast or better, in dark mode too.
+
+Layout
+- No centred hero of pill badge, headline, subheading and two buttons. No small pill or "New" badge above the headline. No giant hero taller than its screen.
+- No row of three or four matching feature cards with an icon on top, no grid of identical cards or identical three-column bento boxes, no card inside a card, no row of big stat numbers.
+- Not everything centred. Not the stock order of hero, three cards, logos, pricing, FAQ and footer.
+- Dark mode is a decision the page makes, not an always-on template default.
+
+Components and icons
+- No untouched shadcn styling and colours, and not the stack of Next.js, Tailwind, shadcn and a purple gradient.
+- Not Lucide as the only icon set at its defaults. No icon in a coloured square on every card. No emoji as icons, in the nav or in headings. No sparkle, lightning or brain icons.
+- No pill-shaped buttons and pills everywhere, and not the same rounded corners on everything.
+- No coloured card borders that mean nothing, no chips that do nothing, no decorative lines, dots or status dots.
+- No drawn browser bar or window with traffic-light dots: show a real screenshot.
+
+Copy and content
+- No vague buzzwords: unlock the power of, supercharge, seamless, robust, empower, elevate, effortless, unleash, next-generation, world-class, best-in-class.
+- No hero that says "the AI-native platform for X". Say what the product does, in its own nouns.
+- No stock second action beside the main one (Learn more, Get started, Book a demo). Name what the button does: Install, Get an API key, Read the docs.
+- No em dashes or en dashes in copy, no meta strings joined with middle dots, no arrows glued to link text, no "not X, Y" cadence more than once a page.
+- No placeholder claims such as "Trusted by 10,000+ teams", and no invented metrics, testimonials or logo walls.
+- Keep copy on cards and navigation short: one idea per screen, about 80 words in a 900px window.
+- Show original photos or real product screenshots, and give every page an image for link previews (og:image).
+
+Spacing
+- Every padding, margin and gap comes from one spacing scale (4px steps). No one-off values.
+
+Motion and access
+- Animate transform and opacity only: never width, height, top or left, and never transition: all. Every animation has a prefers-reduced-motion fallback, and the content is visible with scripting off.
+- Every control has a :focus-visible ring that appears instantly.
+
+Kept in make-guardrails.py; run it again after changing the list. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -87,7 +134,6 @@ header.nav.stuck{border-bottom-color:var(--border-1)}
 
 .hero{padding:48px 0 32px}
 .hero h1{font-size:clamp(26px,3.2vw,34px);line-height:1.15;letter-spacing:-.025em;max-width:24ch;margin-bottom:16px;text-wrap:balance}
-.hero h1 .hl{color:var(--accent-fg)}
 .hero p{max-width:58ch;color:var(--text-2);text-wrap:pretty}
 
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:24px;padding-bottom:48px}
@@ -98,7 +144,6 @@ header.nav.stuck{border-bottom-color:var(--border-1)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 .txt{display:flex;flex-direction:column;flex:1;padding:18px 20px 20px}
 .eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:13.5px;color:var(--text-dim)}
-.eyebrow .n{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums}
 .sw{display:flex;gap:4px}
 .eyebrow .sw{margin-left:auto}
 .sw i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1px var(--border-2)}
@@ -202,8 +247,8 @@ header.nav.stuck{border-bottom-color:var(--border-1)}
 </div></header>
 <main id="main" class="main">
   <section class="hero">
-    <h1>Standalone pages, one file each. <span class="hl">Pick one and open it full size.</span></h1>
-    <p>Every entry is a single self-contained HTML page with sample data. Nothing to build and nothing to install.</p>
+    <h1>Standalone pages, one file each.</h1>
+    <p>Open one full size, then copy the HTML file and edit it. Every page carries its own sample data and needs no build step.</p>
   </section>
   <section class="list" id="list"></section>
   <section class="tablewrap" id="tablewrap" hidden>
@@ -263,10 +308,10 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 const list=document.getElementById('list'),count=document.getElementById('count');
 list.innerHTML=THEMES.map((t,i)=>`<article class="row" data-kind="${t.kind}" style="--i:${i}">
   <div class="txt">
-    <div class="eyebrow"><span class="n">${String(i+1).padStart(2,'0')}</span><span>${KIND[t.kind]}</span><span class="sw" aria-hidden="true">${t.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span></div>
+    <div class="eyebrow"><span>${KIND[t.kind]}</span><span class="sw" aria-hidden="true">${t.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span></div>
     <h2><a href="pages/${t.file}">${esc(t.name)}</a></h2>
     <p class="desc">${esc(t.desc)}</p>
-    <p class="tags">${t.tags.map(esc).join(' · ')}</p>
+    <p class="tags">${t.tags.map(esc).join(', ')}</p>
     <div class="act"><a class="btn" href="pages/${t.file}">Open preview <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="file" href="pages/${t.file}" target="_blank" rel="noopener" title="Open in a new tab">${esc(t.file)}</a></div>
   </div>
   <a class="shot" href="pages/${t.file}" tabindex="-1" aria-hidden="true"><span class="ph">${esc(t.file)}</span><img src="thumbs/${t.file.replace(/\.html$/,'.png')}" alt="" loading="lazy" decoding="async" onerror="this.remove()"></a>
@@ -278,7 +323,7 @@ tbody.innerHTML=THEMES.map((t,i)=>`<tr data-kind="${t.kind}">
   <td class="c-page"><a class="nm" href="pages/${t.file}">${esc(t.name)}</a><a class="file" href="pages/${t.file}" target="_blank" rel="noopener" title="Open in a new tab">${esc(t.file)}</a></td>
   <td class="c-kind">${KIND[t.kind]}</td>
   <td class="c-desc">${esc(t.desc)}</td>
-  <td class="c-tags">${t.tags.map(x=>`<span>${esc(x)}</span>`).join(' · ')}</td>
+  <td class="c-tags">${t.tags.map(x=>`<span>${esc(x)}</span>`).join(', ')}</td>
   <td class="c-sw"><span class="sw" aria-hidden="true">${t.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span></td>
 </tr>`).join('')+'<tr class="none" id="tempty" hidden><td colspan="7">No pages of that kind.</td></tr>';
 function apply(f){

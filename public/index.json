@@ -36,7 +36,7 @@
       "path": "pages/landing-page-gimorra-copperplate.html",
       "url": "https://artikit.vigolium.com/pages/landing-page-gimorra-copperplate.html",
       "thumb": "thumbs/landing-page-gimorra-copperplate.png",
-      "bytes": 133540,
+      "bytes": 137508,
       "tweakDock": false
     },
     {
@@ -61,7 +61,7 @@
       "path": "pages/dashboard-gimorra-console.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console.html",
       "thumb": "thumbs/dashboard-gimorra-console.png",
-      "bytes": 94123,
+      "bytes": 98296,
       "tweakDock": false
     },
     {
@@ -87,7 +87,7 @@
       "path": "pages/dashboard-gimorra-console-copperplate.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console-copperplate.html",
       "thumb": "thumbs/dashboard-gimorra-console-copperplate.png",
-      "bytes": 170518,
+      "bytes": 174691,
       "tweakDock": true
     },
     {
@@ -113,7 +113,7 @@
       "path": "pages/dashboard-gimorra-console-activity.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console-activity.html",
       "thumb": "thumbs/dashboard-gimorra-console-activity.png",
-      "bytes": 172160,
+      "bytes": 176333,
       "tweakDock": true
     },
     {
@@ -138,7 +138,7 @@
       "path": "pages/dashboard-gimorra-console-schematic.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console-schematic.html",
       "thumb": "thumbs/dashboard-gimorra-console-schematic.png",
-      "bytes": 116565,
+      "bytes": 120738,
       "tweakDock": true
     },
     {
@@ -163,7 +163,7 @@
       "path": "pages/dashboard-vigolium-workbench.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-vigolium-workbench.html",
       "thumb": "thumbs/dashboard-vigolium-workbench.png",
-      "bytes": 88956,
+      "bytes": 93129,
       "tweakDock": false
     },
     {
@@ -187,7 +187,7 @@
       "path": "pages/dashboard-vigolium-triage.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-vigolium-triage.html",
       "thumb": "thumbs/dashboard-vigolium-triage.png",
-      "bytes": 35782,
+      "bytes": 39955,
       "tweakDock": false
     },
     {
@@ -211,7 +211,7 @@
       "path": "pages/dashboard-delivery-analytics.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-delivery-analytics.html",
       "thumb": "thumbs/dashboard-delivery-analytics.png",
-      "bytes": 50301,
+      "bytes": 54474,
       "tweakDock": false
     },
     {
@@ -236,7 +236,7 @@
       "path": "pages/data-observability.html",
       "url": "https://artikit.vigolium.com/pages/data-observability.html",
       "thumb": "thumbs/data-observability.png",
-      "bytes": 156847,
+      "bytes": 161020,
       "tweakDock": true
     },
     {
@@ -262,7 +262,7 @@
       "path": "pages/data-model-usage.html",
       "url": "https://artikit.vigolium.com/pages/data-model-usage.html",
       "thumb": "thumbs/data-model-usage.png",
-      "bytes": 167439,
+      "bytes": 171612,
       "tweakDock": true
     },
     {
@@ -288,7 +288,7 @@
       "path": "pages/data-prompt-analytics.html",
       "url": "https://artikit.vigolium.com/pages/data-prompt-analytics.html",
       "thumb": "thumbs/data-prompt-analytics.png",
-      "bytes": 124524,
+      "bytes": 128697,
       "tweakDock": true
     },
     {
@@ -314,7 +314,7 @@
       "path": "pages/data-evals.html",
       "url": "https://artikit.vigolium.com/pages/data-evals.html",
       "thumb": "thumbs/data-evals.png",
-      "bytes": 107921,
+      "bytes": 112094,
       "tweakDock": true
     },
     {
@@ -340,7 +340,7 @@
       "path": "pages/data-analysis-workbench.html",
       "url": "https://artikit.vigolium.com/pages/data-analysis-workbench.html",
       "thumb": "thumbs/data-analysis-workbench.png",
-      "bytes": 154310,
+      "bytes": 158483,
       "tweakDock": true
     },
     {
@@ -366,7 +366,7 @@
       "path": "pages/data-vigolium-charts.html",
       "url": "https://artikit.vigolium.com/pages/data-vigolium-charts.html",
       "thumb": "thumbs/data-vigolium-charts.png",
-      "bytes": 140289,
+      "bytes": 144462,
       "tweakDock": true
     },
     {
@@ -392,7 +392,7 @@
       "path": "pages/data-vigolium-text-charts.html",
       "url": "https://artikit.vigolium.com/pages/data-vigolium-text-charts.html",
       "thumb": "thumbs/data-vigolium-text-charts.png",
-      "bytes": 118596,
+      "bytes": 122769,
       "tweakDock": true
     },
     {
@@ -418,7 +418,7 @@
       "path": "pages/data-copperplate-runs.html",
       "url": "https://artikit.vigolium.com/pages/data-copperplate-runs.html",
       "thumb": "thumbs/data-copperplate-runs.png",
-      "bytes": 116175,
+      "bytes": 120348,
       "tweakDock": true
     },
     {
@@ -445,7 +445,7 @@
       "path": "pages/data-surface-isometric.html",
       "url": "https://artikit.vigolium.com/pages/data-surface-isometric.html",
       "thumb": "thumbs/data-surface-isometric.png",
-      "bytes": 130676,
+      "bytes": 134849,
       "tweakDock": true
     },
     {
@@ -471,7 +471,7 @@
       "path": "pages/data-console-activity.html",
       "url": "https://artikit.vigolium.com/pages/data-console-activity.html",
       "thumb": "thumbs/data-console-activity.png",
-      "bytes": 137577,
+      "bytes": 141750,
       "tweakDock": true
     },
     {
@@ -497,7 +497,7 @@
       "path": "pages/data-report-findings.html",
       "url": "https://artikit.vigolium.com/pages/data-report-findings.html",
       "thumb": "thumbs/data-report-findings.png",
-      "bytes": 93921,
+      "bytes": 98094,
       "tweakDock": true
     },
     {
@@ -522,7 +522,7 @@
       "path": "pages/canvas-gimorra-architecture.html",
       "url": "https://artikit.vigolium.com/pages/canvas-gimorra-architecture.html",
       "thumb": "thumbs/canvas-gimorra-architecture.png",
-      "bytes": 120432,
+      "bytes": 124605,
       "tweakDock": false
     },
     {
@@ -547,7 +547,7 @@
       "path": "pages/canvas-vigolium-scan-lifecycle.html",
       "url": "https://artikit.vigolium.com/pages/canvas-vigolium-scan-lifecycle.html",
       "thumb": "thumbs/canvas-vigolium-scan-lifecycle.png",
-      "bytes": 60871,
+      "bytes": 65044,
       "tweakDock": false
     },
     {
@@ -572,7 +572,7 @@
       "path": "pages/canvas-gimorra-workflows.html",
       "url": "https://artikit.vigolium.com/pages/canvas-gimorra-workflows.html",
       "thumb": "thumbs/canvas-gimorra-workflows.png",
-      "bytes": 54817,
+      "bytes": 58990,
       "tweakDock": false
     },
     {
@@ -598,7 +598,7 @@
       "path": "pages/canvas-component-tree.html",
       "url": "https://artikit.vigolium.com/pages/canvas-component-tree.html",
       "thumb": "thumbs/canvas-component-tree.png",
-      "bytes": 53164,
+      "bytes": 57337,
       "tweakDock": false
     },
     {
@@ -624,7 +624,7 @@
       "path": "pages/blog-release.html",
       "url": "https://artikit.vigolium.com/pages/blog-release.html",
       "thumb": "thumbs/blog-release.png",
-      "bytes": 61118,
+      "bytes": 65291,
       "tweakDock": true
     },
     {
@@ -651,7 +651,7 @@
       "path": "pages/blog-research-note.html",
       "url": "https://artikit.vigolium.com/pages/blog-research-note.html",
       "thumb": "thumbs/blog-research-note.png",
-      "bytes": 102845,
+      "bytes": 107018,
       "tweakDock": true
     },
     {
@@ -677,7 +677,7 @@
       "path": "pages/blog-terminal-playbook.html",
       "url": "https://artikit.vigolium.com/pages/blog-terminal-playbook.html",
       "thumb": "thumbs/blog-terminal-playbook.png",
-      "bytes": 69933,
+      "bytes": 74106,
       "tweakDock": true
     },
     {
@@ -703,7 +703,7 @@
       "path": "pages/blog-workbench-post.html",
       "url": "https://artikit.vigolium.com/pages/blog-workbench-post.html",
       "thumb": "thumbs/blog-workbench-post.png",
-      "bytes": 68814,
+      "bytes": 72987,
       "tweakDock": true
     },
     {
@@ -729,7 +729,7 @@
       "path": "pages/blog-docs-guide.html",
       "url": "https://artikit.vigolium.com/pages/blog-docs-guide.html",
       "thumb": "thumbs/blog-docs-guide.png",
-      "bytes": 92989,
+      "bytes": 97162,
       "tweakDock": true
     },
     {
@@ -756,7 +756,7 @@
       "path": "pages/blog-panel-feature.html",
       "url": "https://artikit.vigolium.com/pages/blog-panel-feature.html",
       "thumb": "thumbs/blog-panel-feature.png",
-      "bytes": 94997,
+      "bytes": 99170,
       "tweakDock": true
     },
     {
@@ -783,7 +783,7 @@
       "path": "pages/docs-gimorra-report.html",
       "url": "https://artikit.vigolium.com/pages/docs-gimorra-report.html",
       "thumb": "thumbs/docs-gimorra-report.png",
-      "bytes": 125530,
+      "bytes": 129703,
       "tweakDock": true
     },
     {
@@ -809,7 +809,7 @@
       "path": "pages/slides-vigolium-charts.html",
       "url": "https://artikit.vigolium.com/pages/slides-vigolium-charts.html",
       "thumb": "thumbs/slides-vigolium-charts.png",
-      "bytes": 161727,
+      "bytes": 165900,
       "tweakDock": true
     },
     {
@@ -835,7 +835,7 @@
       "path": "pages/slides-console-activity.html",
       "url": "https://artikit.vigolium.com/pages/slides-console-activity.html",
       "thumb": "thumbs/slides-console-activity.png",
-      "bytes": 111828,
+      "bytes": 116001,
       "tweakDock": true
     },
     {
@@ -861,7 +861,7 @@
       "path": "pages/slides-gimorra-copperplate.html",
       "url": "https://artikit.vigolium.com/pages/slides-gimorra-copperplate.html",
       "thumb": "thumbs/slides-gimorra-copperplate.png",
-      "bytes": 128369,
+      "bytes": 132542,
       "tweakDock": true
     },
     {
@@ -888,7 +888,7 @@
       "path": "pages/slides-vigolium-workbench.html",
       "url": "https://artikit.vigolium.com/pages/slides-vigolium-workbench.html",
       "thumb": "thumbs/slides-vigolium-workbench.png",
-      "bytes": 123209,
+      "bytes": 127382,
       "tweakDock": true
     },
     {
@@ -911,7 +911,7 @@
       "path": "pages/terminal-design-system.html",
       "url": "https://artikit.vigolium.com/pages/terminal-design-system.html",
       "thumb": "thumbs/terminal-design-system.png",
-      "bytes": 2333838,
+      "bytes": 2338011,
       "tweakDock": false
     },
     {
@@ -936,7 +936,7 @@
       "path": "pages/terminal-design-system-fieldnotes.html",
       "url": "https://artikit.vigolium.com/pages/terminal-design-system-fieldnotes.html",
       "thumb": "thumbs/terminal-design-system-fieldnotes.png",
-      "bytes": 2338291,
+      "bytes": 2342463,
       "tweakDock": false
     },
     {
@@ -960,7 +960,7 @@
       "path": "pages/landing-page-gimorra-verdicts.html",
       "url": "https://artikit.vigolium.com/pages/landing-page-gimorra-verdicts.html",
       "thumb": "thumbs/landing-page-gimorra-verdicts.png",
-      "bytes": 82497,
+      "bytes": 86201,
       "tweakDock": false
     },
     {
@@ -984,7 +984,7 @@
       "path": "pages/landing-page-gimorra-stage.html",
       "url": "https://artikit.vigolium.com/pages/landing-page-gimorra-stage.html",
       "thumb": "thumbs/landing-page-gimorra-stage.png",
-      "bytes": 59232,
+      "bytes": 63405,
       "tweakDock": false
     },
     {
@@ -1008,7 +1008,7 @@
       "path": "pages/landing-page-coding-agents.html",
       "url": "https://artikit.vigolium.com/pages/landing-page-coding-agents.html",
       "thumb": "thumbs/landing-page-coding-agents.png",
-      "bytes": 54559,
+      "bytes": 58380,
       "tweakDock": false
     }
   ]
