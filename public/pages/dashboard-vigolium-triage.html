@@ -72,7 +72,7 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --pressed:#212327; --pressed-edge:#3a3c42;
   --star:#f2c94c; --sla:#5d616a;
   --ok:#2aa36b; --bad:#e5484d;
-  --sev-critical:#e5484d; --sev-high:#c98500; --sev-medium:#2aa36b; --sev-low:#2f9fd0;
+  --sev-critical:var(--bad); --sev-high:#c98500; --sev-medium:var(--ok); --sev-low:#2f9fd0;
   --within-sla:#8a8f98; --past-sla:#e96526;
   --sans:"Inter","SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
   color-scheme:dark;
@@ -112,8 +112,8 @@ img,svg{display:block}
 .menu[hidden]{display:block;opacity:0;transform:scale(.96);pointer-events:none;visibility:hidden;transition:opacity .12s,transform .12s,visibility 0s .12s}
 .menu button{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 9px;border-radius:6px;color:var(--fg);text-align:left}
 .menu .ic{color:var(--fg2)}
-.menu button:hover{background:color-mix(in srgb,var(--tint) 7%,transparent)}
-.menu button:focus-visible{background:color-mix(in srgb,var(--tint) 7%,transparent);outline:2px solid var(--focus);outline-offset:-2px}
+.menu button:hover,.menu button:focus-visible{background:color-mix(in srgb,var(--tint) 7%,transparent)}
+.menu button:focus-visible{outline-offset:-2px}
 .menu hr{height:1px;margin:4px -4px;border:0;background:var(--raised-rule)}
 .bar .sp{flex:1}
 .upd{display:inline-flex;align-items:center;gap:8px;margin-right:8px;font-size:13px;font-weight:400;color:var(--fg3)}
@@ -156,8 +156,8 @@ img,svg{display:block}
 .plot .sla{stroke:var(--sla);stroke-width:1;stroke-dasharray:3 3;shape-rendering:crispEdges}
 .plot text.xl{fill:var(--fg2)}
 .plot .col{transition:opacity .15s}
-.plot .hit{fill:transparent;outline:0;cursor:default}
-.plot .hit:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;stroke:var(--focus);stroke-width:1.5}
+.plot .hit{fill:transparent;cursor:default}
+.plot .hit:focus-visible{outline-offset:-2px;stroke:var(--focus);stroke-width:1.5}
 .plot .pt{stroke:var(--bg);stroke-width:2;transition:r .12s}
 .plot .halo{fill:none;stroke:var(--tint);stroke-opacity:.5;stroke-width:1.5;pointer-events:none}
 .plot svg:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:6px}
@@ -321,10 +321,10 @@ async function copyText(t) { try { await navigator.clipboard.writeText(t); } cat
 /* ---------- data: generated once from a fixed seed ---------- */
 const DAY = 864e5, NOW = new Date(2026, 10, 12, 12).getTime(), MON = new Date(2026, 10, 9).getTime();
 const SEV = [
-  { k: 'critical', n: 'Critical', c: '#e5484d', bars: 4, sla: 7 },
-  { k: 'high', n: 'High', c: '#c98500', bars: 3, sla: 30 },
-  { k: 'medium', n: 'Medium', c: '#2aa36b', bars: 2, sla: 90 },
-  { k: 'low', n: 'Low', c: '#2f9fd0', bars: 1, sla: 180 },
+  { k: 'critical', n: 'Critical', c: 'var(--sev-critical)', bars: 4, sla: 7 },
+  { k: 'high', n: 'High', c: 'var(--sev-high)', bars: 3, sla: 30 },
+  { k: 'medium', n: 'Medium', c: 'var(--sev-medium)', bars: 2, sla: 90 },
+  { k: 'low', n: 'Low', c: 'var(--sev-low)', bars: 1, sla: 180 },
 ];
 const PROJ = ['web', 'api', 'bff'], PNAME = { all: 'all projects', web: 'web-app', api: 'public-api', bff: 'mobile-bff' };
 const FINDINGS = (() => {
@@ -395,7 +395,7 @@ function drawVolume(list) {
     order.forEach(s => {
       const n = w.v[s]; if (!n) return;
       const y1 = y(acc + n), h = Math.max(1.5, y(acc) - y1 - 2), x = cx - bw / 2, rr = s === lastIdx ? Math.min(3, h) : 0;
-      g.append(sv('path', { fill: SEV[s].c, d: `M${x} ${y1 + h}V${y1 + rr}a${rr} ${rr} 0 0 1 ${rr} ${-rr}h${bw - 2 * rr}a${rr} ${rr} 0 0 1 ${rr} ${rr}V${y1 + h}z` }));
+      g.append(sv('path', { style: `fill:${SEV[s].c}`, d: `M${x} ${y1 + h}V${y1 + rr}a${rr} ${rr} 0 0 1 ${rr} ${-rr}h${bw - 2 * rr}a${rr} ${rr} 0 0 1 ${rr} ${rr}V${y1 + h}z` }));
       acc += n;
     });
     svg.append(g); cols.push(g);
@@ -439,7 +439,7 @@ function drawMedian(list) {
 }
 const PR = 4.5; /* point radius */
 function plotPoints(host, svg, W, P, summary) {
-  P.forEach(p => { p.n = sv('circle', { class: 'pt', cx: p.px.toFixed(1), cy: p.py.toFixed(1), r: PR, fill: p.c }); svg.append(p.n); });
+  P.forEach(p => { p.n = sv('circle', { class: 'pt', cx: p.px.toFixed(1), cy: p.py.toFixed(1), r: PR, style: `fill:${p.c}` }); svg.append(p.n); });
   const halo = sv('circle', { class: 'halo', r: PR + 3.5, visibility: 'hidden' }); svg.append(halo);
   P.forEach(p => { if (p.top) svg.insertBefore(p.n, halo); });
   let cur = -1;
@@ -497,7 +497,7 @@ function drawAge(list) {
     svg.append(sv('line', { class: 'sla', x1: cx - half - 4, x2: cx + half + 4, y1: ys, y2: ys }),
       sv('text', { class: 'xl', x: cx, y: H - 21, 'text-anchor': 'middle' }, s.n), sv('text', { x: cx, y: H - 5, 'text-anchor': 'middle' }, `SLA ${s.sla}d`));
     open.filter(f => f.sev === b).sort((x, y) => y.age - x.age).forEach(f => {
-      const py = Y(f.age), br = f.age > s.sla, c = br ? '#e96526' : '#8a8f98'; let off = 0, bestD = -1;
+      const py = Y(f.age), br = f.age > s.sla, c = br ? 'var(--past-sla)' : 'var(--within-sla)'; let off = 0, bestD = -1;
       for (let k = 0; k < 120; k++) {
         const o = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * stepX; if (Math.abs(o) > half) break;
         let d = 99; placed.forEach(q => { d = Math.min(d, Math.hypot(q.px - cx - o, q.py - py)); });

@@ -107,9 +107,9 @@ Kept in make-guardrails.py; run it again after changing the list. -->
     --shadow-icon: 0 0 0 0.5px var(--sh-ring), 0 1px 1px -0.5px var(--sh-a), 0 2px 2px -1px var(--sh-a), 0 4px 4px -2px var(--sh-a), 0 8px 8px -4px var(--sh-b), 0 12px 12px -6px var(--sh-b);
     --pl-dot: color-mix(in oklab, var(--text-dim) 38%, transparent);
     /* ink on the coloured icon tiles, and the plate behind a product logo; the whites lean toward the accent */
-    --on-tone: light-dark(oklch(99.4% 0.006 142), #14100b);
     --on-mono: oklch(99.4% 0.006 142);
-    --tech-plate: light-dark(oklch(99.4% 0.006 142), #f4efe6);
+    --on-tone: light-dark(var(--on-mono), #14100b);
+    --tech-plate: light-dark(var(--on-mono), #f4efe6);
     --sans: "Suisse Intl", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
     --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
     --r-panel: 12px; --r-ctl: 6px; --r-code: 4px; --r-pill: 999px;

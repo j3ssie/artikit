@@ -22,7 +22,7 @@ window.TWEAK_PAGE = {
     const L = p.mode === 'light', t = p.text, S = p.solid, A = p.app, far = L ? '#000000' : '#ffffff';
     const edge = L ? p.raised : p.line; /* light panels keep the page's bright inner edge, dark ones get a hairline */
     const panels = {
-      '--bg': A, '--bg1': A, '--bg2': A, '--bg3': A, '--glow': 'transparent', '--glow0': 'transparent',
+      '--bg': A, '--bg1': A, '--bg2': A, '--bg3': A,
       '--glass': p.surf, '--edge': edge, '--tray': p.surf, '--tray-edge': edge, '--ctl': p.surf, '--field': p.surf,
     };
     /* page default + glass: only the panels change, every ink and chart colour stays the page's own */
@@ -33,7 +33,7 @@ window.TWEAK_PAGE = {
     const code = L ? this.lerp(S, t, .05) : this.lerp(S, '#000000', .3);
     return Object.assign(panels, {
       '--ink': t, '--sub': sub, '--mute': mute, '--icon': this.lerp(t, p.text2, .2), '--on-ink': S, '--ink-h': this.lerp(t, S, .14),
-      '--hair': p.line, '--hair2': p.line2, '--xh': this.lerp(S, t, .34), '--scroll': p.line2, '--grain': L ? .5 : 0,
+      '--hair': p.line, '--hair2': p.line2, '--xh': this.lerp(S, t, .34), '--scroll': p.line2,
       '--surf': S, '--dot-ring': S, '--av': p.hover, '--th': this.lerp(S, t, .04),
       '--lift': L ? p.raised : p.hover, '--lift-h': L ? p.hover : mix(t, 15),
       '--hov': mix(t, L ? 5 : 7), '--row': mix(t, L ? 5 : 7), '--wash': mix(t, 6), '--wash2': mix(t, 11), '--flag-ring': mix(t, 10),
@@ -65,7 +65,7 @@ window.TWEAK_PAGE = {
       '--brand': c, '--or': c, '--q0': mix(c, L ? 20 : 18), '--q1': q[0], '--q2': q[1], '--q3': q[2], '--q4': q[3], '--qf': L ? q[0] : q[1],
       /* second series: the palette's orange beside a cool or magenta accent, its blue beside a green or warm one (checked for colour-blind separation) */
       '--peri': h >= 150 && h < 345 ? 'var(--warm)' : 'var(--cool)',
-      '--sel': mix(c, L ? 20 : 34), '--focus': mix(c, L ? 14 : 26), '--code-sel': mix(c, 34),
+      '--sel': mix(c, L ? 20 : 34), '--code-sel': mix(c, 34),
       '--code-em': this.fit(c, this.lum(code) < .2 ? '#ffffff' : '#000000', 4.5, code),
     };
   },

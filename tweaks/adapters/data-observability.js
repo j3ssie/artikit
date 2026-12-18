@@ -81,8 +81,8 @@ window.TWEAK_PAGE = (() => {
       const steps = [[100, bg], [88, '#000000'], [76, '#000000'], [64, '#000000'], [92, '#ffffff'], [84, '#ffffff'], [76, '#ffffff'], [64, '#ffffff']].map(([k, pole]) => blend(TEAL[mode], k, pole)).filter((m, i) => !i || ratio(m, bg) >= 3);
       const teal = steps.find(m => apart(m, c) >= 1) || steps.reduce((a, m) => apart(m, c) > apart(a, c) + .2 ? m : a); /* none clears: move only for a real gain */
       const out = {
-        '--focus': c, '--s-blue': c, '--s-teal': teal,
-        '--blue-wash': mix(c, 14), '--glow': mix(c, light ? 7 : 10), '--select': mix(c, light ? 24 : 35),
+        '--s-blue': c, '--s-teal': teal,
+        '--blue-wash': mix(c, 14), '--select': mix(c, light ? 24 : 35),
         '--fg-accent': light ? clear(c, '#000000', m => ratio(m, bg) >= 4.9) : ord[0], /* 4.9 on the page keeps 4.5 on a hovered row */
         '--o1': ord[0], '--o2': ord[1], '--o3': ord[2], '--q0': blend(c, 5, bg),
       };

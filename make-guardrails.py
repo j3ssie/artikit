@@ -92,14 +92,19 @@ def llms_section():
     return "\n".join(lines)
 
 
+HTML_BLOCK = html_block() + "\n"
 HTML_RE = re.compile(r"<!-- " + re.escape(HEAD) + r".*?-->\n?", re.S)
 DOCTYPE_RE = re.compile(r"\A(\ufeff?<!doctype html[^>]*>\n?)", re.I)
 
 
+LLMS_RE = re.compile(r"^## Design guardrails\n.*?(?=^## |\Z)", re.M | re.S)
+
+
 def with_html(src):
-    block = html_block() + "\n"
-    if HTML_RE.search(src):
-        return HTML_RE.sub(lambda m: block, src, count=1)
+    block = HTML_BLOCK
+    out, n = HTML_RE.subn(lambda m: block, src, count=1)
+    if n:
+        return out
     m = DOCTYPE_RE.match(src)
     if not m:
         raise ValueError("no doctype on the first line")
@@ -108,10 +113,9 @@ def with_html(src):
 
 def with_llms(src):
     section = llms_section()
-    start = src.find("## Design guardrails\n")
-    if start >= 0:
-        end = src.find("\n## ", start + 1)
-        return src[:start] + section + "\n" + src[end + 1:]
+    out, n = LLMS_RE.subn(lambda m: section + "\n", src, count=1)
+    if n:
+        return out
     first = src.find("\n## ")
     if first < 0:
         raise ValueError("llms.txt has no ## section to go before")

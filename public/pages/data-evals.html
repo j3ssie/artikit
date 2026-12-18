@@ -60,7 +60,6 @@ Kept in make-guardrails.py; run it again after changing the list. -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script>(function(){try{var t=localStorage.getItem('loam-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
-<script>document.documentElement.classList.add('js')</script>
 <style>
 /* Hallmark · checked: 2026-12-18 · genre: modern-minimal (inferred)
  * floor: 0 FAIL · fixed: 6 (20, 26a, 34, 39a, 40) · structural: 0 printed (none)
@@ -206,7 +205,7 @@ svg{display:block}
 .ring{fill:var(--paper);stroke-width:2}
 .web{fill:none;stroke:var(--grid);stroke-width:1}
 .hit{fill:transparent;cursor:default}
-.hit:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;stroke:none} /* drawn inside the hit area, so the plot never clips it */
+.hit:focus-visible{outline-offset:-2px;stroke:none} /* drawn inside the hit area, so the plot never clips it */
 [data-m]{transition:opacity .16s}
 .dim{opacity:.22}
 tr.dim{opacity:.4}
@@ -266,9 +265,9 @@ tbody tr{transition:opacity .16s}
 .rt-page{min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
 .rt-step{display:grid;place-items:center;width:32px;height:32px;border-radius:999px;color:var(--ink-2);transition:color .15s}
 .rt-step svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.rt-step:disabled,.rt-step:disabled:hover{opacity:.4;cursor:not-allowed;background:none;color:var(--ink-3)}
+.rt-step:disabled{opacity:.4;cursor:not-allowed;color:var(--ink-3)}
 @media (hover:hover){
-  .rt-pick:hover,.rt-reset:hover,.rt-step:hover,.rt-table th button:hover{color:var(--ink)}
+  .rt-pick:hover,.rt-reset:hover,.rt-step:not(:disabled):hover,.rt-table th button:hover{color:var(--ink)}
   .rt-table th[aria-sort="none"] button:hover i{opacity:.45}
 }
 .rt-table th[aria-sort$="ending"] i{opacity:1}
@@ -385,8 +384,8 @@ window.TWEAK_PAGE = (() => {
 </script>
 <style id="tw-css">
 /* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
-:root{--tw-s1:2px;--tw-s2:4px;--tw-s3:6px;--tw-s4:8px;--tw-s5:10px;--tw-s6:12px;--tw-s7:14px;--tw-shade:rgb(0 0 0 / .4);--tw-shade-deep:rgb(0 0 0 / .45);--tw-shade-edge:rgb(0 0 0 / .14)}
-.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--tw-s1) var(--tw-s5);width:max-content;max-width:calc(100vw - 24px);padding:var(--tw-s2) var(--tw-s3);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
+:root{--tw-s1:2px;--tw-s2:4px;--tw-s3:6px;--tw-s4:8px;--tw-s5:10px;--tw-s6:12px;--tw-s7:14px;--tw-type:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);--tw-drop:0 12px 32px -14px rgb(0 0 0 / .4),0 1px 2px rgb(0 0 0 / .14)}
+.tw{position:fixed;left:50%;bottom:var(--tw-s6);transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--tw-s1) var(--tw-s5);width:max-content;max-width:calc(100vw - 24px);padding:var(--tw-s2) var(--tw-s3);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:var(--tw-type);letter-spacing:0;text-transform:none;box-shadow:var(--tw-drop)}
 html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
 .tw[hidden],.tw-chip[hidden]{display:none}
 .tw-ctl{display:flex;align-items:center;gap:var(--tw-s3);height:24px;padding:0 var(--tw-s2);white-space:nowrap}
@@ -406,17 +405,17 @@ html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(12
 .tw button.tw-x{margin-left:var(--tw-s1);padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-dim)}
 .tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
 .tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
-.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px var(--tw-s5);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
+.tw-chip{position:fixed;right:var(--tw-s6);bottom:var(--tw-s6);z-index:900;padding:7px var(--tw-s5);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:var(--tw-type);box-shadow:var(--tw-drop)}
 .tw-chip:hover{color:var(--tw-acc)}
 .tw-space{height:56px}
-.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:var(--tw-s2);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 12px 32px -14px var(--tw-shade-deep),0 1px 2px var(--tw-shade-edge);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:var(--tw-s2);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:var(--tw-type);letter-spacing:0;text-transform:none;text-align:left;box-shadow:var(--tw-drop);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .tw-menu[hidden]{display:none}
 .tw-menu [role="option"]{display:flex;align-items:center;gap:var(--tw-s4);padding:7px var(--tw-s6) 7px var(--tw-s4);border-radius:4px;white-space:nowrap;cursor:pointer}
 .tw-menu [role="option"].act{background:var(--tw-hover)}
 .tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
 .tw-menu .tw-grp{padding:9px var(--tw-s4) 5px;color:var(--tw-dim);font-size:11px}
 .tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
-@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:var(--tw-s5)}}
+@media (max-width:720px){.tw{left:var(--tw-s4);right:var(--tw-s4);bottom:var(--tw-s4);transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:var(--tw-s5)}}
 @media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
 /* glass surface: a soft backdrop behind translucent panels */
 html[data-tw-surface="glass"]{background:var(--tw-app)!important}

@@ -750,7 +750,6 @@ html:not(.js) .stage-play{display:none}
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  document.documentElement.classList.add('js');
 
   const STEPS = [['Scope', 3600], ['Map', 4200], ['Probe', 4600], ['Prove', 4600], ['Report', 4000]];
   const START = []; let TOTAL = 0;

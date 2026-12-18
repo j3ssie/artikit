@@ -16,7 +16,7 @@ window.TWEAK_PAGE = {
     '--bg': p.app, '--surface': p.surf, '--layer': p.mode === 'light' ? p.inset : p.raised, '--layer-2': p.hover,
     '--ink': p.text, '--ink-2': p.text2, '--ink-3': mix(p.text2, 62, p.dim), '--ink-4': p.dim,
     '--line': mix(p.text, 9), '--line-2': mix(p.text, 15), '--line-3': mix(p.text, 24),
-    '--grid': mix(p.text, 9, p.solid), '--dot': mix(p.text, 16, p.app),
+    '--grid': mix(p.text, 9, p.solid),
     '--up': p.green, '--down': p.red, '--up-wash': mix(p.green, 13), '--down-wash': mix(p.red, 13),
   }),
   accent: (c, mix) => ({ '--accent': c, '--accent-wash': mix(c, 14), '--s1': c }),

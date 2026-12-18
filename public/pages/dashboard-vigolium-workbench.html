@@ -90,7 +90,7 @@ Kept in make-guardrails.py; run it again after changing the list. -->
     --m-get: #98bc37; --m-post: #68a8e4; --m-put: #7fd962; --m-patch: #ff5c8f; --m-delete: #ef2f27; --m-head: #918175; --m-options: #0aaeb3;
     --s-2xx: #98bc37; --s-3xx: #2be4d0; --s-4xx: #f0c674; --s-5xx: #ef2f27;
     --c-certain: #98bc37; --c-firm: #68a8e4; --c-tentative: #f0c674;
-    --static: #f0c674;
+    --static: var(--s-4xx);
     --hl-version: #ff8c00; --hl-project: #fde68a;
     /* raw markdown, as a terminal editor colours it */
     --md-head: #ff9e64; --md-punct: #f7768e; --md-code: #9ece6a; --md-code-bg: #1a1b26; --md-bold: #e0af68;
@@ -697,7 +697,7 @@ const SEV = { critical: 'var(--sev-critical)', high: 'var(--sev-high)', medium: 
 const METH = { GET: 'var(--m-get)', POST: 'var(--m-post)', PUT: 'var(--m-put)', PATCH: 'var(--m-patch)', DELETE: 'var(--m-delete)', HEAD: 'var(--m-head)', OPTIONS: 'var(--m-options)' };
 const STAT = { 2: 'var(--s-2xx)', 3: 'var(--s-3xx)', 4: 'var(--s-4xx)', 5: 'var(--s-5xx)' };
 const CONF = { certain: 'var(--c-certain)', firm: 'var(--c-firm)', tentative: 'var(--c-tentative)' };
-const CTYPE = { html: 'var(--mk-secondary)', json: 'var(--mk-accent)', xml: 'var(--mk-cyan)', javascript: '#f0c674', css: '#b294bb', text: 'var(--muted)', image: '#ff5c8f', font: '#c07840', svg: '#ff5c8f', woff: '#c07840' };
+const CTYPE = { html: 'var(--mk-secondary)', json: 'var(--mk-accent)', xml: 'var(--mk-cyan)', javascript: 'var(--static)', css: '#b294bb', text: 'var(--muted)', image: '#ff5c8f', font: '#c07840', svg: '#ff5c8f', woff: '#c07840' };
 const CHART = ['var(--mk-secondary)', 'var(--mk-success)', 'var(--mk-tertiary)', 'var(--mk-error)', 'var(--m-patch)'];
 const HASHC = ['#7fd962', '#68a8e4', '#e4a868', '#c678dd', '#56b6c2', '#e06c75', '#d19a66', '#98c379', '#e5c07b', '#61afef'];
 const hashColor = (s) => { let h = 0; for (const c of s) h = ((h << 5) - h + c.charCodeAt(0)) | 0; return HASHC[Math.abs(h) % HASHC.length]; };

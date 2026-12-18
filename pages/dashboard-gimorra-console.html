@@ -634,6 +634,7 @@ const PHASE={Recon:'globe',Attack:'zap',Proof:'shield',Elaborate:'pen'};
 const STAT={running:['spin','--accent-fg','running'],done:['donec','--success','finished'],stopped:['xc','--error','stopped']};
 const statIcon=e=>'<span class="sdot'+(e.status==='running'?' spin':'')+'" style="--c:var('+STAT[e.status][1]+')" role="img" aria-label="'+STAT[e.status][2]+'">'+ic(STAT[e.status][0])+'</span>';
 const stat=(label,val,sub,cls,icon)=>'<div class="stat"><div class="label">'+(icon?ic(icon):'')+label+'</div><div class="v"><span class="'+(cls||'')+'">'+val+'</span><small>'+sub+'</small></div></div>';
+const HINT='last 12 days, hover a day';
 const panel=(title,hint,body,id)=>'<section class="panel"><header><h2>'+title+'</h2><span class="hint"'+(id?' id="'+id+'"':'')+'>'+hint+'</span></header><div class="pb">'+body+'</div></section>';
 /* a ladder row: marker and name, a track, then proven / recorded */
 function sevLadder(list){
@@ -679,7 +680,7 @@ function pageDashboard(){
   const label=d=>{const t=new Date(base);t.setDate(t.getDate()-(11-d));return t.toLocaleDateString('en-US',{month:'short',day:'numeric'});};
   const cols=days.map((d,i)=>{const n=d.reduce((a,b)=>a+b,0),txt=label(i)+': '+(n?n+(n>1?' findings, ':' finding, ')+SEV.map((s,k)=>d[k]?d[k]+' '+s:'').filter(Boolean).join(', '):'nothing recorded');
     return '<div class="colw" tabindex="0" role="img" aria-label="'+txt+'" data-day="'+txt+'">'+SEV.map((s,k)=>d[k]?'<i style="--c:var(--sev-'+s+');height:'+(d[k]/max*100)+'%"></i>':'').reverse().join('')+'</div>';}).join('');
-  h+=panel('Findings over time','last 12 days, hover a day','<div class="chart" id="chart">'+cols+'</div><div class="axis"><span>'+label(0)+'</span><span>'+label(11)+'</span></div><div class="legend">'+SEV.map(s=>'<span><i style="--c:var(--sev-'+s+')"></i>'+s+'</span>').join('')+'</div>','chartHint');
+  h+=panel('Findings over time',HINT,'<div class="chart" id="chart">'+cols+'</div><div class="axis"><span>'+label(0)+'</span><span>'+label(11)+'</span></div><div class="legend">'+SEV.map(s=>'<span><i style="--c:var(--sev-'+s+')"></i>'+s+'</span>').join('')+'</div>','chartHint');
   /* verdict donut */
   const C=2*Math.PI*40;let off=0;
   const arcs=VERD.map(v=>{const n=count(F,f=>f.status===v[0]),len=n/F.length*C,s='<circle cx="60" cy="60" r="40" stroke="var('+v[2]+')" stroke-dasharray="'+Math.max(0,len-1.5)+' '+(C-Math.max(0,len-1.5))+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 60 60)"/>';off+=len;return n?s:'';}).join('');
@@ -934,7 +935,7 @@ document.addEventListener('input',e=>{
   if(e.target.form&&e.target.form.id==='scanForm'){const t=e.target;ui.scan[t.name]=t.type==='checkbox'?t.checked:t.value;scanSummary();}
 });
 document.addEventListener('submit',e=>{e.preventDefault();toast(ui.scan.target.trim()||ui.scan.prompt.trim()?'Sample console: nothing was started. The command below is what would run.':'Name a target or write a prompt first.');});
-function hint(e){const c=e.target.closest&&e.target.closest('.colw'),h=$('#chartHint');if(h)h.textContent=c?c.dataset.day:'last 12 days, hover a day';}
+function hint(e){const c=e.target.closest&&e.target.closest('.colw'),h=$('#chartHint'),v=c?c.dataset.day:HINT;if(h&&h.textContent!==v)h.textContent=v;}
 view.addEventListener('mouseover',hint);view.addEventListener('focusin',hint);view.addEventListener('mouseout',e=>{if(e.target.closest('.colw'))hint({target:view});});
 $('#railClose').addEventListener('click',closeRail);
 /* ---- theme ---- */

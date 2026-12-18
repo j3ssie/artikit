@@ -31,7 +31,7 @@ window.TWEAK_PAGE = {
       '--ink': p.text, '--ink-2': p.text2, '--ink-3': mix(p.text2, 55, p.dim), '--rule': p.line,
       '--deep': deep, '--deep-2': mix(deepInk, 7, deep), '--deep-ink': deepInk, '--deep-ink-2': mix(deepInk, 62, deep), '--deep-rule': mix(deepInk, 13, deep),
       '--t-cmd': lift(p.warn), '--t-flag': lift(p.blue), '--t-str': lift(p.green), '--t-num': lift(p.yellow),
-      '--g1': g(p.blue, light ? 42 : 48), '--g2': g(p.magenta, light ? 34 : 40), '--g3': g(p.red, light ? 30 : 38), '--g4': g(p.warn, light ? 46 : 46),
+      '--g1': g(p.blue, light ? 42 : 48),
     };
   },
   /* the accent marks focus, the picked theme, the pill dots and the hero mark; buttons stay ink */

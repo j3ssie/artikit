@@ -18,7 +18,7 @@ window.TWEAK_PAGE = {
       '--line': mix(p.text, light ? 11 : 9), '--line-2': mix(p.text, light ? 24 : 20), '--hair': mix(p.text, light ? 8 : 6),
       '--grid': mix(p.text, light ? 9 : 7), '--axis': mix(p.text, light ? 26 : 20),
       '--ink': p.text, '--body': p.text2, '--muted': mix(p.text2, 90, p.dim), '--faint': p.dim,
-      '--neon': p.green, '--sky': p.blue, '--rule': p.red, '--good': p.green, '--bad': p.red,
+      '--neon': p.green, '--rule': p.red, '--good': p.green, '--bad': p.red,
     };
     /* the series were checked as sets: the dark set is the page's own, this one is the same hues stepped for a pale surface */
     if (light) Object.assign(out, {
@@ -31,7 +31,7 @@ window.TWEAK_PAGE = {
     });
     return out;
   },
-  /* the accent is chrome only (the deck bar, dots, the brand frame, the section number, the backdrop glow): the chart series keep their checked colours */
+  /* the accent is chrome only (the deck bar, the brand frame, the section number): the chart series keep their checked colours */
   accent: c => ({ '--accent': c }),
   gutter: { own: 'boxed', css: 'html[data-tw-gutter="full-width"] .slot{box-shadow:none}' }, /* a deck has no measure to widen: full-width drops the frame around the slide */
   glass: '.tip, .deck-bar, .deck-notes', /* only boxes that float over the slides */

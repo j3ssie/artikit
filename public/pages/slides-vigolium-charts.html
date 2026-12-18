@@ -86,7 +86,7 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   /* text */
   --ink:#fce8c3; --body:#c4b291; --muted:#a08f80; --faint:#6b6258; --on-fill:#16130f; /* muted is the faintest text (4.6:1 on --pop); faint is for marks, never text */
   /* brand accents: small marks, focus and the backdrop only */
-  --accent:#ff9447; --neon:#50fa7b; --sky:#53bdfa; --rule:#f75341; --focus:var(--neon);
+  --accent:#ff9447; --neon:#50fa7b; --rule:#f75341; --focus:var(--neon);
   --good:#50fa7b; --bad:#f75341;
   /* chart series */
   --s1:#dc741f; --s2:#2e9ed9; --s3:#04b247; --s4:#a57bdf;
@@ -95,7 +95,7 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --sev1:#d9412f; --sev2:#ee8a3a; --sev3:#f6c95a; --sev4:#857868;
   --o1:#884202; --o2:#a95403; --o3:#cb6605; --o4:#e87f2e; --o5:#fe9b57;
   /* shadows: a warm near-black, never pure black; hover lines on the ink */
-  --shade:#0e0a05; --line-hover:rgba(252,232,195,.18); --row-hover:rgba(252,232,195,.03);
+  --shade:#0e0a05; --row-hover:color-mix(in srgb,var(--ink) 3%,transparent);
   /* corners: square by default. The dock's "round" (--tw-r above 1) is the only thing that turns them on */
   --r:calc(8px * max(0, var(--tw-r, 1) - 1));
   --mr:calc(3px * max(0, var(--tw-r, 1) - 1));
@@ -110,10 +110,10 @@ a{color:inherit}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 /* ---------- type ---------- */
-h1,h2,h3{margin:0;font-family:var(--sans);font-weight:700;text-transform:uppercase;color:var(--ink)}
-h1{margin-top:14px;font-size:clamp(30px,4.6vw,48px);line-height:1.08;letter-spacing:.08em;text-wrap:balance}
-h2{margin-top:10px;font-size:clamp(24px,3.2vw,32px);line-height:1.2;letter-spacing:.08em}
-h3{font-size:16px;line-height:1.4;letter-spacing:0;text-transform:none}
+h1,h2,h3{margin:0;font-family:var(--sans);font-weight:700;color:var(--ink)}
+h1{margin-top:14px;font-size:clamp(30px,4.6vw,48px);line-height:1.08;letter-spacing:.08em;text-transform:uppercase;text-wrap:balance}
+h2{margin-top:10px;font-size:clamp(24px,3.2vw,32px);line-height:1.2;letter-spacing:.08em;text-transform:uppercase}
+h3{font-size:16px;line-height:1.4}
 .lede{margin:18px 0 0;max-width:44rem;color:var(--body);font-size:17px;line-height:1.7;text-wrap:pretty}
 .lede b{color:var(--ink);font-weight:500}
 
@@ -132,7 +132,6 @@ h3{font-size:16px;line-height:1.4;letter-spacing:0;text-transform:none}
 /* ---------- stat tiles ---------- */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:32px}
 .kpi{min-width:0;padding:16px 16px 12px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--card),var(--card-2));transition:border-color .25s}
-.kpi:hover{border-color:var(--line-hover)}
 .kl{margin:0;font-family:var(--mono);font-size:12px;color:var(--muted)}
 .kv{margin:8px 0 0;font-size:34px;font-weight:600;line-height:1.1;letter-spacing:-.02em;color:var(--ink)}
 .kv small{margin-left:3px;font-size:17px;font-weight:500;color:var(--body);letter-spacing:0}
@@ -145,7 +144,6 @@ h3{font-size:16px;line-height:1.4;letter-spacing:0;text-transform:none}
 
 /* ---------- sections and cards ---------- */
 .card{display:flex;flex-direction:column;min-width:0;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(180deg,var(--card),var(--card-2));transition:border-color .25s}
-.card:hover{border-color:var(--line-hover)}
 .ch{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .form{margin:4px 0 0;font-family:var(--mono);font-size:12px;color:var(--muted)}
 .lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-family:var(--mono);font-size:12px;color:var(--body)}
@@ -441,7 +439,7 @@ window.TWEAK_PAGE = {
       '--line': mix(p.text, light ? 11 : 9), '--line-2': mix(p.text, light ? 24 : 20), '--hair': mix(p.text, light ? 8 : 6),
       '--grid': mix(p.text, light ? 9 : 7), '--axis': mix(p.text, light ? 26 : 20),
       '--ink': p.text, '--body': p.text2, '--muted': mix(p.text2, 90, p.dim), '--faint': p.dim,
-      '--neon': p.green, '--sky': p.blue, '--rule': p.red, '--good': p.green, '--bad': p.red,
+      '--neon': p.green, '--rule': p.red, '--good': p.green, '--bad': p.red,
     };
     /* the series were checked as sets: the dark set is the page's own, this one is the same hues stepped for a pale surface */
     if (light) Object.assign(out, {
@@ -454,7 +452,7 @@ window.TWEAK_PAGE = {
     });
     return out;
   },
-  /* the accent is chrome only (the deck bar, dots, the brand frame, the section number, the backdrop glow): the chart series keep their checked colours */
+  /* the accent is chrome only (the deck bar, the brand frame, the section number): the chart series keep their checked colours */
   accent: c => ({ '--accent': c }),
   gutter: { own: 'boxed', css: 'html[data-tw-gutter="full-width"] .slot{box-shadow:none}' }, /* a deck has no measure to widen: full-width drops the frame around the slide */
   glass: '.tip, .deck-bar, .deck-notes', /* only boxes that float over the slides */
@@ -462,8 +460,8 @@ window.TWEAK_PAGE = {
 </script>
 <style id="tw-css">
 /* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
-:root{--tw-s1:2px;--tw-s2:4px;--tw-s3:6px;--tw-s4:8px;--tw-s5:10px;--tw-s6:12px;--tw-s7:14px;--tw-shade:rgb(0 0 0 / .4);--tw-shade-deep:rgb(0 0 0 / .45);--tw-shade-edge:rgb(0 0 0 / .14)}
-.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--tw-s1) var(--tw-s5);width:max-content;max-width:calc(100vw - 24px);padding:var(--tw-s2) var(--tw-s3);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
+:root{--tw-s1:2px;--tw-s2:4px;--tw-s3:6px;--tw-s4:8px;--tw-s5:10px;--tw-s6:12px;--tw-s7:14px;--tw-type:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);--tw-drop:0 12px 32px -14px rgb(0 0 0 / .4),0 1px 2px rgb(0 0 0 / .14)}
+.tw{position:fixed;left:50%;bottom:var(--tw-s6);transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--tw-s1) var(--tw-s5);width:max-content;max-width:calc(100vw - 24px);padding:var(--tw-s2) var(--tw-s3);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:var(--tw-type);letter-spacing:0;text-transform:none;box-shadow:var(--tw-drop)}
 html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
 .tw[hidden],.tw-chip[hidden]{display:none}
 .tw-ctl{display:flex;align-items:center;gap:var(--tw-s3);height:24px;padding:0 var(--tw-s2);white-space:nowrap}
@@ -483,17 +481,17 @@ html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(12
 .tw button.tw-x{margin-left:var(--tw-s1);padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-dim)}
 .tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
 .tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
-.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px var(--tw-s5);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
+.tw-chip{position:fixed;right:var(--tw-s6);bottom:var(--tw-s6);z-index:900;padding:7px var(--tw-s5);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:var(--tw-type);box-shadow:var(--tw-drop)}
 .tw-chip:hover{color:var(--tw-acc)}
 .tw-space{height:56px}
-.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:var(--tw-s2);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 12px 32px -14px var(--tw-shade-deep),0 1px 2px var(--tw-shade-edge);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:var(--tw-s2);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:var(--tw-type);letter-spacing:0;text-transform:none;text-align:left;box-shadow:var(--tw-drop);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .tw-menu[hidden]{display:none}
 .tw-menu [role="option"]{display:flex;align-items:center;gap:var(--tw-s4);padding:7px var(--tw-s6) 7px var(--tw-s4);border-radius:4px;white-space:nowrap;cursor:pointer}
 .tw-menu [role="option"].act{background:var(--tw-hover)}
 .tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
 .tw-menu .tw-grp{padding:9px var(--tw-s4) 5px;color:var(--tw-dim);font-size:11px}
 .tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
-@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:var(--tw-s5)}}
+@media (max-width:720px){.tw{left:var(--tw-s4);right:var(--tw-s4);bottom:var(--tw-s4);transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:var(--tw-s5)}}
 @media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
 /* glass surface: a soft backdrop behind translucent panels */
 html[data-tw-surface="glass"]{background:var(--tw-app)!important}
@@ -918,7 +916,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
     <div class="sb l-two even">
       <article class="card" data-chart="gantt"></article>
       <article class="card code">
-        <header class="ch"><div><h3><span>Run log</span></h3><p class="form">Agent output, minutes from start</p></div></header>
+        <header class="ch"><div><h3>Run log</h3><p class="form">Agent output, minutes from start</p></div></header>
         <pre class="src"><span id="run-log"></span></pre>
       </article>
     </div>
@@ -930,7 +928,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
     <div class="sh"><h2 id="h-proof"></h2></div>
     <div class="sb l-two">
       <article class="card code">
-        <header class="ch"><div><h3><span>The request</span></h3><p class="form">HTTP, sent with b.lee’s token</p></div></header>
+        <header class="ch"><div><h3>The request</h3><p class="form">HTTP, sent with b.lee’s token</p></div></header>
         <pre class="src"><span class="m">GET</span> /api/v2/orders/<mark>58213</mark> HTTP/1.1
 <span class="h">Host</span>: checkout-api.acme.example
 <span class="h">Authorization</span>: Bearer eyJhbGciOiJIUzI1NiJ9<span class="t">.…</span>
@@ -941,7 +939,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
         <div class="chips" id="proof-chips"></div>
       </article>
       <article class="card code">
-        <header class="ch"><div><h3><span>The response</span></h3><p class="form">HTTP, a.ruiz’s order</p></div></header>
+        <header class="ch"><div><h3>The response</h3><p class="form">HTTP, a.ruiz’s order</p></div></header>
         <pre class="src"><span class="m">HTTP/1.1 200 OK</span>
 <span class="h">Content-Type</span>: application/json
 <span class="h">Cache-Control</span>: no-store
@@ -966,7 +964,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
     <div class="sh"><h2 id="h-fix"></h2></div>
     <div class="sb l-two even">
       <article class="card code">
-        <header class="ch"><div><h3><span>The patch</span></h3><p class="form">Diff, checkout-api</p></div></header>
+        <header class="ch"><div><h3>The patch</h3><p class="form">Diff, checkout-api</p></div></header>
         <pre class="src"><span class="c">// src/routes/orders.ts</span>
  router.<span class="f">get</span>(<span class="s">'/orders/:id'</span>, <span class="f">auth</span>(), <span class="k">async</span> (req, res) =&gt; {
 <span class="del"><b>-</b>  <span class="k">const</span> order = <span class="k">await</span> db.orders.<span class="f">findById</span>(req.params.id);</span>
@@ -979,7 +977,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
  });</pre>
       </article>
       <article class="card code">
-        <header class="ch"><div><h3><span>The regression test</span></h3><p class="form">Test, runs on every push</p></div></header>
+        <header class="ch"><div><h3>The regression test</h3><p class="form">Test, runs on every push</p></div></header>
         <pre class="src"><span class="c">// test/orders.idor.test.ts</span>
 <span class="f">it</span>(<span class="s">"hides another user's order"</span>, <span class="k">async</span> () =&gt; {
   <span class="k">const</span> res = <span class="k">await</span> <span class="f">as</span>(<span class="s">'b.lee'</span>)
@@ -1677,8 +1675,8 @@ card('gantt', { title: 'One agentic scan', form: 'Gantt, timeline', cap: 'Phases
 function mountFigs() {
   document.querySelectorAll('.card[data-chart]').forEach(a => {
     const d = CHARTS[a.dataset.chart];
-    a.innerHTML = `<header class="ch"><div><h3><span></span></h3><p class="form"></p></div></header><div class="lg"></div><div class="fig${d.custom ? ' custom' : ''}"${d.custom ? '' : ' tabindex="0" role="img"'}><div class="plot"></div></div>`;
-    $('h3 span', a).textContent = d.title; $('.form', a).textContent = d.form;
+    a.innerHTML = `<header class="ch"><div><h3></h3><p class="form"></p></div></header><div class="lg"></div><div class="fig${d.custom ? ' custom' : ''}"${d.custom ? '' : ' tabindex="0" role="img"'}><div class="plot"></div></div>`;
+    $('h3', a).textContent = d.title; $('.form', a).textContent = d.form;
     const f = { ...d, el: a, fig: $('.fig', a), plot: $('.plot', a), lg: $('.lg', a), cur: -1 };
     if (!d.custom) wire(f);
     figs.push(f);

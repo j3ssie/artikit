@@ -80,7 +80,7 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --yes-wash:rgba(0,170,31,.1);
   --no-wash:rgba(212,60,31,.1);
   --announce:#e9f0f5;
-  --announce-hover:rgba(13,110,165,.1);
+  --announce-hover:color-mix(in srgb,var(--blue) 10%,transparent);
   --stage:#f1efed;
   --wire:#bdb8b0;
   --spin:#c9c5bd;
@@ -185,7 +185,6 @@ h1{font-size:36px;line-height:40px;letter-spacing:-.01em}
 /* ---------- hero ---------- */
 .hero{padding-top:clamp(56px,min(12vw,15vh),176px)}
 .head{margin-top:48px;padding-bottom:0}
-.typed{color:inherit}
 .caret{display:inline-block;width:2px;height:.86em;margin:0 1px 0 2px;background:var(--orange);vertical-align:-.06em;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .lede{margin-top:16px;max-width:1040px}
@@ -400,11 +399,10 @@ h1{font-size:36px;line-height:40px;letter-spacing:-.01em}
 .dform{display:flex}
 .dform input{flex:1;min-width:0;height:40px;padding:0 12px;border:1px solid var(--ink);border-right:0;border-radius:2px 0 0 2px;font-size:14px;background:var(--paper)}
 .dform input::placeholder{color:var(--faint)}
-.dform input:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:2px 0 0 2px}
+.dform input:focus-visible{border-radius:2px 0 0 2px}
 .dform button{height:40px;padding:0 14px;background:var(--ink);color:var(--paper);border-radius:0 2px 2px 0;font:500 12px/1 var(--mono);display:inline-flex;align-items:center;gap:8px;transition:background-color .15s}
 .dform button:hover{background:var(--ink-deep)}
 .dbody{flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:20px}
-.dintro .caps{color:var(--orange-ink)}
 .dbody h3{margin-top:14px;font-size:24px;line-height:29px;font-weight:400;letter-spacing:-.02em}
 .dres{display:none}
 .dcard.ran .dintro{display:none}.dcard.ran .dres{display:block}
@@ -487,11 +485,11 @@ footer.site{margin-top:var(--gap);padding-bottom:104px}
 .upd{position:relative;margin-top:8px;max-width:384px}
 .upd input{width:100%;height:40px;padding:0 44px 0 12px;border:1px solid var(--field);border-radius:4px;background:var(--tile);font-size:15px}
 .upd input::placeholder{color:var(--faint)}
-.upd input:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+.upd input:focus-visible{border-radius:4px}
 .upd button{position:absolute;right:4px;top:4px;width:32px;height:32px;display:grid;place-items:center;border-radius:3px;color:var(--mut)}
 .upd button:hover{color:var(--ink);background:var(--upd-hover)}
 .upd+p{margin-top:8px;min-height:16px;font:400 12px/16px var(--mono);color:var(--green)}
-.fbase{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:72px;border-inline:1px solid var(--rail);padding:4px 23px;font:400 13px/16px var(--mono);color:var(--mut)}
+.fbase{margin-top:72px;border-inline:1px solid var(--rail);padding:4px 23px;font:400 13px/16px var(--mono);color:var(--mut)}
 
 /* ---------- human / machine ---------- */
 .hm{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:60;display:flex;gap:14px;height:28px;padding:0 9px;align-items:center;border-radius:4px;background:var(--dark);color:var(--paper);box-shadow:var(--shadow-hm)}
@@ -1063,7 +1061,7 @@ body.machine .mdoc{display:block}
       <a href="#">Terms of service</a><a href="#">Privacy policy</a><a href="#">Report a security issue</a>
     </div>
   </div>
-  <p class="fbase"><span>Sample page, Gimorra 2026</span></p>
+  <p class="fbase">Sample page, Gimorra 2026</p>
 </footer>
 
 <section class="mdoc" id="mdoc" aria-label="Machine-readable version">
@@ -1203,12 +1201,14 @@ setThr(80);
 onSeen(thr, () => thr.classList.add('seen'));
 onSeen($('#benchmarks'), () => $('#benchmarks').classList.add('seen'), .3);
 
-/* the retest and routing figures ship final in the markup; zero them while the count-up is still to come */
+/* the retest and routing figures ship final in the markup: keep them, then zero them while the count-up is still to come */
+const FINAL = {};
+['#rtN', '#rtT', '#rtC', '#roN', '#roT', '#roC'].forEach(q => { FINAL[q] = $(q).textContent; });
 if (!RM && 'IntersectionObserver' in window) [['#rtN', '0'], ['#rtT', '—'], ['#rtC', '$0.00'], ['#roN', '0'], ['#roT', '—'], ['#roC', '$0.00']].forEach(([q, v]) => { $(q).textContent = v; });
 /* perpetual retest */
 onSeen($('#retest'), async instant => {
   const rows = $$('tbody tr', $('#retest'));
-  const fin = () => { $('#rtN').textContent = '312'; $('#rtT').textContent = '< 4 min'; $('#rtC').textContent = '$0.62'; };
+  const fin = () => ['#rtN', '#rtT', '#rtC'].forEach(q => { $(q).textContent = FINAL[q]; });
   if (instant) { rows.forEach(r => r.classList.add('done')); fin(); return; }
   countUp($('#rtN'), 312, v => Math.round(v), 2100);
   countUp($('#rtC'), .62, v => '$' + v.toFixed(2), 2100);
@@ -1219,7 +1219,7 @@ onSeen($('#retest'), async instant => {
 /* report routing */
 onSeen($('#routing'), async instant => {
   const items = $$('.inb li', $('#routing')), buckets = $$('.bucket', $('#routing'));
-  const fin = () => { $('#roN').textContent = '740'; $('#roT').textContent = '< 2 min'; $('#roC').textContent = '$0.74'; };
+  const fin = () => ['#roN', '#roT', '#roC'].forEach(q => { $(q).textContent = FINAL[q]; });
   if (!instant) { countUp($('#roN'), 740, v => Math.round(v), 2600); countUp($('#roC'), .74, v => '$' + v.toFixed(2), 2600); await sleep(300); }
   for (const it of items) {
     const b = buckets[+it.dataset.b], li = document.createElement('li');
