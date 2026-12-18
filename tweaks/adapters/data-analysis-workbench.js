@@ -10,7 +10,7 @@ window.TWEAK_PAGE = {
   accentOwn: { light: '#2d72d2' },
   /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass.
      text2 is the page's --tx3, so map() below lands on the page's own three greys */
-  own: { light: 'f4f5f7 ffffff ffffff eef0f3 f0f2f5 e0e4e9 cbd1d9 1c2127 5f6b7c 9aa3ae 12855b c23030 d99e0b 2d72d2 e87ba4 eb6834' },
+  own: { light: 'f4f5f7 ffffff ffffff eef0f3 f0f2f5 e0e4e9 cbd1d9 1c2127 5a6575 9aa3ae 12855b c23030 d99e0b 2d72d2 e87ba4 eb6834' },
   map: (p, mix) => {
     const dark = p.mode === 'dark', t = p.text, ink = mix(p.app, 45, '#000'), s1 = '#3987e5';
     /* opaque stand-in for a panel (sticky table head, sticky view tabs, rings round chart markers): on glass that is the panel tint over the backdrop, so the patch does not show */

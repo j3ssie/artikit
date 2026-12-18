@@ -9,8 +9,8 @@ window.TWEAK_PAGE = {
   accentOwn: { light: '#5a60fe', dark: '#959aff' },
   /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
   own: {
-    light: 'f5f5f4 ffffff ffffff efefed e9e9e7 e4e4e2 d6d6d3 181d16 5d615b a3a5a1 2f8a3a c4321c a07400 5a60fe a6667a ca4c04',
-    dark: '10120f 1a1c19 1f211e 0c0d0b 262825 252724 333531 ececea 9d9f9a 5f625d 78d670 f0694f d6ae3c 959aff d39aad f0894a',
+    light: 'f5f5f4 ffffff ffffff efefed e9e9e7 e4e4e2 d6d6d3 181d16 5a5e58 6b6e68 2f8a3a c4321c a07400 5a60fe 9d5a6f c04704',
+    dark: '10120f 1a1c19 1f211e 0c0d0b 262825 252724 333531 ececea aeaeac 8b8b8a 78d670 f0694f d6ae3c 959aff d39aad f0894a',
   },
   map: (p, mix) => {
     const light = p.mode === 'light';

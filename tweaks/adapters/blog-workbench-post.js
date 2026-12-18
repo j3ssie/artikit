@@ -15,7 +15,7 @@ window.TWEAK_PAGE = {
   /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
   own: {
     dark: '1c1b19 1c1b19 272520 141310 2e2b26 2e2b26 3a362f fce8c3 c9b79a 938377 98bc37 f14841 f2c55c 68a8e4 ff5c8f e8943a',
-    light: 'f6edda f6edda ede4d1 ede4d1 e4dac5 bbc3c4 a9b3b4 005661 2d6a70 546b6b 007a47 bb4017 896408 00598f a03070 964f08',
+    light: 'f6edda f6edda ede4d1 ede4d1 e4dac5 bbc3c4 a9b3b4 005661 2d6a70 546b6b 007344 bb4017 896408 00598f a03070 964f08',
   },
   /* surfaces and text follow the theme; the figures' series and severity colours keep the page's checked sets for the mode */
   map: (p, mix) => {

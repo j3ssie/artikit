@@ -16,7 +16,7 @@ window.TWEAK_PAGE = {
   /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass.
      Light: app is the grey panel, surf the white ground. Dark: app is the ground, surf the panel */
   own: {
-    light: 'f1f1ef ffffff ffffff ebebe8 e6e6e3 e0e0dc d0d0cc 181a17 646562 8d8e8a 2f8a4a c8402e a87a12 4b55d6 b0469a c8612a',
+    light: 'f1f1ef ffffff ffffff ebebe8 e6e6e3 e0e0dc d0d0cc 181a17 5d5d5b 8d8e8a 2f8a4a c8402e a87a12 4b55d6 b0469a c8612a',
     dark: '0b0c0b 1a1b19 232422 121311 262724 2c2d2a 3a3b37 ecece9 9fa09b 6c6d69 6fcf8e f0735e e0b85a 8f9bff e08ad0 f09a5c',
   },
   map: (p, mix) => {

@@ -11,8 +11,8 @@ window.TWEAK_PAGE = {
   accentOwn: { dark: '#4c5ff0', light: '#4c5ff0' },
   /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
   own: {
-    dark: '0d0d0d 161616 1c1c1c 121212 262626 262626 343434 ededed a3a3a3 6e6e6e 3fb871 ec5d5d d9a33c 4c5ff0 d06fa8 f07c3a',
-    light: 'ebebe9 f7f7f6 ffffff f2f2f0 ececea e3e3e0 d1d1cd 171717 5b5b58 8c8c88 1f8a4c cf3036 a86c00 4c5ff0 bd468d e0651f',
+    dark: '0d0d0d 161616 1c1c1c 121212 262626 262626 343434 ededed a3a3a3 888888 3fb871 ec5d5d d9a33c 4c5ff0 d06fa8 f07c3a',
+    light: 'ebebe9 f7f7f6 ffffff f2f2f0 ececea e3e3e0 d1d1cd 171717 5b5b58 6a6a67 1e874b cf3036 a86c00 4c5ff0 bd468d e0651f',
   },
   map: (p, mix) => ({
     '--bg': p.app, '--sheet': p.surf, '--card': p.raised, '--raised': mix(p.hover, 35, p.raised), '--inset': p.inset, '--hover': p.hover,

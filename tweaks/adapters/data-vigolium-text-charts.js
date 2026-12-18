@@ -11,7 +11,7 @@ window.TWEAK_PAGE = {
   accentOwn: { dark: '#7fd962', light: '#0066a5' },
   /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
   own: {
-    dark: '1c1b19 1c1b19 272520 141310 2e2b26 2e2b26 3a362f fce8c3 c9b79a 938377 98bc37 f14841 f2c55c 68a8e4 ff5c8f e8943a',
+    dark: '1c1b19 1c1b19 272520 141310 2e2b26 2e2b26 3a362f fce8c3 c9b79a 9a8a7e 98bc37 f14841 f2c55c 68a8e4 ff5c8f e8943a',
     light: 'f6edda f6edda ede4d1 ede4d1 e4dac5 bbc3c4 a9b3b4 005661 2d6a70 546b6b 007a47 bb4017 896408 00598f a03070 964f08',
   },
   /* surfaces and text follow the theme; the chart series keep the page's checked colours for the mode */
