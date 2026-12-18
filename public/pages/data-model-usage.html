@@ -56,10 +56,14 @@ Kept in make-guardrails.py; run it again after changing the list. -->
 <meta name="description" content="Sample dashboard of model usage on a coding platform: daily tokens, leaderboard, cost, cache ratio, market share and geography. Synthetic data.">
 <meta name="theme-color" content="#f6f6f4">
 <script>(function(){var t;try{t=localStorage.getItem('md-theme')}catch(e){}document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')})()</script>
+<script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+/* Hallmark · checked: 2026-12-18 · genre: modern-minimal (inferred)
+ * floor: 0 FAIL · fixed: 23 (20, 34, 39a, 40, 48, 62, 63, 67) · structural: 0 printed (none)
+ * built: the project · redesign: polish · v2.0.0 */
 /* ---------- tokens ---------- */
 :root{
   --sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,system-ui,sans-serif;
@@ -91,6 +95,11 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --s5:#c48500; --s6:#6b5ce7; --s7:#0e8fb3; --s8:#d8434a;
   --s-other:#a9a9a5;
   --chip-ink:70%; /* share of the series colour kept in chip initials; the rest is ink, for 4.5:1 on the tint */
+  --field-edge:#8e8e8a;          /* a field's outline: 3.3:1 on the card */
+  --on-accent:oklch(99.5% .005 260);  /* text on the accent and on series colours, tinted toward the accent */
+  --on-series-dark:oklch(12% .006 260); /* the dark theme's ink on series colours, before the series tint */
+  --thumb-shadow:0 1px 2px rgba(0,0,0,.08); /* the raised thumb of a segmented control */
+  --mask:#000;                   /* mask ink: only its alpha counts */
 
   --ease-out:cubic-bezier(.22,1,.36,1);
   --ease-io:cubic-bezier(.65,0,.35,1);
@@ -123,14 +132,15 @@ html[data-theme="dark"]{
   --s5:#b7880a; --s6:#8577ef; --s7:#1f93b8; --s8:#e05555;
   --s-other:#555552;
   --chip-ink:85%;
+  --field-edge:#686864;          /* 3.2:1 on the dark card */
   color-scheme:dark;
 }
 
 /* ---------- base ---------- */
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-color:var(--ink-4) transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-color:var(--ink-4) transparent;overflow-x:clip}
 body{
-  margin:0;background:var(--bg);color:var(--ink);
+  margin:0;background:var(--bg);color:var(--ink);overflow-x:clip;
   font-family:var(--sans);font-size:14px;line-height:1.5;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
   text-rendering:optimizeLegibility;font-feature-settings:"ss01","cv11";
@@ -148,7 +158,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 svg{display:block}
 .mono{font-family:var(--mono);font-feature-settings:"tnum" 1,"zero" 0}
-::selection{background:var(--accent);color:#fff}
+::selection{background:var(--accent);color:var(--on-accent)}
 
 .wrap{width:min(1200px,100% - 48px);margin-inline:auto}
 @media (max-width:720px){.wrap{width:min(1200px,100% - 32px)}}
@@ -156,8 +166,7 @@ svg{display:block}
 /* ---------- top bar ---------- */
 .topbar{
   position:sticky;top:0;z-index:50;
-  background:color-mix(in srgb,var(--bg) 78%,transparent);
-  -webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);
+  background:var(--bg);
   border-bottom:1px solid var(--line);
   transition:background-color .35s var(--ease-io),border-color .35s var(--ease-io);
 }
@@ -180,7 +189,7 @@ svg{display:block}
 .tabs a:focus-visible,.seg button:focus-visible{outline-offset:-2px}
 .tabs .ink{
   position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:4px;
-  background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--line);
+  background:var(--surface);box-shadow:var(--thumb-shadow),0 0 0 1px var(--line);
   transform-origin:0 50%;transition:background-color .35s var(--ease-io); /* slides via slideInk(), as a transform */
 }
 
@@ -195,9 +204,10 @@ svg{display:block}
 .theme-toggle{position:relative;overflow:hidden}
 .theme-toggle svg{position:absolute;transition:transform .5s var(--ease-out),opacity .3s}
 .theme-toggle .sun{transform:translateY(0) rotate(0);opacity:1}
-.theme-toggle .moon{transform:translateY(24px) rotate(-40deg);opacity:0}
-html[data-theme="dark"] .theme-toggle .sun{transform:translateY(-24px) rotate(40deg);opacity:0}
+.js .theme-toggle .moon{transform:translateY(24px) rotate(-40deg);opacity:0}
+.js[data-theme="dark"] .theme-toggle .sun{transform:translateY(-24px) rotate(40deg);opacity:0}
 html[data-theme="dark"] .theme-toggle .moon{transform:translateY(0) rotate(0);opacity:1}
+html:not(.js) .theme-toggle{display:none} /* it needs the script to switch anything */
 
 .btn{
   display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:5px;
@@ -213,7 +223,7 @@ html[data-theme="dark"] .theme-toggle .moon{transform:translateY(0) rotate(0);op
   .brand{grid-row:1;grid-column:1}
   .actions{grid-row:1;grid-column:2;justify-self:end}
   .tabs{grid-row:2;grid-column:1 / -1;justify-self:stretch;border-radius:0;padding:0;background:transparent;border:0;overflow-x:auto;scrollbar-width:none;gap:0;margin:0 -16px;padding:0 16px 0;
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 24px),transparent)}
+    -webkit-mask-image:linear-gradient(90deg,transparent,var(--mask) 16px,var(--mask) calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,var(--mask) 16px,var(--mask) calc(100% - 24px),transparent)}
   .tabs::-webkit-scrollbar{display:none}
   .tabs a{padding:10px 12px 12px;border-radius:0;font-size:12px}
   .tabs .ink{top:auto;bottom:0;height:2px;border-radius:2px;background:var(--ink);box-shadow:none}
@@ -234,19 +244,19 @@ html[data-theme="dark"] .theme-toggle .moon{transform:translateY(0) rotate(0);op
   margin:0 0 14px;font-size:clamp(40px,6.2vw,68px);line-height:.98;letter-spacing:-.04em;font-weight:700;
   text-wrap:balance;
 }
-.hero h1 em{font-style:normal;color:var(--ink-3);font-weight:600}
+.hero h1 em{font-style:normal}
 .hero p{max-width:560px;margin:0;font-size:16px;line-height:1.55;color:var(--ink-2);text-wrap:pretty;font-weight:500}
 .hero-row{display:grid;grid-template-columns:1.2fr .8fr;gap:40px;align-items:end}
 .hero-aside{font-family:var(--mono);font-size:12px;color:var(--ink-3);line-height:1.6;justify-self:end;text-align:right;max-width:300px}
 .hero-aside b{color:var(--ink-2);font-weight:500}
 @media (max-width:720px){.hero{padding:40px 0 28px}.hero-row{grid-template-columns:1fr;gap:20px}.hero-aside{justify-self:start;text-align:left}}
 
-.dots{height:10px;background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:8px 8px;background-position:center;margin:28px 0}
+.dots{height:10px;margin:28px 0} /* spacing only: the dotted rule was decoration */
 
 /* ---------- stat tiles ---------- */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:background-color .35s var(--ease-io)}
 .stat{background:var(--surface);padding:20px 22px 18px;position:relative;transition:background-color .35s var(--ease-io)}
-.stat .label{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;color:var(--ink-3);letter-spacing:.02em;text-transform:uppercase;font-weight:500}
+.stat .label{display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:13px;color:var(--ink-3);font-weight:500}
 .stat .label svg{width:14px;height:14px;color:var(--ink-3)}
 .stats .stat{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 3}
 .stats .stat .label{align-self:start}
@@ -267,7 +277,7 @@ html[data-theme="dark"] .theme-toggle .moon{transform:translateY(0) rotate(0);op
 
 /* ---------- sections / cards ---------- */
 main{position:relative;z-index:1;padding-bottom:56px}
-.page{display:none}
+.js .page{display:none} /* without script every view shows, one after another */
 .page.active{display:block}
 .page.enter{animation:pageIn .5s var(--ease-out)} /* set by activate() only when no view transition is running */
 @keyframes pageIn{from{opacity:0;transform:translateY(10px)}}
@@ -286,11 +296,11 @@ main{position:relative;z-index:1;padding-bottom:56px}
 .seg button{position:relative;z-index:1;font-family:var(--mono);font-size:11.5px;font-weight:500;padding:5px 11px;border-radius:3px;color:var(--ink-2);transition:color .25s}
 .seg button::after{content:"";position:absolute;inset:-8px 0}
 .seg button:hover,.seg button[aria-pressed="true"]{color:var(--ink)}
-.seg .ink{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:3px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--line);transform-origin:0 50%;transition:background-color .35s var(--ease-io)}
+.seg .ink{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:3px;background:var(--surface);box-shadow:var(--thumb-shadow),0 0 0 1px var(--line);transform-origin:0 50%;transition:background-color .35s var(--ease-io)}
 
 .chart-meta{display:flex;gap:28px;flex-wrap:wrap;margin:-2px 0 18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .chart-meta .m{display:flex;flex-direction:column;gap:3px}
-.chart-meta .k{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+.chart-meta .k{font-family:var(--sans);font-size:13px;color:var(--ink-3);font-weight:500}
 .chart-meta .v{font-size:18px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:baseline;gap:6px}
 .chart-meta .v small{font-family:var(--mono);font-size:11px;color:var(--ink-3);font-weight:400;letter-spacing:0}
 @media (max-width:720px){.chart-meta{gap:18px}.chart-meta .v{font-size:16px}}
@@ -331,12 +341,13 @@ main{position:relative;z-index:1;padding-bottom:56px}
 @keyframes rideX{from{transform:translateX(var(--dx,0))}}
 
 .tooltip{
-  position:fixed;left:0;top:0;z-index:100;pointer-events:none;opacity:0;transform:translateY(4px); /* placed with `translate`, which is not transitioned */
+  position:fixed;left:0;top:0;z-index:100;pointer-events:none; /* placed with `translate`, which is not transitioned */
   transition:opacity .15s var(--ease-out),transform .15s var(--ease-out);
   background:var(--surface);border:1px solid var(--line-2);border-radius:5px;box-shadow:var(--shadow-pop);
   padding:10px 12px;min-width:170px;max-width:280px;font-family:var(--mono);font-size:11.5px;color:var(--ink-2)
 }
-.tooltip.on{opacity:1;transform:none}
+.js .tooltip:not(.on){opacity:0;transform:translateY(4px)}
+html:not(.js) .tooltip{display:none} /* only the script fills it */
 .tooltip .tt-h{color:var(--ink-3);margin-bottom:6px;display:flex;justify-content:space-between;gap:12px}
 .tooltip .tt-h b{color:var(--ink);font-weight:500}
 .tooltip .row{display:flex;align-items:center;gap:8px;padding:2.5px 0}
@@ -358,7 +369,7 @@ main{position:relative;z-index:1;padding-bottom:56px}
   a.card:hover{border-color:var(--line-3);transform:translateY(-2px)}
 }
 .rank-card:active,a.card:active{transform:none}
-.rank-card .no{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);letter-spacing:.04em}
+.rank-card .no{font-family:var(--mono);font-size:11.5px;color:var(--ink-3)}
 .rank-card .row{display:flex;align-items:center;gap:12px;min-width:0}
 .rank-card .meta{min-width:0;flex:1}
 .rank-card .name{font-family:var(--mono);font-size:13.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
@@ -392,7 +403,7 @@ main{position:relative;z-index:1;padding-bottom:56px}
 
 /* ---------- tables / rows ---------- */
 .table{width:100%;border-collapse:collapse}
-.table th{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);font-weight:600;text-align:left;padding:14px 14px 12px;border-bottom:1px solid var(--line)}
+.table th{font-family:var(--sans);font-size:13px;color:var(--ink-3);font-weight:500;text-align:left;padding:14px 14px 12px;border-bottom:1px solid var(--line)}
 .table td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
 .table tr:last-child td{border-bottom:0}
 .table tbody tr{transition:background-color .2s}
@@ -437,8 +448,8 @@ main{position:relative;z-index:1;padding-bottom:56px}
 
 /* segmented tall bar */
 .segbar{display:flex;gap:2px;height:28px;border-radius:3px;overflow:hidden}
-.segbar div{flex:0 0 auto;width:var(--w);background:var(--c);border-radius:2px;display:flex;align-items:center;padding-left:8px;font-family:var(--mono);font-size:11px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;transition:filter .2s;min-width:0}
-html[data-theme="dark"] .segbar div{color:color-mix(in srgb,var(--c) 14%,#000)}
+.segbar div{flex:0 0 auto;width:var(--w);background:var(--c);border-radius:2px;display:flex;align-items:center;padding-left:8px;font-family:var(--mono);font-size:11px;font-weight:600;color:var(--on-accent);white-space:nowrap;overflow:hidden;transition:filter .2s;min-width:0}
+html[data-theme="dark"] .segbar div{color:color-mix(in srgb,var(--c) 14%,var(--on-series-dark))}
 .segbar div span{opacity:0}
 .segbar div.fit span{opacity:1}
 .segbar div:hover{filter:brightness(1.1)}
@@ -503,7 +514,7 @@ html[data-theme="dark"] .segbar div{color:color-mix(in srgb,var(--c) 14%,#000)}
 .chart.focus .rankline:not(.hot),.chart.focus .rankdot:not(.hot),.chart.focus .endlbl:not(.hot){opacity:.22}
 .chart .rankdot{stroke:var(--surface);stroke-width:2;transition:opacity .2s}
 .chart .endlbl{fill:var(--ink-2);cursor:default;transition:opacity .2s}
-.card-title{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);font-weight:500;margin:0 0 14px}
+.card-title{font-family:var(--sans);font-size:13px;color:var(--ink-3);font-weight:500;margin:0 0 14px}
 /* dumbbell: then and now on one scale, one hue in two steps */
 .dumb{position:relative;height:22px;min-width:120px}
 .dumb::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--line-2)}
@@ -527,19 +538,20 @@ html[data-theme="dark"] .segbar div{color:color-mix(in srgb,var(--c) 14%,#000)}
 
 /* comparison pairs */
 .pair{padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
-.pair .k{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.pair .k{font-family:var(--sans);font-size:13px;color:var(--ink-3)}
 .pair .vs{display:flex;flex-direction:column;gap:8px}
 .pair .m{display:flex;align-items:center;gap:10px;min-width:0}
 .pair .m b{font-family:var(--mono);font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
 .pair .m .v{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);margin-left:auto;white-space:nowrap}
-.pair .mid{font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.1em;padding-left:38px}
+.pair .mid{font-family:var(--mono);font-size:11px;color:var(--ink-3);padding-left:38px}
 .pair .cta{margin-top:2px;display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--accent)}
 .pair .cta svg{width:12px;height:12px}
 /* footer */
 /* ---------- catalog table: search, a switch, choosers, sortable columns, pages (see recordsTable in the script) ---------- */
 .rt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:14px;border-bottom:1px solid var(--line)}
-.rt-search{display:flex;align-items:center;gap:8px;flex:1 1 200px;max-width:280px;height:32px;padding:0 10px;border:1px solid var(--line-2);border-radius:5px;color:var(--ink-3);cursor:text;transition:border-color .2s,box-shadow .2s}
+.rt-search{display:flex;align-items:center;gap:8px;flex:1 1 200px;max-width:280px;height:32px;padding:0 10px;border:1px solid var(--field-edge);border-radius:5px;color:var(--ink-3);cursor:text;transition:border-color .2s,box-shadow .2s}
 .rt-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-wash)}
+.rt-search:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 .rt-search svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 .rt-search input{flex:1;min-width:0;padding:0;border:0;outline:0;background:none;font-family:var(--mono);font-size:12px;color:var(--ink);-webkit-appearance:none;appearance:none}
 .rt-search input::placeholder{color:var(--ink-3)}
@@ -547,7 +559,7 @@ html[data-theme="dark"] .segbar div{color:color-mix(in srgb,var(--c) 14%,#000)}
 .rt-seg{display:inline-flex;max-width:100%;padding:3px;overflow-x:auto;scrollbar-width:none;border:1px solid var(--line);border-radius:5px;background:var(--layer)}
 .rt-seg button{flex:none;padding:5px 10px;border-radius:3px;font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--ink-2);white-space:nowrap;transition:color .25s}
 .rt-seg button:hover{color:var(--ink)}
-.rt-seg button[aria-pressed="true"]{color:var(--ink);background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.08),0 0 0 1px var(--line)}
+.rt-seg button[aria-pressed="true"]{color:var(--ink);background:var(--surface);box-shadow:var(--thumb-shadow),0 0 0 1px var(--line)}
 .rt-seg b{margin-left:6px;font-weight:400;color:var(--ink-3)}
 .rt-pick{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 9px 0 11px;border:1px solid var(--line-2);border-radius:5px;font-family:var(--mono);font-size:11.5px;color:var(--ink-3);white-space:nowrap;transition:border-color .2s,color .2s,background-color .2s}
 .rt-pick b{max-width:18ch;overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--ink)}
@@ -580,7 +592,7 @@ html[data-theme="dark"] .segbar div{color:color-mix(in srgb,var(--c) 14%,#000)}
 .rt-step{display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--line-2);border-radius:5px;color:var(--ink-2);transition:background-color .2s,color .2s}
 .rt-step svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .rt-step:hover{background:var(--layer);color:var(--ink)}
-.rt-step:disabled{opacity:.4;pointer-events:none}
+.rt-step:disabled,.rt-step:disabled:hover{opacity:.4;cursor:not-allowed;background:none;color:var(--ink-3)}
 .rt-menu{position:fixed;z-index:100;box-sizing:border-box;min-width:160px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border:1px solid var(--line-2);border-radius:5px;background:var(--surface);box-shadow:var(--shadow-pop);font-family:var(--mono);font-size:11.5px;color:var(--ink-2);outline:0;scrollbar-width:thin;-webkit-user-select:none;user-select:none}
 .rt-menu[hidden]{display:none}
 .rt-menu [role="option"]{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:6px 9px;border-radius:3px;white-space:nowrap;cursor:pointer}
@@ -615,8 +627,8 @@ footer .links a{padding-block:11px;margin-block:-11px}
 input{caret-color:var(--accent)}
 
 /* keyboard: let a keyboard user jump the nav straight to the content */
-.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:14px;text-decoration:none}
-.skip:focus{left:8px}
+.skip{position:absolute;left:8px;top:8px;transform:translateY(-200%);z-index:999;padding:8px 12px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:14px;text-decoration:none}
+.skip:focus{transform:none}
 [tabindex="-1"]:focus{outline:none}
 </style>
 <!-- tweaks:start -->
@@ -649,37 +661,38 @@ window.TWEAK_PAGE = {
 </script>
 <style id="tw-css">
 /* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
-.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 6px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+:root{--tw-s1:2px;--tw-s2:4px;--tw-s3:6px;--tw-s4:8px;--tw-s5:10px;--tw-s6:12px;--tw-s7:14px;--tw-shade:rgb(0 0 0 / .4);--tw-shade-deep:rgb(0 0 0 / .45);--tw-shade-edge:rgb(0 0 0 / .14)}
+.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--tw-s1) var(--tw-s5);width:max-content;max-width:calc(100vw - 24px);padding:var(--tw-s2) var(--tw-s3);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
 html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
 .tw[hidden],.tw-chip[hidden]{display:none}
-.tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
+.tw-ctl{display:flex;align-items:center;gap:var(--tw-s3);height:24px;padding:0 var(--tw-s2);white-space:nowrap}
 .tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
-.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0}
-.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:var(--tw-s2) var(--tw-s7) var(--tw-s2) 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:calc(var(--tw-s2)*-1);border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
 .tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
-.tw-seg{display:flex;gap:2px}
-.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
+.tw-seg{display:flex;gap:var(--tw-s1)}
+.tw-seg button{padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
 .tw-seg button:hover{background:var(--tw-hover);opacity:1}
 /* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
 .tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
-.tw-sws{display:flex;align-items:center;gap:8px}
+.tw-sws{display:flex;align-items:center;gap:var(--tw-s4)}
 .tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
 .tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
-.tw button.tw-x{margin-left:2px;padding:4px 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x{margin-left:var(--tw-s1);padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-dim)}
 .tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
 .tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
-.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px 10px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px var(--tw-s5);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
 .tw-chip:hover{color:var(--tw-acc)}
 .tw-space{height:56px}
-.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 16px 40px -14px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.14);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:var(--tw-s2);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 12px 32px -14px var(--tw-shade-deep),0 1px 2px var(--tw-shade-edge);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .tw-menu[hidden]{display:none}
-.tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:var(--tw-s4);padding:7px var(--tw-s6) 7px var(--tw-s4);border-radius:4px;white-space:nowrap;cursor:pointer}
 .tw-menu [role="option"].act{background:var(--tw-hover)}
 .tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
-.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.tw-menu .tw-grp{padding:9px var(--tw-s4) 5px;color:var(--tw-dim);font-size:11px}
 .tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
-@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
+@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:var(--tw-s5)}}
 @media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
 /* glass surface: a soft backdrop behind translucent panels */
 html[data-tw-surface="glass"]{background:var(--tw-app)!important}
@@ -984,7 +997,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
         <svg aria-hidden="true" class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
       </button>
       <a class="icon-btn" href="#" aria-label="GitHub"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2.1c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg></a>
-      <a class="btn" href="#">Try<span class="label-long">&nbsp;it</span> <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+      <a class="btn" href="#">Try<span class="label-long">&nbsp;it</span></a>
     </div>
   </div>
 </header>
@@ -1052,7 +1065,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
 
       <section class="section">
         <div class="sec-head">
-          <h2 class="sec-title">Weekly Retention. <span>Share of a model's users who come back the next week.</span></h2>
+          <h2 class="sec-title">Weekly Retention. <span>Share of a model’s users who come back the next week.</span></h2>
         </div>
         <div class="card">
           <div class="table-scroll">
@@ -1103,11 +1116,11 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
         </div>
         <div class="cols">
           <div class="card pad">
-            <h3 class="card-title">Session cost vs weekly retention · dot size is user-weeks</h3>
+            <h3 class="card-title">Session cost vs weekly retention, dot size is user-weeks</h3>
             <div class="chart" id="costScatter" role="img" aria-label="Scatter plot of average session cost against weekly retention for 14 models; dot size is user-weeks"></div>
           </div>
           <div class="card pad">
-            <h3 class="card-title">Sessions by cost · all models, log scale</h3>
+            <h3 class="card-title">Sessions by cost, all models, log scale</h3>
             <div class="chart" id="costHist" role="img" aria-label="Histogram of sessions by cost on a log scale, median 3 cents"></div>
           </div>
         </div>
@@ -1153,7 +1166,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
       </section>
       <section class="section">
         <div class="sec-head">
-          <h2 class="sec-title">Share Shift. <span>Each lab's share in the first and last week of the range.</span></h2>
+          <h2 class="sec-title">Share Shift. <span>Each lab’s share in the first and last week of the range.</span></h2>
           <div class="sec-tools"><ul class="legend" style="margin:0"><li><i class="sw" style="--c:color-mix(in srgb,var(--accent) 40%,var(--surface));border-radius:50%"></i><span id="shiftThen"></span></li><li><i class="sw" style="--c:var(--accent);border-radius:50%"></i><span id="shiftNow"></span></li></ul></div>
         </div>
         <div class="card pad">
@@ -1202,7 +1215,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
             <dt>Tokens</dt><dd>Input, output, reasoning, and cached tokens for each request. Cached tokens are counted at full weight so share figures stay comparable across providers.</dd>
             <dt>Users and sessions</dt><dd>Approximate counts of distinct users and sessions. Counts are deduplicated per model per day; a user who runs two models counts once for each.</dd>
             <dt>Cost</dt><dd>Session cost is the average spend per session. Token prices are list prices from the model catalog on the update date.</dd>
-            <dt>Retention</dt><dd>The share of a model's users in one week who use it again the next week. Weeks run Monday to Sunday.</dd>
+            <dt>Retention</dt><dd>The share of a model’s users in one week who use it again the next week. Weeks run Monday to Sunday.</dd>
             <dt>Citation</dt><dd>Cite Model Data with the update timestamp shown at the top of the page. This page uses synthetic sample values.</dd>
           </dl>
         </div>
@@ -1220,7 +1233,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
 
 <footer>
   <div class="wrap">
-    <div>© 2026 · Model Data sample · Built as a standalone demo</div>
+    <div>© 2026 Model Data sample, built as a standalone demo</div>
     <div class="links"><a href="#overview">Top Models</a><a href="#leaderboard">Leaderboard</a><a href="#cost">Cost</a><a href="#share">Market Share</a><a href="#method">Method</a></div>
   </div>
 </footer>
@@ -1573,9 +1586,9 @@ function renderStats(){
   const users = dates.map((_, i) => USERS.reduce((a, s) => a + s.v[i], 0) * 1.65);
   const w7 = totals.slice(-7).reduce((a, b) => a + b, 0), wPrev = totals.slice(-14, -7).reduce((a, b) => a + b, 0);
   const items = [
-    { icon: ICON.tokens, label:'Tokens · 7 days', v: w7, unit:'', d: Math.round((w7 / wPrev - 1) * 100), spark: totals.slice(-14), foot:'vs prior week' },
-    { icon: ICON.users, label:'Daily users · today', v: users.at(-1), unit:'', d: Math.round((users.at(-1) / users.at(-8) - 1) * 100), spark: users.slice(-14), foot:'vs last week' },
-    { icon: ICON.layers, label:'Models tracked', v: 48, unit:'', d: null, foot:'17 labs · 3 new this week', text:'' },
+    { icon: ICON.tokens, label:'Tokens, 7 days', v: w7, unit:'', d: Math.round((w7 / wPrev - 1) * 100), spark: totals.slice(-14), foot:'vs prior week' },
+    { icon: ICON.users, label:'Daily users, today', v: users.at(-1), unit:'', d: Math.round((users.at(-1) / users.at(-8) - 1) * 100), spark: users.slice(-14), foot:'vs last week' },
+    { icon: ICON.layers, label:'Models tracked', v: 48, unit:'', d: null, foot:'17 labs, 3 new this week', text:'' },
     { icon: ICON.coins, label:'Median session cost', v: .0302, unit:'', d: -8, spark:[.041,.039,.04,.038,.036,.037,.034,.033,.034,.032,.031,.031,.03,.0302], foot:'vs prior week', money:true },
   ];
   items.forEach((it, i) => {
@@ -1714,7 +1727,7 @@ function renderCache(){
   const totalIn = 157.2e12, cached = 152.9e12; const ratio = cached / totalIn * 100;
   hero.innerHTML = `
     <div class="stat" style="padding:0;background:transparent">
-      <div class="label">${ICON.layers}All models · input tokens</div>
+      <div class="label">${ICON.layers}All models, input tokens</div>
       <div class="value" style="font-size:56px;margin-top:18px">${ratio.toFixed(1)}<small>%</small></div>
       <div style="font-size:14px;color:var(--ink-2);margin-top:10px;max-width:38ch">of input tokens were served from provider caches this week. Cache hits are billed at a fraction of the input price.</div>
     </div>
@@ -1724,7 +1737,7 @@ function renderCache(){
     <div class="mono" style="font-size:12px;color:var(--ink-3);display:flex;justify-content:space-between;gap:12px"><span>Highest · ${rows[0].id}</span><span style="color:var(--ink)">${rows[0].cache}%</span></div>
     <div class="mono" style="font-size:12px;color:var(--ink-3);display:flex;justify-content:space-between;gap:12px;margin-top:8px"><span>Lowest · ${rows.at(-1).id}</span><span style="color:var(--ink)">${rows.at(-1).cache}%</span></div>
     <div class="dots" style="margin:22px 0 18px"></div>
-    <div class="label" style="display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;color:var(--ink-3);letter-spacing:.02em;text-transform:uppercase">Weekly cache ratio · 12 weeks</div>
+    <div class="label" style="display:flex;align-items:center;gap:8px;font-family:var(--sans);font-size:13px;color:var(--ink-3)">Weekly cache ratio, 12 weeks</div>
     <div class="chart" id="cacheTrend" role="img" aria-label="Weekly cache ratio, rising from 91.2% to 97.3% over 12 weeks" style="margin-top:14px"></div>`;
   const seg = $('#cacheSeg'); seg.append(segPart('Cached', ratio, 'var(--accent)'), segPart('Uncached', 100 - ratio, 'var(--layer-2)', true));
   requestAnimationFrame(() => miniColumns($('#cacheTrend'), [91.2, 91.8, 92.6, 92.1, 93.4, 94.0, 94.8, 95.1, 95.9, 96.4, 96.9, 97.3], 'var(--accent)', { suffix:'%', labels: ['Aug 24','','','','Sep 21','','','','Oct 19','','','Nov 9'] }));
@@ -1920,7 +1933,7 @@ function renderRhythm(){
   STEPS.forEach(v => { const i = el('i'); i.style.setProperty('--v', v + '%'); ramp.append(i); }); ramp.append(el('span', null, fmt(max) + ' / hour'));
   const wkday = RHYTHM.v.slice(0, 5).flat().reduce((a, b) => a + b, 0) / 5, wkend = RHYTHM.v.slice(5).flat().reduce((a, b) => a + b, 0) / 2;
   const foot = $('#rhythmFoot'); foot.textContent = '';
-  const item = (k, v) => { const sp = el('span', null, k + ' · '); sp.append(el('b', null, v)); return sp; };
+  const item = (k, v) => { const sp = el('span', null, k + ': '); sp.append(el('b', null, v)); return sp; };
   foot.append(item('Peak hour', `${days[peak[0]]} ${hh(peak[1])} UTC, ${fmt(max)}`), item('Average weekday', fmt(wkday)), item('Average weekend day', `${fmt(wkend)} (${Math.round((wkend / wkday - 1) * 100)}%)`), item('Average week', fmt(RHYTHM.weekTotal)));
 }
 
@@ -1945,9 +1958,9 @@ function renderPairs(){
   for (const [k, a, b] of pairs){
     const c = el('a', 'card pair'); c.href = '#overview'; c.append(el('div', 'k', k));
     const vs = el('div', 'vs');
-    [a, b].forEach((id, i) => { const m = byId[id]; const row = el('div', 'm'); row.append(logo(m.lab, m.slot ? color(m) : null, true)); row.append(el('b', null, m.id)); row.lastChild.title = m.id; row.append(el('span', 'v', fmt(m.week))); vs.append(row); if (i === 0) vs.append(el('div', 'mid', 'VS')); });
+    [a, b].forEach((id, i) => { const m = byId[id]; const row = el('div', 'm'); row.append(logo(m.lab, m.slot ? color(m) : null, true)); row.append(el('b', null, m.id)); row.lastChild.title = m.id; row.append(el('span', 'v', fmt(m.week))); vs.append(row); if (i === 0) vs.append(el('div', 'mid', 'vs')); });
     c.append(vs);
-    const cta = el('span', 'cta', 'Compare'); cta.innerHTML += '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'; c.append(cta);
+    const cta = el('span', 'cta', 'Compare'); c.append(cta);
     host.append(c);
   }
 }
@@ -2041,7 +2054,7 @@ function recordsTable(root, o) {
     const from = st.page * st.size, part = all.slice(from, from + st.size);
     body.innerHTML = part.length ? part.map(r => '<tr>' + cols.map(c => `<td${tdc(c) ? ` class="${tdc(c)}"` : ''}>${c.cell ? c.cell(r) : esc(r[c.key])}</td>`).join('') + '</tr>').join('')
       : `<tr class="rt-none"><td colspan="${cols.length}">No ${esc(noun[1])} match these filters. <button type="button" class="rt-clear">Clear filters</button></td></tr>`;
-    $('.rt-count').textContent = (all.length ? `${from + 1}–${from + part.length} of ${nf(all.length)}` : '0') + ' ' + noun[all.length === 1 ? 0 : 1] + (all.length < rows.length ? `, filtered from ${nf(rows.length)}` : '');
+    $('.rt-count').textContent = (all.length ? `${from + 1} to ${from + part.length} of ${nf(all.length)}` : '0') + ' ' + noun[all.length === 1 ? 0 : 1] + (all.length < rows.length ? `, filtered from ${nf(rows.length)}` : '');
     $('.rt-page').textContent = `${st.page + 1} / ${pages}`; steps[0].disabled = st.page === 0; steps[1].disabled = st.page >= pages - 1;
     if (o.seg) { const n = tally(o.seg.key); root.querySelectorAll('.rt-seg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.v === st.seg); b.lastElementChild.textContent = nf(n[b.dataset.v]); }); }
     root.querySelectorAll('.rt-pick').forEach(b => { const k = b.dataset.k; b.querySelector('b').textContent = k === '#size' ? st.size : st.pick[k] || 'All'; b.classList.toggle('on', k !== '#size' && !!st.pick[k]); });

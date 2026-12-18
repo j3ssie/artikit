@@ -59,6 +59,9 @@ Kept in make-guardrails.py; run it again after changing the list. -->
 <meta name="theme-color" content="#efece8" media="(prefers-color-scheme: light)">
 <script>(function(){try{var t=localStorage.getItem('tc-theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <style>
+/* Hallmark · checked: 2026-12-18 · genre: modern-minimal (inferred)
+ * floor: 0 FAIL · fixed: 6 (20, 34, 44d, 48) · structural: 30 printed (24b, 44a, 44c, 58, 59, 77, 78)
+ * built: the project · redesign: polish · v2.0.0 */
 :root{
   --text-1: light-dark(#33302b, #ead9c0);
   --bg-app: light-dark(#efece8, color-mix(in oklab, #14100b 97.5%, var(--text-1)));
@@ -84,23 +87,24 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --r-panel:12px; --r-pill:999px;
   --measure:920px;
   --ease: cubic-bezier(.22,.68,.24,1);
+  --mask-ink:#000;
   color-scheme: light dark;
 }
 :root[data-theme="light"]{color-scheme:light}
 :root[data-theme="dark"]{color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{scrollbar-color:var(--border-2) transparent}
-body{margin:0;background:var(--bg-app);color:var(--text-1);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{scrollbar-color:var(--border-2) transparent;overflow-x:clip}
+body{margin:0;background:var(--bg-app);color:var(--text-1);font-family:var(--sans);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
 ::selection{background:color-mix(in oklab, var(--accent) 38%, transparent)}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent-fg);outline-offset:2px;border-radius:6px}
 h1,h2{font-weight:400;margin:0}
 p{margin:0}
-.main,.nav-inner{margin-inline:auto;padding-inline:clamp(16px,2.5vw,40px)}
+.main,.nav-inner{max-width:1520px;margin-inline:auto;padding-inline:clamp(16px,2.5vw,40px)}
 
-header.nav{position:sticky;top:0;z-index:40;background:color-mix(in oklab, var(--bg-app) 86%, transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.nav{position:sticky;top:0;z-index:40;background:var(--bg-app);border-bottom:1px solid transparent;transition:border-color .2s}
 header.nav.stuck{border-bottom-color:var(--border-1)}
 .nav-inner{display:flex;align-items:center;gap:14px;height:60px}
 .mark{display:inline-flex;align-items:center;gap:10px;flex:none;font-size:15px;letter-spacing:-.01em}
@@ -147,7 +151,7 @@ header.nav.stuck{border-bottom-color:var(--border-1)}
 .sw{display:flex;gap:4px}
 .eyebrow .sw{margin-left:auto}
 .sw i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1px var(--border-2)}
-.row h2{font-size:19px;line-height:1.3;letter-spacing:-.02em;margin-bottom:6px}
+.row h2{font-size:19px;line-height:1.3;letter-spacing:-.02em;margin-bottom:6px;text-wrap:balance}
 .row h2 a{transition:color .16s}
 .row h2 a:hover{color:var(--accent-fg)}
 .desc{color:var(--text-2);font-size:14.5px;text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;line-clamp:5;overflow:hidden} /* a backstop: descs are kept to DESC_MAX characters, about 4 lines at the narrowest card */
@@ -155,8 +159,6 @@ header.nav.stuck{border-bottom-color:var(--border-1)}
 .act{display:flex;align-items:center;gap:14px;margin-top:auto;padding-top:18px}
 .btn{flex:none;position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 15px;border-radius:var(--r-pill);background:var(--bg-raised);box-shadow:var(--shadow-surface);font-size:14px;white-space:nowrap;transition:background .2s,box-shadow .25s var(--ease)}
 .btn:hover{background:var(--bg-hover);box-shadow:var(--shadow-surface),0 0 0 1px color-mix(in oklab, var(--accent) 12%, transparent)}
-.btn svg{width:15px;height:15px;flex:none;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.6;transition:opacity .16s,transform .16s var(--ease)}
-.btn:hover svg{opacity:1;transform:translateX(1px)}
 .file{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px;color:var(--text-dim);text-decoration:underline;text-decoration-color:var(--border-2);text-underline-offset:3px;transition:color .16s,text-decoration-color .16s}
 .file:hover{color:var(--text-2);text-decoration-color:currentColor}
 .shot{position:relative;display:block;order:-1;aspect-ratio:16/10;background:var(--bg-app);border-bottom:1px solid var(--border-1);overflow:hidden}
@@ -193,7 +195,7 @@ header.nav.stuck{border-bottom-color:var(--border-1)}
 .foot a:hover{color:var(--text-1);text-decoration-color:currentColor}
 
 @media (max-width:760px){
-  .ver{display:none}.filters{margin-left:0;padding-right:18px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)}
+  .ver{display:none}.filters{margin-left:0;padding-right:18px;-webkit-mask-image:linear-gradient(to right,var(--mask-ink) calc(100% - 22px),transparent);mask-image:linear-gradient(to right,var(--mask-ink) calc(100% - 22px),transparent)}
   .hero{padding-top:36px}
   .list{grid-template-columns:1fr;gap:16px}
   .tablewrap{margin-bottom:32px}
@@ -210,11 +212,11 @@ header.nav.stuck{border-bottom-color:var(--border-1)}
 }
 @media (max-width:460px){.mark span{display:none}}
 @media (pointer:coarse){.filters button{padding-block:9px}.file{padding-block:11px;margin-block:-11px}.tbl .c-page .file{margin-top:-9px}}
-@media (prefers-reduced-motion:reduce){.ghbtn{transition:none}.ghbtn:active{transform:none}.row{animation:none;transition:none}.tbl tbody tr,.views button{transition:none}.btn,.btn svg{transition:none}.row:hover,.btn:active,.themebtn:active{transform:none}}
+@media (prefers-reduced-motion:reduce){.ghbtn{transition:none}.ghbtn:active{transform:none}.row{animation:none;transition:none}.tbl tbody tr,.views button{transition:none}.btn{transition:none}.row:hover,.btn:active,.themebtn:active{transform:none}}
 
 /* keyboard: let a keyboard user jump the nav straight to the content */
-.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--text-1);color:var(--bg-app);font-size:14px;text-decoration:none}
-.skip:focus{left:8px}
+.skip{position:absolute;left:8px;top:8px;transform:translateY(-200%);z-index:999;padding:8px 12px;border-radius:6px;background:var(--text-1);color:var(--bg-app);font-size:14px;text-decoration:none}
+.skip:focus{transform:none}
 [tabindex="-1"]:focus{outline:none}
 </style>
 </head>
@@ -262,9 +264,9 @@ header.nav.stuck{border-bottom-color:var(--border-1)}
 </main>
 <script>
 const THEMES=[
- {file:'landing-page-gimorra-copperplate.html',name:'Gimorra · Copperplate',kind:'landing',desc:'Copperplate and porcelain marketing page: one 920px column, figure plates on dot grounds that light under the pointer, a motion switch, an install line and a terminal replay.',tags:['sans + mono','dark + light','animated SVG'],sw:['#1a150e','#fbf9f6','#78d670']},
+ {file:'landing-page-gimorra-copperplate.html',name:'Gimorra · Copperplate',kind:'landing',desc:'Copperplate and porcelain marketing page: one 920px column, figure plates on dot grounds, a motion switch, an install line and a terminal replay.',tags:['sans + mono','dark + light','animated SVG'],sw:['#1a150e','#fbf9f6','#78d670']},
  {file:'dashboard-gimorra-console.html',name:'Gimorra · Console',kind:'dashboard',desc:'All-monospace security console after the real Gimorra dashboard: a flush stat grid, severity, verdict and class charts, a nine-tab run view and findings with a proof rail.',tags:['JetBrains Mono','dark + light','hash routes + live triage'],sw:['#14100b','#efece8','#78d670']},
- {file:'dashboard-gimorra-console-copperplate.html',name:'Gimorra · Console · Copperplate',kind:'dashboard',desc:'The Gimorra · Console sample in the Copperplate theme: stat tiles, charts as flat plates on lit dot grounds, a nine-tab run view, findings with proofs and the tweak dock.',tags:['sans + mono','dark + light','SVG plates + live triage','tweak dock'],sw:['#1a150e','#fbf9f6','#78d670']},
+ {file:'dashboard-gimorra-console-copperplate.html',name:'Gimorra · Console · Copperplate',kind:'dashboard',desc:'The Gimorra · Console sample in the Copperplate theme: stat tiles, charts as flat plates on dot grounds, a nine-tab run view, findings with proofs and the tweak dock.',tags:['sans + mono','dark + light','SVG plates + live triage','tweak dock'],sw:['#1a150e','#fbf9f6','#78d670']},
  {file:'dashboard-gimorra-console-activity.html',name:'Gimorra · Console · Activity',kind:'dashboard',desc:'The Gimorra · Console sample in the Console · Activity theme: quiet bordered cards, stat tiles with sparklines, a step card for parked decisions, records tables and a proof drawer.',tags:['Inter + Geist Mono','dark + light','SVG charts + live triage','tweak dock'],sw:['#161616','#1c1c1c','#4c5ff0']},
  {file:'dashboard-gimorra-console-schematic.html',name:'Gimorra · Console · Schematic',kind:'dashboard',desc:'The Gimorra · Console sample as a behind-the-scenes schematic: a board of fourteen chart types, the job pipeline as a node graph, findings with a proof inspector, and engagements.',tags:['Inter + IBM Plex Mono','dark','SVG charts + node graph','tweak dock'],sw:['#0a0a0a','#171717','#f0643c']},
  {file:'dashboard-vigolium-workbench.html',name:'Vigolium · Workbench',kind:'dashboard',desc:'Terminal-style workbench: text-only header, pipe-separated nav, zero-radius panels and 50/50 master-detail views.',tags:['monospace','dark + light','ASCII charts'],sw:['#1c1b19','#f6edda','#7fd962']},
@@ -277,7 +279,7 @@ const THEMES=[
  {file:'data-analysis-workbench.html',name:'Analysis workbench',kind:'data',desc:'Dense light analysis workbench: a contents tree, a canvas of linked filter, table, time-series, bar and heat-grid cards, a card inspector, a dependency graph and an object table.',tags:['Inter + Geist Mono','light first','linked cards + graph view','tweak dock'],sw:['#f4f5f7','#1c2127','#2d72d2']},
  {file:'data-vigolium-charts.html',name:'Vigolium · Charts',kind:'data',desc:'Chart catalogue in the vigolium.com theme: twenty-five chart forms on warm black, from stat tiles to Sankey, radar and Gantt, with a range switch and a records table.',tags:['Space Grotesk + Geist Mono','dark first','SVG charts + tooltips','tweak dock'],sw:['#1c1b19','#fce8c3','#ff9447']},
  {file:'data-vigolium-text-charts.html',name:'Vigolium · Text charts',kind:'data',desc:'The same dataset in the Workbench theme with every chart drawn in characters: block bars, eighth-block columns, shade heat grids, box plots and a Gantt, in twenty-two panels.',tags:['monospace','dark + light','text-mode charts','tweak dock'],sw:['#1c1b19','#fce8c3','#7fd962']},
- {file:'data-copperplate-runs.html',name:'Copperplate · Runs',kind:'data',desc:'Run telemetry in the Copperplate theme: nine figures as flat plates on lit dot grounds (tick rows, verdict columns, a funnel, a flow, a heat grid) and a run log.',tags:['sans + mono','dark + light','SVG plates + tooltips','tweak dock'],sw:['#1a150e','#fbf9f6','#78d670']},
+ {file:'data-copperplate-runs.html',name:'Copperplate · Runs',kind:'data',desc:'Run telemetry in the Copperplate theme: nine figures as flat plates on dot grounds (tick rows, verdict columns, a funnel, a flow, a heat grid) and a run log.',tags:['sans + mono','dark + light','SVG plates + tooltips','tweak dock'],sw:['#1a150e','#fbf9f6','#78d670']},
  {file:'data-surface-isometric.html',name:'Surface · Isometric',kind:'data',desc:'Attack surface as isometric server racks, one platform per target and one rack per host, with status lights, pins on critical findings, agent and budget strips and finding tables.',tags:['Inter + JetBrains Mono','light + dark','canvas racks + SVG strips','tweak dock'],sw:['#e7e6e2','#1d1d1b','#e8821e','#c2452f']},
  {file:'data-console-activity.html',name:'Console · Activity',kind:'data',desc:'Model gateway console on near-black: spend burn-up, latency scatter, stacked spend columns, a weekday-by-hour heat grid and a request log behind five views.',tags:['Inter + Geist Mono','dark + light','SVG charts + tooltips','tweak dock'],sw:['#161616','#1c1c1c','#4c5ff0']},
  {file:'data-report-findings.html',name:'Report · Findings',kind:'data',desc:'The Gimorra · Report theme as a data page: a quarter of findings in summary tiles and twelve chart forms, from stacked weeks and a verdict donut to box plots and a records table.',tags:['Geist','dark first','SVG charts + records table','tweak dock'],sw:['#10120f','#f5f5f4','#959aff']},
@@ -292,10 +294,10 @@ const THEMES=[
  {file:'blog-docs-guide.html',name:'Docs guide',kind:'blog',desc:'Docs-style article template: a sidebar of [ ] pages, mono tabs and headings, a contents rail with scrollspy, ⌘K search, tabbed code with copy, a pager and Copy as Markdown.',tags:['Inter + IBM Plex Mono','light + dark','search + contents rail','tweak dock'],sw:['#fbfbfb','#161616','#5c5c5c']},
  {file:'blog-panel-feature.html',name:'Panel feature',kind:'blog',desc:'Feature story in rounded panels on white: a split hero with a drawn window, dark statement panels, a theme menu, steps beside a live console, and notes.',tags:['Inter Tight + JetBrains Mono','light + dark','panels + live console','tweak dock'],sw:['#ffffff','#f1f1ef','#171916','#4b55d6']},
  {file:'docs-gimorra-report.html',name:'Gimorra · Report',kind:'docs',desc:'The soylent-source engagement as a final report in a docs layout: contents sidebar, search, findings that open to replay commands, in-page views and print to PDF.',tags:['Geist + system mono','light + dark','search dialog + tabbed code','tweak dock'],sw:['#f5f5f4','#181d16','#ca4c04','#5a60fe']},
- {file:'slides-vigolium-charts.html',name:'Vigolium · Charts · Slides',kind:'slides',desc:'Twenty-two-slide review deck in the Vigolium · Charts theme: headlines from the data, twenty-three of the charts page\'s charts at slide size, three code slides and next steps. Keys, overview, notes and print.',tags:['Space Grotesk + Geist Mono','dark first','SVG charts + speaker notes','tweak dock'],sw:['#1c1b19','#fce8c3','#ff9447']},
+ {file:'slides-vigolium-charts.html',name:'Vigolium · Charts · Slides',kind:'slides',desc:'Twenty-two-slide review deck in the Vigolium · Charts theme: headlines from the data, 23 charts at slide size, three code slides and next steps. Keys, overview, notes and print.',tags:['Space Grotesk + Geist Mono','dark first','SVG charts + speaker notes','tweak dock'],sw:['#1c1b19','#fce8c3','#ff9447']},
  {file:'slides-console-activity.html',name:'Console · Activity · Slides',kind:'slides',desc:'Twelve-slide usage review in the Console · Activity theme: a burn-up against the limit, spend donuts, a heat grid, a latency scatter. Keys, overview, notes and print.',tags:['Inter + Geist Mono','dark + light','16:9 slides + SVG charts','tweak dock'],sw:['#161616','#1c1c1c','#4c5ff0']},
- {file:'slides-gimorra-copperplate.html',name:'Gimorra · Copperplate · Slides',kind:'slides',desc:'Fourteen-slide engagement review in the Copperplate theme: stat tiles, chart plates, proven findings, one proof with replay commands, the raw HTTP exchange, the fix as a diff and next steps. Keys, overview, notes and print.',tags:['sans + mono','dark + light','16:9 deck + SVG plates','tweak dock'],sw:['#1a150e','#fbf9f6','#78d670']},
- {file:'slides-vigolium-workbench.html',name:'Vigolium · Workbench · Slides',kind:'slides',desc:'Twelve-slide scan review in the Workbench theme, every chart drawn in text with hover tooltips: block bars, a confidence ring, shade grids and a fix list. Keys, overview, notes and print.',tags:['JetBrains Mono','dark + light','text-mode charts + slides','tweak dock'],sw:['#1c1b19','#fce8c3','#7fd962','#f6edda']},
+ {file:'slides-gimorra-copperplate.html',name:'Gimorra · Copperplate · Slides',kind:'slides',desc:'Fourteen-slide engagement review in the Copperplate theme: stat tiles, chart plates, one proof replayed step by step and the fix as a diff. Keys, overview, notes and print.',tags:['sans + mono','dark + light','16:9 deck + SVG plates','tweak dock'],sw:['#1a150e','#fbf9f6','#78d670']},
+ {file:'slides-vigolium-workbench.html',name:'Vigolium · Workbench · Slides',kind:'slides',desc:'Twelve-slide scan review in the Workbench theme with every chart drawn in text: block bars, a confidence ring, shade grids and a fix list. Keys, overview, notes and print.',tags:['JetBrains Mono','dark + light','text-mode charts + slides','tweak dock'],sw:['#1c1b19','#fce8c3','#7fd962','#f6edda']},
  {file:'terminal-design-system.html',name:'Terminal Design System',kind:'terminal',desc:'Bundled design system in a warm terminal register, with a live control bar for theme, accent, font and density.',tags:['bundled app','warm dark','live controls'],sw:['#14100b','#78d670']},
  {file:'terminal-design-system-fieldnotes.html',name:'Terminal Design System · Field Notes',kind:'terminal',desc:'The same design system as a light-first kraft-paper notebook: dot-grid backdrop, ink-strip panel headers, sharp corners.',tags:['IBM Plex Mono','light first','compact'],sw:['#e7dcc2','#14140d','#1f4e8c']},
  {file:'landing-page-gimorra-verdicts.html',name:'Gimorra · Verdicts',kind:'landing',desc:'White product page framed by hairline rails: paper-textured hero with a live verdict flow, a draggable threshold, benchmarks, quickstart tabs and a human or machine view.',tags:['Instrument Sans + DM Mono','light only','animated widgets'],sw:['#ffffff','#ebe9e3','#fb631b']},
@@ -312,7 +314,7 @@ list.innerHTML=THEMES.map((t,i)=>`<article class="row" data-kind="${t.kind}" sty
     <h2><a href="pages/${t.file}">${esc(t.name)}</a></h2>
     <p class="desc">${esc(t.desc)}</p>
     <p class="tags">${t.tags.map(esc).join(', ')}</p>
-    <div class="act"><a class="btn" href="pages/${t.file}">Open preview <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a><a class="file" href="pages/${t.file}" target="_blank" rel="noopener" title="Open in a new tab">${esc(t.file)}</a></div>
+    <div class="act"><a class="btn" href="pages/${t.file}">Open preview</a><a class="file" href="pages/${t.file}" target="_blank" rel="noopener" title="Open in a new tab">${esc(t.file)}</a></div>
   </div>
   <a class="shot" href="pages/${t.file}" tabindex="-1" aria-hidden="true"><span class="ph">${esc(t.file)}</span><img src="thumbs/${t.file.replace(/\.html$/,'.png')}" alt="" loading="lazy" decoding="async" onerror="this.remove()"></a>
 </article>`).join('')+'<div class="empty" id="empty" hidden>No pages of that kind.</div>';

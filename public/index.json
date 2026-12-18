@@ -18,7 +18,7 @@
       "id": "landing-page-gimorra-copperplate",
       "name": "Gimorra · Copperplate",
       "kind": "landing",
-      "description": "Copperplate and porcelain marketing page: one 920px column, figure plates on dot grounds that light under the pointer, a motion switch, an install line and a terminal replay.",
+      "description": "Copperplate and porcelain marketing page: one 920px column, figure plates on dot grounds, a motion switch, an install line and a terminal replay.",
       "tags": [
         "sans + mono",
         "dark + light",
@@ -36,7 +36,7 @@
       "path": "pages/landing-page-gimorra-copperplate.html",
       "url": "https://artikit.vigolium.com/pages/landing-page-gimorra-copperplate.html",
       "thumb": "thumbs/landing-page-gimorra-copperplate.png",
-      "bytes": 137508,
+      "bytes": 125837,
       "tweakDock": false
     },
     {
@@ -61,14 +61,14 @@
       "path": "pages/dashboard-gimorra-console.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console.html",
       "thumb": "thumbs/dashboard-gimorra-console.png",
-      "bytes": 98296,
+      "bytes": 98228,
       "tweakDock": false
     },
     {
       "id": "dashboard-gimorra-console-copperplate",
       "name": "Gimorra · Console · Copperplate",
       "kind": "dashboard",
-      "description": "The Gimorra · Console sample in the Copperplate theme: stat tiles, charts as flat plates on lit dot grounds, a nine-tab run view, findings with proofs and the tweak dock.",
+      "description": "The Gimorra · Console sample in the Copperplate theme: stat tiles, charts as flat plates on dot grounds, a nine-tab run view, findings with proofs and the tweak dock.",
       "tags": [
         "sans + mono",
         "dark + light",
@@ -87,7 +87,7 @@
       "path": "pages/dashboard-gimorra-console-copperplate.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console-copperplate.html",
       "thumb": "thumbs/dashboard-gimorra-console-copperplate.png",
-      "bytes": 174691,
+      "bytes": 172278,
       "tweakDock": true
     },
     {
@@ -113,7 +113,7 @@
       "path": "pages/dashboard-gimorra-console-activity.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console-activity.html",
       "thumb": "thumbs/dashboard-gimorra-console-activity.png",
-      "bytes": 176333,
+      "bytes": 177815,
       "tweakDock": true
     },
     {
@@ -138,7 +138,7 @@
       "path": "pages/dashboard-gimorra-console-schematic.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console-schematic.html",
       "thumb": "thumbs/dashboard-gimorra-console-schematic.png",
-      "bytes": 120738,
+      "bytes": 120973,
       "tweakDock": true
     },
     {
@@ -163,7 +163,7 @@
       "path": "pages/dashboard-vigolium-workbench.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-vigolium-workbench.html",
       "thumb": "thumbs/dashboard-vigolium-workbench.png",
-      "bytes": 93129,
+      "bytes": 93761,
       "tweakDock": false
     },
     {
@@ -187,7 +187,7 @@
       "path": "pages/dashboard-vigolium-triage.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-vigolium-triage.html",
       "thumb": "thumbs/dashboard-vigolium-triage.png",
-      "bytes": 39955,
+      "bytes": 41179,
       "tweakDock": false
     },
     {
@@ -211,7 +211,7 @@
       "path": "pages/dashboard-delivery-analytics.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-delivery-analytics.html",
       "thumb": "thumbs/dashboard-delivery-analytics.png",
-      "bytes": 54474,
+      "bytes": 56236,
       "tweakDock": false
     },
     {
@@ -236,7 +236,7 @@
       "path": "pages/data-observability.html",
       "url": "https://artikit.vigolium.com/pages/data-observability.html",
       "thumb": "thumbs/data-observability.png",
-      "bytes": 161020,
+      "bytes": 161694,
       "tweakDock": true
     },
     {
@@ -262,7 +262,7 @@
       "path": "pages/data-model-usage.html",
       "url": "https://artikit.vigolium.com/pages/data-model-usage.html",
       "thumb": "thumbs/data-model-usage.png",
-      "bytes": 171612,
+      "bytes": 172301,
       "tweakDock": true
     },
     {
@@ -288,7 +288,7 @@
       "path": "pages/data-prompt-analytics.html",
       "url": "https://artikit.vigolium.com/pages/data-prompt-analytics.html",
       "thumb": "thumbs/data-prompt-analytics.png",
-      "bytes": 128697,
+      "bytes": 129842,
       "tweakDock": true
     },
     {
@@ -314,7 +314,7 @@
       "path": "pages/data-evals.html",
       "url": "https://artikit.vigolium.com/pages/data-evals.html",
       "thumb": "thumbs/data-evals.png",
-      "bytes": 112094,
+      "bytes": 113048,
       "tweakDock": true
     },
     {
@@ -340,7 +340,7 @@
       "path": "pages/data-analysis-workbench.html",
       "url": "https://artikit.vigolium.com/pages/data-analysis-workbench.html",
       "thumb": "thumbs/data-analysis-workbench.png",
-      "bytes": 158483,
+      "bytes": 160004,
       "tweakDock": true
     },
     {
@@ -366,7 +366,7 @@
       "path": "pages/data-vigolium-charts.html",
       "url": "https://artikit.vigolium.com/pages/data-vigolium-charts.html",
       "thumb": "thumbs/data-vigolium-charts.png",
-      "bytes": 144462,
+      "bytes": 143643,
       "tweakDock": true
     },
     {
@@ -392,14 +392,14 @@
       "path": "pages/data-vigolium-text-charts.html",
       "url": "https://artikit.vigolium.com/pages/data-vigolium-text-charts.html",
       "thumb": "thumbs/data-vigolium-text-charts.png",
-      "bytes": 122769,
+      "bytes": 123603,
       "tweakDock": true
     },
     {
       "id": "data-copperplate-runs",
       "name": "Copperplate · Runs",
       "kind": "data",
-      "description": "Run telemetry in the Copperplate theme: nine figures as flat plates on lit dot grounds (tick rows, verdict columns, a funnel, a flow, a heat grid) and a run log.",
+      "description": "Run telemetry in the Copperplate theme: nine figures as flat plates on dot grounds (tick rows, verdict columns, a funnel, a flow, a heat grid) and a run log.",
       "tags": [
         "sans + mono",
         "dark + light",
@@ -418,7 +418,7 @@
       "path": "pages/data-copperplate-runs.html",
       "url": "https://artikit.vigolium.com/pages/data-copperplate-runs.html",
       "thumb": "thumbs/data-copperplate-runs.png",
-      "bytes": 120348,
+      "bytes": 118137,
       "tweakDock": true
     },
     {
@@ -445,7 +445,7 @@
       "path": "pages/data-surface-isometric.html",
       "url": "https://artikit.vigolium.com/pages/data-surface-isometric.html",
       "thumb": "thumbs/data-surface-isometric.png",
-      "bytes": 134849,
+      "bytes": 136317,
       "tweakDock": true
     },
     {
@@ -471,7 +471,7 @@
       "path": "pages/data-console-activity.html",
       "url": "https://artikit.vigolium.com/pages/data-console-activity.html",
       "thumb": "thumbs/data-console-activity.png",
-      "bytes": 141750,
+      "bytes": 143049,
       "tweakDock": true
     },
     {
@@ -497,7 +497,7 @@
       "path": "pages/data-report-findings.html",
       "url": "https://artikit.vigolium.com/pages/data-report-findings.html",
       "thumb": "thumbs/data-report-findings.png",
-      "bytes": 98094,
+      "bytes": 99177,
       "tweakDock": true
     },
     {
@@ -522,7 +522,7 @@
       "path": "pages/canvas-gimorra-architecture.html",
       "url": "https://artikit.vigolium.com/pages/canvas-gimorra-architecture.html",
       "thumb": "thumbs/canvas-gimorra-architecture.png",
-      "bytes": 124605,
+      "bytes": 124610,
       "tweakDock": false
     },
     {
@@ -547,7 +547,7 @@
       "path": "pages/canvas-vigolium-scan-lifecycle.html",
       "url": "https://artikit.vigolium.com/pages/canvas-vigolium-scan-lifecycle.html",
       "thumb": "thumbs/canvas-vigolium-scan-lifecycle.png",
-      "bytes": 65044,
+      "bytes": 65154,
       "tweakDock": false
     },
     {
@@ -572,7 +572,7 @@
       "path": "pages/canvas-gimorra-workflows.html",
       "url": "https://artikit.vigolium.com/pages/canvas-gimorra-workflows.html",
       "thumb": "thumbs/canvas-gimorra-workflows.png",
-      "bytes": 58990,
+      "bytes": 59117,
       "tweakDock": false
     },
     {
@@ -598,7 +598,7 @@
       "path": "pages/canvas-component-tree.html",
       "url": "https://artikit.vigolium.com/pages/canvas-component-tree.html",
       "thumb": "thumbs/canvas-component-tree.png",
-      "bytes": 57337,
+      "bytes": 57828,
       "tweakDock": false
     },
     {
@@ -624,7 +624,7 @@
       "path": "pages/blog-release.html",
       "url": "https://artikit.vigolium.com/pages/blog-release.html",
       "thumb": "thumbs/blog-release.png",
-      "bytes": 65291,
+      "bytes": 65913,
       "tweakDock": true
     },
     {
@@ -651,7 +651,7 @@
       "path": "pages/blog-research-note.html",
       "url": "https://artikit.vigolium.com/pages/blog-research-note.html",
       "thumb": "thumbs/blog-research-note.png",
-      "bytes": 107018,
+      "bytes": 107640,
       "tweakDock": true
     },
     {
@@ -677,7 +677,7 @@
       "path": "pages/blog-terminal-playbook.html",
       "url": "https://artikit.vigolium.com/pages/blog-terminal-playbook.html",
       "thumb": "thumbs/blog-terminal-playbook.png",
-      "bytes": 74106,
+      "bytes": 74430,
       "tweakDock": true
     },
     {
@@ -703,7 +703,7 @@
       "path": "pages/blog-workbench-post.html",
       "url": "https://artikit.vigolium.com/pages/blog-workbench-post.html",
       "thumb": "thumbs/blog-workbench-post.png",
-      "bytes": 72987,
+      "bytes": 73246,
       "tweakDock": true
     },
     {
@@ -729,7 +729,7 @@
       "path": "pages/blog-docs-guide.html",
       "url": "https://artikit.vigolium.com/pages/blog-docs-guide.html",
       "thumb": "thumbs/blog-docs-guide.png",
-      "bytes": 97162,
+      "bytes": 98052,
       "tweakDock": true
     },
     {
@@ -756,7 +756,7 @@
       "path": "pages/blog-panel-feature.html",
       "url": "https://artikit.vigolium.com/pages/blog-panel-feature.html",
       "thumb": "thumbs/blog-panel-feature.png",
-      "bytes": 99170,
+      "bytes": 99840,
       "tweakDock": true
     },
     {
@@ -783,14 +783,14 @@
       "path": "pages/docs-gimorra-report.html",
       "url": "https://artikit.vigolium.com/pages/docs-gimorra-report.html",
       "thumb": "thumbs/docs-gimorra-report.png",
-      "bytes": 129703,
+      "bytes": 131201,
       "tweakDock": true
     },
     {
       "id": "slides-vigolium-charts",
       "name": "Vigolium · Charts · Slides",
       "kind": "slides",
-      "description": "Twenty-two-slide review deck in the Vigolium · Charts theme: headlines from the data, twenty-three of the charts page's charts at slide size, three code slides and next steps. Keys, overview, notes and print.",
+      "description": "Twenty-two-slide review deck in the Vigolium · Charts theme: headlines from the data, 23 charts at slide size, three code slides and next steps. Keys, overview, notes and print.",
       "tags": [
         "Space Grotesk + Geist Mono",
         "dark first",
@@ -809,7 +809,7 @@
       "path": "pages/slides-vigolium-charts.html",
       "url": "https://artikit.vigolium.com/pages/slides-vigolium-charts.html",
       "thumb": "thumbs/slides-vigolium-charts.png",
-      "bytes": 165900,
+      "bytes": 164562,
       "tweakDock": true
     },
     {
@@ -835,14 +835,14 @@
       "path": "pages/slides-console-activity.html",
       "url": "https://artikit.vigolium.com/pages/slides-console-activity.html",
       "thumb": "thumbs/slides-console-activity.png",
-      "bytes": 116001,
+      "bytes": 115830,
       "tweakDock": true
     },
     {
       "id": "slides-gimorra-copperplate",
       "name": "Gimorra · Copperplate · Slides",
       "kind": "slides",
-      "description": "Fourteen-slide engagement review in the Copperplate theme: stat tiles, chart plates, proven findings, one proof with replay commands, the raw HTTP exchange, the fix as a diff and next steps. Keys, overview, notes and print.",
+      "description": "Fourteen-slide engagement review in the Copperplate theme: stat tiles, chart plates, one proof replayed step by step and the fix as a diff. Keys, overview, notes and print.",
       "tags": [
         "sans + mono",
         "dark + light",
@@ -861,14 +861,14 @@
       "path": "pages/slides-gimorra-copperplate.html",
       "url": "https://artikit.vigolium.com/pages/slides-gimorra-copperplate.html",
       "thumb": "thumbs/slides-gimorra-copperplate.png",
-      "bytes": 132542,
+      "bytes": 127593,
       "tweakDock": true
     },
     {
       "id": "slides-vigolium-workbench",
       "name": "Vigolium · Workbench · Slides",
       "kind": "slides",
-      "description": "Twelve-slide scan review in the Workbench theme, every chart drawn in text with hover tooltips: block bars, a confidence ring, shade grids and a fix list. Keys, overview, notes and print.",
+      "description": "Twelve-slide scan review in the Workbench theme with every chart drawn in text: block bars, a confidence ring, shade grids and a fix list. Keys, overview, notes and print.",
       "tags": [
         "JetBrains Mono",
         "dark + light",
@@ -888,7 +888,7 @@
       "path": "pages/slides-vigolium-workbench.html",
       "url": "https://artikit.vigolium.com/pages/slides-vigolium-workbench.html",
       "thumb": "thumbs/slides-vigolium-workbench.png",
-      "bytes": 127382,
+      "bytes": 128870,
       "tweakDock": true
     },
     {
@@ -911,7 +911,7 @@
       "path": "pages/terminal-design-system.html",
       "url": "https://artikit.vigolium.com/pages/terminal-design-system.html",
       "thumb": "thumbs/terminal-design-system.png",
-      "bytes": 2338011,
+      "bytes": 2340302,
       "tweakDock": false
     },
     {
@@ -936,7 +936,7 @@
       "path": "pages/terminal-design-system-fieldnotes.html",
       "url": "https://artikit.vigolium.com/pages/terminal-design-system-fieldnotes.html",
       "thumb": "thumbs/terminal-design-system-fieldnotes.png",
-      "bytes": 2342463,
+      "bytes": 2344778,
       "tweakDock": false
     },
     {
@@ -960,7 +960,7 @@
       "path": "pages/landing-page-gimorra-verdicts.html",
       "url": "https://artikit.vigolium.com/pages/landing-page-gimorra-verdicts.html",
       "thumb": "thumbs/landing-page-gimorra-verdicts.png",
-      "bytes": 86201,
+      "bytes": 87357,
       "tweakDock": false
     },
     {
@@ -984,7 +984,7 @@
       "path": "pages/landing-page-gimorra-stage.html",
       "url": "https://artikit.vigolium.com/pages/landing-page-gimorra-stage.html",
       "thumb": "thumbs/landing-page-gimorra-stage.png",
-      "bytes": 63405,
+      "bytes": 62900,
       "tweakDock": false
     },
     {
@@ -1008,7 +1008,7 @@
       "path": "pages/landing-page-coding-agents.html",
       "url": "https://artikit.vigolium.com/pages/landing-page-coding-agents.html",
       "thumb": "thumbs/landing-page-coding-agents.png",
-      "bytes": 58380,
+      "bytes": 58718,
       "tweakDock": false
     }
   ]

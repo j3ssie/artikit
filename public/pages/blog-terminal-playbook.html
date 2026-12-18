@@ -81,7 +81,8 @@ Kept in make-guardrails.py; run it again after changing the list. -->
     aside.rail          tree of sections, reading progress, reading time,
                         share; a sidebar from 1024px, a block above the text
                         below that
-    h2, h3, p, ul, ol   h2 is set in capitals, h3 in sentence case, both mono
+    h2, h3, p, ul, ol   h2 is set in capitals, h3 in sentence case, both mono;
+                        labels, keys and table heads are mono in sentence case
     figure.box          a bordered figure; put a pre.fig-text or an image
                         element inside, then a figcaption with a b label
     div.box.table       a table on a tinted ground with mono column heads
@@ -92,18 +93,21 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   overrides only the colour tokens.
 -->
 <style>
+/* Hallmark · checked: 2026-12-18 · genre: modern-minimal (inferred)
+ * floor: 0 FAIL · fixed: 8 (34, 67) · structural: 17 printed (24b, 58, 77, 78)
+ * built: the project · redesign: polish · v2.0.0 */
 /* Hallmark · shape: Long Document · genre: modern-minimal · theme: custom · job: try · idea: "a decision guide laid out like a terminal session: a tree to move by, tables to choose from, code to copy" · vibe: "cream paper, mono capitals, square hairline boxes"
  * paper: oklch(98.2% 0.005 95) · accent: oklch(60% 0.14 40) · display: Figtree · body: Figtree · hero: a pixel tile over a 34px title, one sentence and three labelled facts, closed by a full-width rule · nav: three bracketed key links and no wordmark text · footer: one line, the mark, a shortcuts switch and a way back up · imagery: none, two text-mode figures built from the templates' own numbers · signature: the tree of sections with a block-character progress bar that fills as you read
  * axes: light/grotesk-sans/warm · posture: restrained · contrast: pass · fold: pass · modes: light+dark · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: R, mono carries headings, labels, figures and code at once; the body stays in one sans at one size so the page still reads as prose */
 /* Hallmark · waive 64 · mono is this page's material: every heading, label, figure and code box is set in it, after the terminal reference the page was asked to match · sentence-case sans labels would break that register */
 /* Hallmark · waive 39b · the copy and share controls are 32px tall with a 44px hit target from their ::after · they sit in mono label rows, where a taller control would break the row rhythm of the tree */
-/* Hallmark · waive 78 · the shape is a Long Document and its heads are inline mono capitals at text size · the terminal reference sets every section head at the size of the body, so a 40px head would leave the register */
+/* Hallmark · waive 78 · the shape is a Long Document and its h2s are inline mono capitals at text size · the terminal reference sets every section head at the size of the body, so a 40px head would leave the register */
 /* Hallmark · dismissed 77 · the page is one article by design; a Long Document has no landing sections to count */
 /* Hallmark · waive 79 · the article text starts right under the hero rule and is in view at 1440 by 900 · the linter reads the header as a landing hero, while this Long Document runs straight on below it */
 /* Hallmark · hero-review: not run, the page was built in one pass · finish-review: subagent · 8 findings · 8 resolved · gap: none */
 /* Not Hallmark-clean on 58, on purpose: this is an article template, running prose is its material, and one screen of an article holds more than 80 words. */
-/* Not Hallmark-clean on 67, on purpose: the nav keys, the rail and box labels, the table heads and the h2s are mono capitals tracked 0.02em, because the terminal reference the page was asked to match sets them that way. */
+/* Gate 67, 2026-12-18: the nav keys, the rail and box labels, the table heads, the code heads and the copy buttons are mono in sentence case, untracked. Only the h2s stay mono capitals (16px, tracked 0.02em): the section-head voice of the terminal reference. */
 :root {
   color-scheme: light;
   --color-paper: oklch(98.2% 0.005 95);
@@ -207,15 +211,15 @@ svg { display: block; }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 .wrap { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
-.label { font-family: var(--font-outlier); font-size: var(--text-label); line-height: 1.3; letter-spacing: 0.02em; text-transform: uppercase; color: var(--color-muted); }
+.label { font-family: var(--font-outlier); font-size: var(--text-label); line-height: 1.3; color: var(--color-muted); }
 .br { margin-right: var(--space-xs); font-family: var(--font-outlier); font-size: var(--text-label); color: var(--color-faint); }
 
 /* nav: bracketed key links on the page grid */
-.nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: color-mix(in oklab, var(--color-paper) 86%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-paper); } /* solid; the tweak dock's glass surface blurs it on request */
 .nav-in { display: grid; grid-template-columns: var(--col) var(--col) var(--col) minmax(0, 1fr); align-items: center; height: var(--bar-h); }
 .brand { display: inline-grid; place-items: center start; width: var(--control); height: var(--control); color: var(--color-accent); text-decoration-line: none; }
 .brand svg { width: 28px; height: 28px; fill: currentColor; }
-.key { display: inline-flex; align-items: center; gap: var(--space-xs); justify-self: start; min-height: var(--control); padding: 0; border: 0; background: none; font-family: var(--font-outlier); font-size: var(--text-label); letter-spacing: 0.02em; text-transform: uppercase; text-decoration-line: none; color: var(--color-ink-2); white-space: nowrap; cursor: pointer; transition: color var(--dur-micro) var(--ease-out); }
+.key { display: inline-flex; align-items: center; gap: var(--space-xs); justify-self: start; min-height: var(--control); padding: 0; border: 0; background: none; font-family: var(--font-outlier); font-size: var(--text-label); text-decoration-line: none; color: var(--color-ink-2); white-space: nowrap; cursor: pointer; transition: color var(--dur-micro) var(--ease-out); }
 .key span { color: var(--color-muted); }
 .key:hover { color: var(--color-ink); }
 .key:active { color: var(--color-ink-2); }
@@ -273,7 +277,7 @@ pre code { font-size: inherit; }
 .box { border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); }
 .post > .box { margin-block: var(--space-box); }
 .box figcaption { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: var(--space-md); padding: var(--space-sm) var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); background: var(--color-paper); font-size: var(--text-small); line-height: 1.6; color: var(--color-muted); }
-.box figcaption b { font-family: var(--font-outlier); font-size: var(--text-tiny); font-weight: 500; line-height: 2.1; letter-spacing: 0.03em; text-transform: uppercase; color: var(--color-ink-2); }
+.box figcaption b { font-family: var(--font-outlier); font-size: var(--text-tiny); font-weight: 500; line-height: 2.1; color: var(--color-ink-2); }
 .fig-text { padding: var(--space-lg) var(--space-md); overflow-x: auto; font-family: var(--font-outlier); font-size: var(--text-label); line-height: 1.75; color: var(--color-ink-2); }
 .fig-text b { font-weight: 500; color: var(--color-ink); }
 .fig-text i { font-style: normal; color: var(--color-accent-text); }
@@ -281,15 +285,15 @@ pre code { font-size: inherit; }
 table { width: 100%; border-collapse: collapse; font-size: var(--text-small); line-height: 1.5; }
 th, td { padding: var(--space-xs) var(--space-md) var(--space-xs) 0; border-top: var(--rule-hair) solid var(--color-rule); text-align: left; vertical-align: top; color: var(--color-ink-2); }
 th:first-child, td:first-child { padding-left: var(--space-md); }
-thead th { padding-top: var(--space-sm); border-top: 0; font-family: var(--font-outlier); font-size: var(--text-tiny); font-weight: 400; letter-spacing: 0.03em; text-transform: uppercase; vertical-align: bottom; color: var(--color-muted); }
+thead th { padding-top: var(--space-sm); border-top: 0; font-family: var(--font-outlier); font-size: var(--text-tiny); font-weight: 400; vertical-align: bottom; color: var(--color-muted); }
 tbody th { font-weight: 400; }
 td.pick, td.num { color: var(--color-ink); }
 td.keep, thead th { white-space: nowrap; }
 td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.code-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--control); padding: 0 var(--space-xs) 0 var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-outlier); font-size: var(--text-tiny); letter-spacing: 0.03em; text-transform: uppercase; }
-.code-head span span { margin-left: var(--space-sm); text-transform: none; color: var(--color-muted); }
+.code-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--control); padding: 0 var(--space-xs) 0 var(--space-md); border-bottom: var(--rule-hair) solid var(--color-rule); font-family: var(--font-outlier); font-size: var(--text-tiny); }
+.code-head span span { margin-left: var(--space-sm); color: var(--color-muted); }
 .code pre { padding: var(--space-md); overflow-x: auto; font-family: var(--font-outlier); font-size: var(--text-label); line-height: 1.75; color: var(--color-ink-2); tab-size: 2; }
-.copy { position: relative; height: var(--control-s); padding: 0 var(--space-xs); border: 0; background: none; font-family: var(--font-outlier); font-size: var(--text-tiny); letter-spacing: 0.03em; text-transform: uppercase; color: var(--color-muted); white-space: nowrap; cursor: pointer; transition: color var(--dur-micro) var(--ease-out); }
+.copy { position: relative; height: var(--control-s); padding: 0 var(--space-xs); border: 0; background: none; font-family: var(--font-outlier); font-size: var(--text-tiny); color: var(--color-muted); white-space: nowrap; cursor: pointer; transition: color var(--dur-micro) var(--ease-out); }
 .copy::after { content: ""; position: absolute; inset: calc(var(--space-2xs) * -1.5) 0; }
 .copy:hover { color: var(--color-ink); }
 .copy:active { color: var(--color-ink-2); }
@@ -337,15 +341,15 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .stack th, .stack td { padding: 0; border: 0; }
   .stack th:first-child, .stack td:first-child { padding-left: 0; }
   .stack td { margin-top: var(--space-2xs); }
-  .stack td::before { content: attr(data-label); display: block; font-family: var(--font-outlier); font-size: var(--text-tiny); letter-spacing: 0.03em; text-transform: uppercase; color: var(--color-muted); }
+  .stack td::before { content: attr(data-label); display: block; font-family: var(--font-outlier); font-size: var(--text-tiny); color: var(--color-muted); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
 /* keyboard: let a keyboard user jump the nav straight to the content */
-.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--color-ink);color:var(--color-paper);font-size:14px;text-decoration:none}
-.skip:focus{left:8px}
+.skip{position:absolute;left:8px;top:8px;z-index:999;padding:var(--space-xs) var(--space-sm);border-radius:6px;background:var(--color-ink);color:var(--color-paper);font-size:14px;text-decoration:none;transform:translateY(-200%)}
+.skip:focus{transform:none}
 [tabindex="-1"]:focus{outline:none}
 </style>
 <!-- tweaks:start -->
@@ -383,37 +387,38 @@ window.TWEAK_PAGE = {
 </script>
 <style id="tw-css">
 /* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
-.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 6px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+:root{--tw-s1:2px;--tw-s2:4px;--tw-s3:6px;--tw-s4:8px;--tw-s5:10px;--tw-s6:12px;--tw-s7:14px;--tw-shade:rgb(0 0 0 / .4);--tw-shade-deep:rgb(0 0 0 / .45);--tw-shade-edge:rgb(0 0 0 / .14)}
+.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--tw-s1) var(--tw-s5);width:max-content;max-width:calc(100vw - 24px);padding:var(--tw-s2) var(--tw-s3);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
 html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
 .tw[hidden],.tw-chip[hidden]{display:none}
-.tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
+.tw-ctl{display:flex;align-items:center;gap:var(--tw-s3);height:24px;padding:0 var(--tw-s2);white-space:nowrap}
 .tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
-.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0}
-.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:var(--tw-s2) var(--tw-s7) var(--tw-s2) 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:calc(var(--tw-s2)*-1);border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
 .tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
-.tw-seg{display:flex;gap:2px}
-.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
+.tw-seg{display:flex;gap:var(--tw-s1)}
+.tw-seg button{padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
 .tw-seg button:hover{background:var(--tw-hover);opacity:1}
 /* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
 .tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
-.tw-sws{display:flex;align-items:center;gap:8px}
+.tw-sws{display:flex;align-items:center;gap:var(--tw-s4)}
 .tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
 .tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
-.tw button.tw-x{margin-left:2px;padding:4px 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x{margin-left:var(--tw-s1);padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-dim)}
 .tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
 .tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
-.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px 10px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px var(--tw-s5);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
 .tw-chip:hover{color:var(--tw-acc)}
 .tw-space{height:56px}
-.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 16px 40px -14px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.14);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:var(--tw-s2);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 12px 32px -14px var(--tw-shade-deep),0 1px 2px var(--tw-shade-edge);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .tw-menu[hidden]{display:none}
-.tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:var(--tw-s4);padding:7px var(--tw-s6) 7px var(--tw-s4);border-radius:4px;white-space:nowrap;cursor:pointer}
 .tw-menu [role="option"].act{background:var(--tw-hover)}
 .tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
-.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.tw-menu .tw-grp{padding:9px var(--tw-s4) 5px;color:var(--tw-dim);font-size:11px}
 .tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
-@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
+@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:var(--tw-s5)}}
 @media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
 /* glass surface: a soft backdrop behind translucent panels */
 html[data-tw-surface="glass"]{background:var(--tw-app)!important}

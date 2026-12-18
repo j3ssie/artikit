@@ -67,12 +67,15 @@ Kept in make-guardrails.py; run it again after changing the list. -->
 })();
 </script>
 <style>
+/* Hallmark · checked: 2026-12-18 · genre: modern-minimal (inferred)
+ * floor: 0 FAIL · fixed: 3 (24a, 34, 67) · structural: 0 printed
+ * built: the project · redesign: polish · v2.0.0 */
 /* Hallmark · shape: app screen · genre: modern-minimal · theme: custom · idea: "a scan request drawn the way an edge platform draws its request path, and you can send one through" · vibe: "black ground, hairlines, hatching, exact"
  * paper: oklch(0% 0 0) · accent: oklch(94.6% 0 0) · display: Geist · body: Geist
  * nav: one-line top bar with scene tabs · signature: the request trace travelling the diagram · states: no selection, node selected, tracing, blocked, reduced motion
  * axes: dark/grotesk/neutral · posture: restrained · contrast: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, the frame is a known diagram idiom; the record lookup with seen, new and changed outcomes is the part only a scanner has, so the trace is built on it */
-/* Not Hallmark-clean on 67, on purpose: diagram group labels are uppercase because the reference diagrams the page was asked to follow set them that way. Interface labels outside the canvas stay sentence case. Mono on the same labels (gate 64) is kept for the same reason. */
+/* Diagram group labels are set in the body face, sentence case (67, 64). Mono stays on commands, paths and hosts. */
 :root {
   color-scheme: dark;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px;
@@ -188,7 +191,7 @@ svg { display: block; }
 .reg.line { height: 0; border: 0; border-top: 1px solid var(--color-rule-2); border-radius: 0; }
 .glabel {
   position: absolute; display: inline-flex; align-items: center; gap: var(--space-xs); white-space: nowrap; pointer-events: none;
-  font: 500 var(--text-sm)/1 var(--font-mono); text-transform: uppercase; color: var(--color-ink);
+  font: 500 var(--text-sm)/1 var(--font-body); color: var(--color-ink);
 }
 .glabel .ic { color: var(--tone, currentColor); }
 .glabel.plain { font: 500 var(--text-md)/1 var(--font-body); text-transform: none; }
@@ -335,8 +338,8 @@ svg { display: block; }
 }
 
 /* keyboard: let a keyboard user jump the nav straight to the content */
-.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--color-ink);color:var(--color-paper);font-size:14px;text-decoration:none}
-.skip:focus{left:8px}
+.skip{position:absolute;left:var(--space-xs);top:var(--space-xs);z-index:999;padding:var(--space-xs) var(--space-sm);border-radius:var(--radius-ctl);background:var(--color-ink);color:var(--color-paper);font-size:var(--text-sm);text-decoration:none;transform:translateY(-200%)}
+.skip:focus{transform:none}
 [tabindex="-1"]:focus{outline:none}
 </style>
 </head>

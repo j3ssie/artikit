@@ -50,6 +50,7 @@ Kept in make-guardrails.py; run it again after changing the list. -->
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>document.documentElement.classList.add('js')</script>
 <title>Gimorra · Operations console (sample)</title>
 <meta name="description" content="Gimorra console sample: dashboard, engagements, findings with proofs, targets, a new-scan form and settings, all on sample data." />
 <meta name="color-scheme" content="dark light" />
@@ -60,6 +61,9 @@ Kept in make-guardrails.py; run it again after changing the list. -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* Hallmark · checked: 2026-12-18 · genre: modern-minimal (inferred)
+ * floor: 0 FAIL · fixed: 17 (20, 29, 34, 38iii, 40, 48, 62, 63, 67) · structural: 0 printed
+ * built: the project · redesign: polish · v2.0.0 */
 /* ================= palettes ================= */
 :root, :root[data-mode="dark"]{
   color-scheme:dark;
@@ -81,6 +85,7 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --surface:color-mix(in oklab, var(--bg-terminal) 96%, var(--text-1));
   --surface-raised:color-mix(in oklab, var(--bg-raised) 95.5%, var(--text-1));
   --border:color-mix(in oklab, var(--border-1) 91%, var(--text-1));
+  --field-edge:color-mix(in oklab, var(--text-dim) 90%, var(--text-1)); /* 3:1 or better against every surface a field sits on */
 }
 :root[data-mode="light"]{
   color-scheme:light;
@@ -99,6 +104,7 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --badge-ink:67%;
   --selection:#d8e4f5;
   --page-bg:var(--bg-app); --surface:var(--bg-terminal); --surface-raised:var(--bg-raised); --border:var(--border-1);
+  --field-edge:color-mix(in oklab, var(--text-dim) 75%, var(--text-1));
 }
 :root{
   /* semantic aliases */
@@ -109,13 +115,14 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --text-body:color-mix(in oklab, var(--text-1) 90%, var(--text-2));
   --text-muted:color-mix(in oklab, var(--text-2) 78%, var(--text-1));
   --text-faint:color-mix(in oklab, var(--text-dim) 55%, var(--text-1));
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --track:var(--bg-hover); --neutral-soft-bg:var(--bg-hover);
   /* radii: deliberately small */
   --r-ctl:5px; --r-pill:4px; --r-card:7px; --r-frame:9px; --r-window:10px;
   /* shadows */
-  --shadow-glow:0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent), 0 0 18px -6px color-mix(in oklab, var(--accent) 70%, transparent);
-  --shadow-glow-warn:0 0 0 1px color-mix(in oklab, var(--warning) 30%, transparent), 0 0 18px -6px color-mix(in oklab, var(--warning) 70%, transparent);
-  --shadow-glow-danger:0 0 0 1px color-mix(in oklab, var(--error) 30%, transparent), 0 0 18px -6px color-mix(in oklab, var(--error) 70%, transparent);
+  --shadow-glow:0 0 0 1px color-mix(in oklab, var(--accent) 55%, transparent);
+  --shadow-glow-warn:0 0 0 1px color-mix(in oklab, var(--warning) 55%, transparent);
+  --shadow-glow-danger:0 0 0 1px color-mix(in oklab, var(--error) 55%, transparent);
   /* type scale */
   --fs-2xs:11.5px; --fs-xs:12.5px; --fs-sm:14px; --fs-md:15px; --fs-lg:16.5px; --fs-xl:20px; --fs-2xl:24px; --fs-3xl:28.5px;
   /* spacing */
@@ -129,9 +136,9 @@ Kept in make-guardrails.py; run it again after changing the list. -->
 /* ================= base ================= */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{height:100%}
+html,body{height:100%;overflow-x:clip}
 html{scrollbar-color:var(--border-strong) transparent}
-body{margin:0;background:var(--page-bg);color:var(--text);font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--fs-md);line-height:1.55;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-variant-numeric:tabular-nums}
+body{margin:0;background:var(--page-bg);color:var(--text);font-family:var(--font-mono);font-size:var(--fs-md);line-height:1.55;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-variant-numeric:tabular-nums}
 ::selection{background:var(--selection)}
 a{color:var(--accent-fg);text-decoration:none}
 a:hover{text-decoration:underline;text-underline-offset:3px}
@@ -140,7 +147,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3{margin:0;font-weight:600;color:var(--text);text-wrap:balance}
 p{margin:0;color:var(--text-body);text-wrap:pretty}
 svg.i{width:14px;height:14px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.label{font-size:var(--fs-2xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+.label{font-size:var(--fs-2xs);font-weight:600;color:var(--text-muted)}
 code{font-size:.92em;padding:.05em .35em;border-radius:var(--r-pill);background:var(--neutral-soft-bg);color:var(--text)}
 
 /* ================= motion ================= */
@@ -160,14 +167,13 @@ code{font-size:.92em;padding:.05em .35em;border-radius:var(--r-pill);background:
 .logo img{display:block;width:36px;height:36px;border-radius:22%}
 .brand .word{font-size:var(--fs-xl);font-weight:700;letter-spacing:-.01em}
 /* the tab strip scrolls when it runs out of room: padding keeps focus rings unclipped, the mask fades a cut-off tab at either edge */
-.tabs{--fade:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 20px),transparent);display:flex;align-items:center;gap:20px;min-width:0;padding:8px 20px 8px 12px;margin-block:-8px;overflow-x:auto;scroll-padding-inline:12px 28px;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:var(--fade);mask-image:var(--fade)}
+.tabs{--fade:linear-gradient(90deg,transparent,var(--text) 12px,var(--text) calc(100% - 20px),transparent);display:flex;align-items:center;gap:20px;min-width:0;padding:8px 20px 8px 12px;margin-block:-8px;overflow-x:auto;scroll-padding-inline:12px 28px;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:var(--fade);mask-image:var(--fade)}
 .tabs::-webkit-scrollbar{display:none}
 .tab{display:inline-flex;align-items:center;gap:6px;padding-bottom:3px;font-size:var(--fs-md);white-space:nowrap;color:var(--text-muted);border-bottom:2px solid transparent;transition:color .16s,border-color .16s}
 .tab:hover{color:var(--text-body);text-decoration:none}
 .tab.on{color:var(--text);border-bottom-color:var(--accent)}
 .topbar .right{display:flex;align-items:center;gap:12px;flex:none}
-.modepill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:var(--fs-xs);white-space:nowrap;background:color-mix(in oklab, var(--mode-hue) 16%, var(--surface));border:1px solid color-mix(in oklab, var(--mode-hue) 45%, transparent);color:color-mix(in oklab, var(--mode-hue) 80%, var(--text));box-shadow:0 0 0 1px color-mix(in oklab, var(--mode-hue) 28%, transparent), 0 0 18px -6px color-mix(in oklab, var(--mode-hue) 75%, transparent)}
-.modepill i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.modepill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:var(--fs-xs);white-space:nowrap;background:color-mix(in oklab, var(--mode-hue) 16%, var(--surface));border:1px solid color-mix(in oklab, var(--mode-hue) 45%, transparent);color:color-mix(in oklab, var(--mode-hue) 80%, var(--text))}
 .iconbtn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;border:1px solid var(--border);border-radius:var(--r-ctl);background:var(--surface);color:var(--text-muted);transition:color .16s,background .16s}
 .iconbtn:hover{color:var(--text);background:var(--bg-hover)}
 .iconbtn:active,.btn-ghost:hover:active{background:var(--surface-sunken)}
@@ -261,16 +267,16 @@ code{font-size:.92em;padding:.05em .35em;border-radius:var(--r-pill);background:
 
 /* toolbars and data tables: flush to the page edge */
 .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px var(--gutter);border-bottom:1px solid var(--border)}
-.filter{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;width:240px;max-width:100%;border:1px solid var(--border);border-radius:var(--r-ctl);background:var(--surface);color:var(--text-muted)}
-.filter:focus-within{border-color:var(--accent-fg)}
+.filter{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;width:240px;max-width:100%;border:1px solid var(--field-edge);border-radius:var(--r-ctl);background:var(--surface);color:var(--text-muted)}
+.filter:focus-within{outline:2px solid var(--accent-fg);outline-offset:-1px}
 .filter input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--text);font:inherit;font-size:var(--fs-sm)}
 .filter input::placeholder{color:var(--text-muted)}
-.sel{height:30px;padding:0 26px 0 10px;border:1px solid var(--border-strong);border-radius:var(--r-ctl);color:var(--text-body);font:inherit;font-size:var(--fs-xs);appearance:none;-webkit-appearance:none;cursor:pointer;
+.sel{height:30px;padding:0 26px 0 10px;border:1px solid var(--field-edge);border-radius:var(--r-ctl);color:var(--text-body);font:inherit;font-size:var(--fs-xs);appearance:none;-webkit-appearance:none;cursor:pointer;
   background-color:var(--surface);background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-position:calc(100% - 14px) 13px,calc(100% - 9px) 13px;background-size:5px 5px;background-repeat:no-repeat}
 .sel:hover{background-color:var(--bg-hover)}
 .tw{overflow-x:auto}
 table.dt{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
-.dt th{padding:12px 10px;text-align:left;font-size:var(--fs-2xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint);border-bottom:1px solid var(--border);white-space:nowrap}
+.dt th{padding:12px 10px;text-align:left;font-size:var(--fs-2xs);font-weight:600;color:var(--text-faint);border-bottom:1px solid var(--border);white-space:nowrap}
 .dt th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .dt th button:focus-visible{outline:2px solid var(--accent-fg);outline-offset:3px}
 .dt th button span{font-size:10px;letter-spacing:0;opacity:.7}
@@ -342,14 +348,16 @@ table.dt{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .kvs div{min-width:0}.kvs .label{display:block;margin-bottom:4px}
 .kvs span:last-child{font-size:var(--fs-sm);overflow-wrap:anywhere}
 @media (max-width:760px){.kvs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.switch{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:none;font-size:var(--fs-2xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
+.switch{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:none;font-size:var(--fs-2xs);font-weight:600;color:var(--text-muted)}
 .switch i{width:34px;height:20px;border-radius:999px;background:var(--track);position:relative;transition:background .16s}
 .switch i::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--text);transition:transform .16s var(--ease)}
 .switch[aria-pressed="true"] i{background:var(--accent-fill)}
 .switch[aria-pressed="true"] i::after{transform:translateX(14px);background:var(--on-accent)}
 
 /* finding rail */
-.rail{position:fixed;top:0;right:0;bottom:0;width:min(720px,100vw);z-index:50;display:flex;flex-direction:column;background:var(--surface);border-left:1px solid var(--border);box-shadow:var(--shadow-window);transform:translateX(100%);visibility:hidden;transition:transform 260ms var(--ease),visibility 0s linear 260ms}
+.rail{position:fixed;top:0;right:0;bottom:0;width:min(720px,100%);z-index:50;display:flex;flex-direction:column;background:var(--surface);border-left:1px solid var(--border);box-shadow:var(--shadow-window);transition:transform 260ms var(--ease),visibility 0s linear 260ms}
+html:not(.js) .rail{display:none}
+.js .rail{transform:translateX(100%);visibility:hidden}
 .rail.open{transform:none;visibility:visible;transition:transform 260ms var(--ease)}
 .rail>header{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border);font-size:var(--fs-sm);font-weight:600}
 .rail>header .iconbtn{margin-left:auto;border:0;background:none}
@@ -357,7 +365,7 @@ table.dt{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .rb h2{font-size:var(--fs-lg);line-height:1.35}
 .facts{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:var(--fs-xs);color:var(--text-body)}
 .facts span{overflow-wrap:anywhere}
-.facts b{margin-right:6px;font-size:var(--fs-2xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-faint)}
+.facts b{margin-right:6px;font-size:var(--fs-2xs);font-weight:600;color:var(--text-faint)}
 .facts a{color:var(--accent-fg)}
 .seg{display:flex;gap:4px;flex-wrap:wrap}
 .seg button{height:26px;padding:0 9px;border:1px solid var(--border-strong);border-radius:var(--r-pill);background:none;font-size:var(--fs-xs);color:var(--text-muted)}
@@ -380,10 +388,10 @@ table.dt{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
 .fs>legend,.fs>.lg{float:left;width:100%;padding:12px 16px;border-bottom:1px solid var(--border-subtle)}
 .fs .fb{clear:both;padding:16px;display:flex;flex-direction:column;gap:22px}
 .fld h2{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:var(--fs-lg)}
-.fld h2 em{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent-soft-bg);color:var(--accent-fg);font-size:11px;font-style:normal}
+.fld h2 em{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--border-strong);color:inherit;font-size:11px;font-style:normal}
 .fld .help{margin-top:8px;font-size:var(--fs-xs);color:var(--text-muted)}
-.in{width:100%;min-height:38px;padding:8px 12px;border:1px solid var(--border);border-radius:var(--r-ctl);background:var(--surface-sunken);color:var(--text);font:inherit;font-size:var(--fs-sm)}
-.in:focus{outline:0;border-color:var(--accent-fg);box-shadow:0 0 0 1px var(--accent-fg)}
+.in{width:100%;min-height:38px;padding:8px 12px;border:1px solid var(--field-edge);border-radius:var(--r-ctl);background:var(--surface-sunken);color:var(--text);font:inherit;font-size:var(--fs-sm)}
+.in:focus{outline:2px solid var(--accent-fg);outline-offset:-1px}
 textarea.in{min-height:96px;resize:vertical;line-height:1.5}
 .icards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media (max-width:900px){.icards{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -397,7 +405,7 @@ textarea.in{min-height:96px;resize:vertical;line-height:1.5}
 .meter i{flex:1;height:2px;background:var(--border-strong)}
 .meter i.on{background:var(--tan)}
 .icard:has(input:checked) .meter i.on{background:var(--accent-fg)}
-.meter span{margin-left:8px;font-size:var(--fs-2xs);font-weight:600;letter-spacing:.06em;color:var(--text-muted)}
+.meter span{margin-left:8px;font-size:var(--fs-2xs);font-weight:600;color:var(--text-muted)}
 .starters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
 .starters button{min-height:28px;padding:4px 9px;border:1px solid var(--border-strong);border-radius:var(--r-ctl);background:none;font-size:var(--fs-xs);color:var(--text-body);text-align:left}
 .starters button:hover{background:var(--bg-hover)}
@@ -426,14 +434,14 @@ textarea.in{min-height:96px;resize:vertical;line-height:1.5}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:640px){.pagehead h1{font-size:var(--fs-2xl)}.stat .v{font-size:var(--fs-2xl)}.chart{gap:5px}}
 /* narrow screens: a table scrolls sideways before its columns are squeezed, and the bar keeps room for the tabs */
-@media (max-width:760px){table.dt{min-width:760px}.panel table.dt{min-width:560px}.modepill{display:none}.rail{width:100vw}}
+@media (max-width:760px){table.dt{min-width:760px}.panel table.dt{min-width:560px}.modepill{display:none}.rail{width:100%}}
 
 /* browser surfaces: the parts the page does not draw still follow the palette */
 input,textarea{caret-color:var(--accent-fg)}
 
 /* keyboard: let a keyboard user jump the nav straight to the content */
-.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--text-1);color:var(--bg-app);font-size:14px;text-decoration:none}
-.skip:focus{left:8px}
+.skip{position:absolute;left:8px;top:8px;transform:translateY(-200%);z-index:999;padding:8px 12px;border-radius:6px;background:var(--text-1);color:var(--bg-app);font-size:14px;text-decoration:none}
+.skip:focus{transform:none}
 [tabindex="-1"]:focus{outline:none}
 </style>
 </head>
@@ -492,7 +500,7 @@ input,textarea{caret-color:var(--accent-fg)}
     </div>
     <div class="right">
       <a class="iconbtn alertbtn" id="alertBtn" href="#engagement/acme-prod/approvals" aria-label="Decisions waiting on a person"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><b id="alertN">2</b></a>
-      <span class="modepill"><i></i><span class="lbl">sample data · local only</span></span>
+      <span class="modepill"><span class="lbl">sample data, local only</span></span>
       <a class="btn-primary" href="#new-scan"><svg class="i" aria-hidden="true"><use href="#i-target"/></svg><span class="lbl">New scan</span></a>
       <button class="iconbtn" id="modeToggle" type="button" aria-label="Toggle color mode"><svg class="i sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="i moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
       <a class="iconbtn" href="#settings" aria-label="Settings"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></a>
@@ -661,9 +669,9 @@ function pageDashboard(){
     +stat('Findings',F.length,'candidates recorded','c-orange')
     +stat('Proven',proven,pct(proven,F.length)+'% of '+F.length+' candidates','c-ok')
     +stat('Attack surface',ENG.reduce((n,e)=>n+e.surface,0),'assets mapped','c-blue')
-    +stat('Jobs',JOBS.length,live+' live · '+queued+' queued','c-green')
+    +stat('Jobs',JOBS.length,live+' live, '+queued+' queued','c-green')
     +stat('Transcripts',count(JOBS,j=>j.st!=='Q'),'of '+JOBS.length+' jobs','')
-    +stat('Spend',money(spend),(tok/1000).toFixed(2)+'M tokens · 81% cached','c-orange')
+    +stat('Spend',money(spend),(tok/1000).toFixed(2)+'M tokens, 81% cached','c-orange')
     +stat('Untriaged',open,(F.length-open)+' decided','c-red')+'</div><div class="pad">';
   /* findings over time: twelve days, stacked by severity */
   const days=[];for(let d=0;d<12;d++)days.push(SEV.map(s=>count(F,f=>f.sev===s&&f.age===12-d)));
@@ -671,11 +679,11 @@ function pageDashboard(){
   const label=d=>{const t=new Date(base);t.setDate(t.getDate()-(11-d));return t.toLocaleDateString('en-US',{month:'short',day:'numeric'});};
   const cols=days.map((d,i)=>{const n=d.reduce((a,b)=>a+b,0),txt=label(i)+': '+(n?n+(n>1?' findings, ':' finding, ')+SEV.map((s,k)=>d[k]?d[k]+' '+s:'').filter(Boolean).join(', '):'nothing recorded');
     return '<div class="colw" tabindex="0" role="img" aria-label="'+txt+'" data-day="'+txt+'">'+SEV.map((s,k)=>d[k]?'<i style="--c:var(--sev-'+s+');height:'+(d[k]/max*100)+'%"></i>':'').reverse().join('')+'</div>';}).join('');
-  h+=panel('Findings over time','last 12 days · hover a day','<div class="chart" id="chart">'+cols+'</div><div class="axis"><span>'+label(0)+'</span><span>'+label(11)+'</span></div><div class="legend">'+SEV.map(s=>'<span><i style="--c:var(--sev-'+s+')"></i>'+s+'</span>').join('')+'</div>','chartHint');
+  h+=panel('Findings over time','last 12 days, hover a day','<div class="chart" id="chart">'+cols+'</div><div class="axis"><span>'+label(0)+'</span><span>'+label(11)+'</span></div><div class="legend">'+SEV.map(s=>'<span><i style="--c:var(--sev-'+s+')"></i>'+s+'</span>').join('')+'</div>','chartHint');
   /* verdict donut */
   const C=2*Math.PI*40;let off=0;
   const arcs=VERD.map(v=>{const n=count(F,f=>f.status===v[0]),len=n/F.length*C,s='<circle cx="60" cy="60" r="40" stroke="var('+v[2]+')" stroke-dasharray="'+Math.max(0,len-1.5)+' '+(C-Math.max(0,len-1.5))+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 60 60)"/>';off+=len;return n?s:'';}).join('');
-  const donut='<svg class="donut" viewBox="0 0 120 120" role="img" aria-label="'+F.length+' findings filed"><circle cx="60" cy="60" r="40" stroke="var(--track)"/>'+arcs+'<text x="60" y="62" font-size="17" font-weight="600">'+F.length+'</text><text x="60" y="76" font-size="6.500" letter-spacing=".08em" style="fill:var(--text-muted)">FILED</text></svg>';
+  const donut='<svg class="donut" viewBox="0 0 120 120" role="img" aria-label="'+F.length+' findings filed"><circle cx="60" cy="60" r="40" stroke="var(--track)"/>'+arcs+'<text x="60" y="62" font-size="17" font-weight="600">'+F.length+'</text><text x="60" y="77" font-size="8" style="fill:var(--text-muted)">filed</text></svg>';
   const vlist='<div class="vlist">'+VERD.map(v=>{const n=count(F,f=>f.status===v[0]);return '<div><i style="--c:var('+v[2]+')"></i><span>'+v[1]+'</span><b>'+n+'</b><span>'+pct(n,F.length)+'%</span></div>';}).join('')+'</div>';
   h+='<div class="grid2">'+panel('Severity','proven / recorded',sevLadder(F))+panel('Verdict','proof-engine lanes','<div class="verdict">'+donut+vlist+'</div>')+'</div>';
   const cls=tally(F,'cls'),jst=Object.keys(JST).map(k=>[JST[k][0],count(JOBS,j=>j.st===k)]).filter(r=>r[1]).sort((a,b)=>b[1]-a[1]);
@@ -731,13 +739,13 @@ function engTab(e,tab){
   if(tab==='surface'){const rows=surfaceOf(e);return '<div class="lede">Everything the run mapped, unioned across the deterministic sweep, the agent and the port scan, each scope-checked before use. Showing '+rows.length+' of '+e.surface+'.</div>'
     +dt('es',[{h:'Asset',c:'t asset',f:r=>esc(r[0])},{h:'Kind',c:'m',f:r=>r[1]},{h:'Param',c:'m',f:r=>r[2]||'-'},{h:'Code',c:'m',f:r=>r[3]||'-'},{h:'Found by',c:'m',f:r=>r[4]},{h:'Findings',r:1,f:r=>r[6]},{h:'Scope',c:'nw',f:r=>r[5]==='in'?'<span class="b t-ok">in scope</span>':'<span class="b n">out</span>'}],rows,null);}
   if(tab==='coverage'){const q=e.status==='done'?0:5;return '<div class="lede">What the run tried against what, and what it queued and never got to. A coverage record is not a result: it says a check ran at a location, never that the location is clean.</div>'
-    +'<div class="stats">'+stat('Techniques run',4,'over 10 cells · 6 done · 3 skipped · 1 partial','')+stat('Still queued',q,'of 9 on the worklist',q?'c-orange':'')+stat('Settled',9-q,'answered by the child that took them','c-ok')+stat('Not pursued',2,'2 out of scope','')+'</div>'
+    +'<div class="stats">'+stat('Techniques run',4,'over 10 cells: 6 done, 3 skipped, 1 partial','')+stat('Still queued',q,'of 9 on the worklist',q?'c-orange':'')+stat('Settled',9-q,'answered by the child that took them','c-ok')+stat('Not pursued',2,'2 out of scope','')+'</div>'
     +(q?'<div class="callout"><b>This run has unfinished work</b>'+q+' assets the supervisor queued and never answered. An empty findings lane is not a verdict about them: nothing looked.</div>':'')
     +dt('ec',[{h:'Technique',c:'t',f:r=>r[0]},{h:'Cells',r:1,f:r=>r[1]},{h:'Done',r:1,f:r=>r[2]},{h:'Skipped',r:1,c:'m',f:r=>r[3]},{h:'Partial',r:1,c:'m',f:r=>r[4]}],[['authorization matrix',4,3,1,0],['injection sweep',3,2,0,1],['session handling',2,1,1,0],['content discovery',1,0,1,0]],null);}
   if(tab==='scope'){const dom=e.apex?'*.'+e.apex:e.target;return '<div class="lede">The rules deciding what this run was allowed to touch, declared and compiled, plus the authorization window and the rules of engagement that hard-block whole action classes.</div><div class="pad">'
     +panel('Authorization','1 amendment','<div class="kvs"><div><span class="label">Authorized by</span><span>ciso</span></div><div><span class="label">Valid from</span><span>'+e.age+'d ago</span></div><div><span class="label">Valid to</span><span>in 16d</span></div><div><span class="label">Artifact</span><span>'+hex(e.age+40)+hex(e.age+41)+'</span></div></div><p class="note" style="margin-top:14px">The boundary below was amended once. Amendment is the one sanctioned path that changes scope after authorization: it takes a fresh human-signed artifact, hash-linked to the first.</p>')
-    +'<section class="panel"><header><h2>Scope rules</h2><span class="hint">deny wins over every allow · an ambiguous target blocks</span></header>'
-    +dt('sc',[{h:'',c:'nw',f:r=>'<span class="b '+(r[0]==='allow'?'t-ok':'t-err')+'">'+r[0]+'</span>'},{h:'Pattern',c:'t',f:r=>esc(r[1])},{h:'Kind',c:'m',f:r=>r[2]},{h:'Source',c:'m',f:r=>r[3]}],[['allow',dom,e.apex?'domain':'cidr','rule'],['allow',dom,e.apex?'domain':'cidr','compiled'],['deny','cdn.thirdparty.example','host','rule'],['deny','analytics.vendor.example','host','compiled'],['deny','*/logout','path','rule'],['deny','state-changing methods','action class',e.intensity==='aggressive'?'rule · lifted for this run':'rule']],null)+'</section></div>';}
+    +'<section class="panel"><header><h2>Scope rules</h2><span class="hint">deny wins over every allow; an ambiguous target blocks</span></header>'
+    +dt('sc',[{h:'',c:'nw',f:r=>'<span class="b '+(r[0]==='allow'?'t-ok':'t-err')+'">'+r[0]+'</span>'},{h:'Pattern',c:'t',f:r=>esc(r[1])},{h:'Kind',c:'m',f:r=>r[2]},{h:'Source',c:'m',f:r=>r[3]}],[['allow',dom,e.apex?'domain':'cidr','rule'],['allow',dom,e.apex?'domain':'cidr','compiled'],['deny','cdn.thirdparty.example','host','rule'],['deny','analytics.vendor.example','host','compiled'],['deny','*/logout','path','rule'],['deny','state-changing methods','action class',e.intensity==='aggressive'?'rule, lifted for this run':'rule']],null)+'</section></div>';}
   if(tab==='approvals'){const rows=APPR.filter(a=>a.eng===e.id);return '<div class="lede">Actions the autonomy policy parked on a human decision, and how each was resolved.</div>'
     +dt('ap',[{h:'Kind',c:'m',f:a=>a.kind},{h:'Subject',c:'nw',f:a=>a.subject},{h:'Asked',c:'t',f:a=>esc(a.text)},{h:'Job',c:'m',f:a=>a.job},{h:'Waiting',c:'m',f:a=>a.state?'-':a.age},{h:'',r:1,c:'nw',f:a=>a.state?'<span class="b '+(a.state==='yes'?'t-ok':'n')+'">'+a.did[a.state==='yes'?0:1]+' by you</span>':'<button class="btn-ghost" type="button" data-appr="'+APPR.indexOf(a)+':yes">'+a.yes+'</button> <button class="btn-ghost danger" type="button" data-appr="'+APPR.indexOf(a)+':no">'+a.no+'</button>'}],rows,null,{empty:'Nothing is waiting on a person',emptyHint:'This run has not parked a tool call or escalated a question.'})
     +(rows.length?'<div class="tfoot"><span>'+waiting(e.id)+' waiting</span></div>':'');}
@@ -749,11 +757,11 @@ function engTab(e,tab){
   const cls=tally(fs,'cls'),maxc=Math.max(1,...cls.map(c=>c[1])),live=count(e.jobList,j=>j.st==='R'||j.st==='A');
   const toc=(list)=>'<div class="toc">'+list.map((f,i)=>'<button type="button" data-find="'+f.i+'"><span class="x">'+(i+1)+'</span><span class="k" style="--c:var(--sev-'+f.sev+')"><i></i>'+f.sev+'</span><span>'+esc(f.title)+'</span><span class="x">'+f.cls+'</span><span class="r">'+(f.cvss||'-')+'</span></button>').join('')+'</div>';
   return '<div class="lede">The deliverable: confirmed findings written up, open ones quarantined.</div>'
-    +'<div class="stats five">'+stat('Findings',fs.length,'<span class="c-red">'+ok.length+' confirmed</span>','','bug')+stat('Jobs',e.jobList.length,live+' live · '+count(e.jobList,j=>j.st!=='Q')+' transcripts','','list')+stat('Attack surface',e.surface,'endpoints, params, hosts','','globe')+stat('Proofs',ok.length,'hash-chained','','shield')+stat('Spend',money(e.spend)+' est.','pool $'+POOL[e.intensity].toLocaleString('en-US'),'c-orange','link')+'</div><div class="pad">'
+    +'<div class="stats five">'+stat('Findings',fs.length,'<span class="c-red">'+ok.length+' confirmed</span>','','bug')+stat('Jobs',e.jobList.length,live+' live, '+count(e.jobList,j=>j.st!=='Q')+' transcripts','','list')+stat('Attack surface',e.surface,'endpoints, params, hosts','','globe')+stat('Proofs',ok.length,'hash-chained','','shield')+stat('Spend',money(e.spend)+' est.','pool $'+POOL[e.intensity].toLocaleString('en-US'),'c-orange','link')+'</div><div class="pad">'
     +'<div class="grid3"><section class="panel"><header><h2>Severity</h2><span class="hint">proven / recorded</span></header><div class="pb"><div class="stat" style="padding:0 0 14px;background:none"><div class="v"><span>'+ok.length+'</span><small>proven of '+fs.length+' candidates</small></div></div>'+sevLadder(fs)+'<div class="facts" style="margin-top:16px"><span><b>Assets affected</b>'+new Set(ok.map(f=>f.asset)).size+'</span><span><b>Top CVSS</b>'+Math.max(0,...ok.map(f=>f.cvss))+'</span></div></div></section>'
     +'<div class="col" style="display:flex;flex-direction:column;gap:var(--stack)">'+panel('Verdict','proof-engine lanes','<div class="stack">'+VERD.map(v=>{const n=count(fs,f=>f.status===v[0]);return n?'<i style="--c:var('+v[2]+');flex:'+n+'"></i>':'';}).join('')+'</div><div class="legend">'+VERD.map(v=>{const n=count(fs,f=>f.status===v[0]);return n?'<span><i style="--c:var('+v[2]+')"></i>'+v[1]+' '+n+'</span>':'';}).join('')+'</div>')
     +panel('Classes',cls.length+' kinds','<div class="ladder">'+cls.slice(0,6).map(c=>'<div class="lrow" style="--c:var(--accent-fill)"><span class="k">'+c[0]+'</span><span class="track"><i style="width:'+(c[1]/maxc*100)+'%"></i></span><span class="n"><b>'+count(fs,f=>f.cls===c[0]&&f.status==='confirmed')+'</b> / '+c[1]+'</span></div>').join('')+'</div>')+'</div></div>'
-    +'<section class="panel"><header><h2>Contents · '+(ok.length+open.length)+'</h2><span class="hint">a row opens its proof</span></header><div class="pb" style="display:grid;gap:14px">'
+    +'<section class="panel"><header><h2>Contents ('+(ok.length+open.length)+')</h2><span class="hint">a row opens its proof</span></header><div class="pb" style="display:grid;gap:14px">'
     +(ok.length?'<div><div class="label" style="margin-bottom:8px">Confirmed '+ok.length+'</div>'+toc(ok)+'</div>':'')+(open.length?'<div><div class="label" style="margin-bottom:8px">Open '+open.length+'</div>'+toc(open)+'</div>':'')+'</div></section></div>';
 }
 function pageEngagement(id,tab){
@@ -762,10 +770,10 @@ function pageEngagement(id,tab){
   const fs=byEng(id),w=waiting(id),n={findings:fs.length,jobs:e.jobList.length,knowledge:2,surface:e.surface,credentials:1,approvals:w};
   ui.list=()=>engTab(e,tab);
   return '<div class="ehead"><a class="iconbtn" href="#engagements" aria-label="Back to engagements">'+ic('back')+'</a><h1>'+e.id+'</h1><span class="b '+(LIFE[e.life]?'t-'+LIFE[e.life]:'n')+'">'+e.life+'</span><span class="b '+(e.status==='running'?'t-acc':'n')+'">'+STAT[e.status][2]+'</span>'
-    +(e.status==='running'?'<button class="switch" type="button" aria-pressed="false" data-switch>'+'<i></i>auto-refresh · 5s</button>':'')
+    +(e.status==='running'?'<button class="switch" type="button" aria-pressed="false" data-switch>'+'<i></i>auto-refresh every 5s</button>':'')
     +'<span class="sp"><button class="iconbtn" type="button" data-toast="Sample console: nothing was stopped." aria-label="Stop this run">'+ic('stop')+'</button><button class="iconbtn" type="button" data-toast="Sample console: nothing was deleted." aria-label="Delete this engagement">'+ic('trash')+'</button></span></div>'
     +'<div class="echips">'+(w?'<span class="pillc" style="--c:var(--warning)">'+ic('alert')+w+' waiting on a person</span>':'')+(count(e.jobList,j=>j.st==='Q')?'<span class="pillc" style="--c:var(--warning)">'+count(e.jobList,j=>j.st==='Q')+' queued</span>':'')
-    +'<span class="pillc" style="--c:var(--blue)">'+ic('globe')+esc(e.apex||e.target)+(e.apex?' · apex':' · range')+'</span><span>'+e.client+' · '+e.intensity+' · '+e.age+'d ago</span><span class="pillc" style="--c:var(--accent)">claude-sonnet-5-5 +2</span></div>'
+    +'<span class="pillc" style="--c:var(--blue)">'+ic('globe')+esc(e.apex||e.target)+(e.apex?' (apex)':' (range)')+'</span><span>'+e.client+', '+e.intensity+', '+e.age+'d ago</span><span class="pillc" style="--c:var(--accent)">claude-sonnet-5-5 +2</span></div>'
     +(w?'<div class="callout"><b>This run is blocked on a person</b>'+w+' decision'+(w>1?'s are':' is')+' parked: a tool call held for approval, or a question the supervisor escalated. Nothing below them advances until they are answered. <a href="#engagement/'+id+'/approvals">Open the decisions</a>.</div>':'')
     +'<nav class="etabs" aria-label="Engagement sections">'+ETABS.map(t=>'<a class="etab'+(t[0]===tab?' on':'')+'" href="#engagement/'+id+'/'+t[0]+'"'+(t[0]===tab?' aria-current="page"':'')+'>'+t[1]+(n[t[0]]?'<span class="n'+(t[0]==='findings'||t[0]==='approvals'?' hot':'')+'">'+n[t[0]]+'</span>':'')+'</a>').join('')+'</nav><div id="list">'+engTab(e,tab)+'</div>';
 }
@@ -808,7 +816,7 @@ function drawRail(){
   if(src||f.status!=='confirmed')h+='<div><div class="label" style="margin-bottom:8px">Proof</div><p>'+(src?'Recorded from source and not a claim. Nothing has been sent to a running system, so there is no proof to replay yet.':'The engine reached no verdict. This is a candidate until a proof runs: '+esc(t.say.charAt(0).toLowerCase()+t.say.slice(1)))+'</p></div>';
   else{
     h+='<div><div class="label" style="margin-bottom:8px">Proof</div><div class="facts">'+fact('Verdict',t.verdict)+fact('Proves','vulnerability')+fact('Document','<span class="b n">'+hex(f.i+300)+'</span>')+fact('Redacted','secrets scrubbed')+'</div><p style="margin-top:10px">'+esc(t.say)+'</p></div>'
-      +'<div><div class="label" style="display:flex;align-items:center;margin-bottom:8px">Reproduce · '+t.steps.length+'<button class="btn-ghost" type="button" data-copy="all" style="margin-left:auto">'+ic('copy')+'copy all</button></div><div style="display:grid;gap:10px">'
+      +'<div><div class="label" style="display:flex;align-items:center;margin-bottom:8px">Reproduce ('+t.steps.length+')<button class="btn-ghost" type="button" data-copy="all" style="margin-left:auto">'+ic('copy')+'copy all</button></div><div style="display:grid;gap:10px">'
       +t.steps.map((s,i)=>'<div class="step"><div><span class="b n">'+s[0]+'</span>step '+(i+1)+' of '+t.steps.length+'<button class="btn-ghost" type="button" data-copy="'+i+'">'+ic('copy')+'copy</button></div><pre>'+code(s[1])+'</pre></div>').join('')+'</div>'
       +'<p class="note" style="margin-top:10px">Secrets were scrubbed from these commands. Substitute the real values, or read the unredacted proof with <code>gimorra findings show '+f.id+'</code> on the machine that proved it.</p></div>';
   }
@@ -829,12 +837,12 @@ function pageTargets(){
   const rows=ENG.filter(e=>e.apex),s=ui.tgt;ui.list=null;
   const cols=[{k:'apex',h:'Apex',c:'t',f:e=>'<a href="#engagement/'+e.id+'">'+e.apex+'</a>'},{k:'client',h:'Program',c:'m',f:e=>e.client},{k:'hosts',h:'Hosts',r:1,c:'num',v:()=>7,f:()=>7},{k:'roster',h:'Roster',r:1,c:'num',v:()=>3,f:()=>3},{k:'notes',h:'Notes',r:1,c:'num',v:()=>2,f:()=>2},{k:'runs',h:'Runs',r:1,c:'num',v:()=>1,f:()=>1},
     {k:'findings',h:'Findings',r:1,c:'num',v:e=>count(byEng(e.id),f=>f.status==='confirmed'),f:e=>count(byEng(e.id),f=>f.status==='confirmed')},{k:'layers',h:'Model layers',s:false,c:'nw',f:e=>e.status==='done'?'<span class="b t-ok">synthesis</span><span class="b n">no curation</span>':'<span class="b n">no synthesis</span><span class="b n">no curation</span>'},{k:'age',h:'Last pass',r:1,c:'m',f:e=>e.age+'d'}];
-  return '<div class="pagehead"><h1>Targets</h1><p>Every apex this machine holds a board for: the estate the runs contribute to and read from.</p></div><div id="list">'+dt('tgt',cols,rows,s,{link:1,attr:e=>'data-go="#engagement/'+e.id+'"'})+'<div class="tfoot"><span>'+rows.length+' boards · a range such as 10.20.0.0/16 has no apex and keeps no board</span></div></div>';
+  return '<div class="pagehead"><h1>Targets</h1><p>Every apex this machine holds a board for: the estate the runs contribute to and read from.</p></div><div id="list">'+dt('tgt',cols,rows,s,{link:1,attr:e=>'data-go="#engagement/'+e.id+'"'})+'<div class="tfoot"><span>'+rows.length+' boards; a range such as 10.20.0.0/16 has no apex and keeps no board</span></div></div>';
 }
 
 /* ================= new scan ================= */
 const INT=[['passive','eye','Recon and OSINT only: nothing is probed.',1],['lite','target','A first look: fewer specialists, a smaller budget.',2],['balanced','gauge','The default: the full specialist pack.',3],['aggressive','flame','The largest budget, and the only tier that permits DoS-class traffic.',4]];
-const STARTERS=['focus on IDOR and broken access control','auth and session handling only - no port scanning','map the API surface first, then test what it exposes','report only - do not exploit anything'];
+const STARTERS=['focus on IDOR and broken access control','auth and session handling only, no port scanning','map the API surface first, then test what it exposes','report only, do not exploit anything'];
 function scanCmd(){
   const s=ui.scan,q=t=>/[^\w.:\/-]/.test(t)?"'"+t+"'":t;
   return 'gimorra scan'+(s.target.trim()?' -t '+q(s.target.trim()):'')+' --intensity '+s.intensity+(s.autonomy!=='unrestricted'?' --autonomy '+s.autonomy:'')+(s.cap?' --spend-cap-usd '+s.cap:'')+(s.prompt.trim()?' -p '+JSON.stringify(s.prompt.trim()):'')+(s.dry?' --dry-run':'')+(s.detach?' --detach':'');
@@ -850,8 +858,8 @@ function pageNewScan(){
     +'<div class="fbar"><button class="btn-solid" type="submit">'+ic('target')+'Start scan</button><span class="sp" id="scanChips"></span></div>'
     +'<fieldset class="fs"><legend class="label">Essentials</legend><div class="fb">'
     +'<div class="fld"><h2><em>1</em>What to scan</h2><input class="in" name="target" type="text" value="'+esc(s.target)+'" placeholder="acme.test  or  10.0.0.0/24  or  https://api.acme.test/item?id=1" aria-label="Target" spellcheck="false"><p class="help">A URL, host, domain, IP or CIDR. Leave it blank to start from the prompt alone: scope is read from the hosts the sentence names.</p></div>'
-    +'<div class="fld"><h2><em>2</em>Intensity</h2><div class="icards" role="radiogroup" aria-label="Intensity">'+INT.map(i=>'<label class="icard"><input type="radio" name="intensity" value="'+i[0]+'"'+(s.intensity===i[0]?' checked':'')+'><b>'+ic(i[1])+i[0].charAt(0).toUpperCase()+i[0].slice(1)+'</b>'+i[2]+'<span class="meter">'+[1,2,3,4].map(n=>'<i class="'+(n<=i[3]?'on':'')+'"></i>').join('')+'<span>$'+(POOL[i[0]]/1000)+'K'+(i[0]==='balanced'?' DEFAULT':'')+'</span></span></label>').join('')+'</div><p class="help">Sets the specialist pack, the budget pool and the turn caps. Everything left blank below is derived from it.</p></div>'
-    +'<div class="fld"><h2><em>3</em>Prompt</h2><textarea class="in" name="prompt" placeholder="pentest api.acme.test - focus on IDOR and broken access control" aria-label="Prompt">'+esc(s.prompt)+'</textarea><div class="starters"><span class="label">Start from</span>'+STARTERS.map(t=>'<button type="button" data-starter="'+esc(t)+'">'+t+'</button>').join('')+'</div><p class="help">Optional. Steers the goal supervisor and overrides the auto-derived brief. Prose never widens scope: only a host it names does.</p></div></div></fieldset>'
+    +'<div class="fld"><h2><em>2</em>Intensity</h2><div class="icards" role="radiogroup" aria-label="Intensity">'+INT.map(i=>'<label class="icard"><input type="radio" name="intensity" value="'+i[0]+'"'+(s.intensity===i[0]?' checked':'')+'><b>'+ic(i[1])+i[0].charAt(0).toUpperCase()+i[0].slice(1)+'</b>'+i[2]+'<span class="meter">'+[1,2,3,4].map(n=>'<i class="'+(n<=i[3]?'on':'')+'"></i>').join('')+'<span>$'+(POOL[i[0]]/1000)+'K'+(i[0]==='balanced'?' default':'')+'</span></span></label>').join('')+'</div><p class="help">Sets the specialist pack, the budget pool and the turn caps. Everything left blank below is derived from it.</p></div>'
+    +'<div class="fld"><h2><em>3</em>Prompt</h2><textarea class="in" name="prompt" placeholder="pentest api.acme.test, focus on IDOR and broken access control" aria-label="Prompt">'+esc(s.prompt)+'</textarea><div class="starters"><span class="label">Start from</span>'+STARTERS.map(t=>'<button type="button" data-starter="'+esc(t)+'">'+t+'</button>').join('')+'</div><p class="help">Optional. Steers the goal supervisor and overrides the auto-derived brief. Prose never widens scope: only a host it names does.</p></div></div></fieldset>'
     +'<fieldset class="fs"><legend class="label">Budget and autonomy</legend><div class="fb"><div class="row2">'
     +'<label><span>Spend cap, USD (--spend-cap-usd)</span><input class="in" name="cap" type="number" min="0" step="5" inputmode="decimal" value="'+esc(s.cap)+'" placeholder="default for the intensity"></label>'
     +'<label><span>Autonomy (--autonomy)</span><select class="in" name="autonomy">'+['unrestricted','standard','strict'].map(a=>opt(a,s.autonomy)).join('')+'</select></label>'
@@ -926,7 +934,7 @@ document.addEventListener('input',e=>{
   if(e.target.form&&e.target.form.id==='scanForm'){const t=e.target;ui.scan[t.name]=t.type==='checkbox'?t.checked:t.value;scanSummary();}
 });
 document.addEventListener('submit',e=>{e.preventDefault();toast(ui.scan.target.trim()||ui.scan.prompt.trim()?'Sample console: nothing was started. The command below is what would run.':'Name a target or write a prompt first.');});
-function hint(e){const c=e.target.closest&&e.target.closest('.colw'),h=$('#chartHint');if(h)h.textContent=c?c.dataset.day:'last 12 days · hover a day';}
+function hint(e){const c=e.target.closest&&e.target.closest('.colw'),h=$('#chartHint');if(h)h.textContent=c?c.dataset.day:'last 12 days, hover a day';}
 view.addEventListener('mouseover',hint);view.addEventListener('focusin',hint);view.addEventListener('mouseout',e=>{if(e.target.closest('.colw'))hint({target:view});});
 $('#railClose').addEventListener('click',closeRail);
 /* ---- theme ---- */

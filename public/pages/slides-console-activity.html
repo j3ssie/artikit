@@ -50,6 +50,7 @@ Kept in make-guardrails.py; run it again after changing the list. -->
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<script>document.documentElement.classList.add('js')</script>
 <title>Console · Activity · Slides</title>
 <meta name="color-scheme" content="dark light" />
 <meta name="description" content="Sample slide deck in the Console · Activity theme: twelve 16:9 slides reviewing a month of a model gateway workspace, with charts drawn from the same seeded dataset as the data page." />
@@ -65,19 +66,22 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   Each slide is a 1280×720 section.slide, scaled to the window by deck() (the shared deck engine, same in every slides-* page).
   Keys: → ← Space PageUp/PageDown Home End · G overview · N notes · F full screen. #/3 opens the third slide.
   Blocks: main.stage > section.slide × 12 · .deck-progress · nav.deck-bar (prev, counter, next, overview, notes, theme, full screen) · .deck-notes · .tip
-  Inside a slide: header.shead (the section tabs with an underline, the range pill) · .sbody (h2 assertion headline, p.sub, then the layout) · footer.sfoot
-  Layouts: .s-title (wordmark, headline, the neutral step card) · .s-agenda (numbered sections) · .s-kpis (four stat tiles with sparklines)
-           .s-divider (a section number over the tab row) · .s-chart (one chart card: .fig/.plot and the .lg legend) · .s-two (two cards side by side)
+  Inside a slide: header.shead (the section tabs with an underline, the date range) · .sbody (h2 assertion headline, p.sub, then the layout) · footer.sfoot
+  Layouts: .s-title (wordmark, headline, the neutral step card) · .s-agenda (an ol of the four parts, numbered by a counter) · .s-kpis (four stat tiles with sparklines)
+           .s-divider (the part's headline over the tab row) · .s-chart (one chart card: .fig/.plot and the .lg legend) · .s-two (two cards side by side)
            .s-table (the models table) · .s-close (three next steps as cards)
   Charts are drawn by one card(id, { host }, draw) call each, as on the data page; hover and focus read the values out.
 -->
 <style>
+/* Hallmark · checked: 2026-12-18 · genre: modern-minimal (inferred)
+ * floor: 0 FAIL · fixed: 16 (10a, 20, 26a, 34, 48, 54, 56, 62, 67) · structural: 53 printed (24b, 58, 59)
+ * built: the project · redesign: polish · v2.0.0 */
 :root{
   color-scheme: dark light;
   --bg: light-dark(#ebebe9, #0d0d0d);
   --sheet: light-dark(#f7f7f6, #161616);
-  --card: light-dark(#ffffff, #1c1c1c);
-  --raised: light-dark(#ffffff, #202020);
+  --card: light-dark(#fdfdfc, #1c1c1c);
+  --raised: light-dark(#fdfdfc, #202020);
   --inset: light-dark(#f2f2f0, #121212);
   --hover: light-dark(#ececea, #262626);
   --line: light-dark(#e3e3e0, #262626);
@@ -89,9 +93,13 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --err: light-dark(#cf3036, #ec5d5d);
   --warn: light-dark(#a86c00, #d9a33c);
   --accent: #4c5ff0;
-  --accent-fg: light-dark(color-mix(in oklab, var(--accent) 86%, #000), color-mix(in oklab, var(--accent) 62%, #fff));
+  --accent-fg: light-dark(color-mix(in oklab, var(--accent) 86%, #0b0b10), color-mix(in oklab, var(--accent) 62%, #fbfbfd));
   --accent-soft: color-mix(in oklab, var(--accent) 16%, transparent);
   --focus: var(--accent-fg);
+  /* shadows: a near-black, never pure black; --drop under cards, --drop-pop under what floats over the slide */
+  --shade: #0b0b0a;
+  --drop: light-dark(color-mix(in srgb, var(--shade) 16%, transparent), color-mix(in srgb, var(--shade) 50%, transparent));
+  --drop-pop: color-mix(in srgb, var(--shade) 55%, transparent);
   /* chart series: the four larger models in a fixed order, then everything else */
   --s0: light-dark(#a6a6a2, #5a5a5a);
   --s1: light-dark(#4357e8, #6b7cf6);
@@ -123,21 +131,17 @@ code{font-family:var(--mono);font-size:12.5px;padding:2px 6px;border-radius:4px;
 svg{flex:none}
 .ic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .qb{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 9px;border-radius:var(--r-ctl);color:var(--ink-2);font-size:15px;cursor:pointer;white-space:nowrap;transition:background 0.15s,color 0.15s}
-.qb:hover{background:var(--hover);color:var(--ink)}
+.qb:hover:not(:disabled){background:var(--hover);color:var(--ink)}
+.qb:active:not(:disabled){background:var(--line-2);color:var(--ink)}
+.qb:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .qb.sq{width:30px;justify-content:center;padding:0}
 .themebtn .moon,.themebtn[data-to="dark"] .sun{display:none}
 .themebtn[data-to="dark"] .moon{display:block}
-.range{display:inline-flex;align-items:center;gap:2px;height:32px;padding:3px;border-radius:var(--r-ctl);background:var(--card);box-shadow:inset 0 0 0 1px var(--line-2)}
-.range button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:4px;font-size:13px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums;transition:color 0.15s,background 0.15s}
-.range button:hover{color:var(--ink)}
-.range button[aria-pressed="true"]{color:var(--ink);background:var(--hover);box-shadow:inset 0 0 0 1px var(--line-2)}
-.range button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .card{background:var(--card);border-radius:var(--r-card);box-shadow:inset 0 0 0 1px var(--line)}
 .stack{position:relative;margin-top:28px;padding-top:9px}
 .stack::before{content:"";position:absolute;left:12px;right:12px;top:0;height:24px;border-radius:10px 10px 0 0;background:var(--hover);box-shadow:inset 0 0 0 1px var(--line)}
-.stepcard{position:relative;display:flex;flex-direction:column;min-height:174px;padding:18px 18px 16px;border-radius:10px;background:linear-gradient(168deg, light-dark(var(--raised), var(--hover)), var(--raised) 70%);color:var(--ink);font-size:15px;box-shadow:inset 0 0 0 1px var(--line-2),0 18px 36px -24px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.5))}
+.stepcard{position:relative;display:flex;flex-direction:column;min-height:174px;padding:18px 18px 16px;border-radius:10px;background:linear-gradient(168deg, light-dark(var(--raised), var(--hover)), var(--raised) 70%);color:var(--ink);font-size:15px;box-shadow:inset 0 0 0 1px var(--line-2),0 18px 36px -24px var(--drop)}
 .stepcard .st{font-weight:500}
-.stepcard .st i{font-style:normal;margin:0 6px;color:var(--dim)}
 .stepcard .sd{margin-top:2px;color:var(--ink-2);line-height:1.5;text-wrap:pretty}
 /* ---------- stat tiles ---------- */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
@@ -192,7 +196,8 @@ svg{flex:none}
 table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
 th,td{padding:8px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
-thead th{position:sticky;top:0;z-index:1;background:var(--hover);color:var(--ink-2);font-weight:500}
+thead{position:sticky;top:0;z-index:1}
+thead th{background:var(--hover);color:var(--ink-2);font-weight:500}
 tbody td{color:var(--ink-2)}
 tbody td:first-child{color:var(--ink)}
 tbody tr:last-child td{border-bottom:0}
@@ -205,14 +210,9 @@ tbody tr:last-child td{border-bottom:0}
 .share{display:inline-flex;align-items:center;gap:10px}
 .share i{display:block;width:72px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--v),var(--track) 0)}
 
-/* ---------- pills ---------- */
-.pill{display:inline-flex;align-items:center;gap:6px;padding:1px 8px;border-radius:var(--r-pill);font-size:12.5px;line-height:1.6;background:var(--lit-bg,var(--hover));color:var(--lit,var(--ink-2));white-space:nowrap}
-.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.pill.ok{--lit:var(--ok);--lit-bg:color-mix(in srgb, var(--ok) 13%, transparent)}
-.pill.plain::before{display:none}
 .mdl{display:inline-flex;align-items:center;gap:8px}
 /* ---------- tooltip ---------- */
-.tip{position:fixed;left:0;top:0;z-index:60;min-width:150px;max-width:300px;padding:9px 11px;border-radius:8px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 16px 34px -16px rgb(0 0 0 / 0.55);font-size:12.5px;line-height:1.45;color:var(--ink-2);pointer-events:none;opacity:0;transition:opacity 0.12s}
+.tip{position:fixed;left:0;top:0;z-index:60;min-width:150px;max-width:300px;padding:9px 11px;border-radius:8px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 16px 34px -16px var(--drop-pop);font-size:12.5px;line-height:1.45;color:var(--ink-2);pointer-events:none;opacity:0;transition:opacity 0.12s}
 .tip.show{opacity:1}
 .tip-t{margin:0 0 6px;color:var(--dim)}
 .tip-r{display:flex;align-items:center;gap:8px}
@@ -221,12 +221,18 @@ tbody tr:last-child td{border-bottom:0}
 .tip-r b{order:2;margin-left:auto;padding-left:14px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
 /* ---------- the deck: one 1280×720 stage, scaled to fit; the page's own tokens paint everything inside it.
    The engine (deck() in the script) wraps each .slide in a .slot, scales the slots with --k and keeps room for the bar and the tweak dock (--deck-bottom). ---------- */
-html,body{height:100%}
-body{overflow:hidden}
+html,body{height:100%;overflow:clip}
 .stage{position:fixed;left:0;right:0;top:0;bottom:var(--deck-bottom,64px)}
 .slot{position:absolute;left:50%;top:50%;width:1280px;height:720px;pointer-events:none;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:50% 50%}
-.slide{position:absolute;inset:0;overflow:hidden;visibility:hidden;opacity:0;transition:opacity 0.24s ease,visibility 0s 0.24s}
-.slide.on{pointer-events:auto;visibility:visible;opacity:1;transition:opacity 0.24s ease}
+.slide{position:absolute;inset:0;overflow:hidden}
+.slide.on{pointer-events:auto}
+/* the hidden state needs the script (html.js, set first thing in the head); without it every slide shows, one after another */
+.js .slide{visibility:hidden;opacity:0;transition:opacity 0.24s ease,visibility 0s 0.24s}
+.js .slide.on{visibility:visible;opacity:1;transition:opacity 0.24s ease}
+html:not(.js),html:not(.js) body{height:auto;overflow-x:clip;overflow-y:visible}
+html:not(.js) .stage{position:static;display:grid;justify-content:safe center;gap:24px;padding:24px 16px;overflow-x:auto}
+html:not(.js) .slide{position:relative;inset:auto;width:1280px;height:720px}
+html:not(.js) .deck-bar,html:not(.js) .deck-progress{display:none}
 .slide > .notes{display:none}
 .deck-bar{position:fixed;left:50%;bottom:calc(var(--deck-dock,0px) + 12px);transform:translateX(-50%);z-index:800;display:flex;align-items:center;gap:4px}
 .deck-bar .deck-n{min-width:7ch;text-align:center;font-variant-numeric:tabular-nums}
@@ -246,8 +252,8 @@ html .deck-bar .deck-peek svg{width:15px;height:15px;fill:currentColor;stroke:no
   .deck-bar .deck-n{min-width:0;white-space:nowrap}
 }
 .deck-progress{position:fixed;left:0;right:0;top:0;z-index:801;height:2px}
-.deck-progress i{display:block;height:100%;width:var(--p,0%);transition:width 0.24s ease}
-.deck-notes{position:fixed;left:50%;bottom:calc(var(--deck-dock,0px) + 60px);transform:translateX(-50%);z-index:802;width:min(720px,calc(100vw - 32px));max-height:30vh;overflow:auto}
+.deck-progress i{display:block;height:100%;transform:scaleX(var(--p,0%));transform-origin:0 50%;transition:transform 0.24s ease}
+.deck-notes{position:fixed;left:50%;bottom:calc(var(--deck-dock,0px) + 60px);transform:translateX(-50%);z-index:802;width:min(720px,calc(100% - 32px));max-height:30vh;overflow:auto}
 .deck-notes[hidden]{display:none}
 /* overview: every slide as a 320×180 card in a scrolling grid */
 .stage.ov{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,320px);justify-content:center;align-content:start;gap:20px;padding:28px 24px}
@@ -260,7 +266,7 @@ html .deck-bar .deck-peek svg{width:15px;height:15px;fill:currentColor;stroke:no
   html,body{height:auto;overflow:visible}
   .stage{position:static}
   .slot{position:relative;left:auto;top:auto;transform:none;break-after:page}
-  .slide{visibility:visible;opacity:1}
+  .js .slide{visibility:visible;opacity:1}
   .deck-bar,.deck-progress,.deck-notes,.tw{display:none!important}
 }
 
@@ -272,16 +278,16 @@ body{background:var(--bg)}
 .shead nav span{position:relative;display:flex;align-items:center;color:var(--ink-2);font-size:15px}
 .shead nav span.on{color:var(--ink)}
 .shead nav span.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:1px;background:var(--ink)}
-.shead .range{margin-left:auto;pointer-events:none}
+.shead .range{margin-left:auto;color:var(--ink-2);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sbody{position:absolute;left:0;right:0;top:60px;bottom:46px;display:flex;flex-direction:column;padding:40px 56px 8px}
 .sfoot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:16px;height:46px;padding:0 40px;color:var(--dim);font-size:13px}
 .sfoot .mark{font-size:14px;color:var(--ink-2)}
 .sfoot .mark svg{width:14px;height:14px}
+.sfoot .deckname{margin-left:8px;font-weight:400;color:var(--dim)}
 .sfoot b{font-weight:400;font-family:var(--mono);font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
 .slide h2{max-width:1040px;font-size:32px;line-height:1.2;letter-spacing:-0.02em}
 .slide .sub{max-width:900px;margin-top:10px;color:var(--ink-2);font-size:17px;line-height:1.5}
 .slide .sub b{font-weight:500;font-variant-numeric:tabular-nums}
-.eyebrow{margin-bottom:12px;font-family:var(--mono);font-size:13px;color:var(--dim);letter-spacing:0.02em}
 .mark{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:600;letter-spacing:-0.01em}
 /* a placeholder mark: swap the svg for your own */
 .mark svg{width:18px;height:18px}
@@ -295,11 +301,10 @@ body{background:var(--bg)}
 /* title */
 .s-title .sbody{top:0;bottom:46px;flex-direction:row;align-items:stretch;gap:56px;padding:64px 64px 24px}
 .s-title .tl{flex:1;display:flex;flex-direction:column;min-width:0}
-.s-title .mark{font-size:18px}
-.s-title .mark svg{width:24px;height:24px}
+.s-title .tl .mark{font-size:18px}
+.s-title .tl .mark svg{width:24px;height:24px}
 .s-title h1{margin-top:auto;font-size:54px;font-weight:500;line-height:1.08;letter-spacing:-0.03em;text-wrap:balance}
 .s-title .sub{font-size:19px;margin-top:18px}
-.s-title .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
 .s-title .stack{width:392px;margin-top:auto;margin-bottom:8px}
 .s-title .stepcard{min-height:250px;font-size:16px}
 .s-title .stepcard .st{font-size:15px}
@@ -310,7 +315,7 @@ body{background:var(--bg)}
 /* agenda */
 .s-agenda ol{list-style:none;counter-reset:s;flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:18px;margin:36px 0 24px;padding:0}
 .s-agenda li{position:relative;counter-increment:s;padding:26px 28px 24px 76px;border-radius:var(--r-card);background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
-.s-agenda li::before{content:counter(s,decimal-leading-zero);position:absolute;left:22px;top:22px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line-2);font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+.s-agenda li::before{content:counter(s,decimal-leading-zero);position:absolute;left:28px;top:33px;font-family:var(--mono);font-size:14px;line-height:1;color:var(--ink-2)}
 .s-agenda li b{display:block;font-size:22px;font-weight:500}
 .s-agenda li span{display:block;max-width:440px;margin-top:8px;color:var(--ink-2);font-size:16px;line-height:1.55}
 
@@ -324,8 +329,7 @@ body{background:var(--bg)}
 
 /* section divider */
 .s-divider .sbody{justify-content:center;padding:0 96px}
-.s-divider .num{font-family:var(--mono);font-size:15px;color:var(--dim)}
-.s-divider h2{margin-top:14px;font-size:58px;line-height:1.06;letter-spacing:-0.035em;max-width:960px}
+.s-divider h2{font-size:58px;line-height:1.06;letter-spacing:-0.035em;max-width:960px}
 .s-divider .sub{font-size:19px;margin-top:18px}
 .s-divider .road{display:flex;gap:36px;margin-top:56px;border-bottom:1px solid var(--line)}
 .s-divider .road span{position:relative;padding-bottom:14px;color:var(--dim);font-size:16px}
@@ -345,23 +349,23 @@ body{background:var(--bg)}
 /* close */
 .s-close .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;min-height:300px;margin-top:36px}
 .s-close .steps .card{display:flex;flex-direction:column;padding:22px 22px 20px}
-.s-close .steps .card:first-child{background:linear-gradient(168deg, light-dark(var(--raised), var(--hover)), var(--raised) 70%);box-shadow:inset 0 0 0 1px var(--line-2),0 18px 36px -24px light-dark(rgb(0 0 0 / 0.16), rgb(0 0 0 / 0.5))}
+.s-close .steps .card:first-child{background:linear-gradient(168deg, light-dark(var(--raised), var(--hover)), var(--raised) 70%);box-shadow:inset 0 0 0 1px var(--line-2),0 18px 36px -24px var(--drop)}
 .s-close .steps h3{font-size:22px;font-weight:500;line-height:1.3;letter-spacing:-0.01em}
 .s-close .steps p{margin-top:12px;color:var(--ink-2);font-size:16px;line-height:1.55}
 .s-close .steps .who{margin-top:auto;padding-top:22px}
 .who{display:inline-flex;align-items:center;gap:8px;color:var(--ink-2);font-size:14px}
-.who i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--hover);box-shadow:inset 0 0 0 1px var(--line-2);font-style:normal;font-size:10px;color:var(--ink-2);text-transform:uppercase}
+.who i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--hover);box-shadow:inset 0 0 0 1px var(--line-2);font-style:normal;font-size:11px;color:var(--ink-2)}
 .s-close .fin{margin-top:auto;color:var(--dim);font-size:14px}
 
 /* ---------- the deck's own controls, in the data page's control style ---------- */
-.deck-bar{height:40px;padding:3px;border-radius:var(--r-ctl);background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 16px 34px -16px rgb(0 0 0 / 0.55)}
+.deck-bar{height:40px;padding:3px;border-radius:var(--r-ctl);background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 16px 34px -16px var(--drop-pop)}
 .deck-bar .qb{height:32px}
 .deck-bar .qb[aria-pressed="true"]{background:var(--hover);color:var(--ink)}
-.deck-bar .qb:disabled{opacity:0.35;pointer-events:none}
+.deck-bar .qb:disabled{opacity:0.35;cursor:not-allowed}
 .deck-bar .vr{margin:0 4px}
 .deck-n{font-family:var(--mono);font-size:13px;color:var(--ink-2)}
 .deck-progress i{background:var(--accent-fg)}
-.deck-notes{padding:14px 16px;border-radius:10px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 18px 40px -16px rgb(0 0 0 / 0.55);color:var(--ink-2);font-size:14px;line-height:1.55}
+.deck-notes{padding:14px 16px;border-radius:10px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 18px 40px -16px var(--drop-pop);color:var(--ink-2);font-size:14px;line-height:1.55}
 .vr{flex:none;width:1px;height:16px;background:var(--line-2)}
 .stage.ov .slot{border-radius:var(--r-card)}
 .stage.ov .slot:hover .slide{box-shadow:inset 0 0 0 4px var(--line-2)}
@@ -401,37 +405,38 @@ window.TWEAK_PAGE = {
 </script>
 <style id="tw-css">
 /* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
-.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 6px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+:root{--tw-s1:2px;--tw-s2:4px;--tw-s3:6px;--tw-s4:8px;--tw-s5:10px;--tw-s6:12px;--tw-s7:14px;--tw-shade:rgb(0 0 0 / .4);--tw-shade-deep:rgb(0 0 0 / .45);--tw-shade-edge:rgb(0 0 0 / .14)}
+.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--tw-s1) var(--tw-s5);width:max-content;max-width:calc(100vw - 24px);padding:var(--tw-s2) var(--tw-s3);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
 html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
 .tw[hidden],.tw-chip[hidden]{display:none}
-.tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
+.tw-ctl{display:flex;align-items:center;gap:var(--tw-s3);height:24px;padding:0 var(--tw-s2);white-space:nowrap}
 .tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
-.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0}
-.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:var(--tw-s2) var(--tw-s7) var(--tw-s2) 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:calc(var(--tw-s2)*-1);border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
 .tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
-.tw-seg{display:flex;gap:2px}
-.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
+.tw-seg{display:flex;gap:var(--tw-s1)}
+.tw-seg button{padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
 .tw-seg button:hover{background:var(--tw-hover);opacity:1}
 /* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
 .tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
-.tw-sws{display:flex;align-items:center;gap:8px}
+.tw-sws{display:flex;align-items:center;gap:var(--tw-s4)}
 .tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
 .tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
-.tw button.tw-x{margin-left:2px;padding:4px 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x{margin-left:var(--tw-s1);padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-dim)}
 .tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
 .tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
-.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px 10px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px var(--tw-s5);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
 .tw-chip:hover{color:var(--tw-acc)}
 .tw-space{height:56px}
-.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 16px 40px -14px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.14);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:var(--tw-s2);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 12px 32px -14px var(--tw-shade-deep),0 1px 2px var(--tw-shade-edge);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .tw-menu[hidden]{display:none}
-.tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:var(--tw-s4);padding:7px var(--tw-s6) 7px var(--tw-s4);border-radius:4px;white-space:nowrap;cursor:pointer}
 .tw-menu [role="option"].act{background:var(--tw-hover)}
 .tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
-.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.tw-menu .tw-grp{padding:9px var(--tw-s4) 5px;color:var(--tw-dim);font-size:11px}
 .tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
-@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
+@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:var(--tw-s5)}}
 @media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
 /* glass surface: a soft backdrop behind translucent panels */
 html[data-tw-surface="glass"]{background:var(--tw-app)!important}
@@ -719,10 +724,9 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
   <section class="slide s-title" data-title="A month of Sandbox" data-sec="0">
     <div class="sbody">
       <div class="tl">
-        <span class="mark"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="6.5" y="6.5" width="5" height="5" fill="currentColor"/></svg>acme</span>
+        <span class="mark"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2" y="2" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="6.5" y="6.5" width="5" height="5" fill="currentColor"/></svg>Harbor</span>
         <h1>A month of the Sandbox workspace on the model gateway</h1>
         <p class="sub" id="t-sub"></p>
-        <div class="meta"><span class="pill plain">Usage review</span><span class="pill plain">Sandbox</span><span class="pill plain">Sample data</span></div>
       </div>
       <div class="stack"><div class="stepcard" id="t-card"></div></div>
     </div>
@@ -731,7 +735,6 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
 
   <section class="slide s-agenda" data-title="Agenda" data-sec="0">
     <div class="sbody">
-      <p class="eyebrow">Agenda</p>
       <h2>Four parts: spend, speed, reliability, and what to change</h2>
       <ol>
         <li><b>Spend</b><span id="a1"></span></li>
@@ -754,7 +757,6 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
 
   <section class="slide s-divider" data-title="Spend" data-sec="1">
     <div class="sbody">
-      <p class="num">Part 1 of 4</p>
       <h2>Where the money went</h2>
       <p class="sub">The billing cycle against its limit, which models cost the most, and how spend moved day to day.</p>
       <div class="road"><span class="on">Spend</span><span>Speed</span><span>Reliability</span><span>Next</span></div>
@@ -766,7 +768,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
     <div class="sbody">
       <h2 id="c-h"></h2>
       <p class="sub" id="c-sub"></p>
-      <article class="card chart" id="c-cycle"><header class="ch"><div><h3>This billing cycle</h3><p class="form">cumulative spend · against last cycle and the limit</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></article>
+      <article class="card chart" id="c-cycle"><header class="ch"><div><h3>This billing cycle</h3><p class="form">cumulative spend against last cycle and the limit</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></article>
     </div>
     <aside class="notes">The dotted line carries this cycle’s daily average to the end of the month; it is a projection, not a forecast.</aside>
   </section>
@@ -776,8 +778,8 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
       <h2 id="s-h"></h2>
       <p class="sub">The same five groups, counted two ways over the last 30 days.</p>
       <div class="pair">
-        <article class="card chart" id="c-req"><header class="ch"><div><h3>Share of requests</h3><p class="form">donut · requests in the range</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div></article>
-        <article class="card chart" id="c-share"><header class="ch"><div><h3>Share of spend</h3><p class="form">donut · spend in the range</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div></article>
+        <article class="card chart" id="c-req"><header class="ch"><div><h3>Share of requests</h3><p class="form">donut of requests in the range</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div></article>
+        <article class="card chart" id="c-share"><header class="ch"><div><h3>Share of spend</h3><p class="form">donut of spend in the range</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div></article>
       </div>
     </div>
     <aside class="notes">Same colours on both sides: compare the pink slice left and right.</aside>
@@ -787,7 +789,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
     <div class="sbody">
       <h2 id="d-h"></h2>
       <p class="sub" id="d-sub"></p>
-      <article class="card chart" id="c-spend"><header class="ch"><div><h3>Workspace usage</h3><p class="form">stacked columns · spend per day by model</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></article>
+      <article class="card chart" id="c-spend"><header class="ch"><div><h3>Workspace usage</h3><p class="form">stacked columns, spend per day by model</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></article>
     </div>
     <aside class="notes">Weekends are the short columns; the dashed rule is where the billing cycle turned over.</aside>
   </section>
@@ -796,7 +798,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
     <div class="sbody">
       <h2 id="h-h"></h2>
       <p class="sub">Requests by weekday and hour, UTC. Darker is busier.</p>
-      <article class="card chart" id="c-hours"><header class="ch"><div><h3>When requests arrive</h3><p class="form">heat grid · weekday × hour, UTC</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></article>
+      <article class="card chart" id="c-hours"><header class="ch"><div><h3>When requests arrive</h3><p class="form">heat grid, weekday by hour, UTC</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></article>
     </div>
     <aside class="notes">The four thin bright columns are the CI runner on its six-hourly schedule; everything else is people.</aside>
   </section>
@@ -805,7 +807,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
     <div class="sbody">
       <h2>Each model keeps to its own latency band</h2>
       <p class="sub" id="l-sub"></p>
-      <article class="card chart" id="c-scatter"><header class="ch"><div><h3>Latency against output</h3><p class="form">scatter · one dot per request, output tokens on a log scale</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></article>
+      <article class="card chart" id="c-scatter"><header class="ch"><div><h3>Latency against output</h3><p class="form">scatter, one dot per request, output tokens on a log scale</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></article>
     </div>
     <aside class="notes">Read across, not up: at the same output size the bands do not overlap, so the model choice sets the wait.</aside>
   </section>
@@ -814,9 +816,9 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
     <div class="sbody">
       <h2 id="f-h"></h2>
       <p class="sub" id="f-sub"></p>
-      <article class="card chart" id="c-fail"><header class="ch"><div><h3>Failed requests</h3><p class="form">stacked columns · errors and rate limits per day</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></article>
+      <article class="card chart" id="c-fail"><header class="ch"><div><h3>Failed requests</h3><p class="form">stacked columns, errors and rate limits per day</p></div></header><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></article>
     </div>
-    <aside class="notes">The dashed rule marks the Openrange incident: one tall day, not a trend. The steady part is rate limits, which is a capacity question, not a provider outage.</aside>
+    <aside class="notes">The dashed rule marks the Openrange incident, a single tall day. The steady part underneath is rate limits, which is a capacity question.</aside>
   </section>
 
   <section class="slide s-table" data-title="Every model" data-sec="3">
@@ -1099,7 +1101,7 @@ card('cycle', { host: '#c-cycle', title: 'This billing cycle', cap: 'The dotted 
   const pts = Array.from({ length: D }, (_, i) => {
     const d = i + 1, yc = d <= len ? ax.y(at(d)) : null, yp = d <= plen ? ax.y(prev[i]) : null;
     return { x: x(d), y: Math.min(yc ?? 1e9, yp ?? 1e9), hov: `<path class="xh" d="M${r1(x(d))} ${ax.y0}V${ax.y1}"/>` + (yc != null ? `<circle class="hd" cx="${r1(x(d))}" cy="${r1(yc)}" r="4" style="fill:var(--accent)"/>` : '') + (yp != null ? `<circle class="hd" cx="${r1(x(d))}" cy="${r1(yp)}" r="4" style="fill:var(--s0)"/>` : ''),
-      tip: { t: `Day ${d} of the cycle`, rows: [['--accent', `${mon} ${d}${d > n ? ', projected' : ''}`, d <= len ? usd(at(d)) : '–'], ['--s0', `${pmon} ${d}`, d <= plen ? usd(prev[i]) : '–'], [null, 'limit', usd(LIMIT)]] } };
+      tip: { t: `Day ${d} of the cycle`, rows: [['--accent', `${mon} ${d}${d > n ? ', projected' : ''}`, d <= len ? usd(at(d)) : 'none'], ['--s0', `${pmon} ${d}`, d <= plen ? usd(prev[i]) : 'none'], [null, 'limit', usd(LIMIT)]] } };
   });
   return { body, pts, hover: 'x',
     legend: [{ c: '--accent', kind: 'ln', label: `${mon} so far`, note: usd(now) }, { c: '--s0', kind: 'ln', label: `${pmon}, last cycle`, note: usd(pend) }],
@@ -1120,7 +1122,7 @@ card('scatter', { host: '#c-scatter', title: 'Latency against output', cap: 'Eac
   const order = rows.map((r, i) => i).sort((p, q) => groupOf(rows[q].m) - groupOf(rows[p].m)); /* "other" underneath, atlas-large on top */
   for (const i of order) { const r = rows[i]; body += `<circle class="sc" data-i="${i}" cx="${r1(x(r.tout))}" cy="${r1(y(r.ms))}" r="2.8" style="fill:var(${GROUP[groupOf(r.m)].c})"/>`; }
   const pts = rows.map(r => { const g = GROUP[groupOf(r.m)], px = x(r.tout), py = y(r.ms);
-    return { x: px, y: py, hov: `<circle class="hd" cx="${r1(px)}" cy="${r1(py)}" r="5" style="fill:var(${g.c})"/>`, tip: { t: `${r.id} · ${dl(DATA.day[r.d].date)} ${hh(r.hour)}`, rows: [[g.c, MODEL[r.m].name, CLIENT[r.c].name], [null, 'output', fmt(r.tout) + ' tokens'], [null, 'latency', fms(r.ms)]] } }; });
+    return { x: px, y: py, hov: `<circle class="hd" cx="${r1(px)}" cy="${r1(py)}" r="5" style="fill:var(${g.c})"/>`, tip: { t: `${r.id}, ${dl(DATA.day[r.d].date)} ${hh(r.hour)}`, rows: [[g.c, MODEL[r.m].name, CLIENT[r.c].name], [null, 'output', fmt(r.tout) + ' tokens'], [null, 'latency', fms(r.ms)]] } }; });
   const by = GROUP.map((g, gi) => rows.filter(r => groupOf(r.m) === gi));
   return { body, pts, hover: 'xy', legend: GROUP.map((g, gi) => ({ c: g.c, label: g.label, note: fmt(by[gi].length) })),
     aria: `${fmt(rows.length)} of ${fmt(ok.length)} finished requests, latency against output tokens.` };
@@ -1152,7 +1154,7 @@ card('hours', { host: '#c-hours', title: 'When requests arrive', cap: 'People wo
     row.forEach((v, h) => {
       const i = d * 24 + h, k = v ? Math.min(4, Math.floor(v / max * 5)) : -1, x = lw + h * cw;
       body += `<rect data-i="${i}" x="${r1(x + 1)}" y="${r1(d * chh + 1)}" width="${r1(cw - 2)}" height="${r1(chh - 2)}" rx="2" style="fill:${k < 0 ? 'var(--track)' : `color-mix(in oklab, var(--accent) ${steps[k]}%, var(--card))`}"/>`;
-      pts.push({ x: x + cw / 2, y: d * chh, box: [x, d * chh, cw, chh], tip: { t: `${WD[d]} · ${hh(h)}`, rows: [['--accent', 'requests', fmt(v)]] } });
+      pts.push({ x: x + cw / 2, y: d * chh, box: [x, d * chh, cw, chh], tip: { t: `${WD[d]} ${hh(h)}`, rows: [['--accent', 'requests', fmt(v)]] } });
     });
   });
   for (let h = 0; h < 24; h += 3) body += T(lw + h * cw + cw / 2, 7 * chh + 15, hh(h).slice(0, 2), 't3', 'middle');
@@ -1217,8 +1219,8 @@ function words() {
   const vega = byM[3], pr = pct(vega.n, cur.length), ps = pct(vega.sp, spend);
   const { n, len, cur: cc, prev, mon, pmon, elapsed } = CYC, now = cc[n - 1], proj = now / elapsed * len, pend = prev[prev.length - 1];
   const fails = cur.filter(r => r.status), rl = fails.filter(r => r.status === 2).length, rlH = fails.filter(r => r.status === 2 && MODEL[r.m].prov === 1).length;
-  $('#t-sub').innerHTML = `${range} · <b>${fmt(cur.length)}</b> requests from ${CLIENT.length} clients, to ${MODEL.length} models at ${PROV.length} providers.`;
-  $('#t-card').innerHTML = `<p class="st">Sandbox<i aria-hidden="true">·</i>last 30 days</p><p class="big2">${usd(spend)}</p><p class="sd">spent on the gateway, ${up(spend, pspend)} on the month before</p><dl><dt>Requests</dt><dd>${fmt(cur.length)}</dd><dt>Tokens</dt><dd>${tok(total(cur, r => r.tin + r.tout))}</dd><dt>Cycle limit</dt><dd>${usd(LIMIT)}</dd></dl>`;
+  $('#t-sub').innerHTML = `${range}: <b>${fmt(cur.length)}</b> requests from ${CLIENT.length} clients, to ${MODEL.length} models at ${PROV.length} providers.`;
+  $('#t-card').innerHTML = `<p class="st">Sandbox, last 30 days</p><p class="big2">${usd(spend)}</p><p class="sd">spent on the gateway, ${up(spend, pspend)} on the month before</p><dl><dt>Requests</dt><dd>${fmt(cur.length)}</dd><dt>Tokens</dt><dd>${tok(total(cur, r => r.tin + r.tout))}</dd><dt>Cycle limit</dt><dd>${usd(LIMIT)}</dd></dl>`;
   $('#a1').textContent = `This cycle against its ${usd(LIMIT)} limit, and the model that is ${ps}% of the bill from ${pr}% of the requests.`;
   $('#a3').textContent = `Which failures were outages and which were rate limits, and every model side by side.`;
   $('#k-h').textContent = `Requests are ${up(cur.length, S.prev.length)} on the month before, and spend is ${up(spend, pspend)}`;
@@ -1243,15 +1245,15 @@ function words() {
     [proj > LIMIT ? `Raise the monthly limit to ${usd(lim)}` : `Keep the ${usd(LIMIT)} monthly limit`, proj > LIMIT ? `At this cycle’s pace the workspace passes ${usd(LIMIT)} before the month ends, and requests over the cap are refused.` : `At this cycle’s pace the workspace ends the month under the cap with room to spare.`, 'ana@sample.test'],
     ['Cap vega-reasoner per day', `It is ${ps}% of spend from ${pr}% of requests. A daily cap keeps one long session from setting the month’s bill.`, 'ana@sample.test'],
     ['Ask Helix Cloud for rate-limit headroom', `${fmt(rl)} requests were refused for rate limits this month, ${pct(rlH, rl)}% of them at Helix Cloud, where the fallback also lands.`, 'lee@sample.test'],
-  ].map(([h, p, w]) => `<article class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p><p class="who"><i aria-hidden="true">${esc(w[0])}</i>${esc(w)}</p></article>`).join('');
+  ].map(([h, p, w]) => `<article class="card"><h3>${esc(h)}</h3><p>${esc(p)}</p><p class="who"><i aria-hidden="true">${esc(w[0].toUpperCase())}</i>${esc(w)}</p></article>`).join('');
 }
 /* the frame every slide shares: the section tabs on top, the mark and the page number underneath */
 function frames() {
   const all = document.querySelectorAll('.slide'), last = DATA.day[DATA.DAYS - 1].date, first = DATA.day[DATA.DAYS - 30].date;
   all.forEach((s, i) => {
     const sec = +s.dataset.sec;
-    if (!s.classList.contains('s-title') && !s.classList.contains('s-divider')) s.insertAdjacentHTML('afterbegin', `<header class="shead"><nav aria-label="Sections">${SECS.map((x, j) => `<span${j === sec ? ' class="on"' : ''}>${x}</span>`).join('')}</nav><span class="range"><button type="button" tabindex="-1" aria-pressed="true">${dl(first)} – ${dl(last)}</button></span></header>`);
-    s.insertAdjacentHTML('beforeend', `<footer class="sfoot"><span class="mark">${mk}acme<span style="font-weight:400;color:var(--dim)">&nbsp;· Sandbox usage review</span></span><b>${String(i + 1).padStart(2, '0')} / ${String(all.length).padStart(2, '0')}</b></footer>`);
+    if (!s.classList.contains('s-title') && !s.classList.contains('s-divider')) s.insertAdjacentHTML('afterbegin', `<header class="shead"><nav aria-label="Sections">${SECS.map((x, j) => `<span${j === sec ? ' class="on"' : ''}>${x}</span>`).join('')}</nav><span class="range">${dl(first)} to ${dl(last)}</span></header>`);
+    s.insertAdjacentHTML('beforeend', `<footer class="sfoot"><span class="mark">${mk}Harbor<span class="deckname">Sandbox usage review, sample data</span></span><b>${String(i + 1).padStart(2, '0')} / ${String(all.length).padStart(2, '0')}</b></footer>`);
   });
 }
 

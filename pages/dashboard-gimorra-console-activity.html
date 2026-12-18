@@ -74,6 +74,9 @@ Kept in make-guardrails.py; run it again after changing the list. -->
           #v-engagements, #v-findings: .card.logs + .rt (records table) · .drawer (one finding, its proof) · .tip · .toast
 -->
 <style>
+/* Hallmark · checked: 2026-12-18 · genre: modern-minimal (inferred)
+ * floor: 0 FAIL · fixed: 37 (20, 26a, 34, 38iii, 39a, 40, 48, 49a, 63, 67) · structural: 0 printed
+ * built: the project · redesign: polish · v2.0.0 */
 :root{
   color-scheme: dark light;
   --bg: light-dark(#ebebe9, #0d0d0d);
@@ -95,6 +98,10 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --accent-fg: light-dark(color-mix(in oklab, var(--accent) 86%, #000), color-mix(in oklab, var(--accent) 62%, #fff));
   --accent-soft: color-mix(in oklab, var(--accent) 16%, transparent);
   --focus: var(--accent-fg);
+  --on-accent: #f6f7ff; /* text on the accent fill, tinted toward it */
+  --shade: #05061a; /* scrims, drops and shades: a near-black tinted toward the accent */
+  --drop: color-mix(in srgb, var(--shade) 55%, transparent);
+  --field-edge: light-dark(#858581, #6b6b6b); /* 3:1 or better against the inset fill */
   /* chart series: four hues in a fixed order (job kinds, the open verdict, the operator), then grey */
   --s0: light-dark(#a6a6a2, #5a5a5a);
   --s1: light-dark(#4357e8, #6b7cf6);
@@ -116,12 +123,14 @@ Kept in make-guardrails.py; run it again after changing the list. -->
 :root[data-theme="light"]{color-scheme:light}
 :root[data-theme="dark"]{color-scheme:dark}
 *{box-sizing:border-box}
+html,body{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
 ::selection{background:color-mix(in oklab, var(--accent) 40%, transparent)}
 a{color:inherit}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-ctl)}
 h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance}
 h2,h3{font-weight:500}
 b,strong{font-weight:500;color:var(--ink)}
 code{font-family:var(--mono);font-size:12.5px;padding:2px 6px;border-radius:4px;background:var(--inset);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--ink);white-space:nowrap}
@@ -143,6 +152,7 @@ svg{flex:none}
 .qb:hover,.qb[aria-expanded="true"]{background:var(--hover);color:var(--ink)}
 .qb.sq{width:30px;justify-content:center;padding:0}
 .qb kbd{font:inherit}
+.ws:focus-visible,.qb:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .themebtn .moon,.themebtn[data-to="dark"] .sun{display:none}
 .themebtn[data-to="dark"] .moon{display:block}
 .avatar{display:grid;place-items:center;width:24px;height:24px;margin-left:6px;border-radius:50%;background:var(--hover);box-shadow:inset 0 0 0 1px var(--line-2);font-size:11px;color:var(--ink-2)}
@@ -191,7 +201,7 @@ svg{flex:none}
 
 /* ---------- activity: workspace usage ---------- */
 .usage{margin-top:64px}
-.uhead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.uhead{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px}
 .big{font-size:26px;font-weight:500;line-height:1.2;letter-spacing:-0.02em;font-variant-numeric:tabular-nums}
 .ul{margin-top:4px;color:var(--ink-2);font-size:15px}
 .ul b{font-weight:400;font-variant-numeric:tabular-nums}
@@ -207,19 +217,18 @@ svg{flex:none}
 .arrows{display:flex;gap:2px;margin-top:2px}
 .stack{position:relative;margin-top:28px;padding-top:9px}
 .stack::before{content:"";position:absolute;left:12px;right:12px;top:0;height:24px;border-radius:10px 10px 0 0;background:color-mix(in oklab, var(--accent) 52%, var(--sheet))}
-.stepcard{position:relative;display:flex;flex-direction:column;min-height:174px;padding:18px 18px 16px;border-radius:10px;background:linear-gradient(168deg, var(--accent), color-mix(in oklab, var(--accent) 84%, #000) 70%);color:#fff;font-size:15px;box-shadow:inset 0 1px 0 rgb(255 255 255 / 0.12)}
+.stepcard{position:relative;display:flex;flex-direction:column;min-height:174px;padding:18px 18px 16px;border-radius:10px;background:color-mix(in oklab, var(--accent) 90%, var(--shade));color:var(--on-accent);font-size:15px;box-shadow:inset 0 1px 0 color-mix(in srgb, var(--on-accent) 12%, transparent)}
 .stepcard .st{font-weight:500}
-.stepcard .st i{font-style:normal;margin:0 6px;opacity:0.7}
-.stepcard .sd{margin-top:2px;color:rgb(255 255 255 / 0.94);line-height:1.5}
-.stepcard ol{margin:12px 0 0;padding-left:20px;color:rgb(255 255 255 / 0.94);font-size:14px;line-height:1.6}
+.stepcard .sd{margin-top:2px;color:color-mix(in srgb, var(--on-accent) 94%, transparent);line-height:1.5}
+.stepcard ol{margin:12px 0 0;padding-left:20px;color:color-mix(in srgb, var(--on-accent) 94%, transparent);font-size:14px;line-height:1.6}
 .stepcard ol[hidden]{display:none}
 .stepcard .sa{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:18px}
 .stepcard .go{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;font-weight:500}
 .stepcard .go .ic{width:12px;height:12px;transition:transform 0.2s var(--ease)}
 .stepcard .go[aria-expanded="true"] .ic{transform:rotate(90deg)}
-.stepcard .done{all:unset;cursor:pointer;padding:4px 10px;border-radius:var(--r-pill);background:rgb(0 0 0 / 0.18);font-size:13px;font-weight:500}
-.stepcard .done:hover{background:rgb(0 0 0 / 0.28)}
-.stepcard :focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:4px}
+.stepcard .done{all:unset;cursor:pointer;padding:4px 10px;border-radius:var(--r-pill);background:color-mix(in srgb, var(--shade) 18%, transparent);font-size:13px;font-weight:500}
+.stepcard .done:hover{background:color-mix(in srgb, var(--shade) 28%, transparent)}
+.stepcard :focus-visible{outline:2px solid var(--on-accent);outline-offset:2px;border-radius:4px}
 .stepcard .ok{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
 .rail .dismiss{margin-top:26px}
 .strip{margin-top:22px}
@@ -235,8 +244,8 @@ svg{flex:none}
 .audit .w{font-size:15px;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
 .audit time{color:var(--ink-2);font-size:14px;white-space:nowrap;padding-top:1px;font-variant-numeric:tabular-nums}
 .who{display:inline-flex;align-items:center;gap:8px;margin-top:6px;color:var(--ink-2);font-size:14px}
-.who i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--hover);box-shadow:inset 0 0 0 1px var(--line-2);font-style:normal;font-size:10px;color:var(--ink-2);text-transform:uppercase}
-@media (max-width:1180px){.split{grid-template-columns:minmax(0,1fr);gap:56px}.rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:40px}.rail > section + section{margin-top:0;padding-top:0;border-top:0}}
+.who i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--hover);box-shadow:inset 0 0 0 1px var(--line-2);font-style:normal;font-size:10px;color:var(--ink-2)}
+@media (max-width:1180px){.split{grid-template-columns:minmax(0,1fr);gap:56px}.rail{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:40px}.rail > section + section{margin-top:0;padding-top:0;border-top:0}}
 
 /* ---------- stat tiles ---------- */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
@@ -321,8 +330,8 @@ tbody tr:last-child td{border-bottom:0}
 .logs{padding:18px 20px 16px}
 .rt{margin-top:16px}
 .rt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.rt-search{display:flex;align-items:center;gap:8px;flex:1 1 200px;max-width:280px;height:32px;padding:0 11px;border-radius:var(--r-ctl);background:var(--inset);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--dim);cursor:text;transition:box-shadow 0.15s,color 0.15s}
-.rt-search:focus-within{box-shadow:inset 0 0 0 1px var(--accent-fg);color:var(--ink)}
+.rt-search{display:flex;align-items:center;gap:8px;flex:1 1 200px;max-width:280px;height:32px;padding:0 11px;border-radius:var(--r-ctl);background:var(--inset);box-shadow:inset 0 0 0 1px var(--field-edge);color:var(--dim);cursor:text;transition:box-shadow 0.15s,color 0.15s}
+.rt-search:focus-within{outline:2px solid var(--focus);outline-offset:-1px;color:var(--ink)}
 .rt-search svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
 .rt-search input{all:unset;flex:1;min-width:0;font-size:13.5px;color:var(--ink)}
 .rt-search input::placeholder{color:var(--dim)}
@@ -359,11 +368,11 @@ tbody tr:last-child td{border-bottom:0}
 .rt-page{min-width:6ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink-2)}
 .rt-step{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;width:32px;height:32px;border-radius:var(--r-ctl);background:var(--raised);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--ink-2);transition:color 0.15s,background 0.15s}
 .rt-step svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.rt-step:hover{color:var(--ink);background:var(--hover)}
-.rt-step:disabled{opacity:0.4;pointer-events:none}
+.rt-step:not(:disabled):hover{color:var(--ink);background:var(--hover)}
+.rt-step:disabled{opacity:0.4;cursor:not-allowed}
 .rt :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .rt-search input:focus-visible{outline:0}
-.rt-menu{position:fixed;z-index:70;box-sizing:border-box;min-width:150px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 16px 34px -16px rgb(0 0 0 / 0.55);font-size:13px;color:var(--ink-2);outline:0;scrollbar-width:thin;-webkit-user-select:none;user-select:none}
+.rt-menu{position:fixed;z-index:70;box-sizing:border-box;min-width:150px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 16px 34px -16px var(--drop);font-size:13px;color:var(--ink-2);outline:0;scrollbar-width:thin;-webkit-user-select:none;user-select:none}
 .rt-menu[hidden]{display:none}
 .rt-menu [role="option"]{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:6px 10px;border-radius:var(--r-ctl);white-space:nowrap;cursor:pointer}
 .rt-menu [role="option"].act{background:var(--hover);color:var(--ink)}
@@ -378,7 +387,7 @@ tbody tr:last-child td{border-bottom:0}
 .trail .kind{margin-left:10px;vertical-align:1px}
 
 /* ---------- tooltip ---------- */
-.tip{position:fixed;left:0;top:0;z-index:60;min-width:150px;max-width:300px;padding:9px 11px;border-radius:8px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 16px 34px -16px rgb(0 0 0 / 0.55);font-size:12.5px;line-height:1.45;color:var(--ink-2);pointer-events:none;opacity:0;transition:opacity 0.12s}
+.tip{position:fixed;left:0;top:0;z-index:60;min-width:150px;max-width:300px;padding:9px 11px;border-radius:8px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 16px 34px -16px var(--drop);font-size:12.5px;line-height:1.45;color:var(--ink-2);pointer-events:none;opacity:0;transition:opacity 0.12s}
 .tip.show{opacity:1}
 .tip-t{margin:0 0 6px;color:var(--dim)}
 .tip-r{display:flex;align-items:center;gap:8px}
@@ -421,8 +430,8 @@ tbody tr:last-child td{border-bottom:0}
 .lnk:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
 .mono{font-family:var(--mono);font-size:12.5px}
 .note{color:var(--dim);font-size:13px;line-height:1.55}
-.btn.primary{background:var(--accent);box-shadow:none;color:#fff}
-.btn.primary:hover{background:color-mix(in oklab, var(--accent) 86%, #fff)}
+.btn.primary{background:var(--accent);box-shadow:none;color:var(--on-accent)}
+.btn.primary:hover{background:color-mix(in oklab, var(--accent) 86%, var(--on-accent))}
 .btn.danger{color:var(--err)}
 .vhead .btn{align-self:center}
 .sechead{margin:64px 0 20px}
@@ -438,11 +447,12 @@ tbody tr:last-child td{border-bottom:0}
 .fig.go{cursor:pointer}
 
 /* the waiting step card: one parked decision at a time */
-.stepcard .sd code{background:rgb(255 255 255 / 0.14);box-shadow:none;color:#fff;white-space:normal;overflow-wrap:anywhere}
+.stepcard .sd code{background:color-mix(in srgb, var(--on-accent) 14%, transparent);box-shadow:none;color:var(--on-accent);white-space:normal;overflow-wrap:anywhere}
 .stepcard .yn{display:flex;gap:6px}
-.stepcard .done.solid{background:#fff;color:color-mix(in oklab, var(--accent) 80%, #000)}
-.stepcard .done.solid:hover{background:rgb(255 255 255 / 0.88)}
-.audit .w .lnk{font-weight:500}
+.stepcard .done.solid{background:var(--on-accent);color:color-mix(in oklab, var(--accent) 80%, var(--shade))}
+.stepcard .done.solid:hover{background:color-mix(in srgb, var(--on-accent) 88%, transparent)}
+/* a recent finding keeps to one line; the full title is in its tooltip and in the drawer it opens */
+.audit .w .lnk{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500}
 
 /* pills the console adds */
 .pill.acc{--lit:var(--accent-fg);--lit-bg:var(--accent-soft)}
@@ -483,7 +493,7 @@ tbody tr:last-child td{border-bottom:0}
 .subtabs a:focus-visible{outline-offset:-2px}
 .subtabs b{font-weight:400;font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums}
 .subtabs b.hot{color:var(--dot)}
-.lede{max-width:78ch;margin-bottom:20px;color:var(--ink-2)}
+.lede{max-width:68ch;margin-bottom:20px;color:var(--ink-2)}
 .kvs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px 24px;margin-top:16px}
 .kvs span{display:block}
 .kvs span:first-child{color:var(--dim);font-size:13px}
@@ -499,9 +509,9 @@ tbody tr:last-child td{border-bottom:0}
 .redact{color:var(--warn)}
 
 /* the finding drawer */
-.scrim{position:fixed;inset:0;z-index:49;background:rgb(0 0 0 / 0.42);opacity:0;pointer-events:none;transition:opacity 0.2s}
+.scrim{position:fixed;inset:0;z-index:49;background:color-mix(in srgb, var(--shade) 42%, transparent);opacity:0;pointer-events:none;transition:opacity 0.2s}
 .scrim.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:8px;right:8px;bottom:8px;z-index:50;display:flex;flex-direction:column;width:min(560px,calc(100vw - 16px));border-radius:var(--r-sheet);background:var(--sheet);box-shadow:0 0 0 1px var(--line-2),0 24px 60px -20px rgb(0 0 0 / 0.6);transform:translateX(calc(100% + 16px));visibility:hidden;transition:transform 0.28s var(--ease),visibility 0s 0.28s}
+.drawer{position:fixed;top:8px;right:8px;bottom:8px;z-index:50;display:flex;flex-direction:column;width:min(560px,calc(100% - 16px));border-radius:var(--r-sheet);background:var(--sheet);box-shadow:0 0 0 1px var(--line-2),0 24px 60px -20px color-mix(in srgb, var(--shade) 60%, transparent);transform:translateX(calc(100% + 16px));visibility:hidden;transition:transform 0.28s var(--ease),visibility 0s 0.28s}
 .drawer.open{transform:none;visibility:visible;transition:transform 0.28s var(--ease)}
 .dh{display:flex;align-items:center;justify-content:space-between;gap:12px;height:56px;flex:none;padding:0 14px 0 24px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--dim)}
 .db{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:24px 24px 32px;scrollbar-width:thin}
@@ -532,10 +542,10 @@ legend{padding:0;font-size:15px;font-weight:500}
 .fld{margin-top:22px}
 .fld + .fld{margin-top:28px}
 .fld h2{display:flex;align-items:center;gap:10px;font-size:15px}
-.fld h2 em{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line-2);font-style:normal;font-size:11px;color:var(--ink-2)}
-.in{all:unset;box-sizing:border-box;display:block;width:100%;height:38px;margin-top:12px;padding:0 12px;border-radius:var(--r-ctl);background:var(--inset);box-shadow:inset 0 0 0 1px var(--line-2);font-size:14px;color:var(--ink);transition:box-shadow 0.15s}
+.fld h2 em{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--line-2);font-style:normal;font-size:11px;color:inherit}
+.in{all:unset;box-sizing:border-box;display:block;width:100%;height:38px;margin-top:12px;padding:0 12px;border-radius:var(--r-ctl);background:var(--inset);box-shadow:inset 0 0 0 1px var(--field-edge);font-size:14px;color:var(--ink)}
 .in::placeholder{color:var(--dim)}
-.in:focus{box-shadow:inset 0 0 0 1px var(--accent-fg)}
+.in:focus{outline:2px solid var(--focus);outline-offset:-1px}
 textarea.in{height:auto;min-height:92px;padding:10px 12px;white-space:pre-wrap;line-height:1.5}
 .help{margin-top:8px;color:var(--dim);font-size:13px}
 .icards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
@@ -572,21 +582,22 @@ textarea.in{height:auto;min-height:92px;padding:10px 12px;white-space:pre-wrap;l
 .srow > span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 
 /* the toast */
-.toast{position:fixed;left:50%;bottom:24px;z-index:80;max-width:calc(100vw - 32px);padding:10px 14px;border-radius:8px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 16px 34px -16px rgb(0 0 0 / 0.55);font-size:13.5px;color:var(--ink);opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity 0.18s,transform 0.18s var(--ease)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:80;max-width:calc(100vw - 32px);padding:10px 14px;border-radius:8px;background:var(--raised);box-shadow:0 0 0 1px var(--line-2),0 16px 34px -16px var(--drop);font-size:13.5px;color:var(--ink);opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity 0.18s,transform 0.18s var(--ease)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:1100px){.kpis.k5{grid-template-columns:repeat(2,minmax(0,1fr))}.icards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:760px){.row3{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:minmax(0,1fr)}.toc button{grid-template-columns:20px minmax(0,1fr) 40px}.toc button > :nth-child(2),.toc button > :nth-child(4){display:none}.fcard{padding:18px 16px 20px}.top .ver{display:none}}
 @media (max-width:640px){.ws{gap:0;padding:0 5px;font-size:0}.ws .ic{display:none}.ws .av{font-size:11px}}
 @media (max-width:480px){.icards{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:360px){.top .vr,.top .avatar{display:none}}
 @media print{.drawer,.scrim,.toast{display:none}}
 
 /* browser surfaces: the parts the page does not draw still follow the palette */
 input,textarea{caret-color:var(--accent-fg)}
 
 /* keyboard: let a keyboard user jump the nav straight to the content */
-.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:14px;text-decoration:none}
-.skip:focus{left:8px}
+.skip{position:absolute;left:8px;top:8px;transform:translateY(-200%);z-index:999;padding:8px 12px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:14px;text-decoration:none}
+.skip:focus{transform:none}
 [tabindex="-1"]:focus{outline:none}
 </style>
 <!-- tweaks:start -->
@@ -622,38 +633,38 @@ window.TWEAK_PAGE = {
 </script>
 <style id="tw-css">
 /* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
-:root{--tw-shade:rgb(0 0 0 / .4);--tw-shade-deep:rgb(0 0 0 / .45);--tw-shade-edge:rgb(0 0 0 / .14)}
-.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 6px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
+:root{--tw-s1:2px;--tw-s2:4px;--tw-s3:6px;--tw-s4:8px;--tw-s5:10px;--tw-s6:12px;--tw-s7:14px;--tw-shade:rgb(0 0 0 / .4);--tw-shade-deep:rgb(0 0 0 / .45);--tw-shade-edge:rgb(0 0 0 / .14)}
+.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--tw-s1) var(--tw-s5);width:max-content;max-width:calc(100vw - 24px);padding:var(--tw-s2) var(--tw-s3);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
 html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
 .tw[hidden],.tw-chip[hidden]{display:none}
-.tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
+.tw-ctl{display:flex;align-items:center;gap:var(--tw-s3);height:24px;padding:0 var(--tw-s2);white-space:nowrap}
 .tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
-.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0}
-.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:var(--tw-s2) var(--tw-s7) var(--tw-s2) 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:calc(var(--tw-s2)*-1);border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
 .tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
-.tw-seg{display:flex;gap:2px}
-.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
+.tw-seg{display:flex;gap:var(--tw-s1)}
+.tw-seg button{padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
 .tw-seg button:hover{background:var(--tw-hover);opacity:1}
 /* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
 .tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
-.tw-sws{display:flex;align-items:center;gap:8px}
+.tw-sws{display:flex;align-items:center;gap:var(--tw-s4)}
 .tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
 .tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
-.tw button.tw-x{margin-left:2px;padding:4px 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x{margin-left:var(--tw-s1);padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-dim)}
 .tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
 .tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
-.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px 10px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
+.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px var(--tw-s5);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
 .tw-chip:hover{color:var(--tw-acc)}
 .tw-space{height:56px}
-.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 16px 40px -14px var(--tw-shade-deep),0 1px 2px var(--tw-shade-edge);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:var(--tw-s2);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 12px 32px -14px var(--tw-shade-deep),0 1px 2px var(--tw-shade-edge);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .tw-menu[hidden]{display:none}
-.tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:var(--tw-s4);padding:7px var(--tw-s6) 7px var(--tw-s4);border-radius:4px;white-space:nowrap;cursor:pointer}
 .tw-menu [role="option"].act{background:var(--tw-hover)}
 .tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
-.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:11px}
+.tw-menu .tw-grp{padding:9px var(--tw-s4) 5px;color:var(--tw-dim);font-size:11px}
 .tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
-@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
+@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:var(--tw-s5)}}
 @media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
 /* glass surface: a soft backdrop behind translucent panels */
 html[data-tw-surface="glass"]{background:var(--tw-app)!important}
@@ -978,7 +989,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
     <div class="wrap">
       <header class="vhead"><div><h1>Engagements</h1><p id="eng-scope"></p></div><a class="btn sm" href="#new-scan">New scan</a></header>
       <article class="card logs">
-        <header class="ch"><div><h2>Every engagement</h2><p class="form">table · search · filters · sort · a row opens the run</p></div></header>
+        <header class="ch"><div><h2>Every engagement</h2><p class="form">table with search, filters and sort; a row opens the run</p></div></header>
         <div id="rt-eng"></div>
       </article>
     </div>
@@ -989,7 +1000,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
     <div class="wrap">
       <header class="vhead"><div><h1>Findings</h1><p id="find-scope"></p></div></header>
       <article class="card logs">
-        <header class="ch"><div><h2>Every finding recorded</h2><p class="form">table · search · filters · sort · a row opens its proof</p></div></header>
+        <header class="ch"><div><h2>Every finding recorded</h2><p class="form">table with search, filters and sort; a row opens its proof</p></div></header>
         <div id="rt-find"></div>
       </article>
     </div>
@@ -998,7 +1009,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
 
 <footer class="foot">
   <span>Sample console: every name and number on it is invented, and nothing it shows was sent anywhere.</span>
-  <span><code>⌘K</code> search findings · <code>Esc</code> close</span>
+  <span><code>⌘K</code> search findings, <code>Esc</code> close</span>
 </footer>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Finding" aria-hidden="true" inert>
@@ -1328,7 +1339,7 @@ function wire(c) {
 /* ================= dashboard charts ================= */
 const spendOf = list => sum(list.map(j => j.cost));
 const sevG = SEV.map(s => ({ label: s, c: '--sev-' + s }));
-card('timeline', { h: 240, title: 'Findings over time', form: 'stacked columns · last 12 days', cap: 'Every finding recorded, by the day it was found, stacked by severity with critical at the base.' }, ({ W, H, list }) => {
+card('timeline', { h: 240, title: 'Findings over time', form: 'stacked columns, last 12 days', cap: 'Every finding recorded, by the day it was found, stacked by severity with critical at the base.' }, ({ W, H, list }) => {
   const days = Array.from({ length: 12 }, (_, d) => SEV.map(s => count(list, f => f.sev === s && f.age === 12 - d))), B = days.map((_, i) => ({ label: dayLabel(i) }));
   const o = stackCols(W, H, B, sevG, (b, gi, i) => days[i][gi], { fmt,
     tip: (b, i, v) => ({ t: b.label, rows: sevG.map((g, gi) => v[gi] ? [g.c, g.label, fmt(v[gi])] : null).filter(Boolean).concat([[null, 'findings', fmt(sum(v))]]) }) });
@@ -1339,7 +1350,7 @@ card('timeline', { h: 240, title: 'Findings over time', form: 'stacked columns �
 });
 
 /* the verdict donut: the ring on the left, one row per verdict on the right (under it when narrow) */
-card('verdict', { h: 240, title: 'Verdict', form: 'donut · where every finding stands', cap: 'One whole: every finding filed, by where it stands now.' }, ({ W, H: H0, list }) => {
+card('verdict', { h: 240, title: 'Verdict', form: 'donut, where every finding stands', cap: 'One whole: every finding filed, by where it stands now.' }, ({ W, H: H0, list }) => {
   let H = H0;
   const items = VERD.map(v => ({ label: v[1], v: count(list, f => f.status === v[0]), c: VC[v[0]] })).filter(x => x.v), all = list.length || 1, ok = count(list, f => f.status === 'confirmed');
   const need = 16 + Math.max(...items.map(g => tw(g.label))) + 14 + tw('100%') + 10 + tw('00');
@@ -1359,28 +1370,28 @@ card('verdict', { h: 240, title: 'Verdict', form: 'donut · where every finding 
   return { body, pts, dim: true, H, table: { head: ['Verdict', 'Findings', 'Share'], rows: items.map(x => [x.label, fmt(x.v), pct(x.v, all) + '%']) },
     aria: `${ok} of ${list.length} findings confirmed; ${items.map(x => `${x.label} ${x.v}`).join(', ')}.` };
 });
-card('severity', { h: 220, title: 'Severity', form: 'ranked bars · proven over recorded', cap: 'The coloured bar is what was proven; the grey one behind it is everything recorded at that severity.' }, ({ W, H, list }) => {
+card('severity', { h: 220, title: 'Severity', form: 'ranked bars, proven over recorded', cap: 'The coloured bar is what was proven; the grey one behind it is everything recorded at that severity.' }, ({ W, H, list }) => {
   const rows = SEV.map(s => { const all = count(list, f => f.sev === s), ok = count(list, f => f.sev === s && f.status === 'confirmed'); return { label: s, v: ok, track: all, note: 'of ' + all, c: '--sev-' + s, tip: { t: s, rows: [['--sev-' + s, 'proven', fmt(ok)], ['--bar', 'recorded', fmt(all)]] } }; }).filter(r => r.track);
   const o = rankBars(W, H, rows, { f: fmt, bar: 10, pitch: 36 });
   return Object.assign(o, { legend: [{ c: '--sev-high', label: 'proven' }, { c: '--bar', label: 'recorded' }], table: { head: ['Severity', 'Proven', 'Recorded'], rows: rows.map(r => [r.label, fmt(r.v), fmt(r.track)]) }, aria: 'Proven and recorded findings per severity.' });
 });
-card('classes', { h: 220, title: 'Classes', form: 'ranked bars · top 7', cap: 'What this deployment keeps finding. The top class carries the accent.' }, ({ W, H, list }) => {
+card('classes', { h: 220, title: 'Classes', form: 'ranked bars, top 7', cap: 'What this deployment keeps finding. The top class carries the accent.' }, ({ W, H, list }) => {
   const all = tally(list, 'cls'), rows = all.slice(0, 7).map((c, i) => { const ok = count(list, f => f.cls === c[0] && f.status === 'confirmed'), k = i ? '--s0' : '--accent'; return { label: c[0], v: c[1], ok, note: ok + ' proven', c: k, tip: { t: c[0], rows: [[k, 'recorded', fmt(c[1])], [null, 'proven', fmt(ok)]] } }; });
   const o = rankBars(W, H, rows, { f: fmt, pitch: 30 });
   return Object.assign(o, { table: { head: ['Class', 'Recorded', 'Proven'], rows: rows.map(r => [r.label, fmt(r.v), fmt(r.ok)]) }, aria: `${all.length} classes; the top ${rows.length} drawn.`, cap2: all.length > 7 ? `${all.length - 7} more classes below the top 7.` : '' });
 });
-card('byeng', { h: 220, title: 'Findings by engagement', form: 'ranked bars · a row opens the run', cap: 'The bar counts every finding recorded; the note is how many of them were confirmed.' }, ({ W, H, list }) => {
+card('byeng', { h: 220, title: 'Findings by engagement', form: 'ranked bars, a row opens the run', cap: 'The bar counts every finding recorded; the note is how many of them were confirmed.' }, ({ W, H, list }) => {
   const rows = tally(list, 'eng').map(t => { const ok = count(list, f => f.eng === t[0] && f.status === 'confirmed'); return { label: t[0], v: t[1], ok, note: ok + ' confirmed', tip: { t: t[0], rows: [['--accent', 'findings', fmt(t[1])], [null, 'confirmed', fmt(ok)], [null, 'client', eng(t[0]).client]] } }; });
   const o = rankBars(W, H, rows, { c: '--accent', f: fmt, pitch: 32 });
   return Object.assign(o, { go: rows.map(r => '#engagement/' + r.label), table: { head: ['Engagement', 'Findings', 'Confirmed'], rows: rows.map(r => [r.label, fmt(r.v), fmt(r.ok)]) }, aria: 'Findings per engagement.' });
 });
-card('adjudication', { h: 220, title: 'Adjudication', form: 'split bar · who decided', cap: 'Decided findings, by who settled them: the proof engine, or an operator.' }, ({ W, H, list }) => {
+card('adjudication', { h: 220, title: 'Adjudication', form: 'split bar, who decided', cap: 'Decided findings, by who settled them: the proof engine, or an operator.' }, ({ W, H, list }) => {
   const open = count(list, f => f.status === 'open'), op = count(list, f => f.by === 'operator'), decided = list.length - open;
   const items = [{ label: 'proof engine', v: decided - op, c: '--s2' }, { label: 'operator', v: op, c: '--s4' }, { label: 'awaiting', v: open, c: '--vd-open' }];
   const o = splitBar(W, H, items, { v: decided, label: 'decided', of: 'of ' + list.length + ' findings', unit: 'findings' });
   return Object.assign(o, { legend: items.map(x => ({ c: x.c, label: x.label })), table: { head: ['Decided by', 'Findings', 'Share'], rows: items.map(x => [x.label, fmt(x.v), pct(x.v, list.length) + '%']) }, aria: `${decided} of ${list.length} decided, ${op} by an operator.` });
 });
-card('eclasses', { h: 220, title: 'Classes', form: 'ranked bars · proven over recorded', cap: 'Each class this run recorded; the coloured part was proven.' }, ({ W, H, list }) => {
+card('eclasses', { h: 220, title: 'Classes', form: 'ranked bars, proven over recorded', cap: 'Each class this run recorded; the coloured part was proven.' }, ({ W, H, list }) => {
   const rows = tally(list, 'cls').slice(0, 6).map(c => { const ok = count(list, f => f.cls === c[0] && f.status === 'confirmed'); return { label: c[0], v: ok, track: c[1], note: 'of ' + c[1], tip: { t: c[0], rows: [['--accent', 'proven', fmt(ok)], ['--bar', 'recorded', fmt(c[1])]] } }; });
   if (!rows.length) return { body: T(W / 2, H / 2, 'nothing recorded', 't3', 'middle'), pts: [], table: { head: ['Class'], rows: [] } };
   const o = rankBars(W, H, rows, { c: '--accent', f: fmt, pitch: 34 });
@@ -1408,7 +1419,7 @@ card('jobstrip', { h: 76, title: 'Jobs' }, ({ W, H }) => {
     e.jobList.forEach(j => {
       const bx = r1(x + (step - bw) / 2), h = j.cost ? Math.max(3, (j.cost / max) * (base - top)) : 0;
       body += `<g data-i="${k}"><rect class="trk" x="${bx}" y="${top}" width="${r1(bw)}" height="${base - top}" rx="1"/>${h ? `<rect x="${bx}" y="${r1(base - h)}" width="${r1(bw)}" height="${r1(h)}" rx="1" style="fill:var(${JSC[j.st]})"/>` : `<rect class="zero" x="${bx}" y="${base - 4}" width="${r1(bw)}" height="4" rx="1"/>`}</g>`;
-      pts.push({ x: x + step / 2, y: top, box: [x + .5, 0, step - 1, base + 2], tip: { t: `${e.id} · job ${j.id}`, rows: [[JSC[j.st], JST[j.st][0].toLowerCase(), j.kind], [null, 'cost', usd(j.cost)], [null, 'turns', fmt(j.turns)]] } });
+      pts.push({ x: x + step / 2, y: top, box: [x + .5, 0, step - 1, base + 2], tip: { t: `${e.id}, job ${j.id}`, rows: [[JSC[j.st], JST[j.st][0].toLowerCase(), j.kind], [null, 'cost', usd(j.cost)], [null, 'turns', fmt(j.turns)]] } });
       x += step; k++;
     });
     const name = e.id.split('-')[0];
@@ -1427,7 +1438,7 @@ function spark(sp) {
   const max = Math.max(...sp, 1e-9), n = sp.length, pts = sp.map((v, i) => `${r1(i / Math.max(1, n - 1) * 100)},${r1(28 - v / max * 26)}`);
   return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path class="sa" d="M0,30L${pts.join('L')}L100,30Z"/><path class="sl" vector-effect="non-scaling-stroke" d="M${pts.join('L')}"/></svg>`;
 }
-const kseg = seg => `<div class="kseg" role="img" aria-label="${esc(seg.filter(s => s[1]).map(s => `${s[2]} ${s[1]}`).join(', '))}">${seg.filter(s => s[1]).map(s => `<i style="--c:var(${s[0]});flex:${s[1]}" title="${esc(s[2])} · ${esc(String(s[3] || s[1]))}"></i>`).join('')}</div>`;
+const kseg = seg => `<div class="kseg" role="img" aria-label="${esc(seg.filter(s => s[1]).map(s => `${s[2]} ${s[1]}`).join(', '))}">${seg.filter(s => s[1]).map(s => `<i style="--c:var(${s[0]});flex:${s[1]}" title="${esc(s[2])}: ${esc(String(s[3] || s[1]))}"></i>`).join('')}</div>`;
 const kpiTile = t => `<article class="card kpi"><p class="kl">${t.l}</p><p class="kv">${t.v}${t.u ? `<small>${t.u}</small>` : ''}</p><p class="kd">${t.d}</p>${t.sp ? spark(t.sp) : t.seg ? kseg(t.seg) : ''}</article>`;
 const kpis = (tiles, five) => `<div class="kpis${five ? ' k5' : ''}">${tiles.map(kpiTile).join('')}</div>`;
 const kindSeg = jobs => KIND.map(k => { const v = spendOf(jobs.filter(j => j.kind === k)); return [KIND_C[k], Math.round(v * 100), k, usd(v)]; });
@@ -1444,20 +1455,20 @@ function pageDashboard() {
     { l: 'Findings', v: F.length, d: 'candidates recorded', sp: perDay(() => true) },
     { l: 'Proven', v: proven, d: `<b class="good">${pct(proven, F.length)}%</b> of ${F.length} candidates`, sp: perDay(f => f.status === 'confirmed') },
     { l: 'Attack surface', v: surface, d: 'assets mapped', seg: ENG.map(e => ['--bar', e.surface, e.id]) },
-    { l: 'Jobs', v: JOBS.length, d: `<b class="flat">${lv}</b> live · ${queued} queued`, seg: statusSeg(JOBS) },
+    { l: 'Jobs', v: JOBS.length, d: `<b class="flat">${lv}</b> live, ${queued} queued`, seg: statusSeg(JOBS) },
     { l: 'Transcripts', v: count(JOBS, j => j.st !== 'Q'), d: `of ${JOBS.length} jobs`, seg: [['--s1', count(JOBS, j => j.st !== 'Q'), 'with a transcript'], ['--bar', queued, 'queued']] },
-    { l: 'Spend', v: usd(spend), u: 'est.', d: `${(tk / 1000).toFixed(2)}M tokens · 81% cached`, seg: kindSeg(JOBS) },
+    { l: 'Spend', v: usd(spend), u: 'est.', d: `${(tk / 1000).toFixed(2)}M tokens, 81% cached`, seg: kindSeg(JOBS) },
     { l: 'Untriaged', v: open, d: `${F.length - open} decided`, sp: perDay(f => f.status === 'open') },
   ];
   return `<div class="wrap split">
     <div class="main-col">
-      <header class="vhead"><div><h1>Dashboard</h1><p>${proven} proven of ${F.length} findings · ${ENG.length} engagements, ${run} running · last 12 days</p></div></header>
+      <header class="vhead"><div><h1>Dashboard</h1><p>${proven} proven of ${F.length} findings, ${ENG.length} engagements, ${run} running, last 12 days</p></div></header>
       ${kpis(tiles)}
       <div class="grid">${plate('timeline', 7)}${plate('verdict', 5)}</div>
       <div class="grid">${plate('severity', 6)}${plate('classes', 6)}</div>
       <div class="usage" data-card="spend" data-host>
         <header class="uhead">
-          <div><p class="big">${usd(spend)}</p><p class="ul">Estimated spend · <b>${JOBS.length} jobs</b> across ${ENG.length} engagements · ${(tk / 1000).toFixed(2)}M tokens</p></div>
+          <div><p class="big">${usd(spend)}</p><p class="ul">Estimated spend: <b>${JOBS.length} jobs</b> across ${ENG.length} engagements, ${(tk / 1000).toFixed(2)}M tokens</p></div>
           <div class="uact"><button type="button" class="tb" aria-pressed="false">table</button><a class="btn sm" href="#engagements">Engagements${chev}</a></div>
         </header>
         <div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="tv" hidden></div><div class="lg"></div>
@@ -1478,7 +1489,7 @@ function pageDashboard() {
 
       <section>
         <header class="rhead">
-          <div><h2>Jobs</h2><p class="rsub">${JOBS.length} jobs<i>·</i>${lv} live<i>·</i>${queued} queued</p></div>
+          <div><h2>Jobs</h2><p class="rsub">${JOBS.length} jobs, ${lv} live, ${queued} queued</p></div>
           <a class="btn sm" href="#engagements">Details${chev}</a>
         </header>
         <div class="strip" data-card="jobstrip" data-host><div class="fig" tabindex="0" role="img"><div class="plot"></div></div><div class="lg"></div></div>
@@ -1489,7 +1500,7 @@ function pageDashboard() {
           <div><h2>Recent findings</h2><p class="rsub">${week} in the last 3 days</p></div>
           <a class="btn sm" href="#findings">Details${chev}</a>
         </header>
-        <ol>${recent.map((f, i) => `<li${i === 0 && f.age <= 1 ? ' class="new"' : ''}><span class="d" aria-hidden="true"></span><div><p class="w"><button type="button" class="lnk" data-find="${f.i}">${esc(f.title)}</button></p><p class="who"><i aria-hidden="true">${esc(f.eng[0])}</i>${esc(f.eng)} · ${f.sev}</p></div><time>${f.age}d ago</time></li>`).join('')}</ol>
+        <ol>${recent.map((f, i) => `<li${i === 0 && f.age <= 1 ? ' class="new"' : ''}><span class="d" aria-hidden="true"></span><div><p class="w"><button type="button" class="lnk" data-find="${f.i}" title="${esc(f.title)}">${esc(f.title)}</button></p><p class="who"><i aria-hidden="true">${esc(f.eng[0].toUpperCase())}</i>${esc(f.eng)}, ${f.sev}</p></div><time>${f.age}d ago</time></li>`).join('')}</ol>
       </section>
     </aside>
   </div>`;
@@ -1498,9 +1509,9 @@ function pageDashboard() {
 function stepcard() {
   const el = $('#stepcard'); if (!el) return;
   const a = APPR[apAt], n = waiting();
-  $('#wait-sub').innerHTML = n ? `${n} of ${APPR.length} open<i>·</i>${esc(a.eng)}` : `all ${APPR.length} answered`;
+  $('#wait-sub').innerHTML = n ? `${n} of ${APPR.length} open, ${esc(a.eng)}` : `all ${APPR.length} answered`;
   const [cmd, why] = a.kind === 'action' ? a.text.split(/\s{2}\(/) : [];
-  el.innerHTML = `<p class="st">${a.kind === 'action' ? 'Action' : 'Question'} ${APPR.indexOf(a) + 1}<i>·</i>${esc(a.subject)}</p><p class="sd">${cmd ? `<code>${esc(cmd)}</code> (${esc(why)}` : esc(a.text)}</p>`
+  el.innerHTML = `<p class="st">${a.kind === 'action' ? 'Action' : 'Question'} ${APPR.indexOf(a) + 1}: ${esc(a.subject)}</p><p class="sd">${cmd ? `<code>${esc(cmd)}</code> (${esc(why)}` : esc(a.text)}</p>`
     + `<ol id="apctx" hidden><li>Engagement ${esc(a.eng)}</li><li>Asked by job ${esc(a.job)}</li><li>Parked ${esc(a.age)} ago by the autonomy policy</li></ol>`
     + `<div class="sa"><button class="go" type="button" aria-expanded="false" aria-controls="apctx"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 4 4 4-4 4" stroke-width="2"/></svg><span>Show context</span></button>`
     + (a.state ? `<span class="ok"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" stroke-width="2"/></svg>${a.did[a.state === 'yes' ? 0 : 1]}</span>` : `<span class="yn"><button class="done" type="button" data-appr="${apAt}:no">${a.no}</button><button class="done solid" type="button" data-appr="${apAt}:yes">${a.yes}</button></span>`) + '</div>';
@@ -1511,7 +1522,7 @@ let recsE;
 const engRows = () => ENG.map(e => ({ ...e, nf: byEng(e.id).length, nj: e.jobList.length }));
 function engagementsTable() {
   const run = count(ENG, e => e.status === 'running');
-  $('#eng-scope').textContent = `${ENG.length} engagements, ${run} running · ${count(F, f => f.status === 'confirmed')} confirmed of ${F.length} findings · ${JOBS.length} jobs`;
+  $('#eng-scope').textContent = `${ENG.length} engagements, ${run} running, ${count(F, f => f.status === 'confirmed')} confirmed of ${F.length} findings, ${JOBS.length} jobs`;
   if (recsE) return;
   recsE = recordsTable($('#rt-eng'), {
     rows: engRows(), noun: ['engagement', 'engagements'], label: 'Every engagement', placeholder: 'Filter by id, target or client', search: ['id', 'target', 'client'], size: 10, sizes: [10, 25], sort: { key: 'age', dir: 'asc' },
@@ -1561,18 +1572,18 @@ function surfaceOf(e) {
 function engTab(e, tab) {
   const fs = byEng(e.id), ok = fs.filter(f => f.status === 'confirmed'), open = fs.filter(f => f.status === 'open');
   if (tab === 'findings') return lede('Everything this run recorded. A confirmed finding has a proof the engine replayed; an open one is a candidate and not a claim.')
-    + pane('Findings', `${fs.length} recorded · a row opens its proof`, tbl(FC, fs, { attr: f => `data-find="${f.i}"` }));
+    + pane('Findings', `${fs.length} recorded; a row opens its proof`, tbl(FC, fs, { attr: f => `data-find="${f.i}"` }));
   if (tab === 'jobs') return lede('The durable queue rows: one supervisor plus the specialist children it spawned, with what each cost. One agent conversation per job.')
-    + pane('Jobs', `${e.jobList.length} rows · ${usd(e.spend)} estimated`, tbl([{ h: 'Job', c: 'm', f: j => j.id }, { h: 'Kind', f: j => j.kind }, { h: 'Goal', c: 't', f: j => esc(j.goal) }, { h: 'Status', f: j => jobPill(j.st) }, { h: 'Activity', f: j => j.cmds ? j.cmds + ' cmd' : '–' }, { h: 'Cost', r: 1, f: j => usd(j.cost) }, { h: 'Tokens', r: 1, f: j => j.tok ? j.tok + 'k' : '–' }, { h: 'Turns', r: 1, f: j => j.turns }, { h: 'Age', r: 1, f: () => e.age + 'd' }], e.jobList));
+    + pane('Jobs', `${e.jobList.length} rows, ${usd(e.spend)} estimated`, tbl([{ h: 'Job', c: 'm', f: j => j.id }, { h: 'Kind', f: j => j.kind }, { h: 'Goal', c: 't', f: j => esc(j.goal) }, { h: 'Status', f: j => jobPill(j.st) }, { h: 'Activity', f: j => j.cmds ? j.cmds + ' cmd' : '–' }, { h: 'Cost', r: 1, f: j => usd(j.cost) }, { h: 'Tokens', r: 1, f: j => j.tok ? j.tok + 'k' : '–' }, { h: 'Turns', r: 1, f: j => j.turns }, { h: 'Age', r: 1, f: () => e.age + 'd' }], e.jobList));
   if (tab === 'surface') { const rows = surfaceOf(e); return lede(`Everything the run mapped, unioned across the deterministic sweep, the agent and the port scan, each scope-checked before use. Showing ${rows.length} of ${e.surface}.`)
     + pane('Attack surface', `${rows.length} shown of ${e.surface}`, tbl([{ h: 'Asset', c: 'w', f: r => `<span class="asset">${esc(r[0])}</span>` }, { h: 'Kind', f: r => r[1] }, { h: 'Param', c: 'm', f: r => r[2] || '–' }, { h: 'Code', c: 'm', f: r => r[3] || '–' }, { h: 'Found by', f: r => r[4] }, { h: 'Findings', r: 1, f: r => r[6] }, { h: 'Scope', f: r => r[5] === 'in' ? '<span class="pill ok">in scope</span>' : '<span class="pill plain">out</span>' }], rows)); }
   if (tab === 'coverage') { const q = e.status === 'done' ? 0 : 5; return lede('What the run tried against what, and what it queued and never got to. A coverage record is not a result: it says a check ran at a location, never that the location is clean.')
-    + kpis([{ l: 'Techniques run', v: 4, d: 'over 10 cells · 6 done · 3 skipped · 1 partial', seg: [['--ok', 6, 'done'], ['--bar', 3, 'skipped'], ['--s3', 1, 'partial']] }, { l: 'Still queued', v: q, d: 'of 9 on the worklist', seg: [['--s3', q, 'queued'], ['--ok', 9 - q, 'settled']] }, { l: 'Settled', v: 9 - q, d: 'answered by the child that took them' }, { l: 'Not pursued', v: 2, d: '2 out of scope' }])
+    + kpis([{ l: 'Techniques run', v: 4, d: 'over 10 cells: 6 done, 3 skipped, 1 partial', seg: [['--ok', 6, 'done'], ['--bar', 3, 'skipped'], ['--s3', 1, 'partial']] }, { l: 'Still queued', v: q, d: 'of 9 on the worklist', seg: [['--s3', q, 'queued'], ['--ok', 9 - q, 'settled']] }, { l: 'Settled', v: 9 - q, d: 'answered by the child that took them' }, { l: 'Not pursued', v: 2, d: '2 out of scope' }])
     + (q ? `<div class="callout"><i class="dotw" aria-hidden="true"></i><span><b>This run has unfinished work</b>${q} assets the supervisor queued and never answered. An empty findings lane is not a verdict about them: nothing looked.</span></div>` : '')
     + pane('Coverage', 'techniques against cells', tbl([{ h: 'Technique', c: 't', f: r => r[0] }, { h: 'Cells', r: 1, f: r => r[1] }, { h: 'Done', r: 1, f: r => r[2] }, { h: 'Skipped', r: 1, f: r => r[3] }, { h: 'Partial', r: 1, f: r => r[4] }], [['authorization matrix', 4, 3, 1, 0], ['injection sweep', 3, 2, 0, 1], ['session handling', 2, 1, 1, 0], ['content discovery', 1, 0, 1, 0]])); }
   if (tab === 'scope') { const dom = e.apex ? '*.' + e.apex : e.target; return lede('The rules deciding what this run was allowed to touch, declared and compiled, plus the authorization window and the rules of engagement that hard-block whole action classes.')
     + pane('Authorization', '1 amendment', `<div class="kvs"><div><span>Authorized by</span><span>ciso</span></div><div><span>Valid from</span><span>${e.age}d ago</span></div><div><span>Valid to</span><span>in 16d</span></div><div><span>Artifact</span><span class="mono">${hex(e.age + 40)}${hex(e.age + 41)}</span></div></div><p class="note" style="margin-top:16px">The boundary below was amended once. Amendment is the one sanctioned path that changes scope after authorization: it takes a fresh human-signed artifact, hash-linked to the first.</p>`)
-    + pane('Scope rules', 'deny wins over every allow · an ambiguous target blocks', tbl([{ h: 'Rule', f: r => `<span class="pill ${r[0] === 'allow' ? 'ok' : 'err'}">${r[0]}</span>` }, { h: 'Pattern', c: 'm', f: r => esc(r[1]) }, { h: 'Kind', f: r => r[2] }, { h: 'Source', f: r => r[3] }], [['allow', dom, e.apex ? 'domain' : 'cidr', 'rule'], ['allow', dom, e.apex ? 'domain' : 'cidr', 'compiled'], ['deny', 'cdn.thirdparty.example', 'host', 'rule'], ['deny', 'analytics.vendor.example', 'host', 'compiled'], ['deny', '*/logout', 'path', 'rule'], ['deny', 'state-changing methods', 'action class', e.intensity === 'aggressive' ? 'rule · lifted for this run' : 'rule']])); }
+    + pane('Scope rules', 'deny wins over every allow; an ambiguous target blocks', tbl([{ h: 'Rule', f: r => `<span class="pill ${r[0] === 'allow' ? 'ok' : 'err'}">${r[0]}</span>` }, { h: 'Pattern', c: 'm', f: r => esc(r[1]) }, { h: 'Kind', f: r => r[2] }, { h: 'Source', f: r => r[3] }], [['allow', dom, e.apex ? 'domain' : 'cidr', 'rule'], ['allow', dom, e.apex ? 'domain' : 'cidr', 'compiled'], ['deny', 'cdn.thirdparty.example', 'host', 'rule'], ['deny', 'analytics.vendor.example', 'host', 'compiled'], ['deny', '*/logout', 'path', 'rule'], ['deny', 'state-changing methods', 'action class', e.intensity === 'aggressive' ? 'rule, lifted for this run' : 'rule']])); }
   if (tab === 'approvals') { const rows = APPR.filter(a => a.eng === e.id); return lede('Actions the autonomy policy parked on a human decision, and how each was resolved.')
     + pane('Approvals', rows.length ? `${waiting(e.id)} waiting` : 'none parked', tbl([{ h: 'Kind', f: a => a.kind }, { h: 'Subject', c: 'm', f: a => a.subject }, { h: 'Asked', c: 'w', f: a => esc(a.text) }, { h: 'Job', c: 'm', f: a => a.job }, { h: 'Waiting', f: a => a.state ? '–' : a.age }, { h: '', r: 1, f: a => a.state ? `<span class="pill ${a.state === 'yes' ? 'ok' : 'plain'}">${a.did[a.state === 'yes' ? 0 : 1]} by you</span>` : `<button class="btn sm danger" type="button" data-appr="${APPR.indexOf(a)}:no">${a.no}</button> <button class="btn sm primary" type="button" data-appr="${APPR.indexOf(a)}:yes">${a.yes}</button>` }], rows, { empty: 'Nothing is waiting on a person', emptyHint: 'This run has not parked a tool call or escalated a question.' })); }
   if (tab === 'knowledge') return lede('What this run learned, was handed, and had written up about it: the agent’s own notes, the scope document its boundary was read from, and any audit deliverables. Scrubbed on the way out.')
@@ -1584,12 +1595,12 @@ function engTab(e, tab) {
   const toc = (label, list) => `<div class="toc"><h3>${label}</h3>${list.map((f, i) => `<button type="button" data-find="${f.i}"><span class="x">${i + 1}</span><span>${sevPill(f)}</span><span>${esc(f.title)}</span><span class="x">${f.cls}</span><span class="x r">${f.cvss || '–'}</span></button>`).join('')}</div>`;
   return lede('The deliverable: confirmed findings written up, open ones quarantined.')
     + kpis([{ l: 'Findings', v: fs.length, d: `<b class="good">${ok.length}</b> confirmed`, seg: VERD.map(v => [VC[v[0]], count(fs, f => f.status === v[0]), v[1].toLowerCase()]) },
-      { l: 'Jobs', v: e.jobList.length, d: `<b class="flat">${lv}</b> live · ${count(e.jobList, j => j.st !== 'Q')} transcripts`, seg: statusSeg(e.jobList) },
+      { l: 'Jobs', v: e.jobList.length, d: `<b class="flat">${lv}</b> live, ${count(e.jobList, j => j.st !== 'Q')} transcripts`, seg: statusSeg(e.jobList) },
       { l: 'Attack surface', v: e.surface, d: 'endpoints, params, hosts' },
-      { l: 'Proofs', v: ok.length, d: `hash-chained · top CVSS ${Math.max(0, ...ok.map(f => f.cvss))}`, seg: SEV.map(s => ['--sev-' + s, count(ok, f => f.sev === s), s]) },
+      { l: 'Proofs', v: ok.length, d: `hash-chained, top CVSS ${Math.max(0, ...ok.map(f => f.cvss))}`, seg: SEV.map(s => ['--sev-' + s, count(ok, f => f.sev === s), s]) },
       { l: 'Spend', v: usd(e.spend), u: 'est.', d: `pool $${fmt(POOL[e.intensity])}`, seg: kindSeg(e.jobList) }], true)
     + `<div class="grid">${plate('severity', 4, e.id)}${plate('verdict', 4, e.id)}${plate('eclasses', 4, e.id)}</div>`
-    + pane('Contents', `${ok.length + open.length} findings written up · a row opens its proof`, (ok.length ? toc(`confirmed · ${ok.length}`, ok) : '') + (open.length ? toc(`open · ${open.length}`, open) : '') + (ok.length + open.length ? '' : '<p class="note" style="margin-top:12px">Nothing confirmed or open in this run.</p>'));
+    + pane('Contents', `${ok.length + open.length} findings written up; a row opens its proof`, (ok.length ? toc(`${ok.length} confirmed`, ok) : '') + (open.length ? toc(`${open.length} open`, open) : '') + (ok.length + open.length ? '' : '<p class="note" style="margin-top:12px">Nothing confirmed or open in this run.</p>'));
 }
 function pageEngagement(id, tab) {
   const e = eng(id);
@@ -1597,8 +1608,8 @@ function pageEngagement(id, tab) {
   const fs = byEng(id), w = waiting(id), q = count(e.jobList, j => j.st === 'Q'), n = { findings: fs.length, jobs: e.jobList.length, knowledge: 2, surface: e.surface, credentials: 1, approvals: w };
   return `<div class="wrap">
     <header class="ehead"><a class="qb sq" href="#engagements" aria-label="Back to engagements"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8H3m4-4L3 8l4 4"/></svg></a><h1>${e.id}</h1>${lifePill(e)}${statPill(e)}
-      <span class="sp">${e.status === 'running' ? '<span class="range"><button type="button" aria-pressed="false" data-switch>auto-refresh · 5s</button></span>' : ''}<button class="qb sq" type="button" data-toast="Sample console: nothing was stopped." aria-label="Stop this run" title="Stop this run"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.5"/></svg></button><button class="qb sq" type="button" data-toast="Sample console: nothing was deleted." aria-label="Delete this engagement" title="Delete this engagement"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V2.5h4v2M4 4.5l.7 9h6.6l.7-9"/></svg></button></span></header>
-    <div class="chips">${w ? `<span class="pill wait">${w} waiting on a person</span>` : ''}${q ? `<span class="pill wait">${q} queued</span>` : ''}<span class="pill plain">${esc(e.apex || e.target)}${e.apex ? ' · apex' : ' · range'}</span><span class="pill acc">claude-sonnet-5-5 +2</span><span>${esc(e.client)} · ${e.intensity} · ${e.phase.toLowerCase()} · started ${e.age}d ago</span></div>
+      <span class="sp">${e.status === 'running' ? '<span class="range"><button type="button" aria-pressed="false" data-switch>auto-refresh every 5s</button></span>' : ''}<button class="qb sq" type="button" data-toast="Sample console: nothing was stopped." aria-label="Stop this run" title="Stop this run"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.5"/></svg></button><button class="qb sq" type="button" data-toast="Sample console: nothing was deleted." aria-label="Delete this engagement" title="Delete this engagement"><svg class="ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V2.5h4v2M4 4.5l.7 9h6.6l.7-9"/></svg></button></span></header>
+    <div class="chips">${w ? `<span class="pill wait">${w} waiting on a person</span>` : ''}${q ? `<span class="pill wait">${q} queued</span>` : ''}<span class="pill plain">${esc(e.apex || e.target)}${e.apex ? ' (apex)' : ' (range)'}</span><span class="pill acc">claude-sonnet-5-5 +2</span><span>${esc(e.client)}, ${e.intensity}, ${e.phase.toLowerCase()}, started ${e.age}d ago</span></div>
     ${w ? `<div class="callout"><i class="dotw" aria-hidden="true"></i><span><b>This run is blocked on a person</b>${w} decision${w > 1 ? 's are' : ' is'} parked: a tool call held for approval, or a question the supervisor escalated. Nothing below them advances until they are answered. <a href="#engagement/${id}/approvals">Open the decisions</a>.</span></div>` : ''}
     <nav class="subtabs" aria-label="Engagement sections">${ETABS.map(t => `<a href="#engagement/${id}/${t[0]}"${t[0] === tab ? ' aria-current="page"' : ''}>${t[1]}${n[t[0]] ? `<b${(t[0] === 'approvals') && n[t[0]] ? ' class="hot"' : ''}>${n[t[0]]}</b>` : ''}</a>`).join('')}</nav>
     ${engTab(e, tab)}
@@ -1608,7 +1619,7 @@ function pageEngagement(id, tab) {
 /* ================= findings ================= */
 let recsF;
 function findingsTable() {
-  $('#find-scope').textContent = `${F.length} recorded · ${count(F, f => f.status === 'confirmed')} confirmed · ${count(F, f => f.status === 'open')} open · a row opens its proof. Press ⌘K anywhere to search them.`;
+  $('#find-scope').textContent = `${F.length} recorded, ${count(F, f => f.status === 'confirmed')} confirmed, ${count(F, f => f.status === 'open')} open. A row opens its proof; press ⌘K anywhere to search them.`;
   if (recsF) return recsF.rows(F);
   recsF = recordsTable($('#rt-find'), {
     rows: F, noun: ['finding', 'findings'], label: 'Every finding recorded', placeholder: 'Filter by title, asset, class or engagement', search: ['title', 'asset', 'cls', 'eng'], size: 15, sizes: [15, 30, 50], sort: { key: 'sev', dir: 'asc' },
@@ -1636,14 +1647,14 @@ function drawRail() {
   const f = F[ui.rail], e = eng(f.eng), src = f.asset.includes('/'), t = CLS[f.cls] || CLS_DEF, b = 'https://' + f.asset, u = b + t.path;
   const code = s => esc(s.replace(/\{u\}/g, u).replace(/\{b\}/g, b)).replace(/^curl/, '<b>curl</b>').replace(/&lt;R&gt;/g, '<span class="redact">[REDACTED:session-value]</span>').replace(/&lt;C&gt;/g, '<span class="redact">[REDACTED:collector-host]</span>');
   const fact = (k, v, cls) => `<div><dt>${k}</dt><dd${cls ? ` class="${cls}"` : ''}>${v}</dd></div>`;
-  $('#railId').textContent = 'finding · ' + f.id;
+  $('#railId').textContent = 'finding ' + f.id;
   let h = `<h2>${esc(f.title)}</h2><div class="pills">${sevPill(f)}${stPill(f)}</div><dl class="facts">${fact('asset', esc(f.asset), 'mono')}${fact('class', f.cls)}${f.cvss ? fact('cvss', f.cvss) : ''}${fact('engagement', `<a class="lnk" href="#engagement/${f.eng}">${f.eng}</a>`)}${fact('client', esc(e.client))}${fact('source', src ? 'source audit' : 'proof engine')}${fact('found', f.age + 'd ago')}${fact('decided by', f.by)}</dl>`;
   if (!src) h += `<dl class="facts">${fact('location', esc(u), 'mono')}${f.cvss ? fact('vector', 'CVSS:3.1/' + t.v, 'mono') : ''}</dl>`;
   h += `<section class="dsec"><h3>Triage</h3><div class="range" role="group" aria-label="Triage">${TRIAGE.map(s => `<button type="button" data-triage="${s}" aria-pressed="${f.status === s}">${s}</button>`).join('')}</div></section>`;
   if (src || f.status !== 'confirmed') h += `<section class="dsec"><h3>Proof</h3><p>${src ? 'Recorded from source and not a claim. Nothing has been sent to a running system, so there is no proof to replay yet.' : 'The engine reached no verdict. This is a candidate until a proof runs: ' + esc(t.say.charAt(0).toLowerCase() + t.say.slice(1))}</p></section>`;
   else {
     h += `<section class="dsec"><h3>Proof</h3><dl class="facts" style="margin-top:0">${fact('verdict', t.verdict)}${fact('proves', 'vulnerability')}${fact('document', hex(f.i + 300), 'mono')}${fact('redacted', 'secrets scrubbed')}</dl><p>${esc(t.say)}</p></section>`
-      + `<section class="dsec"><h3>Reproduce · ${t.steps.length} step${t.steps.length > 1 ? 's' : ''}<button class="btn sm" type="button" data-copy="all">${copyIc}Copy all</button></h3>`
+      + `<section class="dsec"><h3>Reproduce in ${t.steps.length} step${t.steps.length > 1 ? 's' : ''}<button class="btn sm" type="button" data-copy="all">${copyIc}Copy all</button></h3>`
       + t.steps.map((s, i) => `<div class="term"><div class="term-bar"><span class="pill plain">${s[0]}</span>step ${i + 1} of ${t.steps.length}<button class="btn sm" type="button" data-copy="${i}">${copyIc}Copy</button></div><pre>${code(s[1])}</pre></div>`).join('')
       + `<p class="note" style="margin-top:12px">Secrets were scrubbed from these commands. Substitute the real values, or read the unredacted proof with <code>gimorra findings show ${f.id}</code> on the machine that proved it.</p></section>`;
   }
@@ -1665,8 +1676,8 @@ function closeRail() {
 /* ================= targets ================= */
 function pageTargets() {
   const rows = ENG.filter(e => e.apex);
-  return `<div class="wrap"><header class="vhead"><div><h1>Targets</h1><p>${rows.length} boards · the estate the runs contribute to and read from</p></div></header>`
-    + pane('Boards', 'a row opens the run behind it · a range such as 10.20.0.0/16 has no apex and keeps no board', tbl([
+  return `<div class="wrap"><header class="vhead"><div><h1>Targets</h1><p>${rows.length} boards: the estate the runs contribute to and read from</p></div></header>`
+    + pane('Boards', 'a row opens the run behind it; a range such as 10.20.0.0/16 has no apex and keeps no board', tbl([
       { h: 'Apex', c: 't', f: e => `<a class="lnk" href="#engagement/${e.id}">${e.apex}</a>` }, { h: 'Program', f: e => esc(e.client) }, { h: 'Hosts', r: 1, f: () => 7 }, { h: 'Roster', r: 1, f: () => 3 }, { h: 'Notes', r: 1, f: () => 2 }, { h: 'Runs', r: 1, f: () => 1 },
       { h: 'Findings', r: 1, f: e => count(byEng(e.id), f => f.status === 'confirmed') },
       { h: 'Model layers', f: e => e.status === 'done' ? '<span class="pill ok">synthesis</span><span class="pill plain">no curation</span>' : '<span class="pill plain">no synthesis</span><span class="pill plain">no curation</span>' },
@@ -1675,7 +1686,7 @@ function pageTargets() {
 
 /* ================= new scan ================= */
 const INT = [['passive', 'Recon and OSINT only: nothing is probed.', 1], ['lite', 'A first look: fewer specialists, a smaller budget.', 2], ['balanced', 'The default: the full specialist pack.', 3], ['aggressive', 'The largest budget, and the only tier that permits DoS-class traffic.', 4]];
-const STARTERS = ['focus on IDOR and broken access control', 'auth and session handling only - no port scanning', 'map the API surface first, then test what it exposes', 'report only - do not exploit anything'];
+const STARTERS = ['focus on IDOR and broken access control', 'auth and session handling only, no port scanning', 'map the API surface first, then test what it exposes', 'report only, do not exploit anything'];
 function scanCmd() {
   const s = ui.scan, q = t => /[^\w.:\/-]/.test(t) ? "'" + t + "'" : t;
   return 'gimorra scan' + (s.target.trim() ? ' -t ' + q(s.target.trim()) : '') + ' --intensity ' + s.intensity + (s.autonomy !== 'unrestricted' ? ' --autonomy ' + s.autonomy : '') + (s.cap ? ' --spend-cap-usd ' + s.cap : '') + (s.prompt.trim() ? ' -p ' + JSON.stringify(s.prompt.trim()) : '') + (s.dry ? ' --dry-run' : '') + (s.detach ? ' --detach' : '');
@@ -1687,13 +1698,13 @@ function scanSummary() {
 }
 function pageNewScan() {
   const s = ui.scan;
-  return `<div class="wrap"><header class="vhead"><div><h1>New scan</h1><p>Authorized targets only · triage, then scope, then the goal supervisor</p></div></header>
+  return `<div class="wrap"><header class="vhead"><div><h1>New scan</h1><p>Authorized targets only: triage, then scope, then the goal supervisor</p></div></header>
   <form id="scanForm" autocomplete="off">
     <div class="fbar"><button class="btn primary" type="submit">Start scan</button><span class="chips" id="scanChips"></span></div>
     <fieldset class="card fcard"><legend>Essentials</legend>
       <div class="fld"><h2><em>1</em>What to scan</h2><input class="in" name="target" type="text" value="${esc(s.target)}" placeholder="acme.test  or  10.0.0.0/24  or  https://api.acme.test/item?id=1" aria-label="Target" spellcheck="false"><p class="help">A URL, host, domain, IP or CIDR. Leave it blank to start from the prompt alone: scope is read from the hosts the sentence names.</p></div>
-      <div class="fld"><h2><em>2</em>Intensity</h2><div class="icards" role="radiogroup" aria-label="Intensity">${INT.map(i => `<label class="icard"><input type="radio" name="intensity" value="${i[0]}"${s.intensity === i[0] ? ' checked' : ''}><b>${i[0][0].toUpperCase() + i[0].slice(1)}</b>${i[1]}<span class="meter">${[1, 2, 3, 4].map(n => `<i class="${n <= i[2] ? 'on' : ''}"></i>`).join('')}<span>$${POOL[i[0]] / 1000}k${i[0] === 'balanced' ? ' · default' : ''}</span></span></label>`).join('')}</div><p class="help">Sets the specialist pack, the budget pool and the turn caps. Everything left blank below is derived from it.</p></div>
-      <div class="fld"><h2><em>3</em>Prompt</h2><textarea class="in" name="prompt" placeholder="pentest api.acme.test - focus on IDOR and broken access control" aria-label="Prompt">${esc(s.prompt)}</textarea><div class="starters"><span class="k">Start from</span>${STARTERS.map(t => `<button class="btn sm" type="button" data-starter="${esc(t)}">${t}</button>`).join('')}</div><p class="help">Optional. Steers the goal supervisor and overrides the auto-derived brief. Prose never widens scope: only a host it names does.</p></div>
+      <div class="fld"><h2><em>2</em>Intensity</h2><div class="icards" role="radiogroup" aria-label="Intensity">${INT.map(i => `<label class="icard"><input type="radio" name="intensity" value="${i[0]}"${s.intensity === i[0] ? ' checked' : ''}><b>${i[0][0].toUpperCase() + i[0].slice(1)}</b>${i[1]}<span class="meter">${[1, 2, 3, 4].map(n => `<i class="${n <= i[2] ? 'on' : ''}"></i>`).join('')}<span>$${POOL[i[0]] / 1000}k${i[0] === 'balanced' ? ' default' : ''}</span></span></label>`).join('')}</div><p class="help">Sets the specialist pack, the budget pool and the turn caps. Everything left blank below is derived from it.</p></div>
+      <div class="fld"><h2><em>3</em>Prompt</h2><textarea class="in" name="prompt" placeholder="pentest api.acme.test, focus on IDOR and broken access control" aria-label="Prompt">${esc(s.prompt)}</textarea><div class="starters"><span class="k">Start from</span>${STARTERS.map(t => `<button class="btn sm" type="button" data-starter="${esc(t)}">${t}</button>`).join('')}</div><p class="help">Optional. Steers the goal supervisor and overrides the auto-derived brief. Prose never widens scope: only a host it names does.</p></div>
     </fieldset>
     <fieldset class="card fcard"><legend>Budget and autonomy</legend><div class="row3">
       <label><span class="flabel">Spend cap, USD (--spend-cap-usd)</span><input class="in" name="cap" type="number" min="0" step="5" inputmode="decimal" value="${esc(s.cap)}" placeholder="default for the intensity"></label>
@@ -1709,7 +1720,7 @@ function pageSettings() {
   const seg = (key, vals, cur) => `<span class="range">${vals.map(v => `<button type="button" data-pref="${key}:${v}" aria-pressed="${v === cur}">${v}</button>`).join('')}</span>`;
   const row = (k, v) => `<div class="srow"><span>${k}</span><span>${v}</span></div>`;
   const box = (title, form, body) => `<article class="card pane s6"><header class="ch"><div><h2>${title}</h2><p class="form">${form}</p></div></header><div class="cbody">${body}</div></article>`;
-  return `<div class="wrap"><header class="vhead"><div><h1>Settings</h1><p>Stored in this browser · sample values</p></div></header>
+  return `<div class="wrap"><header class="vhead"><div><h1>Settings</h1><p>Stored in this browser, sample values</p></div></header>
     <div class="grid">${box('Appearance', 'stored in this browser only', row('mode', seg('mode', ['dark', 'light'], mode())) + row('more', '<button class="btn sm" type="button" data-opendock>Open the tweak dock</button>') + '<p class="note" style="margin-top:12px">Theme, surface, font, size, corners, density, gutter and accent are in the tweak dock at the bottom of the page. A look you pick there is written to the address, so a link carries it.</p>')
     + box('Build', 'sample', row('version', 'gimorra 0.1.101-alpha') + row('channel', 'alpha') + row('author', '@j3ssie') + row('source', '<a class="lnk" href="https://github.com/j3ssie/artikit" target="_blank" rel="noopener">github.com/j3ssie/artikit</a>') + row('about', 'Autonomous offensive security agent'))}</div>
     <div class="grid">${box('Runtime', 'read from the gateway', row('tier', 'Embedded') + row('orchestrator model', 'claude-opus-5-5') + row('specialist model', 'claude-sonnet-5-5') + row('autonomy default', 'unrestricted'))
@@ -1760,7 +1771,7 @@ function recordsTable(root, o) {
     const from = st.page * st.size, part = all.slice(from, from + st.size);
     body.innerHTML = part.length ? part.map(r => '<tr>' + cols.map(c => `<td${tdc(c) ? ` class="${tdc(c)}"` : ''}>${c.cell ? c.cell(r) : esc(r[c.key])}</td>`).join('') + '</tr>').join('')
       : `<tr class="rt-none"><td colspan="${cols.length}">No ${esc(noun[1])} match these filters. <button type="button" class="rt-clear">Clear filters</button></td></tr>`;
-    $('.rt-count').textContent = (all.length ? `${from + 1}–${from + part.length} of ${nf(all.length)}` : '0') + ' ' + noun[all.length === 1 ? 0 : 1] + (all.length < rows.length ? `, filtered from ${nf(rows.length)}` : '');
+    $('.rt-count').textContent = (all.length ? `${from + 1} to ${from + part.length} of ${nf(all.length)}` : '0') + ' ' + noun[all.length === 1 ? 0 : 1] + (all.length < rows.length ? `, filtered from ${nf(rows.length)}` : '');
     $('.rt-page').textContent = `${st.page + 1} / ${pages}`; steps[0].disabled = st.page === 0; steps[1].disabled = st.page >= pages - 1;
     if (o.seg) { const n = tally(o.seg.key); root.querySelectorAll('.rt-seg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.v === st.seg); b.lastElementChild.textContent = nf(n[b.dataset.v]); }); }
     root.querySelectorAll('.rt-pick').forEach(b => { const k = b.dataset.k; b.querySelector('b').textContent = k === '#size' ? st.size : st.pick[k] || 'All'; b.classList.toggle('on', k !== '#size' && !!st.pick[k]); });

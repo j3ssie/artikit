@@ -50,6 +50,7 @@ Kept in make-guardrails.py; run it again after changing the list. -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add('js')</script>
 <title>Vigolium · Workbench · Slides</title>
 <meta name="description" content="Sample slide deck in the Vigolium Workbench theme: a twelve-slide scan review of the workbench's own sample data, with text-mode charts, a request and response, a findings table and next steps, in dark and light schemes.">
 <meta name="theme-color" content="#1c1b19">
@@ -69,12 +70,15 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   Tokens are in the two html[data-theme] blocks. Series colours were checked as sets on both grounds:
     --sev-critical..--sev-info   severity        --s-2xx..--s-5xx   status class      --c-*   confidence
   Blocks:  .slide = .sb (the slide's body) · footer.sf (section and page; not on the title slide)
-  Layouts: .s-title (title + server facts) · .s-agenda (dotted contents) · .s-num (six stat tiles) · .s-div (section divider)
+  Layouts: .s-title (title + server facts) · .s-agenda (contents with dotted leaders) · .s-num (six stat tiles) · .s-div (section divider)
            .s-chart (headline + .row2 of .panel) · .s-two (two-up comparison) · .s-http (request and response wells)
            .s-table (table.simple) · .s-close (checklist + scan history)
   Deck:    .deck-progress · nav.deck-bar (bracket buttons, counter, light/dark) · .deck-notes (N) · overview (G)
 -->
 <style>
+/* Hallmark · checked: 2026-12-18 · genre: modern-minimal (inferred)
+ * floor: 0 FAIL · fixed: 25 (10a, 19, 20, 34, 48, 62, 63, 67) · structural: 66 printed (24b, 58, 59)
+ * built: the project · redesign: polish · v2.0.0 */
 html[data-theme="dark"]{
   color-scheme:dark;
   --bg:#1c1b19; --surface:#272520; --text:#fce8c3; --muted:#a29182; --border:#2e2b26; --well:#141310;
@@ -98,6 +102,7 @@ html[data-theme="light"]{
   --dim:color-mix(in srgb,var(--muted) 50%,var(--bg));
   --soft:color-mix(in srgb,var(--text) 55%,var(--muted));
   --hairline:color-mix(in srgb,var(--border) 90%,transparent);
+  --shade:#100e0a; /* shadows: a warm near-black, never pure black */
   /* corners: square. Only the tweak dock's "round" setting (--tw-r above 1) turns them on */
   --r:calc(6px * max(0, var(--tw-r, 1) - 1));
 }
@@ -105,13 +110,14 @@ html[data-theme="light"]{
 html{font-size:18px}
 body{margin:0;background:var(--well);color:var(--text);font-family:var(--mono);font-size:13.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,ol,ul{margin:0;font:inherit}
+h1,h2{text-wrap:balance}
 ol,ul{padding:0;list-style:none}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 ::selection{background:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--text)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .muted{color:var(--muted)}.soft{color:var(--soft)}.acc{color:var(--accent)}.sec{color:var(--secondary)}
-.ok{color:var(--success)}.err{color:var(--error)}.b{font-weight:700}.up{text-transform:uppercase}
+.ok{color:var(--success)}.err{color:var(--error)}.b{font-weight:700}
 /* palette colour used as text keeps its hue; its lightness is clamped per scheme so it holds 4.5:1 on either ground */
 .ink{color:var(--c)}
 @supports (color: oklch(from red l c h)){
@@ -131,7 +137,7 @@ html[data-tw-surface="glass"] .slide{background:var(--surface)}
 .lede{color:var(--soft);font-size:17px;line-height:1.55;max-width:66em;text-wrap:pretty}
 
 /* ── hover: the tooltip, the marks it reads and what lights up ── */
-.wtip{position:fixed;left:0;top:0;z-index:900;min-width:200px;max-width:360px;padding:9px 12px 10px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text);font-family:var(--mono);font-size:12.5px;line-height:1.55;box-shadow:0 12px 28px -14px rgba(0,0,0,.65);pointer-events:none;opacity:0;transition:opacity .1s}
+.wtip{position:fixed;left:0;top:0;z-index:900;min-width:200px;max-width:360px;padding:9px 12px 10px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--text);font-family:var(--mono);font-size:12.5px;line-height:1.55;box-shadow:0 12px 28px -14px color-mix(in srgb,var(--shade) 65%,transparent);pointer-events:none;opacity:0;transition:opacity .1s}
 .wtip.show{opacity:1}
 .wtip .tt{display:flex;align-items:center;gap:8px;margin-bottom:5px;color:var(--text);font-weight:700}
 .wtip .tt i{flex:none;width:9px;height:9px;border-radius:calc(var(--r) / 3);background:var(--c)}
@@ -161,9 +167,9 @@ table.simple tbody tr:focus-visible{outline:2px solid var(--accent);outline-offs
 /* ── panels and text charts ── */
 .panel{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid var(--hairline);border-radius:var(--r);background:var(--bg);padding:16px 18px}
 html[data-tw-surface="glass"] .panel{background:transparent}
-.panel .title{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--accent);font-size:15px;font-weight:700;text-transform:uppercase}
-.panel .tag{margin-left:auto;border:1px solid var(--border);border-radius:var(--r);padding:0 6px;color:var(--secondary);font-size:12px;font-weight:400;text-transform:none;white-space:nowrap}
-.panel .sub{margin-bottom:6px;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase}
+.panel .title{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--accent);font-size:15px;font-weight:700}
+.panel .tag{margin-left:auto;border:1px solid var(--border);border-radius:var(--r);padding:0 6px;color:var(--secondary);font-size:12px;font-weight:400;white-space:nowrap}
+.panel .sub{margin-bottom:6px;color:var(--muted);font-size:13px;font-weight:700}
 .panel .read{margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);color:var(--muted);font-size:13px}
 .panel .read b{color:var(--text);font-weight:400}
 .row2{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -186,9 +192,8 @@ html[data-tw-surface="glass"] .panel{background:transparent}
 .s-title .kick{display:flex;align-items:center;gap:10px}
 .s-title .kick img{width:22px;height:22px;border-radius:calc(var(--r) / 2);object-fit:cover}
 .s-title .big{margin-top:26px;font-size:52px;font-weight:700;line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
-.s-title .big em{font-style:normal;color:var(--accent)}
 .s-title .lede{margin-top:24px}
-.s-title .tags{margin-top:28px;color:var(--muted);font-size:14px}
+.s-title .tags{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:28px;color:var(--muted);font-size:14px}
 .kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 20px;margin:0;padding-left:24px;border-left:1px solid var(--border);font-size:14px}
 .kv dt{color:var(--muted)}
 .kv dd{margin:0;color:var(--soft);white-space:nowrap}
@@ -198,13 +203,13 @@ html[data-tw-surface="glass"] .panel{background:transparent}
 .ag li{display:flex;align-items:baseline;gap:18px;font-size:24px}
 .ag .n{color:var(--tertiary)}
 .ag .t b{color:var(--text)}
-.ag .t span{color:var(--muted)}
+.ag .t span{margin-left:.6em;color:var(--muted)}
 .ag .dots{flex:1;min-width:40px;border-bottom:2px dotted var(--dim);transform:translateY(-6px)}
 .ag .p{color:var(--secondary);font-variant-numeric:tabular-nums}
 
 /* ── headline numbers ── */
 .tiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:14px}
-.tile .k{color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase}
+.tile .k{color:var(--muted);font-size:14px;font-weight:700}
 .tile .v{margin-top:2px;font-size:52px;font-weight:700;line-height:1.1;color:var(--accent);font-variant-numeric:tabular-nums}
 .tile .v small{margin-left:6px;font-size:22px;font-weight:400;color:var(--muted)}
 .tile .d{margin-top:auto;padding-top:10px;color:var(--muted);font-size:14px}
@@ -213,21 +218,21 @@ html[data-tw-surface="glass"] .panel{background:transparent}
 
 /* ── section divider ── */
 .s-div .sb{justify-content:center;gap:0}
-.s-div .num{color:color-mix(in srgb,var(--muted) 72%,var(--bg));font-size:150px;font-weight:700;line-height:.9}
+.s-div .num{color:color-mix(in srgb,var(--muted) 72%,var(--bg));font-size:150px;font-weight:700;line-height:.9;font-variant-numeric:tabular-nums}
 .s-div .name{margin-top:14px;color:var(--accent);font-size:68px;font-weight:700;line-height:1}
 .s-div .rule{margin-top:28px;color:var(--border);font-size:16px;white-space:pre;overflow:hidden}
 .s-div .lede{margin-top:22px;font-size:20px}
 .s-div .dv{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:56px;align-items:end}
 .s-div .inpart{border-left:1px solid var(--border);padding:4px 0 6px 28px;font-size:17px}
-.s-div .inpart .sub{margin-bottom:14px;color:var(--muted);font-size:13px;font-weight:700;text-transform:uppercase}
+.s-div .inpart .sub{margin-bottom:14px;color:var(--muted);font-size:14px;font-weight:700}
 .s-div .inpart li{display:grid;grid-template-columns:3ch minmax(0,1fr);gap:12px;padding:7px 0}
 .s-div .inpart li span:first-child{color:var(--tertiary)}
-.s-div .inpart li b{font-weight:400;color:var(--muted)}
+.s-div .inpart li b{margin-left:.6em;font-weight:400;color:var(--muted)}
 
 /* ── callouts ── */
 .call{display:flex;flex-direction:column;gap:10px}
 .call .id{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px}
-.call .sv{border:1px solid currentColor;padding:0 6px;font-weight:700;text-transform:uppercase}
+.call .sv{border:1px solid currentColor;padding:0 6px;font-weight:700}
 .call .what{font-size:22px;font-weight:700;line-height:1.3}
 .call .at{color:var(--secondary);font-size:14px;word-break:break-all}
 .call .fix{margin-top:6px;color:var(--soft);font-size:15px}
@@ -254,7 +259,7 @@ html[data-tw-surface="glass"] .panel{background:transparent}
 
 /* ── tables ── */
 table.simple{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
-table.simple th{padding:7px 12px;border-bottom:1px solid var(--border);color:var(--muted);font-size:12px;font-weight:400;text-align:left;text-transform:uppercase;white-space:nowrap}
+table.simple th{padding:7px 12px;border-bottom:1px solid var(--border);color:var(--muted);font-size:13px;font-weight:400;text-align:left;white-space:nowrap}
 table.simple td{padding:6px 12px;border-bottom:1px solid color-mix(in srgb,var(--border) 50%,transparent);white-space:nowrap}
 table.simple tbody tr:nth-child(odd) td{background:color-mix(in srgb,var(--surface) 25%,var(--bg))}
 html[data-tw-surface="glass"] table.simple tbody tr:nth-child(odd) td{background:color-mix(in srgb,var(--text) 4%,transparent)}
@@ -273,25 +278,26 @@ table.simple .r{text-align:right}
 .hist .r{text-align:right;color:var(--soft)}
 .hist small{display:block;color:var(--muted);font-size:12px}
 .hist .bk{white-space:pre;line-height:var(--join,normal)}
-.keys{margin-top:auto;color:var(--muted);font-size:14px}
+.keys{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:auto;color:var(--muted);font-size:14px}
 .keys b{color:var(--soft);font-weight:400}
 
 /* ── the deck's own controls, in the workbench's bracket style ── */
 .stage{background:transparent}
 .slot{border-radius:var(--r)}
-.deck-bar{padding:3px 8px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);color:var(--muted);font-size:12px;box-shadow:0 12px 28px -14px rgba(0,0,0,.55)}
-html[data-theme="light"] .deck-bar{box-shadow:0 12px 28px -14px rgba(0,0,0,.25)}
-.deck-bar button{padding:3px 4px;color:var(--muted);white-space:nowrap;transition:color .15s,text-shadow .18s}
-.deck-bar button:hover{color:var(--accent);text-shadow:0 0 6px color-mix(in srgb,currentColor 55%,transparent)}
+.deck-bar{padding:3px 8px;border:1px solid var(--border);border-radius:var(--r);background:var(--bg);color:var(--muted);font-size:12px;box-shadow:0 12px 28px -14px color-mix(in srgb,var(--shade) 55%,transparent)}
+html[data-theme="light"] .deck-bar{box-shadow:0 12px 28px -14px color-mix(in srgb,var(--shade) 25%,transparent)}
+.deck-bar button{padding:3px 4px;color:var(--muted);white-space:nowrap;transition:color .15s}
+.deck-bar button:hover:not(:disabled){color:var(--accent)}
 .deck-bar button[aria-pressed="true"]{color:var(--accent);font-weight:700}
-.deck-bar button:disabled{opacity:.35;pointer-events:none}
-.deck-bar .deck-n{color:var(--text);padding:0 6px}
+.deck-bar button:active:not(:disabled){color:var(--text)}
+.deck-bar button:disabled{opacity:.35;cursor:not-allowed}
+.deck-bar .deck-n{flex:none;color:var(--text);padding:0 6px} /* the counter keeps its width; on a phone the bar scrolls instead */
 .deck-bar .sep{color:var(--border)}
 @media (max-width:720px){.deck-bar{padding:3px 4px;font-size:11px}.deck-bar button{padding:6px 2px}}
 @media (max-width:360px){.deck-bar{gap:0;padding:3px 2px}.deck-bar .sep{display:none}.deck-bar .deck-n{padding:0 2px}} /* the labels keep 11px; the room comes from the gaps */
 .deck-progress{background:color-mix(in srgb,var(--border) 60%,transparent)}
 .deck-progress i{background:var(--accent)}
-.deck-notes{padding:10px 14px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--soft);font-size:13px;line-height:1.6;box-shadow:0 12px 28px -14px rgba(0,0,0,.55)}
+.deck-notes{padding:10px 14px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--soft);font-size:13px;line-height:1.6;box-shadow:0 12px 28px -14px color-mix(in srgb,var(--shade) 55%,transparent)}
 .deck-notes::before{content:"// notes  ";color:var(--tertiary)}
 .stage.ov .slot{outline:1px solid var(--border)}
 .stage.ov .slot:hover{outline-color:var(--accent)}
@@ -299,12 +305,18 @@ html[data-theme="light"] .deck-bar{box-shadow:0 12px 28px -14px rgba(0,0,0,.25)}
 /* ── the deck (deck.css, the same in every slides-* page) ── */
 /* ---------- the deck: one 1280×720 stage, scaled to fit; the page's own tokens paint everything inside it.
    The engine (deck() in the script) wraps each .slide in a .slot, scales the slots with --k and keeps room for the bar and the tweak dock (--deck-bottom). ---------- */
-html,body{height:100%}
-body{overflow:hidden}
+html,body{height:100%;overflow:clip}
 .stage{position:fixed;left:0;right:0;top:0;bottom:var(--deck-bottom,64px)}
 .slot{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:50% 50%;pointer-events:none}
-.slide{position:absolute;inset:0;overflow:hidden;visibility:hidden;opacity:0;transition:opacity 0.24s ease,visibility 0s 0.24s}
-.slide.on{pointer-events:auto;visibility:visible;opacity:1;transition:opacity 0.24s ease}
+.slide{position:absolute;inset:0;overflow:hidden}
+.slide.on{pointer-events:auto}
+/* the hidden state needs the script (html.js, set first thing in the head); without it every slide shows, one after another */
+.js .slide{visibility:hidden;opacity:0;transition:opacity 0.24s ease,visibility 0s 0.24s}
+.js .slide.on{visibility:visible;opacity:1;transition:opacity 0.24s ease}
+html:not(.js),html:not(.js) body{height:auto;overflow-x:clip;overflow-y:visible}
+html:not(.js) .stage{position:static;display:grid;justify-content:safe center;gap:24px;padding:24px 16px;overflow-x:auto}
+html:not(.js) .slide{position:relative;inset:auto;width:1280px;height:720px}
+html:not(.js) .deck-bar,html:not(.js) .deck-progress{display:none}
 .slide > .notes{display:none}
 .deck-bar{position:fixed;left:50%;bottom:calc(var(--deck-dock,0px) + 12px);transform:translateX(-50%);z-index:800;display:flex;align-items:center;gap:4px}
 .deck-bar .deck-n{min-width:7ch;text-align:center;font-variant-numeric:tabular-nums}
@@ -324,8 +336,8 @@ html .deck-bar .deck-peek svg{width:15px;height:15px;fill:currentColor;stroke:no
   .deck-bar .deck-n{min-width:0;white-space:nowrap}
 }
 .deck-progress{position:fixed;left:0;right:0;top:0;z-index:801;height:2px}
-.deck-progress i{display:block;height:100%;width:var(--p,0%);transition:width 0.24s ease}
-.deck-notes{position:fixed;left:50%;bottom:calc(var(--deck-dock,0px) + 60px);transform:translateX(-50%);z-index:802;width:min(720px,calc(100vw - 32px));max-height:30vh;overflow:auto}
+.deck-progress i{display:block;height:100%;transform:scaleX(var(--p,0%));transform-origin:0 50%;transition:transform 0.24s ease}
+.deck-notes{position:fixed;left:50%;bottom:calc(var(--deck-dock,0px) + 60px);transform:translateX(-50%);z-index:802;width:min(720px,calc(100% - 32px));max-height:30vh;overflow:auto}
 .deck-notes[hidden]{display:none}
 /* overview: every slide as a 320×180 card in a scrolling grid */
 .stage.ov{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,320px);justify-content:center;align-content:start;gap:20px;padding:28px 24px}
@@ -338,7 +350,7 @@ html .deck-bar .deck-peek svg{width:15px;height:15px;fill:currentColor;stroke:no
   html,body{height:auto;overflow:visible}
   .stage{position:static}
   .slot{position:relative;left:auto;top:auto;transform:none;break-after:page}
-  .slide{visibility:visible;opacity:1}
+  .js .slide{visibility:visible;opacity:1}
   .deck-bar,.deck-progress,.deck-notes,.tw{display:none!important}
 }
 .donutwrap{display:flex;align-items:center;gap:22px;flex:1;min-height:0}
@@ -383,37 +395,38 @@ window.TWEAK_PAGE = {
 </script>
 <style id="tw-css">
 /* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
-.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 6px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+:root{--tw-s1:2px;--tw-s2:4px;--tw-s3:6px;--tw-s4:8px;--tw-s5:10px;--tw-s6:12px;--tw-s7:14px;--tw-shade:rgb(0 0 0 / .4);--tw-shade-deep:rgb(0 0 0 / .45);--tw-shade-edge:rgb(0 0 0 / .14)}
+.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--tw-s1) var(--tw-s5);width:max-content;max-width:calc(100vw - 24px);padding:var(--tw-s2) var(--tw-s3);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
 html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
 .tw[hidden],.tw-chip[hidden]{display:none}
-.tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
+.tw-ctl{display:flex;align-items:center;gap:var(--tw-s3);height:24px;padding:0 var(--tw-s2);white-space:nowrap}
 .tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
-.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0}
-.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:var(--tw-s2) var(--tw-s7) var(--tw-s2) 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:calc(var(--tw-s2)*-1);border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
 .tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
-.tw-seg{display:flex;gap:2px}
-.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
+.tw-seg{display:flex;gap:var(--tw-s1)}
+.tw-seg button{padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
 .tw-seg button:hover{background:var(--tw-hover);opacity:1}
 /* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
 .tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
-.tw-sws{display:flex;align-items:center;gap:8px}
+.tw-sws{display:flex;align-items:center;gap:var(--tw-s4)}
 .tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
 .tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
-.tw button.tw-x{margin-left:2px;padding:4px 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x{margin-left:var(--tw-s1);padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-dim)}
 .tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
 .tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
-.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px 10px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px var(--tw-s5);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
 .tw-chip:hover{color:var(--tw-acc)}
 .tw-space{height:56px}
-.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 16px 40px -14px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.14);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:var(--tw-s2);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 12px 32px -14px var(--tw-shade-deep),0 1px 2px var(--tw-shade-edge);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .tw-menu[hidden]{display:none}
-.tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:var(--tw-s4);padding:7px var(--tw-s6) 7px var(--tw-s4);border-radius:4px;white-space:nowrap;cursor:pointer}
 .tw-menu [role="option"].act{background:var(--tw-hover)}
 .tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
-.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.tw-menu .tw-grp{padding:9px var(--tw-s4) 5px;color:var(--tw-dim);font-size:11px}
 .tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
-@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
+@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:var(--tw-s5)}}
 @media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
 /* glass surface: a soft backdrop behind translucent panels */
 html[data-tw-surface="glass"]{background:var(--tw-app)!important}
@@ -703,10 +716,10 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
     <div class="sb">
       <div class="tt">
         <div>
-          <p class="kick"><img src="../assets/vigolium-logo.png" alt="" width="22" height="22">Vigolium workbench · scan review · 2026-11-11</p>
-          <h1 class="big">What the workbench found on <em>acme-web</em>, and what to fix first</h1>
+          <p class="kick"><img src="../assets/vigolium-logo.png" alt="" width="22" height="22">Vigolium workbench scan review, <time datetime="2026-11-11">2026-11-11</time></p>
+          <h1 class="big">What the workbench found on acme-web, and what to fix first</h1>
           <p class="lede">15 findings from 1,284 HTTP records across four hosts. Every name, host and number in this deck is invented sample data.</p>
-          <p class="tags">project acme-web · scan nightly-audit · modules 42/58 · 12 slides, G for all</p>
+          <p class="tags"><span>project acme-web</span><span>scan nightly-audit</span><span>modules 42/58</span><span>12 slides, G for all</span></p>
         </div>
         <dl class="kv">
           <dt>version</dt><dd>v0.9.3</dd>
@@ -726,12 +739,12 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
     <div class="sb">
       <h2 class="hl">Four parts, ten minutes, one list of fixes at the end</h2>
       <ol class="ag">
-        <li><a href="#/3"><span class="n">01</span><span class="t"><b>numbers</b> <span>· what one day produced</span></span><span class="dots"></span><span class="p">03</span></a></li>
-        <li><a href="#/4"><span class="n">02</span><span class="t"><b>findings</b> <span>· severity, kind, and how they were found</span></span><span class="dots"></span><span class="p">04</span></a></li>
-        <li><a href="#/8"><span class="n">03</span><span class="t"><b>traffic</b> <span>· status codes, latency, one failing call</span></span><span class="dots"></span><span class="p">08</span></a></li>
-        <li><a href="#/11"><span class="n">04</span><span class="t"><b>fixes</b> <span>· the list, in the order to do it</span></span><span class="dots"></span><span class="p">11</span></a></li>
+        <li><a href="#/3"><span class="n">01</span><span class="t"><b>numbers</b><span>what one day produced</span></span><span class="dots"></span><span class="p">03</span></a></li>
+        <li><a href="#/4"><span class="n">02</span><span class="t"><b>findings</b><span>severity, kind, and how they were found</span></span><span class="dots"></span><span class="p">04</span></a></li>
+        <li><a href="#/8"><span class="n">03</span><span class="t"><b>traffic</b><span>status codes, latency, one failing call</span></span><span class="dots"></span><span class="p">08</span></a></li>
+        <li><a href="#/11"><span class="n">04</span><span class="t"><b>fixes</b><span>the list, in the order to do it</span></span><span class="dots"></span><span class="p">11</span></a></li>
       </ol>
-      <p class="keys"><b>keys</b> ← → step · <b>G</b> all slides · <b>N</b> notes · <b>F</b> full screen · <b>T</b> light or dark</p>
+      <p class="keys"><span><b>← →</b> step</span><span><b>G</b> all slides</span><span><b>N</b> notes</span><span><b>F</b> full screen</span><span><b>T</b> light or dark</span></p>
     </div>
     <aside class="notes">Say up front that the deck ends with an ordered fix list, so the charts are read as evidence for it.</aside>
   </section>
@@ -742,10 +755,10 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
       <h2 class="hl">15 findings from 1,284 records; 3 of them need action this week</h2>
       <div class="tiles">
         <div class="panel tile"><p class="k">findings</p><p class="v" data-n="findings"></p><div class="tx" data-chart="tileSev"></div><p class="d" data-n="findingsD"></p></div>
-        <div class="panel tile"><p class="k">crit/high</p><p class="v ink" style="--c:var(--sev-critical)" data-n="crithigh"></p><div class="tx" data-chart="tileCrit"></div><p class="d">tls-expiry · mixed-content · broken-links</p></div>
-        <div class="panel tile"><p class="k">http records</p><p class="v">1,284</p><div class="tx" data-chart="tileStatus"></div><p class="d"><b>1,021</b> 2xx · <b>263</b> not</p></div>
-        <div class="panel tile"><p class="k">modules</p><p class="v">42<small>/ 58</small></p><div class="tx" data-chart="tileModules"></div><p class="d"><b>24/31</b> active · <b>18/27</b> passive</p></div>
-        <div class="panel tile"><p class="k">scans</p><p class="v">14</p><div class="tx" data-chart="tileScans"></div><p class="d"><span class="ok">1 running</span> · 12 completed · <span class="err">1 failed</span></p></div>
+        <div class="panel tile"><p class="k">crit/high</p><p class="v ink" style="--c:var(--sev-critical)" data-n="crithigh"></p><div class="tx" data-chart="tileCrit"></div><p class="d">tls-expiry, mixed-content, broken-links</p></div>
+        <div class="panel tile"><p class="k">http records</p><p class="v">1,284</p><div class="tx" data-chart="tileStatus"></div><p class="d"><b>1,021</b> 2xx, <b>263</b> not</p></div>
+        <div class="panel tile"><p class="k">modules</p><p class="v">42<small>/ 58</small></p><div class="tx" data-chart="tileModules"></div><p class="d"><b>24/31</b> active, <b>18/27</b> passive</p></div>
+        <div class="panel tile"><p class="k">scans</p><p class="v">14</p><div class="tx" data-chart="tileScans"></div><p class="d"><span class="ok">1 running</span>, 12 completed, <span class="err">1 failed</span></p></div>
         <div class="panel tile"><p class="k">oast</p><p class="v">7<small>callbacks</small></p><div class="tx" data-chart="tileOast"></div><p class="d">out-of-band interactions logged</p></div>
       </div>
     </div>
@@ -760,7 +773,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
           <p class="num">02</p>
           <h2 class="name">FINDINGS</h2>
         </div>
-        <div class="inpart"><p class="sub">in this part</p><ol><li><span>05</span><span>severity <b>· one critical</b></span></li><li><span>06</span><span>kind <b>· headers lead</b></span></li><li><span>07</span><span>passive and active <b>· who found it</b></span></li></ol></div>
+        <div class="inpart"><p class="sub">in this part</p><ol><li><span>05</span><span>severity<b>one critical</b></span></li><li><span>06</span><span>kind<b>headers lead</b></span></li><li><span>07</span><span>passive and active<b>who found it</b></span></li></ol></div>
       </div>
       <p class="rule" data-rule aria-hidden="true"></p>
       <p class="lede">What the scan found, how bad it is, and how it was found.</p>
@@ -773,7 +786,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
     <div class="sb">
       <h2 class="hl">One critical: the TLS certificate expires in 6 days</h2>
       <div class="row2 wide">
-        <div class="panel"><h3 class="title">severity distribution<span class="tag">block bars · 15 findings</span></h3><div class="tx lg mid" data-chart="sevBars"></div><p class="read" data-n="sevRead"></p></div>
+        <div class="panel"><h3 class="title">severity distribution<span class="tag">block bars, 15 findings</span></h3><div class="tx lg mid" data-chart="sevBars"></div><p class="read" data-n="sevRead"></p></div>
         <div class="panel call" data-n="critical"></div>
       </div>
     </div>
@@ -819,8 +832,8 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
   <!-- 09 · latency -->
   <section class="slide s-chart" data-title="Latency" data-sect="traffic">
     <div class="sb">
-      <h2 class="hl">Three API calls take 2–4 s; the rest of the site answers in under 400 ms</h2>
-      <div class="panel" style="flex:1"><h3 class="title">response time per request<span class="tag">26 records · 09:41 to 09:44 · coloured by status class</span></h3><div class="lgd" data-n="latLegend"></div><div class="tx" data-chart="latency"></div></div>
+      <h2 class="hl">Three API calls take 2 to 4 s; the rest of the site answers in under 400 ms</h2>
+      <div class="panel" style="flex:1"><h3 class="title">response time per request<span class="tag">26 records, 09:41 to 09:44, coloured by status class</span></h3><div class="lgd" data-n="latLegend"></div><div class="tx" data-chart="latency"></div></div>
       <div class="slow" data-n="slow"></div>
     </div>
     <aside class="notes">One column per request in the order they were captured. The three tall ones are all on the API host, and two of them failed.</aside>
@@ -831,8 +844,8 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
     <div class="sb">
       <h2 class="hl">The inventory endpoint gives up after 4 s with a 503</h2>
       <div class="row2">
-        <div class="panel"><div class="dhdr"><span class="t">REQUEST</span><span class="muted" data-n="reqMeta"></span></div><pre class="well" data-n="req"></pre></div>
-        <div class="panel"><div class="dhdr"><span class="t">RESPONSE</span><span class="muted" data-n="resMeta"></span></div><pre class="well" data-n="res"></pre></div>
+        <div class="panel"><div class="dhdr"><span class="t">request</span><span class="muted" data-n="reqMeta"></span></div><pre class="well" data-n="req"></pre></div>
+        <div class="panel"><div class="dhdr"><span class="t">response</span><span class="muted" data-n="resMeta"></span></div><pre class="well" data-n="res"></pre></div>
       </div>
     </div>
     <aside class="notes">This is the raw exchange as the workbench stores it. An HTML error page on a JSON API usually means the gateway answered, not the service.</aside>
@@ -854,14 +867,14 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
       <div class="row2 wide">
         <div class="panel"><h3 class="title">this week</h3>
           <ol class="todo">
-            <li><span class="bx">[ ]</span><span class="w"><b>Renew the TLS certificate</b> before 2026-11-17<span>tls-expiry · critical · run the ACME job, check auto-renew</span></span></li>
-            <li><span class="bx">[ ]</span><span class="w"><b>Fix /checkout and /docs/api</b><span>mixed-content, broken-links · high · https asset, restore the link</span></span></li>
+            <li><span class="bx">[ ]</span><span class="w"><b>Renew the TLS certificate</b> before 2026-11-17<span>tls-expiry (critical): run the ACME job, check auto-renew</span></span></li>
+            <li><span class="bx">[ ]</span><span class="w"><b>Fix /checkout and /docs/api</b><span>mixed-content, broken-links (high): https asset, restore the link</span></span></li>
             <li><span class="bx">[ ]</span><span class="w"><b>One nginx change for headers</b><span>HSTS, CSP report-only, X-Frame-Options, Secure cookie, no banner</span></span></li>
-            <li><span class="bx">[ ]</span><span class="w"><b>Paginate orders, find the inventory timeout</b><span>perf-latency · the 503 and 500 on the API host</span></span></li>
+            <li><span class="bx">[ ]</span><span class="w"><b>Paginate orders, find the inventory timeout</b><span>perf-latency: the 503 and 500 on the API host</span></span></li>
             <li><span class="bx">[&gt;]</span><span class="w"><b>Re-run nightly-audit</b> and compare against this one<span>the scan below is still running</span></span></li>
           </ol>
         </div>
-        <div class="panel"><h3 class="title">scan history<span class="tag">5 of 14</span></h3><ol class="hist" data-n="hist"></ol><p class="read">sample data · nothing here was scanned</p></div>
+        <div class="panel"><h3 class="title">scan history<span class="tag">5 of 14</span></h3><ol class="hist" data-n="hist"></ol><p class="read">sample data, nothing here was scanned</p></div>
       </div>
     </div>
     <aside class="notes">Close on the order: certificate today, the two highs next, then a single header change. The re-scan tells us which findings closed.</aside>
@@ -1052,7 +1065,7 @@ function barRows(items, cols, o) {
   return items.map((it) => {
     const { label, n, c } = it, lc = n || !o.dim ? c : o.dim, t = o.tip && o.tip(it);
     const line = C('--muted', o.left ? padL(label, o.lw) : padR(label, o.lw)) + ' ' + C(lc, padR(blocks(n, max, w), w)) + ' '
-      + C(n || !o.dim ? o.cc || '--text' : o.dim, padL(o.num ? o.num(n) : n, cw)) + (o.share ? C('--muted', padL(o.share(n), pw)) : '');
+      + C(n || !o.dim ? o.cc || '--text' : '--muted', padL(o.num ? o.num(n) : n, cw)) + (o.share ? C('--muted', padL(o.share(n), pw)) : '');
     return t ? `<span${tip(t[0], t[1])}>${line}</span>` : line;
   });
 }
@@ -1088,11 +1101,11 @@ const measure = (el) => { const { cw, h } = metrics(el); return { cw, h, cols: M
 const TIPS = new Map();
 const tip = (key, t) => { TIPS.set(key, t); return ` data-tip="${esc(key)}"`; };
 const SEVC = (s) => `var(--sev-${s})`;
-const sevTip = (s, list = FINDINGS, scope = '') => { const l = list.filter((f) => f.sev === s); return { t: s + (scope ? ' · ' + scope : ''), c: SEVC(s), rows: [['findings', l.length], ['share', pct(l.length, list.length) + '%'], ['certain', count(l, (f) => f.conf === 'certain')]], note: l.length ? [...new Set(l.map((f) => f.module))].join(', ') : 'none in this group' }; };
+const sevTip = (s, list = FINDINGS, scope = '') => { const l = list.filter((f) => f.sev === s); return { t: s + (scope ? ', ' + scope : ''), c: SEVC(s), rows: [['findings', l.length], ['share', pct(l.length, list.length) + '%'], ['certain', count(l, (f) => f.conf === 'certain')]], note: l.length ? [...new Set(l.map((f) => f.module))].join(', ') : 'none in this group' }; };
 const statusTip = (k) => { const n = STATUS_ALL.find((d) => d[0] === k)[1], tot = sum(STATUS_ALL.map((d) => d[1])), m = count(RECORDS, (r) => String(r.status)[0] === k[0]); return { t: k + ' responses', c: `var(--s-${k})`, rows: [['records', fmt(n)], ['share', (100 * n / tot).toFixed(1) + '%'], ['in the sample', m + ' of ' + RECORDS.length]] }; };
-const recTip = (r) => ({ t: `${r.method} ${r.path}`, c: statColor(r.status), rows: [['host', r.host], ['status', `${r.status} ${PHRASE[r.status] || ''}`.trim(), statColor(r.status)], ['time', fms(r.ms)], ['size', fmt(r.size) + ' B'], ['captured', r.time.slice(11)], ['source', r.src]], note: `record ${r.uuid}` + (r.title ? ` · "${r.title}"` : '') });
+const recTip = (r) => ({ t: `${r.method} ${r.path}`, c: statColor(r.status), rows: [['host', r.host], ['status', `${r.status} ${PHRASE[r.status] || ''}`.trim(), statColor(r.status)], ['time', fms(r.ms)], ['size', fmt(r.size) + ' B'], ['captured', r.time.slice(11)], ['source', r.src]], note: `record ${r.uuid}` + (r.title ? `, "${r.title}"` : '') });
 const fixOf = (f) => { const l = f.md.split('\n').find((x) => x.startsWith('- ')); return l ? l.slice(2).replace(/\*\*|`/g, '') : f.short.replace(/`/g, ''); };
-const findingTip = (f) => ({ t: `#${f.id} ${f.desc}`, c: SEVC(f.sev), rows: [['severity', f.sev, SEVC(f.sev)], ['confidence', f.conf, `var(--c-${f.conf})`], ['module', f.module], ['found by', `${f.type} · ${f.src}`], ['matched', f.at[0].replace('https://', '')], ['tags', f.tags.join(', ')], ['at', f.time.slice(11)]], note: 'fix: ' + fixOf(f) });
+const findingTip = (f) => ({ t: `#${f.id} ${f.desc}`, c: SEVC(f.sev), rows: [['severity', f.sev, SEVC(f.sev)], ['confidence', f.conf, `var(--c-${f.conf})`], ['module', f.module], ['found by', `${f.type}, ${f.src}`], ['matched', f.at[0].replace('https://', '')], ['tags', f.tags.join(', ')], ['at', f.time.slice(11)]], note: 'fix: ' + fixOf(f) });
 const scanTip = (x) => ({ t: x.name, c: { running: 'var(--success)', paused: 'var(--warn)', completed: 'var(--accent)', failed: 'var(--error)' }[x.st], rows: [['status', x.st], ['mode', x.mode], ['findings', x.f], ['requests', fmt(x.p)]] });
 const recKey = (r) => 'rec:' + RECORDS.indexOf(r);
 
@@ -1112,8 +1125,8 @@ const CHARTS = {
 
   tags: ({ cols }) => {
     const all = tally(FINDINGS, (f) => f.tags), top = all.slice(0, 8);
-    const lines = barRows(top.map(([t, n], i) => ({ label: t, n, c: i ? '--soft' : '--accent' })), cols, { lw: 11, left: true, share: (n) => `${pct(n, FINDINGS.length)}%`, spare: 2, tip: (it) => { const l = FINDINGS.filter((f) => f.tags.includes(it.label)); return ['tag:' + it.label, { t: 'tag: ' + it.label, c: `var(${it.c})`, rows: [['findings', l.length], ['share', pct(l.length, FINDINGS.length) + '%'], ['worst', SEVS.find((s) => l.some((f) => f.sev === s))]], note: l.slice(0, 4).map((f) => f.desc).join(' · ') + (l.length > 4 ? ` · +${l.length - 4} more` : '') }]; } });
-    lines.push(C('--dim', padL('', 11) + ' ' + `+${all.length - top.length} more tags, 1 finding each`));
+    const lines = barRows(top.map(([t, n], i) => ({ label: t, n, c: i ? '--soft' : '--accent' })), cols, { lw: 11, left: true, share: (n) => `${pct(n, FINDINGS.length)}%`, spare: 2, tip: (it) => { const l = FINDINGS.filter((f) => f.tags.includes(it.label)); return ['tag:' + it.label, { t: 'tag: ' + it.label, c: `var(${it.c})`, rows: [['findings', l.length], ['share', pct(l.length, FINDINGS.length) + '%'], ['worst', SEVS.find((s) => l.some((f) => f.sev === s))]], note: l.slice(0, 4).map((f) => f.desc).join('; ') + (l.length > 4 ? `; +${l.length - 4} more` : '') }]; } });
+    lines.push(C('--muted', padL('', 11) + ' ' + `+${all.length - top.length} more tags, 1 finding each`));
     return pre(lines, 'airy');
   },
   /* passive and active on one scale, so the two panels compare */
@@ -1136,12 +1149,12 @@ const CHARTS = {
     g.forEach((row, i) => {
       for (let t = 0; t < tall; t++) lines.push(C('--muted', padR(t ? '' : hosts[i], lw)) + row.map((n, j) => {
         const key = `heat:${hosts[i]}:${cls[j]}`, list = RECORDS.filter((r) => r.hostKey === hosts[i] && String(r.status)[0] === cls[j][0]);
-        const a = tip(key, { t: `${hosts[i]} · ${cls[j]}`, c: `var(--s-${cls[j]})`, rows: [['records', n], ['host', HOSTS[hosts[i]]]], note: list.length ? [...new Set(list.map((r) => `${r.status} ${r.path}`))].slice(0, 4).join(' · ') : 'no records in this cell' });
-        return `<span style="color:var(${n ? '--s-' + cls[j] : '--dim'})"${a}>${n ? shade(n).repeat(k) : (t ? ' ' : '·').padEnd(k)}</span>` + (t ? sp(3) : C(n ? '--text' : '--dim', padL(n, 3))) + ' ';
+        const a = tip(key, { t: `${hosts[i]}, ${cls[j]}`, c: `var(--s-${cls[j]})`, rows: [['records', n], ['host', HOSTS[hosts[i]]]], note: list.length ? [...new Set(list.map((r) => `${r.status} ${r.path}`))].slice(0, 4).join(', ') : 'no records in this cell' });
+        return `<span style="color:var(${n ? '--s-' + cls[j] : '--dim'})"${a}>${n ? shade(n).repeat(k) : (t ? ' ' : '·').padEnd(k)}</span>` + (t ? sp(3) : C(n ? '--text' : '--muted', padL(n, 3))) + ' ';
       }).join(''));
     });
-    const band = (a, b) => a === b ? String(a) : a + '–' + b;
-    lines.push(''); lines.push(C('--dim', sp(lw) + '· none' + [0, 1, 2, 3].map((j) => `  ${'░▒▓█'[j]} ${band(Math.floor(q * j) + 1, Math.floor(q * (j + 1)))}`).join('')));
+    const band = (a, b) => a === b ? String(a) : a + '-' + b;
+    lines.push(''); lines.push(C('--muted', sp(lw) + '· none' + [0, 1, 2, 3].map((j) => `  ${'░▒▓█'[j]} ${band(Math.floor(q * j) + 1, Math.floor(q * (j + 1)))}`).join('')));
     return pre(lines, 'join');
   },
   /* one column of eighth blocks per request, in capture order, coloured by status class */
@@ -1151,7 +1164,7 @@ const CHARTS = {
     const rows = Math.max(5, Math.floor((el.clientHeight - 4) / h) - 2), lines = [];
     el._cols = { yw, w, g, n }; /* hover finds the column under the pointer, not only the glyphs */
     for (let r = rows - 1; r >= 0; r--) {
-      let s = C('--dim', padL(r === rows - 1 ? yl[0] : r === Math.floor((rows - 1) / 2) ? yl[1] : r === 0 ? yl[2] : '', yw) + '│');
+      let s = C('--muted', padL(r === rows - 1 ? yl[0] : r === Math.floor((rows - 1) / 2) ? yl[1] : r === 0 ? yl[2] : '', yw)) + C('--dim', '│');
       v.forEach((x, j) => { const H = Math.max(1, Math.round(x / top * rows * 8)), lvl = Math.max(0, Math.min(8, H - r * 8)); s += (lvl ? `<span style="color:${statColor(RECORDS[j].status)}"${tip('rec:' + j, recTip(RECORDS[j]))}>${B8[lvl].repeat(w)}</span>` : sp(w)) + sp(j < n - 1 ? g : 0); });
       lines.push(s);
     }
@@ -1208,7 +1221,7 @@ function layout() {
 /* ── the slide chrome: a quiet footer with the section and the page; the title slide has none ── */
 const SLIDES = $$('#stage > .slide');
 SLIDES.forEach((s, i) => {
-  if (i) s.insertAdjacentHTML('beforeend', `<footer class="sf"><span>${s.dataset.sect} · ${esc(s.dataset.title.toLowerCase())}</span><span class="pg">${String(i + 1).padStart(2, '0')} / ${String(SLIDES.length).padStart(2, '0')}</span></footer>`);
+  if (i) s.insertAdjacentHTML('beforeend', `<footer class="sf"><span>${s.dataset.sect}${s.dataset.title.toLowerCase() === s.dataset.sect ? '' : ' / ' + esc(s.dataset.title.toLowerCase())}</span><span class="pg">${String(i + 1).padStart(2, '0')} / ${String(SLIDES.length).padStart(2, '0')}</span></footer>`);
 });
 
 /* ── the words and numbers on the slides, counted from the data ── */
@@ -1216,14 +1229,14 @@ SLIDES.forEach((s, i) => {
   const N = (k, html) => { const el = $(`[data-n="${k}"]`); if (el) el.innerHTML = html; };
   const ch = sevN('critical') + sevN('high');
   N('findings', String(FINDINGS.length));
-  N('findingsD', SEVS.map((s) => `<b>${sevN(s)}</b> ${{ critical: 'crit', medium: 'med' }[s] || s}`).join(' · '));
+  N('findingsD', SEVS.map((s) => `<b>${sevN(s)}</b> ${{ critical: 'crit', medium: 'med' }[s] || s}`).join(', '));
   N('crithigh', String(ch));
-  N('sevRead', SEVS.map((s) => `${s} <b>${sevN(s)}</b>`).join(' · '));
+  N('sevRead', SEVS.map((s) => `${s} <b>${sevN(s)}</b>`).join(', '));
   /* the critical finding, from its own write-up */
   const f = FINDINGS.find((x) => x.sev === 'critical'), md = f.md.split('\n').map((l) => l.trim()), clean = (s) => esc(s.replace(/\*\*|`/g, ''));
   const para = md.find((l, i) => i > 0 && l && !l.startsWith('#') && !l.startsWith('-')), fixes = md.filter((l) => l.startsWith('- ')).map((l) => l.slice(2));
-  N('critical', `<h3 class="title">the critical one<span class="tag">#${f.id} · ${f.time.slice(11)}</span></h3>`
-    + `<p class="id"><span class="sv ink" style="--c:var(--sev-critical)">${f.sev}</span><span class="sec">${f.module}</span><span class="muted">${f.conf} · ${f.type} · ${f.src}</span></p>`
+  N('critical', `<h3 class="title">the critical one<span class="tag">#${f.id} at ${f.time.slice(11)}</span></h3>`
+    + `<p class="id"><span class="sv ink" style="--c:var(--sev-critical)">${f.sev}</span><span class="sec">${f.module}</span><span class="muted">${f.conf}, ${f.type}, ${f.src}</span></p>`
     + `<p class="what">${esc(f.desc)}</p><p class="at">${esc(f.at[0])}</p><p class="soft">${clean(para)}</p>`
     + `<div><p class="sub" style="margin:6px 0 4px">warning window</p><div class="tx sm" data-chart="window"></div></div>`
     + `<ul class="fix">${fixes.map((x) => `<li>${clean(x)}</li>`).join('')}</ul>`);
@@ -1237,18 +1250,18 @@ SLIDES.forEach((s, i) => {
   /* latency */
   const cls = ['2', '3', '4', '5'];
   N('latLegend', cls.map((c) => `<span><i style="color:var(--s-${c}xx)">█</i>${c}xx <b>${count(RECORDS, (r) => String(r.status)[0] === c)}</b></span>`).join(''));
-  N('slow', RECORDS.slice().sort((a, b) => b.ms - a.ms).slice(0, 3).map((r) => `<div class="panel" tabindex="0"${tip(recKey(r), recTip(r))}><p class="ms"><span ${ink(statColor(r.status))}>${fms(r.ms)}</span></p><p class="pa">${r.method} ${esc(r.path)}</p><p class="muted" style="font-size:13px">${r.host.split('.')[0]} · <span ${ink(statColor(r.status))}>${r.status} ${PHRASE[r.status] || ''}</span> · ${r.time.slice(11)}</p></div>`).join(''));
+  N('slow', RECORDS.slice().sort((a, b) => b.ms - a.ms).slice(0, 3).map((r) => `<div class="panel" tabindex="0"${tip(recKey(r), recTip(r))}><p class="ms"><span ${ink(statColor(r.status))}>${fms(r.ms)}</span></p><p class="pa">${r.method} ${esc(r.path)}</p><p class="muted" style="font-size:13px">${r.host.split('.')[0]}, <span ${ink(statColor(r.status))}>${r.status} ${PHRASE[r.status] || ''}</span>, ${r.time.slice(11)}</p></div>`).join(''));
   /* one failing call: the request and response as the workbench stores them */
   const r = RECORDS.find((x) => x.path === '/api/v1/inventory');
-  N('reqMeta', `record ${r.uuid} · ${r.host}`); N('resMeta', `${r.status} · ${fmt(r.ms)} ms · ${r.size} B`);
+  N('reqMeta', `record ${r.uuid} on ${r.host}`); N('resMeta', `${r.status} in ${fmt(r.ms)} ms, ${r.size} B`);
   N('req', rawRequest(r).split('\n').map((l, i) => { if (!i) { const [m, ...rest] = l.split(' '); return `<span ${ink(statColor(r.status), 'b')}>${esc(m)}</span> ${esc(rest.join(' '))}`; } const k = l.indexOf(':'); return k > 0 ? `<span class="hn">${esc(l.slice(0, k))}</span>${esc(l.slice(k))}` : esc(l); }).join('\n'));
   N('res', highlightResponse(rawResponse(r)));
   /* the fix list: everything but info, by severity, then confidence */
   const rows = FINDINGS.filter((x) => x.sev !== 'info').sort((a, b) => SEVS.indexOf(a.sev) - SEVS.indexOf(b.sev) || CONFS.indexOf(a.conf) - CONFS.indexOf(b.conf) || a.id - b.id);
-  N('table', `<thead><tr><th>id</th><th>sev</th><th>conf</th><th>module</th><th>description</th><th>matched_at</th><th>source</th></tr></thead><tbody>${rows.map((x) => `<tr tabindex="0"${tip('f:' + x.id, findingTip(x))}><td class="muted">${x.id}</td><td><span ${ink(`var(--sev-${x.sev})`, 'b up')}>${x.sev}</span></td><td><span ${ink(`var(--c-${x.conf})`)}>${x.conf}</span></td><td class="sec">${x.module}</td><td class="d">${esc(x.desc)}</td><td class="at">${esc(x.at[0].replace('https://', ''))}</td><td class="muted">${x.src}</td></tr>`).join('')}</tbody>`);
+  N('table', `<thead><tr><th>id</th><th>sev</th><th>conf</th><th>module</th><th>description</th><th>matched_at</th><th>source</th></tr></thead><tbody>${rows.map((x) => `<tr tabindex="0"${tip('f:' + x.id, findingTip(x))}><td class="muted">${x.id}</td><td><span ${ink(`var(--sev-${x.sev})`, 'b')}>${x.sev}</span></td><td><span ${ink(`var(--c-${x.conf})`)}>${x.conf}</span></td><td class="sec">${x.module}</td><td class="d">${esc(x.desc)}</td><td class="at">${esc(x.at[0].replace('https://', ''))}</td><td class="muted">${x.src}</td></tr>`).join('')}</tbody>`);
   const sc = { running: 'var(--success)', paused: 'var(--warn)', completed: 'var(--accent)', failed: 'var(--error)' };
   const fmax = Math.max(...SCANS.map((s) => s.f));
-  N('hist', SCANS.map((s) => `<li tabindex="0"${tip('scan:' + s.name, scanTip(s))}><span class="b up" style="color:${sc[s.st]}">${s.st}</span><span>${s.name}<small>${s.mode}</small></span><span class="bk" style="color:${sc[s.st]}" aria-hidden="true">${s.f ? '█'.repeat(Math.max(1, Math.round(s.f / fmax * 8))) : '░'}</span><span class="r">${s.f}</span></li>`).join(''));
+  N('hist', SCANS.map((s) => `<li tabindex="0"${tip('scan:' + s.name, scanTip(s))}><span class="b" style="color:${sc[s.st]}">${s.st}</span><span>${s.name}<small>${s.mode}</small></span><span class="bk" style="color:${sc[s.st]}" aria-hidden="true">${s.f ? '█'.repeat(Math.max(1, Math.round(s.f / fmax * 8))) : '░'}</span><span class="r">${s.f}</span></li>`).join(''));
 })();
 
 /* ================= the deck: deck(stage, options) =================

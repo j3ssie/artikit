@@ -66,6 +66,9 @@ Kept in make-guardrails.py; run it again after changing the list. -->
     --c1..--c4  finding class          --sev1..4   severity (critical to low)
 -->
 <style>
+/* Hallmark · checked: 2026-12-18 · genre: modern-minimal (inferred)
+ * floor: 2 FAIL · fixed: 11 (20 34 39a 40 48 56 63 67) · structural: 35 printed (24b)
+ * built: the project · redesign: polish · v2.0.0 */
 html[data-theme="dark"]{
   color-scheme:dark;
   --bg:#1c1b19; --surface:#272520; --text:#fce8c3; --muted:#9a8a7e; --border:#2e2b26; --well:#141310;
@@ -87,21 +90,25 @@ html[data-theme="light"]{
   --dim:color-mix(in srgb,var(--muted) 50%,var(--bg));
   --soft:color-mix(in srgb,var(--text) 55%,var(--muted));
   --hairline:color-mix(in srgb,var(--border) 90%,transparent);
+  /* a field's edge: 3:1 against the ground in both schemes */
+  --field:color-mix(in srgb,var(--muted) 80%,var(--bg));
+  /* the shadow under the records table's menus */
+  --shade:rgba(0,0,0,.55); --shade-light:rgba(0,0,0,.3);
   /* corners: square. Only the tweak dock's "round" setting (--tw-r above 1) turns them on */
   --r:calc(6px * max(0, var(--tw-r, 1) - 1));
 }
 *,*::before,*::after{box-sizing:border-box}
-html{font-size:18px;scrollbar-color:var(--dim) transparent;scroll-padding-top:76px;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{overflow-x:clip;font-size:18px;scrollbar-color:var(--dim) transparent;scroll-padding-top:76px;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 ::selection{background:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--text)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:var(--mono);font-size:13.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
-h1,h2,h3{margin:0;font:inherit}
+body{margin:0;min-height:100vh;overflow-x:clip;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:var(--mono);font-size:13.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font:inherit;text-wrap:balance}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .muted{color:var(--muted)}.dim{color:var(--dim)}
-.glow{transition:text-shadow .18s ease,color .18s ease}
-.glow:hover{text-shadow:0 0 4px color-mix(in srgb,currentColor 85%,transparent),0 0 10px color-mix(in srgb,currentColor 65%,transparent),0 0 22px color-mix(in srgb,currentColor 45%,transparent)}
+.glow{transition:color .18s ease}
+.glow:hover{text-decoration:underline;text-underline-offset:3px}
 
 /* ── header and nav ── */
 header{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--border);background:var(--bg)}
@@ -119,7 +126,7 @@ header{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--border);ba
 html[data-theme="dark"] .hbtn .moon,html[data-theme="light"] .hbtn .sun{display:none}
 .rng{display:flex;align-items:center;gap:2px}
 .chip,.rt-seg button,.rt-pick,.rt-step{border:1px solid var(--border);border-radius:var(--r);padding:2px 6px;color:var(--muted);white-space:nowrap;transition:color .15s,border-color .15s,background-color .15s}
-.chip:hover,.rt-seg button:hover,.rt-pick:hover,.rt-step:hover{color:var(--text)}
+.chip:hover,.rt-seg button:hover,.rt-pick:hover,.rt-step:hover:not(:disabled){color:var(--text)}
 .chip[aria-pressed="true"],.rt-seg button[aria-pressed="true"],.rt-pick.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:700}
 nav{border-bottom:1px solid var(--border);background:var(--bg)}
 .nav{padding:4px 16px;min-height:28px;line-height:1.25;display:flex;flex-wrap:wrap;align-items:center;gap:4px 0}
@@ -181,7 +188,7 @@ html[data-theme="light"] .tx .on{filter:brightness(.82)}
 .read .p{color:var(--accent)}
 
 /* ── stat tiles ── */
-.tile .k{color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}
+.tile .k{color:var(--muted);font-size:12px;font-weight:700}
 .tile .v{margin-top:2px;font-size:24px;font-weight:700;line-height:1.2;color:var(--text)}
 .tile .v small{font-size:13.5px;font-weight:400;color:var(--muted);margin-left:4px}
 .tile .d{font-size:12px;color:var(--muted)}
@@ -193,8 +200,9 @@ html[data-theme="light"] .tx .on{filter:brightness(.82)}
 /* ── tables ── */
 .tv{flex:1;overflow:auto;border:1px solid var(--hairline);border-radius:var(--r);background:var(--well)}
 .tv[hidden]{display:none}
+.tv th{position:sticky;top:0}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th{position:sticky;top:0;text-align:right;padding:6px 12px;color:var(--muted);background:var(--well);font-size:11px;text-transform:uppercase;font-weight:400;border-bottom:1px solid var(--border);white-space:nowrap}
+th{text-align:right;padding:6px 12px;color:var(--muted);background:var(--well);font-size:12px;font-weight:400;border-bottom:1px solid var(--border);white-space:nowrap}
 td{text-align:right;padding:5px 12px;border-bottom:1px solid color-mix(in srgb,var(--border) 50%,transparent);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 tbody tr:last-child td{border-bottom:0}
@@ -207,8 +215,8 @@ tbody tr:hover td{background:var(--surface)}
 
 /* ── records table: a filter line, a row of switches, choosers, sortable columns, pages (see recordsTable in the script) ── */
 .rt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:8px}
-.rt-search{display:flex;align-items:center;gap:1ch;flex:1 1 26ch;max-width:38ch;padding:2px 6px;border:1px solid var(--border);border-radius:var(--r);color:var(--muted);cursor:text;transition:border-color .15s}
-.rt-search:focus-within{border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+.rt-search{display:flex;align-items:center;gap:1ch;flex:1 1 26ch;max-width:38ch;padding:2px 6px;border:1px solid var(--field);border-radius:var(--r);color:var(--muted);cursor:text;transition:border-color .15s}
+.rt-search:focus-within{border-color:color-mix(in srgb,var(--accent) 50%,transparent);outline:2px solid var(--accent);outline-offset:2px}
 .rt-search input{flex:1;min-width:0;padding:0;border:0;outline:0;background:none;font:inherit;color:var(--text);caret-color:var(--accent);-webkit-appearance:none;appearance:none}
 .rt-search input::placeholder{color:var(--muted)}
 .rt-search input::-webkit-search-cancel-button{display:none}
@@ -249,9 +257,9 @@ tbody tr:hover td{background:var(--surface)}
 .rt-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);color:var(--muted);font-size:12px}
 .rt-pager{display:flex;align-items:center;gap:6px}
 .rt-page{min-width:7ch;text-align:center;color:var(--soft)}
-.rt-step:disabled{opacity:.35;pointer-events:none}
-.rt-menu{position:fixed;z-index:70;box-sizing:border-box;min-width:18ch;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px 0;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);box-shadow:0 12px 28px -12px rgba(0,0,0,.55);font-size:12px;color:var(--soft);outline:0;scrollbar-width:thin;-webkit-user-select:none;user-select:none}
-html[data-theme="light"] .rt-menu{box-shadow:0 12px 28px -14px rgba(0,0,0,.3)}
+.rt-step:disabled{opacity:.35;cursor:not-allowed;color:var(--dim)}
+.rt-menu{position:fixed;z-index:70;box-sizing:border-box;min-width:18ch;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px 0;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);box-shadow:0 12px 28px -12px var(--shade);font-size:12px;color:var(--soft);outline:0;scrollbar-width:thin;-webkit-user-select:none;user-select:none}
+html[data-theme="light"] .rt-menu{box-shadow:0 12px 28px -14px var(--shade-light)}
 .rt-menu[hidden]{display:none}
 .rt-menu [role="option"]{display:flex;justify-content:space-between;gap:3ch;padding:3px 10px;white-space:nowrap;cursor:pointer}
 .rt-menu span::before{content:"  ";white-space:pre}
@@ -267,8 +275,8 @@ footer a{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 /* keyboard: let a keyboard user jump the nav straight to the content */
-.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--text);color:var(--bg);font-size:14px;text-decoration:none}
-.skip:focus{left:8px}
+.skip{position:absolute;left:8px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--text);color:var(--bg);font-size:14px;text-decoration:none;transform:translateY(-200%)}
+.skip:focus{transform:none}
 [tabindex="-1"]:focus{outline:none}
 </style>
 <!-- tweaks:start -->
@@ -309,38 +317,38 @@ window.TWEAK_PAGE = {
 </script>
 <style id="tw-css">
 /* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
-:root{--tw-shade:rgb(0 0 0 / .4);--tw-shade-deep:rgb(0 0 0 / .45);--tw-shade-edge:rgb(0 0 0 / .14)}
-.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 6px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
+:root{--tw-s1:2px;--tw-s2:4px;--tw-s3:6px;--tw-s4:8px;--tw-s5:10px;--tw-s6:12px;--tw-s7:14px;--tw-shade:rgb(0 0 0 / .4);--tw-shade-deep:rgb(0 0 0 / .45);--tw-shade-edge:rgb(0 0 0 / .14)}
+.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--tw-s1) var(--tw-s5);width:max-content;max-width:calc(100vw - 24px);padding:var(--tw-s2) var(--tw-s3);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
 html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
 .tw[hidden],.tw-chip[hidden]{display:none}
-.tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
+.tw-ctl{display:flex;align-items:center;gap:var(--tw-s3);height:24px;padding:0 var(--tw-s2);white-space:nowrap}
 .tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
-.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0}
-.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:var(--tw-s2) var(--tw-s7) var(--tw-s2) 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:calc(var(--tw-s2)*-1);border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
 .tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
-.tw-seg{display:flex;gap:2px}
-.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
+.tw-seg{display:flex;gap:var(--tw-s1)}
+.tw-seg button{padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
 .tw-seg button:hover{background:var(--tw-hover);opacity:1}
 /* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
 .tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
-.tw-sws{display:flex;align-items:center;gap:8px}
+.tw-sws{display:flex;align-items:center;gap:var(--tw-s4)}
 .tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
 .tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
-.tw button.tw-x{margin-left:2px;padding:4px 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x{margin-left:var(--tw-s1);padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-dim)}
 .tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
 .tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
-.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px 10px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
+.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px var(--tw-s5);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
 .tw-chip:hover{color:var(--tw-acc)}
 .tw-space{height:56px}
-.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 16px 40px -14px var(--tw-shade-deep),0 1px 2px var(--tw-shade-edge);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:var(--tw-s2);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 12px 32px -14px var(--tw-shade-deep),0 1px 2px var(--tw-shade-edge);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .tw-menu[hidden]{display:none}
-.tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:var(--tw-s4);padding:7px var(--tw-s6) 7px var(--tw-s4);border-radius:4px;white-space:nowrap;cursor:pointer}
 .tw-menu [role="option"].act{background:var(--tw-hover)}
 .tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
-.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:11px}
+.tw-menu .tw-grp{padding:9px var(--tw-s4) 5px;color:var(--tw-dim);font-size:11px}
 .tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
-@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
+@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:var(--tw-s5)}}
 @media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
 /* glass surface: a soft backdrop behind translucent panels */
 html[data-tw-surface="glass"]{background:var(--tw-app)!important}
@@ -628,7 +636,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
 <header>
   <div class="hdr">
     <div class="grp">
-      <a class="brand" href="#top" aria-label="Acme, back to top">&gt;<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 16v-6h4v6zM6 16V5h4v11zM12 16V0h4v16z"/></svg>ACME</a>
+      <a class="brand" href="#top" aria-label="Harbor, back to top">&gt;<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M0 16v-6h4v6zM6 16V5h4v11zM12 16V0h4v16z"/></svg>HARBOR</a>
       <span class="ver md">[<b>text-charts</b> sample]</span>
       <span class="set md">[DATASET: <em>180 days, seeded</em>]</span>
     </div>
@@ -671,7 +679,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
   <section id="flow"><h2 class="sect"><b># FLOW</b> stages, schedules and the table</h2><div class="g" data-grid="flow"></div></section>
   <section id="records"><h2 class="sect"><b># RECORDS</b> every finding as a row</h2><div class="g">
     <div class="panel w12" id="p-records">
-      <div class="phead"><h3 class="title">All findings</h3><span class="tag">table · filters · sort</span></div>
+      <div class="phead"><h3 class="title">All findings</h3><span class="tag">table with filters and sort</span></div>
       <p class="note">One row per finding in the range. Type to filter, narrow by severity, class, project or status, and sort on any column.</p>
       <div id="records-table"></div>
     </div>
@@ -802,7 +810,7 @@ function columns(data, cols, { rows = 9, colors, ylab = fmt, xl = [], solid = fa
   const yl = [ylab(top), ylab(top / 2), '0'], yw = Math.max(...yl.map(s => s.length)), room = cols - yw - 1;
   const [w, g] = (solid ? [[3, 0], [2, 0], [1, 0]] : [[5, 2], [4, 2], [4, 1], [3, 1], [2, 1], [1, 1], [1, 0]]).find(([w, g]) => n * (w + g) - g <= room) || [1, 0], width = n * (w + g) - g, lines = [];
   for (let r = rows - 1; r >= 0; r--) {
-    let s = C('--dim', padL(r === rows - 1 ? yl[0] : r === Math.floor((rows - 1) / 2) ? yl[1] : r === 0 ? yl[2] : '', yw) + '│');
+    let s = C('--muted', padL(r === rows - 1 ? yl[0] : r === Math.floor((rows - 1) / 2) ? yl[1] : r === 0 ? yl[2] : '', yw)) + C('--dim', '│');
     data.forEach((segs, j) => {
       const H = tot[j] ? Math.max(1, Math.round(tot[j] / top * rows * 8)) : 0, lvl = Math.max(0, Math.min(8, H - r * 8));
       let c = colors[0];
@@ -953,7 +961,7 @@ function tiles() {
 panel('line', { sec: 'trend', w: 8, title: 'Findings per day', tag: 'line', note: 'Validated findings by scan mode, as two box-drawing lines. One step right is one day, or one bucket of days on a long range.' }, ({ cols, S }) => {
   const rows = 10, B = fit(S, cols - 6, n => n), n = B.length, cnt = [0, 1].map(m => B.map(b => inB(S.cur, b).filter(f => f.mode === m).length)), rate = cnt.map(c => c.map((v, i) => v / (B[i].to - B[i].from + 1)));
   const top = Math.max(...rate.flat(), 1), yl = [fmt(top), fmt(top / 2), '0'], yw = Math.max(...yl.map(s => s.length)), width = cols - yw - 1, xs = B.map((_, i) => Math.round(i / Math.max(1, n - 1) * (width - 1)));
-  const axis = []; for (let r = 0; r < rows; r++) axis.push(C('--dim', padL(r === 0 ? yl[0] : r === Math.floor((rows - 1) / 2) ? yl[1] : r === rows - 1 ? yl[2] : '', yw) + '│'));
+  const axis = []; for (let r = 0; r < rows; r++) axis.push(C('--muted', padL(r === 0 ? yl[0] : r === Math.floor((rows - 1) / 2) ? yl[1] : r === rows - 1 ? yl[2] : '', yw)) + C('--dim', '│'));
   axis.push(C('--dim', sp(yw) + '└' + '─'.repeat(width)), C('--muted', sp(yw + 1) + ruler(width, xl3(B).map(([j, t]) => [j / Math.max(1, n - 1) * (width - 1), t]))));
   const layer = m => `<pre class="join" style="color:var(${MODEC[m]})">${boxLine(rate[m], top, rows, xs).map(l => sp(yw + 1) + l).join('\n')}</pre>`;
   return {
@@ -1012,7 +1020,7 @@ panel('share', { sec: 'trend', w: 4, title: 'Mix by class', tag: 'stacked column
 panel('group', { sec: 'compare', w: 6, title: 'Class by scan mode', tag: 'grouped bar', note: 'Two bars per class on one scale. Agentic scans find most of the access-control bugs; native scans carry injection and cloud.' }, ({ cols, S }) => {
   const vals = CLS.map((_, c) => [0, 1].map(m => S.cur.filter(f => f.cls === c && f.mode === m).length)), max = Math.max(...vals.flat(), 1), name = c => cols < 58 ? c.short : c.name;
   const lab = Math.max(...CLS.map(c => name(c).length)), w = Math.max(6, cols - lab - 1 - 8 - String(max).length - 1), lines = [];
-  vals.forEach((v, c) => v.forEach((x, m) => lines.push(row(c, C('--muted', padL(m ? '' : name(CLS[c]), lab)) + ' ' + C('--dim', padR(MODE[m].toLowerCase(), 7)) + ' ' + C(MODEC[m], blocks(x, max, w)) + ' ' + C('--soft', x)))));
+  vals.forEach((v, c) => v.forEach((x, m) => lines.push(row(c, C('--muted', padL(m ? '' : name(CLS[c]), lab)) + ' ' + C('--muted', padR(MODE[m].toLowerCase(), 7)) + ' ' + C(MODEC[m], blocks(x, max, w)) + ' ' + C('--soft', x)))));
   return {
     html: pre(lines), legend: MODE.map((l, m) => ({ c: MODEC[m], label: l.toLowerCase() })),
     tips: CLS.map((c, i) => `${c.name}   native ${vals[i][0]}   agentic ${vals[i][1]}   total ${sum(vals[i])}`),
@@ -1054,7 +1062,7 @@ panel('dumb', { sec: 'compare', w: 4, title: 'Fix time, before and now', tag: 'd
     const pa = at(r.a), pb = at(r.b), lo = Math.min(pa, pb), hi = Math.max(pa, pb), link = C('--dim', '─'.repeat(Math.max(0, hi - lo - 1)));
     return row(i, C('--muted', padL(r.name, lab)) + ' ' + sp(lo) + (pa < pb ? C('--soft', '○') + link + C('--mark', '●') : pa > pb ? C('--mark', '●') + link + C('--soft', '○') : C('--mark', '●')) + sp(w - hi - 1) + ' ' + C('--soft', padL(r.b.toFixed(1) + 'd', 6)));
   });
-  lines.push(C('--dim', sp(lab + 1) + ruler(w, [[0, '0d'], [(w - 1) / 2, top / 2 + 'd'], [w - 1, top + 'd']])));
+  lines.push(C('--muted', sp(lab + 1) + ruler(w, [[0, '0d'], [(w - 1) / 2, top / 2 + 'd'], [w - 1, top + 'd']])));
   const ch = r => r.a ? (r.b > r.a ? '+' : '−') + Math.abs(Math.round((r.b - r.a) / r.a * 100)) + '%' : 'n/a';
   return {
     html: pre(lines), legend: [{ c: '--soft', glyph: '○', label: 'period before' }, { c: '--mark', glyph: '●', label: 'this period' }],
@@ -1092,12 +1100,12 @@ panel('box', { sec: 'distribution', w: 4, title: 'Hours to fix', tag: 'box plot 
   const fx = fixedOnly(S.closed), lab = 8, w = Math.max(12, cols - lab - 1), at = v => Math.round(Math.min(1, Math.log10(Math.max(1, v)) / 3.3) * (w - 1));
   const st = SEV.map((l, k) => { const v = fx.filter(f => f.sev === k).map(f => f.fix).sort((a, b) => a - b); return { n: v.length, p5: quant(v, .05), q1: quant(v, .25), med: quant(v, .5), q3: quant(v, .75), p95: quant(v, .95) }; });
   const lines = st.map((s, k) => {
-    if (s.n < 4) return row(k, C('--muted', padL(SEV[k].toLowerCase(), lab)) + ' ' + C('--dim', 'too few fixes'));
+    if (s.n < 4) return row(k, C('--muted', padL(SEV[k].toLowerCase(), lab)) + ' ' + C('--muted', 'too few fixes'));
     const a = new Array(w).fill(' '), P = [s.p5, s.q1, s.med, s.q3, s.p95].map(at);
     for (let i = P[0]; i <= P[4]; i++) a[i] = '─'; for (let i = P[1]; i <= P[3]; i++) a[i] = '▒'; a[P[0]] = '├'; a[P[4]] = '┤';
     return row(k, C('--muted', padL(SEV[k].toLowerCase(), lab)) + ' ' + C(SEVC[k], a.slice(0, P[2]).join('')) + C('--text', '┃') + C(SEVC[k], a.slice(P[2] + 1).join('')));
   });
-  lines.push(C('--dim', sp(lab + 1) + ruler(w, [[at(1), '1h'], [at(10), '10h'], [at(100), '100h'], [at(1000), '1000h']])));
+  lines.push(C('--muted', sp(lab + 1) + ruler(w, [[at(1), '1h'], [at(10), '10h'], [at(100), '100h'], [at(1000), '1000h']])));
   return {
     html: pre(lines), legend: [{ c: '--soft', glyph: '├┤', label: 'P5 to P95' }, { c: '--soft', glyph: '▒', label: 'middle half' }, { c: '--text', glyph: '┃', label: 'median' }],
     tips: st.map((s, k) => `${SEV[k].toLowerCase()}   median ${fh(s.med)}   middle half ${fh(s.q1)} to ${fh(s.q3)}   P5 ${fh(s.p5)}   P95 ${fh(s.p95)}   n ${s.n}`),
@@ -1111,7 +1119,7 @@ panel('scatter', { sec: 'distribution', w: 4, t: 12, title: 'Score against fix t
   fx.forEach(f => { cell[Math.min(R - 1, Math.floor(Math.min(.999, Math.log10(Math.max(1, f.fix)) / 3.3) * R))][Math.min(W - 1, Math.floor(f.cvss / 10 * W))][f.mode]++; });
   const ylab = { 9: '1000h', 6: '100h', 3: '10h', 0: '1h' }, lines = [];
   for (let r = R - 1; r >= 0; r--) {
-    let s = C('--dim', padL(ylab[r] || '', yw) + '│');
+    let s = C('--muted', padL(ylab[r] || '', yw)) + C('--dim', '│');
     cell[r].forEach((c, x) => { const t = c[0] + c[1]; if (!t) { s += ' '; return; } s += C(MODEC[c[1] > c[0] ? 1 : 0], t >= 4 ? '●' : t >= 2 ? '•' : '·', tips.length); tips.push(`CVSS ${(x / W * 10).toFixed(1)} to ${((x + 1) / W * 10).toFixed(1)}   about ${fh(10 ** ((r + .5) / R * 3.3))} to fix   native ${c[0]}   agentic ${c[1]}`); });
     lines.push(s);
   }
@@ -1181,7 +1189,7 @@ panel('seg', { sec: 'composition', w: 4, title: 'Severity split', tag: 'segmente
   const lab = 7, w = Math.max(10, cols - lab - 1 - 5), tips = [], lines = [], short = ['crit', 'high', 'med', 'low'];
   rows.forEach(r => {
     lines.push(C('--muted', padL(r.name, lab)) + ' ' + share(r.v, w).map((n, k) => { tips.push(`${r.name}   ${SEV[k].toLowerCase()} ${r.v[k]} of ${r.n}   ${pct(r.v[k], r.n)}%`); return C(SEVC[k], '█'.repeat(n), tips.length - 1); }).join('') + ' ' + C('--soft', padL(fmt(r.n), 4)));
-    lines.push(sp(lab + 1) + C('--dim', cut(r.v.map((x, k) => `${pct(x, r.n)}% ${short[k]}`).join(' · '), w)));
+    lines.push(sp(lab + 1) + C('--muted', cut(r.v.map((x, k) => `${pct(x, r.n)}% ${short[k]}`).join(', '), w)));
   });
   return {
     html: pre(lines), tips, legend: SEV.map((l, k) => ({ c: SEVC[k], label: l.toLowerCase() })),
@@ -1283,7 +1291,7 @@ function recordsTable(root, o) {
     const from = st.page * st.size, part = all.slice(from, from + st.size);
     body.innerHTML = part.length ? part.map(r => '<tr>' + cols.map(c => `<td${tdc(c) ? ` class="${tdc(c)}"` : ''}>${c.cell ? c.cell(r) : esc(r[c.key])}</td>`).join('') + '</tr>').join('')
       : `<tr class="rt-none"><td colspan="${cols.length}">No ${esc(noun[1])} match these filters. <button type="button" class="rt-clear">Clear filters</button></td></tr>`;
-    $('.rt-count').textContent = (all.length ? `${from + 1}–${from + part.length} of ${nf(all.length)}` : '0') + ' ' + noun[all.length === 1 ? 0 : 1] + (all.length < rows.length ? `, filtered from ${nf(rows.length)}` : '');
+    $('.rt-count').textContent = (all.length ? `${from + 1} to ${from + part.length} of ${nf(all.length)}` : '0') + ' ' + noun[all.length === 1 ? 0 : 1] + (all.length < rows.length ? `, filtered from ${nf(rows.length)}` : '');
     $('.rt-page').textContent = `${st.page + 1} / ${pages}`; steps[0].disabled = st.page === 0; steps[1].disabled = st.page >= pages - 1;
     if (o.seg) { const n = tally(o.seg.key); root.querySelectorAll('.rt-seg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.v === st.seg); b.lastElementChild.textContent = nf(n[b.dataset.v]); }); }
     root.querySelectorAll('.rt-pick').forEach(b => { const k = b.dataset.k; b.querySelector('b').textContent = k === '#size' ? st.size : st.pick[k] || 'All'; b.classList.toggle('on', k !== '#size' && !!st.pick[k]); });

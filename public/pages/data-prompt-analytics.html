@@ -58,7 +58,11 @@ Kept in make-guardrails.py; run it again after changing the list. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
 <style>
+/* Hallmark · checked: 2026-12-18 · genre: modern-minimal (inferred)
+ * floor: 2 FAIL · fixed: 11 (10a, 20, 34, 39a, 40, 48) · structural: 2 printed (56, 73)
+ * built: the project · redesign: polish · v2.0.0 */
 :root{
   --ink:#1b1a18;
   --sub:#57524d;
@@ -100,15 +104,18 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --heat1:#9bc76a;--heat2:#e6cf62;--heat3:#f0a14e;--heat4:#e85a12;
   --b1:#a9cc72;--b2:#ecc968;--b3:#ee7a3c;
   --q0:#f4dcc7;--qf:#f0a14e;--cool:#6f7be0;--warm:#e85a12;
+  /* a field's outline: 3:1 or better against the field and the wash around it */
+  --field-edge:#8f877e;
 }
 *{box-sizing:border-box}
-html{background:var(--bg);scrollbar-color:var(--scroll) var(--bg);-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;font:400 14.5px/1.45 var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+html{background:var(--bg);scrollbar-color:var(--scroll) var(--bg);-webkit-tap-highlight-color:transparent;overflow-x:clip}
+body{margin:0;min-height:100dvh;overflow-x:clip;display:flex;flex-direction:column;font:400 14.5px/1.45 var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 svg{display:block}
 h1,h2,h3,p{margin:0}
+h1,h2,h3{text-wrap:balance}
 .ic{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .num{font-variant-numeric:tabular-nums}
 .sp{flex:1}
@@ -117,12 +124,10 @@ h1,h2,h3,p{margin:0}
 ::selection{background:var(--sel)}
 
 /* ---------- page surface ---------- */
-.panel{position:relative;isolation:isolate;flex:1;display:flex;flex-direction:column;min-height:100vh;padding:10px clamp(16px,2.5vw,40px) 26px;background:
-  radial-gradient(980px 430px at 10% -6%,var(--glow) 0,var(--glow0) 72%) 0 0/100% calc(100% - var(--tail,0px)) no-repeat,
+.panel{position:relative;isolation:isolate;flex:1;display:flex;flex-direction:column;min-height:100dvh;padding:10px clamp(16px,2.5vw,40px) 26px;background:
   linear-gradient(180deg,var(--bg1) 0,var(--bg2) 40%,var(--bg3) 100%) 0 0/100% calc(100% - var(--tail,0px)) no-repeat,
-  var(--bg3)} /* --tail: how much of the panel lies below the first screen (set in script); the wash is drawn over the first screen only and its last colour carries on */
-.panel::before{content:"";position:absolute;inset:0;z-index:-1;opacity:var(--grain);mix-blend-mode:multiply;pointer-events:none;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+  var(--bg3)} /* --tail: how much of the panel lies below the first screen (set in script); the wash is drawn over the first screen only and its last colour carries on.
+  The radial bloom and the grain that sat over this wash are gone; --glow, --glow0 and --grain stay as tokens for the tweak dock. */
 
 /* ---------- header ---------- */
 .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:24px;min-height:68px}
@@ -155,11 +160,12 @@ h1,h2,h3,p{margin:0}
 .seg button:hover{color:var(--ink)}
 .seg button[aria-pressed="true"]{color:var(--ink);font-weight:500;background:var(--lift);box-shadow:var(--sh-seg)}
 .field{position:relative;width:268px}
-.field input{width:100%;height:42px;padding:0 14px;border:0;border-radius:12px;-webkit-appearance:none;appearance:none;background:var(--field);box-shadow:inset 0 0 0 1px var(--edge);font-size:14.5px;caret-color:var(--or);outline:2px solid transparent;transition:box-shadow .15s,background .15s}
+.field input{width:100%;height:42px;padding:0 14px;border:0;border-radius:12px;-webkit-appearance:none;appearance:none;background:var(--field);box-shadow:inset 0 0 0 1px var(--field-edge);font-size:14.5px;caret-color:var(--or);outline:2px solid transparent;outline-offset:2px;transition:background .15s}
 .field input::placeholder{color:var(--mute)}
 .field input::-webkit-search-cancel-button{-webkit-appearance:none;width:16px;height:16px;margin:0 -2px 0 8px;cursor:pointer;background:var(--mute);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .field input::-webkit-search-cancel-button:hover{background:var(--ink)}
-.field input:focus{background:var(--lift);box-shadow:inset 0 0 0 1px var(--or),0 0 0 4px var(--focus)}
+.field input:focus{background:var(--lift);box-shadow:inset 0 0 0 1px var(--or)}
+.field input:focus-visible{outline-color:var(--or)} /* the ring is an outline and appears at once */
 .btn{height:42px;padding:0 15px;display:inline-flex;align-items:center;gap:9px;border-radius:12px;background:var(--field);box-shadow:inset 0 0 0 1px var(--edge);font-size:14.5px;white-space:nowrap;transition:background .15s,transform .15s}
 .btn:hover{background:var(--lift)}
 .btn:active{transform:scale(.98)}
@@ -220,7 +226,7 @@ h1,h2,h3,p{margin:0}
 .rows{flex:1;display:flex;flex-direction:column;gap:7px;margin-top:14px}
 .geo{position:relative;flex:1;display:flex;align-items:center;gap:10px;min-height:38px;max-height:50px;padding:0 2px 0 12px;font-size:15px;border-radius:9px;transition:background .15s}
 .geo:hover{background:var(--row)}
-.geo i{position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:9px 5px 5px 9px;background:linear-gradient(90deg,var(--bar1),var(--bar2));transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.geo i{position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:9px 5px 5px 9px;background:linear-gradient(90deg,var(--bar1),var(--bar2))} /* redrawn on every range change, so a transition never ran */
 .geo>*{position:relative}
 .geo svg{width:19px;height:14px;flex:none;border-radius:3px;box-shadow:0 0 0 1px var(--flag-ring)}
 .geo span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -241,17 +247,23 @@ h1,h2,h3,p{margin:0}
 .metric .legend{margin-top:8px}
 .qs{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(11px,1.6vh,20px);padding:14px 0 4px}
 .q{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(56px,max-content);align-items:center;column-gap:8px;font-size:13.5px;color:var(--sub)}
-.q i{display:block;height:8px;width:var(--w);min-width:6px;border-radius:0 4px 4px 0;background:var(--c);transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.q i{display:block;height:8px;width:var(--w);min-width:6px;border-radius:0 4px 4px 0;background:var(--c)} /* redrawn on every range change */
 .q b{text-align:right;font-weight:600;color:var(--ink);white-space:nowrap}
 .meter{padding-top:18px}
 .meter .cap2{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;margin-bottom:8px;font-size:12.5px;color:var(--mute);white-space:nowrap}
 .meter .cap2 b{font-weight:500;color:var(--sub)}
 .track{position:relative;display:flex;gap:2px;height:10px;border-radius:6px}
-.track.heat{background:linear-gradient(90deg,var(--heat1),var(--heat2) 46%,var(--heat3) 72%,var(--heat4))}
-.track.heat::after{content:"";position:absolute;left:var(--p);top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--surf),0 2px 6px var(--sh-knob);transition:left .5s cubic-bezier(.2,.7,.2,1)}
-.track.split i{height:100%;width:var(--w);border-radius:6px;background:var(--c);transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.track.heat{background:linear-gradient(90deg,var(--heat1),var(--heat2) 46%,var(--heat3) 72%,var(--heat4));container-type:inline-size}
+/* the knob slides by transform: --p is a number from 0 to 100, set in script, and 1cqw is 1% of the track */
+.track.heat::after{content:"";position:absolute;left:0;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2.5px var(--surf),0 2px 6px var(--sh-knob);transform:translateX(calc(var(--p,0) * 1cqw));transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+/* two full-width segments, each slid until its share shows; the track clips the rest */
+.track.split{overflow:hidden}
+.track.split i{position:absolute;inset:0;border-radius:6px;background:var(--c);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.track.split i:first-child{transform:translateX(calc(var(--w,0%) - 100% - 1px))}
+.track.split i:last-child{transform:translateX(calc(100% - var(--w,0%) + 1px))}
 .track.fill{background:var(--q0);overflow:hidden}
-.track.fill i{height:100%;width:var(--w);border-radius:6px;background:linear-gradient(90deg,var(--qf),var(--or));transition:width .5s cubic-bezier(.2,.7,.2,1)}
+/* scaled from the left: --s is the share as a number, set in script */
+.track.fill i{height:100%;width:100%;border-radius:6px;background:linear-gradient(90deg,var(--qf),var(--or));transform:scaleX(var(--s,0));transform-origin:left;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
 
 /* ---------- third band: sources, funnel, hour grid, cost against latency ---------- */
 .fold{flex:none;display:flex;flex-direction:column;min-width:0}
@@ -281,7 +293,7 @@ h1,h2,h3,p{margin:0}
 .legend .ramp{gap:2px}
 .ramp i{width:11px;height:11px;border-radius:3px;background:var(--c)}
 @media (min-width:1181px){
-  .fold{min-height:calc(100vh - 104px)} /* the first screen keeps its one-screen fit: the viewport less the header (68px) and the panel padding (10px + 26px) */
+  .fold{min-height:calc(100svh - 104px)} /* the first screen keeps its one-screen fit: the viewport less the header (68px) and the panel padding (10px + 26px) */
   .lower.deep{margin-top:26px} /* starts right below it */
 }
 
@@ -346,7 +358,8 @@ h1,h2,h3,p{margin:0}
 .rt-step:hover{background:var(--lift)}
 .rt-step:active{transform:scale(.96)}
 .rt-step svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.rt-step:disabled{opacity:.4;pointer-events:none}
+.rt-step:disabled,.rt-step:disabled:hover{opacity:.4;cursor:not-allowed;background:none;box-shadow:inset 0 0 0 1px var(--hair2);color:var(--mute)}
+.rt-step:disabled:active{transform:none}
 .rt-menu{position:fixed;z-index:60;box-sizing:border-box;min-width:180px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:5px;border-radius:13px;background:var(--dlg);box-shadow:0 0 0 1px var(--hair2),0 18px 34px -18px var(--sh-tip);font-size:14px;color:var(--sub);outline:0;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent;-webkit-user-select:none;user-select:none}
 .rt-menu[hidden]{display:none}
 .rt-menu [role="option"]{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:8px 10px;border-radius:9px;white-space:nowrap;cursor:pointer}
@@ -356,14 +369,16 @@ h1,h2,h3,p{margin:0}
 .rt-menu b{font-size:12.5px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--mute)}
 
 /* ---------- tooltip + dialog ---------- */
-#tip{position:fixed;left:0;top:0;z-index:60;min-width:118px;padding:9px 11px 10px;border-radius:11px;background:var(--tip);color:var(--tip-ink);font-size:12.5px;line-height:1.35;box-shadow:0 14px 30px -10px var(--sh-tip),0 0 0 1px var(--tip-edge);pointer-events:none;opacity:0;transition:opacity .12s}
+#tip{position:fixed;left:0;top:0;z-index:60;min-width:118px;padding:9px 11px 10px;border-radius:11px;background:var(--tip);color:var(--tip-ink);font-size:12.5px;line-height:1.35;box-shadow:0 14px 30px -10px var(--sh-tip),0 0 0 1px var(--tip-edge);pointer-events:none;transition:opacity .12s}
+.js #tip{opacity:0} /* the script shows and places it */
+html:not(.js) #tip{display:none}
 #tip .t{margin-bottom:5px;color:var(--tip-dim)}
 #tip .r{display:flex;align-items:center;gap:8px;white-space:nowrap}
 #tip .r b{font-weight:600;font-variant-numeric:tabular-nums}
 #tip .r span{color:var(--tip-dim)}
 #tip .key{flex:none}
 .dlg{width:min(600px,calc(100% - 28px));padding:0;border:0;border-radius:20px;background:var(--dlg);color:var(--ink);box-shadow:0 40px 90px -20px var(--sh-dlg)}
-.dlg::backdrop{background:var(--scrim,rgba(20,16,12,.5));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.dlg::backdrop{background:var(--scrim)}
 .dlg header{display:flex;align-items:flex-start;gap:12px;padding:20px 20px 14px 24px}
 .dlg header small{font-size:12.5px;color:var(--mute)}
 .dlg header h3{margin-top:2px;font-size:19px;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
@@ -387,7 +402,7 @@ h1,h2,h3,p{margin:0}
   @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
 }
 @media (prefers-reduced-motion:reduce){ /* range changes settle at once instead of sliding */
-  .geo i,.q i,.track i,.track.heat::after{transition:none}
+  .track i,.track.heat::after{transition:none}
 }
 
 /* ---------- responsive ---------- */
@@ -427,8 +442,8 @@ h1,h2,h3,p{margin:0}
 }
 
 /* keyboard: let a keyboard user jump the nav straight to the content */
-.skip{position:absolute;left:-999px;top:8px;z-index:999;padding:8px 12px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:14px;text-decoration:none}
-.skip:focus{left:8px}
+.skip{position:absolute;left:8px;top:8px;transform:translateY(-200%);z-index:999;padding:8px 12px;border-radius:6px;background:var(--ink);color:var(--bg);font-size:14px;text-decoration:none}
+.skip:focus{transform:none}
 [tabindex="-1"]:focus{outline:none}
 </style>
 <!-- tweaks:start -->
@@ -513,37 +528,38 @@ window.TWEAK_PAGE = {
 </script>
 <style id="tw-css">
 /* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
-.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;width:max-content;max-width:calc(100vw - 24px);padding:4px 6px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+:root{--tw-s1:2px;--tw-s2:4px;--tw-s3:6px;--tw-s4:8px;--tw-s5:10px;--tw-s6:12px;--tw-s7:14px;--tw-shade:rgb(0 0 0 / .4);--tw-shade-deep:rgb(0 0 0 / .45);--tw-shade-edge:rgb(0 0 0 / .14)}
+.tw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--tw-s1) var(--tw-s5);width:max-content;max-width:calc(100vw - 24px);padding:var(--tw-s2) var(--tw-s3);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
 html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
 .tw[hidden],.tw-chip[hidden]{display:none}
-.tw-ctl{display:flex;align-items:center;gap:6px;height:24px;padding:0 4px;white-space:nowrap}
+.tw-ctl{display:flex;align-items:center;gap:var(--tw-s3);height:24px;padding:0 var(--tw-s2);white-space:nowrap}
 .tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
-.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:4px 14px 4px 0}
-.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-4px;border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:var(--tw-s2) var(--tw-s7) var(--tw-s2) 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:calc(var(--tw-s2)*-1);border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
 .tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
-.tw-seg{display:flex;gap:2px}
-.tw-seg button{padding:4px 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
+.tw-seg{display:flex;gap:var(--tw-s1)}
+.tw-seg button{padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
 .tw-seg button:hover{background:var(--tw-hover);opacity:1}
 /* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
 .tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
-.tw-sws{display:flex;align-items:center;gap:8px}
+.tw-sws{display:flex;align-items:center;gap:var(--tw-s4)}
 .tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
 .tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
-.tw button.tw-x{margin-left:2px;padding:4px 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x{margin-left:var(--tw-s1);padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-dim)}
 .tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
 .tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
-.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px 10px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px rgba(0,0,0,.4),0 1px 2px rgba(0,0,0,.14)}
+.tw-chip{position:fixed;right:12px;bottom:12px;z-index:900;padding:7px var(--tw-s5);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);box-shadow:0 12px 32px -14px var(--tw-shade),0 1px 2px var(--tw-shade-edge)}
 .tw-chip:hover{color:var(--tw-acc)}
 .tw-space{height:56px}
-.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 16px 40px -14px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.14);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:var(--tw-s2);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 12px 32px -14px var(--tw-shade-deep),0 1px 2px var(--tw-shade-edge);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .tw-menu[hidden]{display:none}
-.tw-menu [role="option"]{display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:var(--tw-s4);padding:7px var(--tw-s6) 7px var(--tw-s4);border-radius:4px;white-space:nowrap;cursor:pointer}
 .tw-menu [role="option"].act{background:var(--tw-hover)}
 .tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
-.tw-menu .tw-grp{padding:9px 8px 5px;color:var(--tw-dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.tw-menu .tw-grp{padding:9px var(--tw-s4) 5px;color:var(--tw-dim);font-size:11px}
 .tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
-@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:10px}}
+@media (max-width:720px){.tw{left:8px;right:8px;bottom:8px;transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:var(--tw-s5)}}
 @media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
 /* glass surface: a soft backdrop behind translucent panels */
 html[data-tw-surface="glass"]{background:var(--tw-app)!important}
@@ -1033,8 +1049,8 @@ function model(){
   const n=R,dates=Array.from({length:n},(_,i)=>fD(dOf(n-1-i))),k=R/30;
   /* travel tips: 6-hour buckets for a week, days for a month, weeks for a quarter */
   let tips;
-  if(R===7){const v=int(wave(31,28,{base:150,amp:70,trend:30,rough:.9})),h=['00:00–06:00','06:00–12:00','12:00–18:00','18:00–24:00'];
-    tips={values:v,names:v.map((_,i)=>dOf(6-(i>>2)).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+' · '+h[i&3]),
+  if(R===7){const v=int(wave(31,28,{base:150,amp:70,trend:30,rough:.9})),h=['00:00 to 06:00','06:00 to 12:00','12:00 to 18:00','18:00 to 24:00'];
+    tips={values:v,names:v.map((_,i)=>dOf(6-(i>>2)).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+', '+h[i&3]),
       ticks:Array.from({length:7},(_,d)=>({at:d*4+2,label:dOf(6-d).toLocaleDateString('en-US',{weekday:'short'})})),seps:[4,8,12,16,20,24],unit:'6-hour window'};}
   else if(R===30){const v=int(wave(37,30,{base:640,amp:250,trend:60,rough:.9}));
     tips={values:v,names:dates,ticks:[1,8,15,22,29].map(i=>({at:i+.5,label:dates[i]})),seps:[],unit:'Day'};}
@@ -1262,21 +1278,21 @@ function refresh(anim=true){
   const gm=Math.max(...M.geo.map(g=>g[3])),gf=v=>gm>=10000?(v/1000).toFixed(1)+'K':nf(v); /* one style per list: compact once any row passes 10,000 */
   $('#geo').innerHTML=M.geo.map(([c,nm,cc,v])=>`<div class="geo"><i style="--w:${(v/gm*80).toFixed(1)}%"></i><svg viewBox="0 0 19 14" aria-hidden="true">${FLAG[c]}</svg><span>${nm} <small>(${cc})</small></span><b class="num" title="${nf(v)} requests">${gf(v)}</b></div>`).join('');
   const mean=sum(M.lat)/M.lat.length;$('#h-lat').textContent=mean.toFixed(3);$('#m-lat').textContent=Math.round(mean/1.2*100)+'% used';
-  $('#t-lat').style.setProperty('--p',(mean/1.2*100).toFixed(1)+'%');$('#t-lat').setAttribute('aria-label',`Mean latency ${mean.toFixed(3)} seconds, ${Math.round(mean/1.2*100)} percent of the 1.2 second budget`);
+  $('#t-lat').style.setProperty('--p',(mean/1.2*100).toFixed(1));$('#t-lat').setAttribute('aria-label',`Mean latency ${mean.toFixed(3)} seconds, ${Math.round(mean/1.2*100)} percent of the 1.2 second budget`);
   const tp=sum(M.tok.pr),tc=sum(M.tok.cp),ps=Math.round(tp/(tp+tc)*100);
   $('#h-tok').textContent=(Math.max(...M.tok.pr.map((v,i)=>v+M.tok.cp[i]))/1000).toFixed(2)+'k';$('#m-tok').textContent=`${ps}% prompt · ${100-ps}% completion`;
   const seg=$('#t-tok').children;seg[0].style.setProperty('--w',ps+'%');seg[1].style.setProperty('--w',(100-ps)+'%');$('#t-tok').setAttribute('aria-label',`Prompt ${ps} percent, completion ${100-ps} percent of total tokens`);
   const q=M.q;$('#h-q').textContent=q[3].toFixed(3);
   $('#qs').innerHTML=['P75','P90','P95','P99'].map((n,i)=>`<div class="q"><span>${n}</span><span><i style="--w:${(q[i]/q[3]*100).toFixed(1)}%;--c:var(--q${i+1})"></i></span><b class="num">${q[i].toFixed(3)} s</b></div>`).join('');
-  const qp=Math.round(q[2]/2.5*100);$('#m-q').textContent=`${q[2].toFixed(2)} s · ${qp}%`;$('#t-q').firstChild.style.setProperty('--w',qp+'%');$('#t-q').setAttribute('aria-label',`P95 is ${q[2].toFixed(2)} seconds, ${qp} percent of the 2.5 second target`);
+  const qp=Math.round(q[2]/2.5*100);$('#m-q').textContent=`${q[2].toFixed(2)} s · ${qp}%`;$('#t-q').firstChild.style.setProperty('--s',qp/100);$('#t-q').setAttribute('aria-label',`P95 is ${q[2].toFixed(2)} seconds, ${qp} percent of the 2.5 second target`);
   const U=M.all;$('#n-all').textContent=nf(U.tot);
   $('#srcs').innerHTML=U.src.map(p=>`<div class="sl"><i class="key b" style="--c:${p.color}"></i><span>${esc(p.name)}</span><small class="num">${nf(p.value)}</small><b class="num">${pct(p.value/U.tot)}</b></div>`).join('');
   const acc=U.fun[3].value/U.tot*100,ga=Math.min(100,Math.round(acc/.75));$('#h-fun').textContent=acc.toFixed(1);$('#m-fun').textContent=ga+'% met';
-  $('#t-fun').firstChild.style.setProperty('--w',ga+'%');$('#t-fun').setAttribute('aria-label',`${acc.toFixed(1)} percent of requests accepted, ${ga} percent of the 75 percent goal`);
+  $('#t-fun').firstChild.style.setProperty('--s',ga/100);$('#t-fun').setAttribute('aria-label',`${acc.toFixed(1)} percent of requests accepted, ${ga} percent of the 75 percent goal`);
   const of=Math.round(U.office*100);$('#h-heat').textContent=nf(Math.max(...U.heat.flat()));$('#m-heat').textContent=of+'% of all';
-  $('#t-heat').firstChild.style.setProperty('--w',of+'%');$('#t-heat').setAttribute('aria-label',`${of} percent of requests arrive on weekdays between 08:00 and 18:00 UTC`);
+  $('#t-heat').firstChild.style.setProperty('--s',of/100);$('#t-heat').setAttribute('aria-label',`${of} percent of requests arrive on weekdays between 08:00 and 18:00 UTC`);
   const sp=Math.round(U.spend/U.budget*100);$('#h-cost').textContent=(U.spend/U.tot*1000).toFixed(2);$('#s-cost').textContent=U.spend.toFixed(2);$('#b-cost').textContent=U.budget;$('#m-cost').textContent=sp+'% used';
-  $('#t-cost').style.setProperty('--p',Math.min(100,sp)+'%');$('#t-cost').setAttribute('aria-label',`Spend is ${U.spend.toFixed(2)} dollars, ${sp} percent of the ${U.budget} dollar budget`);
+  $('#t-cost').style.setProperty('--p',Math.min(100,sp));$('#t-cost').setAttribute('aria-label',`Spend is ${U.spend.toFixed(2)} dollars, ${sp} percent of the ${U.budget} dollar budget`);
 }
 refresh();
 /* ================= records table: recordsTable(root, options) =================
@@ -1322,7 +1338,7 @@ function recordsTable(root, o) {
     const from = st.page * st.size, part = all.slice(from, from + st.size);
     body.innerHTML = part.length ? part.map(r => '<tr>' + cols.map(c => `<td${tdc(c) ? ` class="${tdc(c)}"` : ''}>${c.cell ? c.cell(r) : esc(r[c.key])}</td>`).join('') + '</tr>').join('')
       : `<tr class="rt-none"><td colspan="${cols.length}">No ${esc(noun[1])} match these filters. <button type="button" class="rt-clear">Clear filters</button></td></tr>`;
-    $('.rt-count').textContent = (all.length ? `${from + 1}–${from + part.length} of ${nf(all.length)}` : '0') + ' ' + noun[all.length === 1 ? 0 : 1] + (all.length < rows.length ? `, filtered from ${nf(rows.length)}` : '');
+    $('.rt-count').textContent = (all.length ? `${from + 1} to ${from + part.length} of ${nf(all.length)}` : '0') + ' ' + noun[all.length === 1 ? 0 : 1] + (all.length < rows.length ? `, filtered from ${nf(rows.length)}` : '');
     $('.rt-page').textContent = `${st.page + 1} / ${pages}`; steps[0].disabled = st.page === 0; steps[1].disabled = st.page >= pages - 1;
     if (o.seg) { const n = tally(o.seg.key); root.querySelectorAll('.rt-seg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.v === st.seg); b.lastElementChild.textContent = nf(n[b.dataset.v]); }); }
     root.querySelectorAll('.rt-pick').forEach(b => { const k = b.dataset.k; b.querySelector('b').textContent = k === '#size' ? st.size : st.pick[k] || 'All'; b.classList.toggle('on', k !== '#size' && !!st.pick[k]); });
