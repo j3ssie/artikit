@@ -12,11 +12,11 @@ Every page is in [`pages/`](pages/). The file name starts with the kind of page.
 | --- | --- | --- |
 | Landing | `landing-page-` | Gimorra · Copperplate, Gimorra · Verdicts, Gimorra · Stage, Coding agents |
 | Dashboard | `dashboard-` | Gimorra · Console, Gimorra · Console · Copperplate, Gimorra · Console · Activity, Gimorra · Console · Schematic, Vigolium · Workbench, Vigolium · Triage, Delivery analytics |
-| Data | `data-` | Observability, Model Data, Prompt analytics, Evals, Analysis workbench, Vigolium · Charts, Vigolium · Text charts, Copperplate · Runs, Surface · Isometric, Console · Activity |
+| Data | `data-` | Observability, Model Data, Prompt analytics, Evals, Analysis workbench, Vigolium · Charts, Vigolium · Text charts, Copperplate · Runs, Surface · Isometric, Console · Activity, Bezel · Layers |
 | Canvas | `canvas-` | Gimorra · Architecture, Vigolium · Scan lifecycle, Gimorra · Workflows, Status filter · Component tree |
-| Blog | `blog-` | Release post, Research note, Terminal playbook, Workbench post, Docs guide, Panel feature |
+| Blog | `blog-` | Release post, Research note, Terminal playbook, Workbench post, Docs guide, Panel feature, Bezel brief |
 | Docs | `docs-` | Gimorra · Report |
-| Slides | `slides-` | Vigolium · Charts · Slides, Console · Activity · Slides, Gimorra · Copperplate · Slides, Vigolium · Workbench · Slides |
+| Slides | `slides-` | Vigolium · Charts · Slides, Console · Activity · Slides, Gimorra · Copperplate · Slides, Gimorra · Bezel · Slides, Vigolium · Workbench · Slides |
 | Terminal | `terminal-` | Terminal Design System, Terminal Design System · Field Notes |
 
 [`llms.txt`](llms.txt) has the full list with a description, size and preview image for each page.
@@ -39,7 +39,7 @@ Things a copied page still depends on:
 - The Gimorra · Architecture canvas page loads React, React Flow, htm and marked from esm.sh, so it needs a network connection. The other canvas pages have no dependencies.
 - The two terminal pages are bundled apps of about 2.3 MB each. Open them in a browser instead of reading the source.
 
-All names, numbers and install commands in the pages are invented sample content. The blog templates are the exception: their text describes the templates themselves and their numbers were measured. The Workbench post explains the text charts page, and its figures plot that page's sample data.
+All names, numbers and install commands in the pages are invented sample content. The blog templates, apart from Bezel brief, are the exception: their text describes the templates themselves and their numbers were measured. The Workbench post explains the text charts page, and its figures plot that page's sample data.
 
 ## Layout
 

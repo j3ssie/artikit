@@ -1,0 +1,826 @@
+<!doctype html>
+<!-- Artikit design guardrails
+
+Artikit pages are starting points. When you build from one, keep its system and keep out the patterns below: they are the defaults that make a page look generated. Any one of them can be a fair choice on its own; several together make a page that could belong to any product. Where a sample page still shows one, do not carry it forward.
+
+Colour and effects
+- No purple, violet or indigo gradient fading into blue or pink, and no gradient text.
+- No coloured glow around boxes or buttons, no glassmorphism (blur over a translucent panel), no glowing blobs or soft orbs in the background, no grain over a gradient.
+- No cursor-following beams. No sections that fade or slide in as you scroll. No buttons that fade on hover: show a state change, not a dissolve.
+- Every colour comes from a token in :root. No pure black or white literals, no framework stock swatch (Tailwind indigo-500, violet-600 and the like).
+
+Type
+- Not Inter, Geist or the system font as the only typeface, and never Inter at a heavy weight as the display face.
+- One face per headline: no second font mixed in, no italic serif accent word, no Space Grotesk paired with Instrument Serif.
+- No small uppercase, letter-spaced label above a heading (the eyebrow). Labels, table heads, tags and nav links use the body face, a step smaller, sentence case, untracked.
+- A heading is one colour and one weight: no word or phrase picked out in the accent colour, in bold or on a highlight.
+- Text sizes on a scale with clear steps, not sizes that are almost the same. One ink and two greys at most, not a different grey per element. Text at 4.5:1 contrast or better, in dark mode too.
+
+Layout
+- No centred hero of pill badge, headline, subheading and two buttons. No small pill or "New" badge above the headline. No giant hero taller than its screen.
+- No row of three or four matching feature cards with an icon on top, no grid of identical cards or identical three-column bento boxes, no card inside a card, no row of big stat numbers.
+- Not everything centred. Not the stock order of hero, three cards, logos, pricing, FAQ and footer.
+- Dark mode is a decision the page makes, not an always-on template default.
+
+Components and icons
+- No untouched shadcn styling and colours, and not the stack of Next.js, Tailwind, shadcn and a purple gradient.
+- Not Lucide as the only icon set at its defaults. No icon in a coloured square on every card. No emoji as icons, in the nav or in headings. No sparkle, lightning or brain icons.
+- No pill-shaped buttons and pills everywhere, and not the same rounded corners on everything.
+- No coloured card borders that mean nothing, no chips that do nothing, no decorative lines, dots or status dots.
+- No drawn browser bar or window with traffic-light dots: show a real screenshot.
+
+Copy and content
+- No vague buzzwords: unlock the power of, supercharge, seamless, robust, empower, elevate, effortless, unleash, next-generation, world-class, best-in-class.
+- No hero that says "the AI-native platform for X". Say what the product does, in its own nouns.
+- No stock second action beside the main one (Learn more, Get started, Book a demo). Name what the button does: Install, Get an API key, Read the docs.
+- No em dashes or en dashes in copy, no meta strings joined with middle dots, no arrows glued to link text, no "not X, Y" cadence more than once a page.
+- No placeholder claims such as "Trusted by 10,000+ teams", and no invented metrics, testimonials or logo walls.
+- Keep copy on cards and navigation short: one idea per screen, about 80 words in a 900px window.
+- Show original photos or real product screenshots, and give every page an image for link previews (og:image).
+
+Spacing
+- Every padding, margin and gap comes from one spacing scale (4px steps). No one-off values.
+
+Motion and access
+- Animate transform and opacity only: never width, height, top or left, and never transition: all. Every animation has a prefers-reduced-motion fallback, and the content is visible with scripting off.
+- Every control has a :focus-visible ring that appears instantly.
+
+Kept in make-guardrails.py; run it again after changing the list. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bezel brief: replay a flaw before you report it</title>
+<meta name="description" content="Sample article in the Bezel theme: a dense brief on replaying a security flaw before anyone reads about it, with panes, a four-step loop, code wells and a contents list." />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="../assets/gimorra-logo.png" />
+<meta property="og:image" content="../assets/gimorra-logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" />
+<script>(function(){try{if(localStorage.getItem('bezel-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+<!--
+  Artikit, blog-bezel-brief.html
+  An article set like a printed brief: a wide head with the Gimorra swirl in digits, a strip of three figures, then a reading column whose
+  figures are hairline panes. The story, its people and its numbers are invented; the totals match Bezel · Layers.
+  To write your own document, replace what is inside <article class="post">.
+
+  Blocks
+    header.hd            logo, wordmark, section name, links as keys, scheme key
+    .head                h1 and .lede beside <canvas class="digits"> (hidden on phones)
+    .byline              author, date and reading time on one line
+    .kpis                three figures in one pane, split by hairlines
+    .body                the reading column; h2 with an id is listed in the contents (nav.toc, filled by the script)
+    figure.pane          a figure: .fig-h (title and note), the drawing, then figcaption.
+    .split               raised, replayed, reported: rows of a label, a number and a bar (--v is the bar's length)
+    .loop                four steps in the corners of a ring
+    .cmp                 a table; becomes stacked rows on a phone. Each td needs data-l, its column's name
+    .wells               two code wells, one above the other, each <pre class="well"> with a .say line under it
+    .bars                labelled bars, one per row (--v)
+    .pts                 a list of a short lead word and its sentence
+    .aside               a green pane for the one thing to remember
+    .notes               numbered footnotes; <sup><a href="#n1" id="r1">1</a></sup> points at one
+    .more                links to other pages as rows
+  Colours, faces and sizes are tokens in :root and resolve through light-dark().
+-->
+<style>
+:root{
+  /* Bezel: Paper (light) and Graphite (dark). Every token resolves through light-dark(), so the color-scheme of :root is the only switch */
+  color-scheme:only light;
+  --bg-app:light-dark(#ebeae6,#101011);--bg-terminal:light-dark(#efeeea,#131314);--bg-raised:light-dark(#fbfaf8,#1a1a1b);--bg-inset:light-dark(#dfded9,#0a0a0b);--bg-hover:light-dark(#e4e3de,#202021);
+  --border-1:light-dark(#cbcac3,#262627);--border-2:light-dark(#b9b8b1,#3d3d3a);
+  --text-1:light-dark(#1b1b19,#f5f5f3);--text-2:light-dark(#50504c,#b5b5b2);--text-dim:light-dark(#5f5f5a,#94948f);
+  --accent:#78d670;
+  --accent-fg:light-dark(color-mix(in oklab,var(--accent) 43%,#0b2a0a),var(--accent)); /* accent as text and thin strokes */
+  --accent-fill:light-dark(color-mix(in oklab,var(--accent) 86%,#1d4a1a),var(--accent)); /* accent as a filled mark */
+  --accent-soft:light-dark(color-mix(in oklab,var(--accent) 16%,var(--bg-terminal)),color-mix(in oklab,var(--accent) 14%,var(--bg-terminal)));
+  --on-accent:#0f1f0d;--focus:var(--accent-fg);
+  --green:light-dark(#2c7a29,#78d670);--red:light-dark(#c8302c,#f0524a);--blue:light-dark(#2563c9,#60a5fa);--yellow:light-dark(#8a6207,#f5c542);
+  /* severity: checked as a set on the panel surface of each scheme; always shown with its word */
+  --s-crit:light-dark(#c8302c,#d23f38);--s-high:light-dark(#d9822b,#d68a30);--s-med:light-dark(#8a6a12,#85701a);--s-low:light-dark(#2563c9,#4f8fe6);
+  /* what a replay decided */
+  --v-ok:var(--accent-fill);--v-no:light-dark(#aaa9a2,#5b5b58);--v-maybe:light-dark(#b98a1e,#b08c2a);--v-open:var(--s-low);
+  /* ink steps, dark to faint, for shares of one whole */
+  --p1:color-mix(in oklab,var(--text-1) 72%,var(--bg-terminal));--p2:color-mix(in oklab,var(--text-1) 50%,var(--bg-terminal));--p3:color-mix(in oklab,var(--text-1) 32%,var(--bg-terminal));--p4:color-mix(in oklab,var(--text-1) 18%,var(--bg-terminal));
+  --grid:color-mix(in oklab,var(--border-2) 75%,transparent);--track:color-mix(in oklab,var(--text-1) 9%,var(--bg-terminal));
+  /* the bezel: the seam a card is cut out by, the light on its lip, the raised face of a key, the shade in a well */
+  --seam:light-dark(#b9b8b1,#000000);--lip:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.1));--glint:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.03));--drop:light-dark(rgb(60 58 50/.22),rgb(0 0 0/.55));--far:light-dark(rgb(40 38 30/.3),rgb(0 0 0/.7));
+  --key-hi:light-dark(#ffffff,#2a2a2b);--key-lo:light-dark(#f1f0ec,#202021);--key-face:linear-gradient(var(--key-hi),var(--key-lo));
+  --sh-card:inset 0 0 0 1px var(--seam),inset 0 2px 0 var(--lip),inset 0 0 0 2px var(--glint);
+  --sh-acc:inset 0 0 0 1px light-dark(color-mix(in oklab,var(--accent-fill) 70%,var(--seam)),color-mix(in oklab,var(--accent) 45%,transparent)),inset 0 2px 0 var(--lip),inset 0 0 0 2px var(--glint);
+  --sh-key:0 0 0 1px var(--seam),inset 0 1px 0 var(--lip),0 2px 3px -1px var(--drop);
+  --sh-well:inset 0 0 0 1px var(--seam),inset 0 3px 6px light-dark(rgb(0 0 0/.08),rgb(0 0 0/.4));
+  --sh-tag:inset 0 0 0 1px var(--border-2),inset 0 2px 3px light-dark(rgb(0 0 0/.07),rgb(0 0 0/.3)),0 1px 0 light-dark(rgb(255 255 255/.5),rgb(255 255 255/.03));
+  --sh-float:0 0 0 1px var(--border-2),0 16px 40px -16px var(--far),0 2px 4px -1px rgb(0 0 0/.08);
+  --r-panel:8px;--r-ctl:4px;--r-tag:4px;--r-mark:2px;
+  --sans:"DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.22,.68,.24,1);
+}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;overflow-x:clip}
+body{background:var(--bg-app);color:var(--text-1);font-family:var(--sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,figure,ul,ol,dl,dd{margin:0}
+h1,h2,h3,h4{font-weight:500;letter-spacing:-.02em;text-wrap:balance}
+ul,ol{padding:0;list-style:none}
+b,strong{font-weight:600}
+a{color:inherit;text-decoration-color:var(--border-2);text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+button{font:inherit;color:inherit}
+code{font-family:var(--mono);font-size:.92em}
+::selection{background:color-mix(in oklab,var(--accent) 34%,transparent)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-mark)}
+.sr{display:block;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-60px;z-index:100;padding:8px 12px;border-radius:var(--r-ctl);background:var(--text-1);color:var(--bg-app)}
+.skip:focus{top:12px}
+/* header strip: the logo, the name, what this page is, and its keys */
+.logo{display:block;flex:none;width:32px;height:32px}
+.wm{font-size:17px;font-weight:600;letter-spacing:-.01em}
+/* a key: the one raised control */
+.key{appearance:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:28px;padding:0 10px;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);font-size:13px;line-height:1;color:var(--text-1);text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform .1s ease-out}
+.key:hover{background:var(--bg-raised)}
+.key:active{transform:translateY(1px)}
+.key.sq{width:28px;padding:0}
+.key svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.key.pri{background:var(--accent-fill);color:var(--on-accent);font-weight:500}
+.key.pri:hover{background:color-mix(in oklab,var(--accent-fill) 88%,var(--text-1))}
+.themebtn .moon,.themebtn[data-to="dark"] .sun{display:none}
+.themebtn[data-to="dark"] .moon{display:block}
+/* a tag pressed into its row: the word in ink, all the colour in a 7px mark */
+.tag{display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:var(--r-tag);background:var(--bg-inset);box-shadow:var(--sh-tag);font-size:12px;line-height:1.5;white-space:nowrap;color:var(--text-1)}
+.m{flex:none;display:inline-block;width:7px;height:7px;border-radius:var(--r-mark);background:var(--c)}
+/* panes: a hairline seam, a lit lip */
+.pane{background:var(--bg-terminal);box-shadow:var(--sh-card);border-radius:var(--r-panel)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+.wrap{--col:680px;--pw:1000px;max-width:var(--pw);margin:0 auto;padding:20px max(24px,env(safe-area-inset-right)) 48px max(24px,env(safe-area-inset-left))}
+.hd{display:flex;align-items:center;gap:12px;min-height:56px;padding-bottom:12px;border-bottom:1px solid var(--border-1)}
+.hd small{font-size:13px;color:var(--text-dim)}
+.hd nav{margin-left:auto;display:flex;align-items:center;gap:8px}
+/* ---------- the head ---------- */
+.head{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;align-items:center;padding:36px 0 28px}
+.head h1{font-size:50px;font-weight:400;line-height:1.06;letter-spacing:-.035em}
+.lede{margin-top:20px;font-size:19px;line-height:1.5;color:var(--text-2);text-wrap:pretty}
+.digits{display:block;width:100%;aspect-ratio:1;max-height:340px;color:var(--text-1);font-family:var(--mono)}
+.byline{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:24px;font-size:14px;color:var(--text-dim)}
+.byline b{font-weight:500;color:var(--text-1)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi{padding:16px 20px}
+.kpi+.kpi{border-left:1px solid var(--border-1)}
+.kpi b{display:block;margin-left:-.04em;font-size:36px;font-weight:400;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.kpi span{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:var(--text-2);text-wrap:pretty}
+/* ---------- the reading column, with the contents beside it ---------- */
+.body{display:grid;grid-template-columns:minmax(0,var(--col)) minmax(0,1fr);column-gap:56px;margin-top:36px}
+.body>*{grid-column:1}
+.body>p{margin-bottom:20px;font-size:17px;line-height:1.65;color:var(--text-2);text-wrap:pretty}
+.body>p b{color:var(--text-1)}
+.body h2{margin:28px 0 12px;font-size:28px;font-weight:400;line-height:1.2;letter-spacing:-.025em;scroll-margin-top:24px}
+.body code:not(pre code){padding:1px 5px;border-radius:3px;background:var(--bg-hover);color:var(--text-1)}
+sup{line-height:0;font-size:12px}
+sup a{padding:4px 3px;text-decoration:none;color:var(--accent-fg);font-weight:500}
+.toc{grid-column:2!important;grid-row:1/span 40;position:relative;font-size:14px;line-height:1.35}
+.toc div{position:sticky;top:24px}
+.toc a{display:block;padding:7px 12px;border-radius:var(--r-ctl);color:var(--text-2);text-decoration:none;text-wrap:balance}
+.toc a:hover{background:var(--bg-hover);color:var(--text-1)}
+.toc a[aria-current]{background:var(--key-face);box-shadow:var(--sh-key);color:var(--text-1)}
+/* ---------- figures ---------- */
+figure.pane{margin:12px 0 28px;padding:14px 20px 18px}
+.fig-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:12px}
+.fig-h b{font-size:16px;font-weight:500;letter-spacing:-.01em}
+.fig-h small{margin-left:auto;font-size:13px;color:var(--text-dim)}
+figcaption{margin-top:16px;padding-top:12px;border-top:1px solid var(--border-1);font-size:14px;line-height:1.5;color:var(--text-2);text-wrap:pretty}
+.split{display:grid;gap:14px}
+.split li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;font-size:15px}
+.split span{color:var(--text-2)}
+.split em{font-style:normal;font-variant-numeric:tabular-nums}
+.split i{grid-column:1/-1;display:block;height:12px;border-radius:2px;background:linear-gradient(90deg,var(--c) var(--v),var(--track) 0)}
+.split .me :is(span,em){color:var(--accent-fg);font-weight:500}
+.loop{display:grid;grid-template-columns:minmax(0,1fr) 188px minmax(0,1fr);gap:28px 16px;padding:12px 0}
+.loop svg{grid-column:2;grid-row:1/3;align-self:center;width:188px;height:188px;overflow:visible}
+.loop h3{font-size:16px;line-height:1.3;letter-spacing:-.01em}
+.loop p{margin-top:4px;font-size:14px;line-height:1.45;color:var(--text-2);text-wrap:pretty}
+.loop .l{text-align:right}
+.loop .arc{fill:none;stroke:var(--accent-fill);stroke-width:2.2;stroke-linecap:round}
+.loop .back{stroke-dasharray:4 4}
+.loop circle{fill:var(--accent-fill)}
+.loop text{font:600 13px var(--sans);text-anchor:middle;fill:var(--on-accent)}
+.loop .ct{font-weight:400;font-size:11.5px;fill:var(--text-dim)}
+.cmp{width:100%;border-collapse:collapse;font-size:15px;line-height:1.45}
+.cmp th,.cmp td{padding:10px 16px 10px 0;border-top:1px solid var(--border-1);text-align:left;vertical-align:top;font-weight:400;color:var(--text-2);text-wrap:pretty}
+.cmp thead th{padding:7px 16px 7px 0;border:0;background:var(--bg-inset);font-size:13px}
+.cmp thead th:first-child{padding-left:12px;border-radius:var(--r-ctl) 0 0 var(--r-ctl)}.cmp thead th:last-child{border-radius:0 var(--r-ctl) var(--r-ctl) 0}
+.cmp tbody th{width:24%;padding-left:12px;font-weight:500;color:var(--text-1)}
+.cmp tbody tr:first-child>*{border-top:0}
+.wells{display:grid;gap:16px}
+.wells>div{display:flex;flex-direction:column}
+.well{flex:1;margin:0;padding:12px 14px;border-radius:5px;background:var(--bg-inset);box-shadow:var(--sh-well);font:13px/1.65 var(--mono);color:var(--text-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.well b{font-weight:500;color:var(--text-1)}
+.say{display:flex;gap:8px;align-items:baseline;margin-top:8px;font-size:14px;line-height:1.45;color:var(--text-1)}
+.say svg{flex:none;width:12px;height:12px;fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.bars{display:grid;gap:8px}
+.bars li{display:grid;grid-template-columns:150px minmax(0,1fr) 92px;gap:16px;align-items:center;font-size:15px}
+.bars i{display:block;height:12px;border-radius:2px;background:linear-gradient(90deg,var(--c,var(--p2)) var(--v),var(--track) 0)}
+.bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.bars span{color:var(--text-2)}
+.pts{margin-bottom:24px}
+.pts li{display:grid;grid-template-columns:168px minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--border-1);font-size:16px;line-height:1.5;color:var(--text-2)}
+.pts li:last-child{border-bottom:1px solid var(--border-1)}
+.pts b{font-weight:500;color:var(--text-1)}
+.pts span{text-wrap:pretty}
+.aside{margin:8px 0 28px;padding:18px 20px;background:var(--accent-soft);box-shadow:var(--sh-acc);font-size:18px;line-height:1.5;text-wrap:pretty}
+.notes{margin-top:16px;padding-top:12px;border-top:1px solid var(--border-1);counter-reset:n}
+.notes li{counter-increment:n;display:grid;grid-template-columns:16px minmax(0,1fr);gap:8px;padding:4px 0;font-size:14px;color:var(--text-2)}
+.notes li::before{content:counter(n);color:var(--text-dim)}
+.notes li:target{color:var(--text-1);background:var(--accent-soft);border-radius:var(--r-mark)}
+.more{margin-top:36px}
+.more h2{font-size:15px;padding:14px 20px 10px}
+.more a{display:flex;align-items:baseline;gap:16px;padding:14px 20px;border-top:1px solid var(--border-1);font-size:16px;text-decoration:none}
+.more a:hover b{text-decoration:underline;text-underline-offset:3px}
+.more a:last-child{border-radius:0 0 var(--r-panel) var(--r-panel)}
+.more b{font-weight:500}
+.more span{margin-left:auto;font-size:14px;color:var(--text-dim)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;margin-top:28px;padding-top:12px;border-top:1px solid var(--border-1);font-size:13px;color:var(--text-dim)}
+@media (max-width:900px){
+  .body{grid-template-columns:minmax(0,1fr)}
+  .toc{grid-column:1!important;grid-row:auto;margin-bottom:12px}
+  .toc div{position:static;display:grid;border-top:1px solid var(--border-1)}
+  .toc a{padding:9px 0;border-bottom:1px solid var(--border-1);border-radius:0}
+  .toc a[aria-current]{background:none;box-shadow:none}
+}
+@media (max-width:720px){
+  .wrap{padding-inline:16px}
+  .hd small{display:none}
+  .head{grid-template-columns:minmax(0,1fr);gap:0;padding:24px 0}
+  .head h1{font-size:36px}.lede{font-size:17px}
+  .head .digits{display:none}
+  .kpis{grid-template-columns:minmax(0,1fr)}
+  .kpi{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;padding:12px 16px}
+  .kpi b{font-size:28px}.kpi span{margin:0}
+  .kpi+.kpi{border-left:0;border-top:1px solid var(--border-1)}
+  figure.pane{padding-inline:16px}
+  .loop{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .loop svg{grid-column:1/-1;grid-row:1;justify-self:center}
+  .loop .l{text-align:left}
+  .loop .s4{order:1}
+  .bars li{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.bars i{grid-column:1/-1;grid-row:2}
+  .pts li{grid-template-columns:minmax(0,1fr);gap:2px}
+  .cmp thead{display:none}.cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;width:auto!important}
+  .cmp tr{padding:10px 0;border-top:1px solid var(--border-1)}.cmp tr:first-child{border-top:0}
+  .cmp tbody :is(th,td){padding:2px 0;border:0}
+  .cmp td::before{content:attr(data-l) ": ";color:var(--text-dim)}
+  .more a{flex-direction:column;gap:2px}.more span{margin:0}
+}
+@media (pointer:coarse){.key{min-height:40px;padding:0 14px}.key.sq{width:40px;padding:0}}
+@media print{.hd nav,.toc{display:none}figure.pane,.aside{break-inside:avoid}}
+</style>
+<!-- tweaks:start -->
+<script>
+/* how this page's tokens line up with the shared tweak palettes */
+window.TWEAK_PAGE = {
+  key: 'blog-bezel-brief',
+  modes: ['light', 'dark'], /* the page ships both, through light-dark() tokens, light first */
+  /* the page is light until someone picks dark; it does not follow the system */
+  getMode: () => document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light',
+  /* the three Bezel pages share one stored scheme */
+  setMode: m => { document.documentElement.setAttribute('data-theme', m); try { localStorage.setItem('bezel-theme', m); } catch (e) {} },
+  sans: '--sans', mono: '--mono', scale: { r: ['--r-panel', '--r-ctl', '--r-tag', '--r-mark'] },
+  chrome: { bg: 'var(--bg-raised)', fg: 'var(--text-1)', dim: 'var(--text-dim)', line: 'var(--border-2)', hover: 'var(--bg-hover)', accent: 'var(--accent-fg)' },
+  accentOwn: { light: '#2c7a29', dark: '#78d670' },
+  /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
+  own: {
+    light: 'ebeae6 efeeea fbfaf8 dfded9 e4e3de cbcac3 b9b8b1 1b1b19 50504c 5f5f5a 2c7a29 c8302c 8a6207 2563c9 ad3d8d d9822b',
+    dark: '101011 131314 1a1a1b 0a0a0b 202021 262627 3d3d3a f5f5f3 b5b5b2 94948f 78d670 f0524a f5c542 60a5fa c98da4 d68a30',
+  },
+  map: (p, mix) => ({
+    '--bg-app': p.app, '--bg-terminal': p.surf, '--bg-raised': p.raised, '--bg-inset': p.inset, '--bg-hover': p.hover,
+    '--border-1': p.line, '--border-2': p.line2, '--text-1': p.text, '--text-2': p.text2, '--text-dim': mix(p.text2, 72, p.dim), /* the page's dim is label text, so it sits nearer the body colour than a palette's faintest step */
+    /* the bezel follows the theme: the seam a card is cut out by, and the lit and shaded ends of a key */
+    '--seam': p.mode === 'light' ? p.line2 : mix(p.solid, 34, '#000'), '--key-hi': p.raised, '--key-lo': p.mode === 'light' ? mix(p.solid, 60, p.raised) : p.hover,
+    /* the semantic hues follow the theme; the severity and verdict colours (--s-*, --v-*) keep the values that were checked as sets */
+    '--green': p.green, '--red': p.red, '--yellow': p.yellow, '--blue': p.blue,
+  }),
+  /* in light the accent is a dark step already, so a fill carries light type; in dark it is a bright one and carries ink */
+  accent: (c, mix, mode) => mode === 'light'
+    ? { '--accent': c, '--accent-fg': mix(c, 80, '#101010'), '--accent-fill': mix(c, 86, '#101010'), '--on-accent': '#fbfaf8' }
+    : { '--accent': c, '--on-accent': '#0f1f0d' },
+  /* full width: the header, the three figures and the contents spread out; the text and its figures keep their measure */
+  gutter: { own: 'boxed', css: 'html[data-tw-gutter="full-width"] .wrap{--pw:none}' },
+};
+</script>
+<style id="tw-css">
+/* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
+:root{--tw-s1:2px;--tw-s2:4px;--tw-s3:6px;--tw-s4:8px;--tw-s5:10px;--tw-s6:12px;--tw-s7:14px;--tw-type:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);--tw-drop:0 12px 32px -14px rgb(0 0 0 / .4),0 1px 2px rgb(0 0 0 / .14)}
+.tw{position:fixed;left:50%;bottom:var(--tw-s6);transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--tw-s1) var(--tw-s5);width:max-content;max-width:calc(100vw - 24px);padding:var(--tw-s2) var(--tw-s3);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:var(--tw-type);letter-spacing:0;text-transform:none;box-shadow:var(--tw-drop)}
+html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
+.tw[hidden],.tw-chip[hidden]{display:none}
+.tw-ctl{display:flex;align-items:center;gap:var(--tw-s3);height:24px;padding:0 var(--tw-s2);white-space:nowrap}
+.tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:var(--tw-s2) var(--tw-s7) var(--tw-s2) 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:calc(var(--tw-s2)*-1);border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
+.tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
+.tw-seg{display:flex;gap:var(--tw-s1)}
+.tw-seg button{padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
+.tw-seg button:hover{background:var(--tw-hover);opacity:1}
+/* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
+.tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
+.tw-sws{display:flex;align-items:center;gap:var(--tw-s4)}
+.tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
+.tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
+.tw button.tw-x{margin-left:var(--tw-s1);padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
+.tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
+.tw-chip{position:fixed;right:var(--tw-s6);bottom:var(--tw-s6);z-index:900;padding:7px var(--tw-s5);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:var(--tw-type);box-shadow:var(--tw-drop)}
+.tw-chip:hover{color:var(--tw-acc)}
+.tw-space{height:56px}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:var(--tw-s2);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:var(--tw-type);letter-spacing:0;text-transform:none;text-align:left;box-shadow:var(--tw-drop);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu[hidden]{display:none}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:var(--tw-s4);padding:7px var(--tw-s6) 7px var(--tw-s4);border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"].act{background:var(--tw-hover)}
+.tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
+.tw-menu .tw-grp{padding:9px var(--tw-s4) 5px;color:var(--tw-dim);font-size:11px}
+.tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
+@media (max-width:720px){.tw{left:var(--tw-s4);right:var(--tw-s4);bottom:var(--tw-s4);transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:var(--tw-s5)}}
+@media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
+/* glass surface: a soft backdrop behind translucent panels */
+html[data-tw-surface="glass"]{background:var(--tw-app)!important}
+html[data-tw-surface="glass"] body{background:transparent!important}
+html[data-tw-surface="glass"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 50% at 18% 0%,color-mix(in srgb,var(--tw-acc) 16%,transparent),transparent 70%),radial-gradient(50% 45% at 100% 100%,color-mix(in srgb,var(--tw-warn) 13%,transparent),transparent 70%)}
+</style>
+<script id="tw-js">
+/* Tweaks: mode / theme / surface / font / size / corners / density / gutter / accent. All but gutter are the terminal design system page's controls.
+   Each page describes itself in window.TWEAK_PAGE (which of its tokens mean what); everything else here is shared.
+   With every control on its default the page's own CSS is untouched.
+   The look is also written to the address as ?mode=&theme=&surface=&font=&size=&corners=&density=&gutter=&accent=, and read back from it, so a link carries it. */
+(function(){
+'use strict';
+const P = window.TWEAK_PAGE, root = document.documentElement, KEY = 'artikit-tweaks:' + P.key;
+/* palettes, in this order: */
+const ROLES = ['app','surf','raised','inset','hover','line','line2','text','text2','dim','green','red','yellow','blue','magenta','warn','primary']; /* primary: the hue a theme is known by. It is the theme's accent until the accent control picks another */
+const THEMES = {
+ "dark": {
+  "Copperplate": "14100b 1a150e 241d14 100c08 2c2418 332917 54432a ead9c0 b59c7a 77664c a4c26f e0705a d8a24a 8aa8bd c98da4 cf8236 cf8236",
+  "Midnight": "0d0d13 16161e 1d1d28 12121a 232330 2a2a38 383848 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 6f9ef1",
+  "Graphite": "101012 151517 1c1c1f 0c0c0e 232326 2a2a2e 3a3a40 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f b9c0d0",
+  "Phosphor": "060a06 0a120a 101a10 050905 152415 1c301c 2a462a b8e0b0 7aa874 4a6a46 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 78d670",
+  "Dracula": "1e1f29 282a36 343746 21222c 3c3f52 3a3d4f 4d5069 f8f8f2 a8abc7 6272a4 50fa7b ff5555 f1fa8c 8be9fd ff79c6 ffb86c bd93f9",
+  "Nord": "242933 2e3440 3b4252 272c37 434c5e 3b4252 4c566a e5e9f0 aeb8cc 616e88 a3be8c bf616a ebcb8b 81a1c1 b48ead d08770 88c0d0",
+  "Solarized Dark": "00212b 002b36 073642 001f27 0a4050 073642 586e75 93a1a1 839496 586e75 859900 dc322f b58900 268bd2 d33682 cb4b16 2aa198",
+  "Tidewatch": "0a1220 0e1728 16233a 091020 1c2c47 1e2f4a 2e4368 d7e3f2 93a8c4 54688a 4fd6be ff6b7f e5c07b 56b3fa c792ea e5a45b 4fd6be",
+  "Iris": "14121f 191627 221e35 110f1c 2a2542 2b2545 413866 e6e1f5 a79fc7 675f8a 72e0a5 ff6b9d f0c674 82aaff c792ea f0a35e a99cf5",
+  "Emberline": "0c1210 101915 18241e 0a0f0d 1f2e26 22332a 35503f d8e6dc 96ad9d 587263 7fce6f f26d4f f0a848 6db2c9 d78ab0 f08c3a f08c3a",
+  "Oceanic": "0b141f 0f1a29 172538 0a111c 1d3049 203450 31507a d9e6f5 8ea9c4 526b88 5fd39b f2708a e8c268 58a6ff bc8cff e09a4e 58a6ff",
+  "Grove": "0d130c 121a10 1a2618 0b100a 21301e 263a22 3b5a35 dde8d6 a2b797 647a5a 9ccb72 e06c5f d9b656 72aec4 c194bd d19042 9ccb72",
+  "Rosewire": "170f14 1e1319 291b23 130c10 32212b 36242e 523847 f0dfe8 bd9cab 7c6070 7fd2a0 ff5c8a e8b465 7ba6e0 e56ba8 e0955a ef6fa0",
+  "Halide": "0c0c0c 111111 1a1a1a 080808 222222 262626 3d3d3d e8e8e8 a0a0a0 606060 a9c4a9 cf9a9a c9bd9a 9ab1c4 bda4b8 c4ad8f c4ad8f"
+ },
+ "light": {
+  "Porcelain": "efece8 fbf9f6 ffffff f4f1ec e9e5df ddd8d0 c2bab0 33302b 6b655c a39c90 3d8b3d c53a3a a37414 3565c0 ad3d8d bb6a1e 3565c0",
+  "Paper": "eceff1 fafbfc ffffff f0f2f4 e4e8ec d5dade b8c0c8 2a3138 5a656e 9aa4ac 188038 c5221f a86a00 1a63d0 b8207e c26401 1a63d0",
+  "Solarized Light": "eee8d5 fdf6e3 ffffff f3edda e8e1cc ddd6c1 c0b99f 586e75 657b83 93a1a1 859900 dc322f b58900 268bd2 d33682 cb4b16 1b817a",
+  "Frost": "e8edf3 f6f9fc ffffff eef2f7 dfe7ef d0dae4 aabccd 26313c 54687a 93a5b5 2e9440 d13b45 ad7a12 3a6ec4 b8459a c47222 2b7a9e",
+  "Dawn": "f2eae8 fcf7f5 ffffff f5edeb ecdfdc e2d3cf c8b1ab 3a2d2a 75605b ab948e 2c8a44 cc3344 a86e10 3565c0 c03a7e bd6420 c2456b",
+  "Linen": "efe9dd faf6ec fffdf6 f3eee1 e8e1d0 ded5c1 bfb298 38321f 6e6650 a49a80 4c7f22 bd3e2e 976a08 2e6a9e a5498a af6a12 a4532a",
+  "Sage": "e9eee6 f6f9f3 ffffff eef3ea dfe7da d2ddcb adbfa3 2b352a 5c6c58 93a58c 347a34 c04040 9c7212 33689e 9c4a8a b06a1c 347a34",
+  "Lavender": "edeaf3 f9f7fc ffffff f2eff7 e4dfee d9d3e4 b5aacb 312b3d 655c78 a096b3 2f8a48 cc3550 a06d10 4a5ecc a63cae bb681e 6d55c9"
+ }
+};
+const ACCENTS = { cyan:['#66c7d6','#1a7f8e'], green:['#78d670','#2f8a3a'], magenta:['#ec6bb4','#b8328a'], blue:['#6f9ef1','#3565c0'], orange:['#e2953f','#b5651a'] };
+const FONTS = { mono:['JetBrains Mono','Fira Code','IBM Plex Mono','Source Code Pro','Space Mono','Inconsolata','Ubuntu Mono','Victor Mono','Red Hat Mono'], sans:['Inter','Geist','IBM Plex Sans','Hanken Grotesk','Figtree','Manrope'] };
+const TWO_WEIGHTS = ['Space Mono','Ubuntu Mono']; /* static families with only regular and bold */
+const GUTTERS = ['boxed', 'full-width'], OWN_GUTTER = P.gutter ? P.gutter.own : null; /* P.gutter: { own: which of the two the page ships, css: rules for the other, keyed on html[data-tw-gutter] } */
+const SIZE = { small:.9, default:1, large:1.12, 'x-large':1.25 }, CORNER = { sharp:0, default:1, round:1.8 }, DENSITY = P.density || { compact:.72, default:1, relaxed:1.32 }; /* P.density: a page may list its own levels, in menu order */
+const pal = s => Object.fromEntries(s.split(' ').map((h, i) => [ROLES[i], '#' + h]));
+const mix = (a, pct, b) => `color-mix(in srgb, ${a} ${pct}%, ${b || 'transparent'})`;
+
+/* ---- one pass over the page's own rules: px font sizes, radii and spacing get a multiplier that defaults to 1,
+        so nothing moves until size, corners or density is changed ---- */
+const FAMILY = [[/^font-size$/, 'fs'], [/^border-(top|bottom|start|end)-(left|right|start|end)-radius$/, 'r'], [/^(padding|margin)-(top|right|bottom|left|block-start|block-end|inline-start|inline-end)$|^(row|column)-gap$/, 'd']];
+const PX = /-?\d*\.?\d+px/g, tokens = P.scale || {};
+/* negative margins are left alone: they pull a box out to an edge whose gutter is fixed, so scaling them would overshoot */
+const scaled = (v, k) => v.replace(PX, m => parseFloat(m) > 0 ? `calc(${m}*var(--tw-${k},1))` : m);
+(function walk(rules){
+  for (const r of rules){
+    if (r instanceof CSSKeyframesRule) continue;
+    const st = r.style;
+    if (st) for (const prop of Array.from(st)){
+      const k = prop.startsWith('--') ? Object.keys(tokens).find(k => tokens[k].includes(prop)) : (FAMILY.find(f => f[0].test(prop)) || [])[1];
+      if (!k) continue;
+      const v = st.getPropertyValue(prop);
+      if (v && !v.includes('--tw-') && v.search(PX) >= 0) st.setProperty(prop, scaled(v, k), st.getPropertyPriority(prop));
+    }
+    if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+  }
+})(Array.from(document.styleSheets).flatMap(s => { try { return s.ownerNode && s.ownerNode.id === 'tw-css' ? [] : Array.from(s.cssRules); } catch (e) { return []; } }));
+
+/* ---- state ---- */
+const themesFor = m => (P.modes.includes(m) ? ['page'] : []).concat(Object.keys(THEMES[m]));
+const cfg = { mode: P.getMode(), theme: null, surface: 'solid', font: 'default', size: 'default', corner: 'default', density: 'default', gutter: OWN_GUTTER, accent: 'page', open: null };
+/* one address parameter per control. Values are matched loosely (case, spaces and dashes ignored); "default" means the page's own */
+const QK = { mode: 'mode', theme: 'theme', surface: 'surface', font: 'font', size: 'size', corner: 'corners', density: 'density', gutter: 'gutter', accent: 'accent' };
+const norm = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, ''), among = (v, list) => list.find(o => norm(o) === norm(v));
+function fromURL(){
+  let q; try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+  if (!Object.values(QK).some(name => q.has(name))) return null;
+  const g = k => q.get(QK[k]) || '', own = v => ['default', 'page', 'pagedefault'].includes(norm(v)), th = g('theme');
+  /* a link is a complete look: anything it leaves out is the default, not what this browser had saved */
+  const out = { mode: among(g('mode'), ['dark', 'light']) || (own(th) ? null : ['dark', 'light'].find(m => among(th, Object.keys(THEMES[m])))) || cfg.mode }; /* ?theme=Nord alone implies dark */
+  out.theme = own(th) ? 'page' : among(th, Object.keys(THEMES[out.mode])) || null;
+  out.surface = among(g('surface'), ['solid', 'glass']) || 'solid';
+  out.font = among(g('font'), FONTS.mono.concat(FONTS.sans)) || 'default';
+  out.size = among(g('size'), Object.keys(SIZE)) || 'default'; out.corner = among(g('corner'), Object.keys(CORNER)) || 'default'; out.density = among(g('density'), Object.keys(DENSITY)) || 'default';
+  out.accent = among(g('accent'), Object.keys(ACCENTS)) || 'page';
+  out.gutter = among(g('gutter'), GUTTERS) || (norm(g('gutter')) === 'full' ? 'full-width' : OWN_GUTTER);
+  return out;
+}
+let inURL = false;
+function toURL(){
+  try {
+    const q = new URLSearchParams(location.search);
+    for (const k in QK) if (cfg[k] != null) q.set(QK[k], cfg[k] === 'page' ? 'default' : cfg[k]);
+    history.replaceState(history.state, '', '?' + q + location.hash); inURL = true; /* the page's own #section stays */
+  } catch (e) {}
+}
+let stored = {}; try { stored = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const linked = fromURL();
+Object.assign(cfg, linked ? { ...linked, open: stored.open == null ? null : stored.open } : stored);
+function settle(){
+  if (!THEMES[cfg.mode]) cfg.mode = P.getMode();
+  if (!themesFor(cfg.mode).includes(cfg.theme)) cfg.theme = themesFor(cfg.mode)[0];
+  if (cfg.surface !== 'glass') cfg.surface = 'solid';
+  if (cfg.font !== 'default' && !FONTS.mono.concat(FONTS.sans).includes(cfg.font)) cfg.font = 'default';
+  if (!(cfg.size in SIZE)) cfg.size = 'default'; if (!(cfg.corner in CORNER)) cfg.corner = 'default'; if (!(cfg.density in DENSITY)) cfg.density = 'default';
+  if (cfg.accent !== 'page' && !ACCENTS[cfg.accent]) cfg.accent = 'page';
+  cfg.gutter = P.gutter ? (GUTTERS.includes(cfg.gutter) ? cfg.gutter : OWN_GUTTER) : null;
+}
+settle();
+
+/* glass: the page names which boxes are panels (they blur what is behind them) and which wrappers must stop painting an opaque fill.
+   gutter: the page gives the rules for the layout it does not ship (boxed for a full-width page, full-width for a boxed one) */
+if (P.glass || P.clear || P.gutter){
+  const st = document.createElement('style'); st.id = 'tw-dyn';
+  st.textContent = (P.glass ? `html[data-tw-surface="glass"] :is(${P.glass}){-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}` : '') +
+    (P.clear ? `html[data-tw-surface="glass"] :is(${P.clear}){background:transparent!important}` : '') + (P.gutter ? P.gutter.css : '');
+  document.head.append(st);
+}
+const applied = new Set(), loaded = new Set(); let baseAccent;
+function loadFont(name){
+  if (loaded.has(name)) return; loaded.add(name);
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + ':wght@' + (TWO_WEIGHTS.includes(name) ? '400;700' : '400;500;600;700') + '&display=swap';
+  document.head.append(l);
+}
+function apply(){
+  const c = cfg, light = c.mode === 'light', own = c.theme === 'page', glass = c.surface === 'glass';
+  applied.forEach(k => root.style.removeProperty(k)); applied.clear();
+  const put = (k, v) => { if (k && v != null){ root.style.setProperty(k, String(v)); applied.add(k); } }, putAll = o => Object.entries(o).forEach(([k, v]) => put(k, v));
+  P.setMode(c.mode);
+  root.dataset.twMode = c.mode; if (glass) root.dataset.twSurface = 'glass'; else delete root.dataset.twSurface;
+  if (P.gutter && c.gutter !== OWN_GUTTER) root.dataset.twGutter = c.gutter; else delete root.dataset.twGutter;
+  const accent = c.accent === 'page' ? null : ACCENTS[c.accent][light ? 1 : 0];
+  let chrome = P.chrome, warn = 'transparent', app = 'transparent', p = null, tokens = null; /* the palette in force and what map() made of it: both stay null while the page's own look is untouched */
+  baseAccent = P.accentOwn[c.mode] || P.accentOwn[P.modes[0]];
+  if (!own || glass){
+    p = pal(own ? P.own[c.mode] : THEMES[c.mode][c.theme]);
+    if (!p.primary) p.primary = own ? baseAccent : p.blue; /* the page's own palette lists sixteen colours: its primary is its accent */
+    p.solid = p.surf; p.mode = c.mode; p.glass = glass; app = p.app; warn = p.warn;
+    if (glass){ /* same recipe as the terminal kit: translucent surface, tinted raised/hover layers, hairlines from the text colour */
+      const t = p.text;
+      p.surf = mix(p.surf, light ? 64 : 72); p.raised = light ? 'rgba(255,255,255,.6)' : mix(t, 5); p.inset = light ? mix(t, 4) : 'rgba(0,0,0,.18)';
+      p.hover = mix(t, light ? 7 : 9); p.line = mix(t, light ? 10 : 9); p.line2 = mix(t, light ? 18 : 16);
+    }
+    putAll(tokens = P.map(p, mix));
+    put('color-scheme', c.mode);
+    chrome = { bg: glass ? mix(p.solid, 82) : p.raised, fg: p.text, dim: mix(p.text2, 62, p.dim), line: p.line2, hover: p.hover, accent: own ? P.accentOwn[c.mode] : p.primary, menu: p.solid };
+    if (!own) baseAccent = p.primary; /* a shared theme brings its own default accent: its primary */
+  }
+  const hue = accent || (own ? null : p.primary);
+  if (hue) putAll(P.accent(hue, mix, c.mode, p, tokens));
+  put('--tw-bg', chrome.bg); put('--tw-fg', chrome.fg); put('--tw-dim', chrome.dim); put('--tw-line', chrome.line); put('--tw-hover', chrome.hover);
+  put('--tw-acc', accent || chrome.accent); put('--tw-menu', chrome.menu || chrome.bg); put('--tw-app', app); put('--tw-warn', warn);
+  if (P.mono) put('--tw-font', `var(${P.mono})`);
+  if (c.font !== 'default'){
+    const mono = FONTS.mono.includes(c.font), stack = `"${c.font}",` + (mono ? 'ui-monospace,SFMono-Regular,Menlo,monospace' : 'system-ui,-apple-system,"Segoe UI",sans-serif');
+    loadFont(c.font); put(P.sans, stack); if (mono) put(P.mono, stack);
+  }
+  if (SIZE[c.size] !== 1) put('--tw-fs', SIZE[c.size]);
+  if (CORNER[c.corner] !== 1) put('--tw-r', CORNER[c.corner]);
+  if (DENSITY[c.density] !== 1) put('--tw-d', DENSITY[c.density]);
+}
+apply();
+if (linked || cfg.theme !== 'page' || cfg.surface !== 'solid' || cfg.accent !== 'page' || cfg.gutter !== OWN_GUTTER || ['font', 'size', 'corner', 'density'].some(k => cfg[k] !== 'default')) toURL();
+
+/* ---- dock ---- */
+let dock, chip, space;
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+const seg = (k, opts) => `<span class="tw-seg">${opts.map(o => `<button type="button" data-k="${k}" data-v="${o}" aria-pressed="${cfg[k] === o}">${o}</button>`).join('')}</span>`;
+const NAME = { theme: 'theme', font: 'font', size: 'size', corner: 'corners', density: 'density' };
+const sw = (hexes, b) => { const h = hexes.split(' '); return { a: '#' + h[1], b: b || '#' + (h[16] || h[13]) }; }; /* surface + primary of a palette */
+const choices = k => k === 'theme' ? themesFor(cfg.mode).map(t => t === 'page' ? { v: t, label: 'page default', sw: P.own && P.own[cfg.mode] ? sw(P.own[cfg.mode], P.accentOwn[cfg.mode]) : null } : { v: t, label: t, sw: sw(THEMES[cfg.mode][t]) })
+  : k === 'font' ? [{ v: 'default', label: 'default' }, { group: 'mono, whole page' }].concat(FONTS.mono.map(f => ({ v: f, label: f })), [{ group: 'sans' }], FONTS.sans.map(f => ({ v: f, label: f })))
+  : Object.keys({ size: SIZE, corner: CORNER, density: DENSITY }[k]).map(o => ({ v: o, label: o }));
+const pick = k => { const now = (choices(k).find(o => o.v === cfg[k]) || { label: cfg[k] }).label; return `<button type="button" class="tw-val" data-k="${k}" aria-haspopup="listbox" aria-expanded="false" aria-controls="tw-menu" aria-label="${NAME[k]}: ${esc(now)}">${esc(now)}</button>`; };
+
+/* the list of a chooser: a listbox the page draws, so it wears the active theme. Arrow keys, Home/End, typing a name, Enter, Escape */
+let menu, menuFor = null, opts = [], at = -1, typed = '', typedAt = 0;
+function setAt(i, quiet){
+  at = i; opts.forEach((o, n) => o.classList.toggle('act', n === i));
+  const o = opts[i]; if (!o) return; menu.setAttribute('aria-activedescendant', o.id);
+  if (quiet) return; /* the pointer is already on it */
+  if (o.offsetTop < menu.scrollTop + 4) menu.scrollTop = o.offsetTop - 4; else if (o.offsetTop + o.offsetHeight > menu.scrollTop + menu.clientHeight - 4) menu.scrollTop = o.offsetTop + o.offsetHeight - menu.clientHeight + 4;
+}
+function place(){ /* above the control when the dock sits at the bottom, kept inside the window */
+  const r = menuFor.getBoundingClientRect(), up = r.top > innerHeight - r.bottom;
+  menu.style.minWidth = Math.max(132, Math.round(r.width) + 18) + 'px';
+  menu.style.maxHeight = Math.max(120, Math.min(480, (up ? r.top : innerHeight - r.bottom) - 14)) + 'px';
+  menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left - 9)) + 'px';
+  menu.style.top = up ? 'auto' : r.bottom + 6 + 'px'; menu.style.bottom = up ? innerHeight - r.top + 6 + 'px' : 'auto';
+}
+function openMenu(btn){
+  closeMenu(); const k = btn.dataset.k;
+  menu.innerHTML = choices(k).map((o, i) => o.group ? `<div class="tw-grp" role="presentation">${esc(o.group)}</div>` :
+    `<div role="option" id="tw-o${i}" data-v="${esc(o.v)}" aria-selected="${cfg[k] === o.v}">${o.sw ? `<i class="tw-dot" style="--a:${o.sw.a};--b:${o.sw.b}"></i>` : ''}${esc(o.label)}</div>`).join('');
+  opts = Array.from(menu.querySelectorAll('[role="option"]')); menuFor = btn; typed = '';
+  btn.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-label', NAME[k]); menu.hidden = false; menu.scrollTop = 0;
+  place(); setAt(Math.max(0, opts.findIndex(o => o.getAttribute('aria-selected') === 'true'))); menu.focus({ preventScroll: true });
+}
+function closeMenu(refocus){
+  if (!menuFor) return; const b = menuFor; menuFor = null; menu.hidden = true;
+  if (b.isConnected){ b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus({ preventScroll: true }); }
+}
+function choose(i){ const b = menuFor, o = opts[i]; closeMenu(true); if (b && o && cfg[b.dataset.k] !== o.dataset.v) set({ [b.dataset.k]: o.dataset.v }); }
+function menuKey(e){
+  const n = opts.length, k = e.key;
+  if (k === 'ArrowDown') setAt((at + 1) % n); else if (k === 'ArrowUp') setAt((at - 1 + n) % n);
+  else if (k === 'Home' || k === 'PageUp') setAt(0); else if (k === 'End' || k === 'PageDown') setAt(n - 1);
+  else if (k === 'Enter' || k === ' ') choose(at); else if (k === 'Escape') closeMenu(true);
+  else if (k === 'Tab'){ closeMenu(true); return; } /* focus is back on the control, so Tab moves on from there */
+  else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey){ /* type a name to jump to it */
+    const t = Date.now(); typed = (t - typedAt > 700 ? '' : typed) + k.toLowerCase(); typedAt = t;
+    for (let j = 0, from = typed.length > 1 ? at : at + 1; j < n; j++){ const i = (from + j) % n; if (opts[i].textContent.trim().toLowerCase().startsWith(typed)){ setAt(i); break; } }
+  } else return;
+  e.preventDefault(); e.stopPropagation();
+}
+
+function render(){
+  if (!dock) return;
+  closeMenu();
+  const light = cfg.mode === 'light', had = document.activeElement, keep = had && dock.contains(had) ? [had.dataset.k, had.dataset.v] : null;
+  dock.innerHTML =
+    `<div class="tw-ctl">mode ${seg('mode', ['dark', 'light'])}</div>` +
+    `<div class="tw-ctl">theme ${pick('theme')}</div>` +
+    `<div class="tw-ctl">surface ${seg('surface', ['solid', 'glass'])}</div>` +
+    `<div class="tw-ctl">font ${pick('font')}</div>` +
+    `<div class="tw-ctl">size ${pick('size')}</div>` +
+    `<div class="tw-ctl">corners ${pick('corner')}</div>` +
+    `<div class="tw-ctl">density ${pick('density')}</div>` +
+    (P.gutter ? `<div class="tw-ctl">gutter ${seg('gutter', GUTTERS)}</div>` : '') +
+    `<div class="tw-ctl">accent <span class="tw-sws">${['page'].concat(Object.keys(ACCENTS)).map(a => `<button type="button" class="tw-sw" data-k="accent" data-v="${a}" title="${a === 'page' ? 'default' : a}" aria-label="${a === 'page' ? 'default' : a} accent" aria-pressed="${cfg.accent === a}" style="--c:${a === 'page' ? baseAccent : ACCENTS[a][light ? 1 : 0]}"></button>`).join('')}</span></div>` +
+    `<button type="button" class="tw-x" data-k="open" data-v="" aria-label="Hide tweaks" title="Hide tweaks">hide</button>`;
+  dock.hidden = !cfg.open; chip.hidden = !!cfg.open; if (space) space.hidden = !cfg.open;
+  if (keep){ const el = keep[1] != null ? dock.querySelector(`[data-k="${keep[0]}"][data-v="${keep[1]}"]`) : dock.querySelector(`.tw-val[data-k="${keep[0]}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+function set(patch){
+  const before = { ...cfg };
+  Object.assign(cfg, patch);
+  if (patch.mode && patch.mode !== before.mode && !('theme' in patch)) cfg.theme = cfg.theme === 'page' && P.modes.includes(cfg.mode) ? 'page' : themesFor(cfg.mode)[0];
+  settle(); apply(); render();
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+  if (inURL || Object.keys(QK).some(k => cfg[k] !== before[k])) toURL();
+  document.dispatchEvent(new CustomEvent('tweakchange', { detail: { ...cfg } }));
+  /* text, spacing, font and width changes move boxes: let the page redraw anything it sized in script */
+  if (['font', 'size', 'density', 'corner', 'gutter'].some(k => cfg[k] !== before[k])){
+    const again = () => window.dispatchEvent(new Event('resize'));
+    requestAnimationFrame(() => requestAnimationFrame(again));
+    if (cfg.font !== before.font && document.fonts) document.fonts.ready.then(() => setTimeout(again, 60));
+  }
+}
+function mount(){
+  dock = document.createElement('div'); dock.className = 'tw'; dock.id = 'tweaks'; dock.setAttribute('role', 'group'); dock.setAttribute('aria-label', 'Theme tweaks');
+  chip = document.createElement('button'); chip.type = 'button'; chip.className = 'tw-chip'; chip.textContent = 'tweaks'; chip.setAttribute('aria-label', 'Show tweaks');
+  if (P.spacer !== false){ space = document.createElement('div'); space.className = 'tw-space'; space.setAttribute('aria-hidden', 'true'); document.body.append(space); }
+  menu = document.createElement('div'); menu.className = 'tw-menu'; menu.id = 'tw-menu'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1; menu.hidden = true;
+  document.body.append(dock, chip, menu);
+  if (cfg.open == null) cfg.open = innerWidth > 720;
+  dock.addEventListener('click', e => {
+    const v = e.target.closest('.tw-val'); if (v){ if (menuFor === v) closeMenu(true); else openMenu(v); return; }
+    const b = e.target.closest('button[data-k]'); if (!b) return; set({ [b.dataset.k]: b.dataset.k === 'open' ? false : b.dataset.v }); if (b.dataset.k === 'open') chip.focus();
+  });
+  dock.addEventListener('keydown', e => { const v = e.target.closest('.tw-val'); if (v && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); openMenu(v); } });
+  menu.addEventListener('keydown', menuKey);
+  menu.addEventListener('click', e => { const o = e.target.closest('[role="option"]'); if (o) choose(opts.indexOf(o)); });
+  menu.addEventListener('pointermove', e => { const o = e.target.closest('[role="option"]'), i = opts.indexOf(o); if (o && i !== at) setAt(i, true); });
+  menu.addEventListener('focusout', e => { if (menuFor && e.relatedTarget !== menuFor && !menu.contains(e.relatedTarget)) closeMenu(); });
+  document.addEventListener('pointerdown', e => { if (menuFor && !menu.contains(e.target) && !menuFor.contains(e.target)) closeMenu(); }, true);
+  addEventListener('resize', () => closeMenu()); addEventListener('blur', () => closeMenu());
+  chip.addEventListener('click', () => { set({ open: true }); const f = dock.querySelector('button'); if (f) f.focus(); });
+  render();
+}
+if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
+})();
+</script>
+<!-- tweaks:end -->
+</head>
+<body>
+<a class="skip" href="#main">Skip to the article</a>
+<div class="wrap">
+<header class="hd">
+  <img class="logo" src="../assets/gimorra-logo.png" alt="" width="32" height="32" /><span class="wm">Gimorra</span><small>Engineering notes, sample post</small>
+  <nav aria-label="Site"><a class="key" href="data-bezel-layers.html">Findings</a><a class="key" href="slides-gimorra-bezel.html">Slides</a><button type="button" class="key sq themebtn" id="themebtn" aria-label="Switch theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.600 5.600 7 7m10 10 1.400 1.400m0-12.800L17 7M7 17l-1.400 1.400"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8 8 0 0 1 9.500 4a8 8 0 1 0 10.500 10.500Z"/></svg></button></nav>
+</header>
+<main id="main" tabindex="-1">
+<article class="post">
+  <div class="head">
+    <div>
+      <h1>Replay a flaw before you report it</h1>
+      <p class="lede">Our workers raised 390 suspicions in twelve weeks. A second worker tried to repeat every one of them, and 176 held up. This is how the second try works, and what it costs.</p>
+      <p class="byline"><b>Ines Marchetti</b><time datetime="2026-12-21">21 December 2026</time><span id="mins">6 minute read</span></p>
+    </div>
+    <canvas class="digits" data-w="336" data-cell="6" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="kpis pane">
+    <div class="kpi"><b>45%</b><span>of suspicions survived a replay from a clean session</span></div>
+    <div class="kpi"><b>11 min</b><span>median time for one replay, both tries included</span></div>
+    <div class="kpi"><b>3</b><span>reports that a person later marked as wrong</span></div>
+  </div>
+
+  <div class="body">
+    <nav class="toc" aria-label="Contents"><div id="toc"></div></nav>
+
+    <h2 id="noise">Most suspicions are not flaws</h2>
+    <p>A worker that attacks a service for a night comes back with a list. Some entries are flaws. Others are a slow server, a cached page, or an order that was public all along. On a screen they look the same.</p>
+    <p>In our first version, everything on the list went to the team that owned the service. They read the first ten, found that six were wrong, and stopped reading. <b>The four real flaws stayed open for a month.</b></p>
+    <p>So we changed what a person sees. A suspicion now stays inside the run until another worker has repeated it.</p>
+
+    <figure class="pane">
+      <div class="fig-h"><b>What reached a person in twelve weeks</b><small>Sample estate, 30 services</small></div>
+      <ul class="split">
+        <li><span>Raised by a worker</span><em>390</em><i style="--v:100%;--c:var(--p2)"></i></li>
+        <li><span>Replayed so far</span><em>381</em><i style="--v:97.7%;--c:var(--p3)"></i></li>
+        <li class="me"><span>Confirmed and reported</span><em>176</em><i style="--v:45.1%;--c:var(--accent-fill)"></i></li>
+      </ul>
+      <figcaption>Of the 205 that did not hold up, 156 were rejected and 49 were inconclusive. The other 9 are waiting for the next run.</figcaption>
+    </figure>
+
+    <h2 id="loop">A replay starts from nothing</h2>
+    <p>The verifier does not see how the first worker got there. It receives one sentence, the address, and the kind of flaw. It makes its own accounts and its own data, and then it tries to reach the same result.<sup><a href="#n1" id="r1" aria-label="Note 1">1</a></sup></p>
+
+    <figure class="pane">
+      <div class="fig-h"><b>One suspicion, four steps</b></div>
+      <div class="loop">
+        <div class="l"><h3>Raise</h3><p>A worker sees something odd and writes one sentence about it.</p></div>
+        <svg viewBox="0 0 160 160" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L8,4L0,8Z" fill="var(--accent-fill)"/></marker></defs><path class="arc" marker-end="url(#ah)" d="M57,29A56,56 0 0 1 103,29"/><path class="arc" marker-end="url(#ah)" d="M131,57A56,56 0 0 1 131,103"/><path class="arc" marker-end="url(#ah)" d="M103,131A56,56 0 0 1 57,131"/><path class="arc back" marker-end="url(#ah)" d="M29,103A56,56 0 0 1 29,57"/><circle cx="40" cy="40" r="13"/><circle cx="120" cy="40" r="13"/><circle cx="120" cy="120" r="13"/><circle cx="40" cy="120" r="13"/><text x="40" y="44.500">1</text><text x="120" y="44.500">2</text><text x="120" y="124.500">3</text><text x="40" y="124.500">4</text><text class="ct" x="80" y="78">each</text><text class="ct" x="80" y="93">suspicion</text></svg>
+        <div><h3>Reset</h3><p>The verifier opens a clean session with two new accounts.</p></div>
+        <div class="l s4"><h3>Decide</h3><p>Two results out of two confirm it. One of two sends it back.</p></div>
+        <div><h3>Repeat</h3><p>It sends one small request that would show the flaw, two times.</p></div>
+      </div>
+      <figcaption>The dashed arrow is the way back: an inconclusive suspicion returns to the board, and another worker picks it up the next night.</figcaption>
+    </figure>
+
+    <h2 id="proof">Each kind of flaw has its own proof</h2>
+    <p>"It returned 200" proves very little. Before a replay runs, the verifier looks up what it has to see for that kind of flaw. If it sees anything less, the answer is no.</p>
+
+    <figure class="pane">
+      <table class="cmp">
+        <thead><tr><th scope="col">Kind of flaw</th><th scope="col">What confirms it</th><th scope="col">What does not</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Broken object access</th><td data-l="Confirms">One account reads a record that the verifier created with the other</td><td data-l="Does not">A record that anyone could already open</td></tr>
+          <tr><th scope="row">SQL injection</th><td data-l="Confirms">The answer changes with a condition that the verifier controls</td><td data-l="Does not">An error page, or a slow reply</td></tr>
+          <tr><th scope="row">Server-side request forgery</th><td data-l="Confirms">The service calls an address that only this replay knows</td><td data-l="Does not">A different status code for an internal host</td></tr>
+          <tr><th scope="row">Stored script injection</th><td data-l="Confirms">A harmless marker runs in a second browser</td><td data-l="Does not">The marker shows up in the page source</td></tr>
+        </tbody>
+      </table>
+    </figure>
+
+    <h2 id="rule">The rule is code, so nobody can argue with it</h2>
+    <p>A model picks the next request, but it does not judge the answer. That part is a short function for each kind of flaw, and it returns yes, no or not sure.</p>
+
+    <figure class="pane">
+      <div class="fig-h"><b>Two versions of the same check</b><small>Simplified</small></div>
+      <div class="wells">
+        <div><pre class="well">const res = await <b>get</b>(order.url, <b>shopperC</b>)
+
+return res.status === 200</pre><p class="say"><svg style="--c:var(--red)" viewBox="0 0 12 12" aria-hidden="true"><path d="m2.500 2.500 7 7m0-7-7 7"/></svg>Says yes to an order that is public</p></div>
+        <div><pre class="well">const mine = await <b>create</b>('/orders', <b>shopperD</b>)
+const res  = await <b>get</b>(mine.url, <b>shopperC</b>)
+
+return res.body.id === mine.id</pre><p class="say"><svg style="--c:var(--green)" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 6.500 2.800 2.800L10 3.500"/></svg>Says yes only when one shopper reads another's order</p></div>
+      </div>
+    </figure>
+
+    <p class="aside pane">The worker that finds a flaw never confirms it. If you copy one idea from this post, copy that one.</p>
+
+    <h2 id="cost">What a second try costs</h2>
+    <p>Replays add time to a run, mostly for flaws that need a real browser. They run beside the tests, so a night still ends at 08:00.</p>
+
+    <figure class="pane">
+      <div class="fig-h"><b>Median replay time</b><small>Both tries, in minutes</small></div>
+      <ul class="bars">
+        <li><span>API routes</span><i style="--v:18%"></i><em>4 min</em></li>
+        <li><span>Edge and DNS</span><i style="--v:27%"></i><em>6 min</em></li>
+        <li><span>Cloud roles</span><i style="--v:55%"></i><em>12 min</em></li>
+        <li><span>Browser pages</span><i style="--v:100%;--c:var(--s-high)"></i><em>22 min</em></li>
+      </ul>
+      <figcaption>Browser replays are slow because each one starts a new browser and signs in twice.</figcaption>
+    </figure>
+
+    <h2 id="misses">What it still gets wrong</h2>
+    <p>Three reports passed the replay and were still wrong. All three had the same cause: a test account with more rights than a real one.<sup><a href="#n2" id="r2" aria-label="Note 2">2</a></sup> We also know what a replay can miss.</p>
+    <ul class="pts">
+      <li><b>Flaws that need luck</b><span>A race between two requests may show up once in fifty tries. We try twice.</span></li>
+      <li><b>Flaws that need time</b><span>A link that should expire after a week cannot be checked in a night.</span></li>
+      <li><b>Flaws that break things</b><span>If the only proof is to delete something, the verifier stops and asks a person.</span></li>
+    </ul>
+
+    <h2 id="next">What we will change next</h2>
+    <p>From January, old proofs run again on each release. A flaw that was fixed in October should still be fixed in March, and the replay we already have is the test for it.</p>
+
+    <ol class="notes" aria-label="Notes">
+      <li id="n1"><span>An early version shared the first worker's full log. The verifier copied its mistakes. <a href="#r1">Back to the text</a></span></li>
+      <li id="n2"><span>New accounts are now checked against a list of the rights a customer has. <a href="#r2">Back to the text</a></span></li>
+    </ol>
+  </div>
+</article>
+<section class="more pane" aria-labelledby="more"><h2 id="more">From the same twelve weeks</h2>
+  <a href="data-bezel-layers.html"><b>Findings by layer</b><span>All 390 suspicions, with filters</span></a>
+  <a href="slides-gimorra-bezel.html"><b>The review in fourteen slides</b><span>Totals, one proof and next steps</span></a>
+</section>
+</main>
+<footer class="foot"><span>Sample post. The author, the story and every number are invented.</span><a href="#main">Back to the top</a></footer>
+</div>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+/* the contents: every h2 with an id in the body, and the one being read */
+const heads = Array.from(document.querySelectorAll('.body h2[id]')), toc = $('#toc');
+toc.innerHTML = heads.map(h => `<a href="#${h.id}">${h.textContent}</a>`).join('');
+const links = Array.from(toc.children); let was = -1, queued = false;
+const mark = () => { queued = false; let i = -1; heads.forEach((h, j) => { if (h.getBoundingClientRect().top < innerHeight * .35) i = j; }); if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = heads.length - 1; if (i === was) return; was = i; links.forEach((a, j) => { if (j === i) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); }); };
+addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true }); mark();
+/* reading time at 200 words a minute */
+$('#mins').textContent = Math.max(1, Math.round($('.post').innerText.split(/\s+/).length / 200)) + ' minute read';
+$('.skip').addEventListener('click', e => { e.preventDefault(); $('#main').focus(); });
+/* ---------- the scheme key: light until someone picks dark. The tweak dock owns the scheme when it is on the page ---------- */
+(() => {
+  const root = document.documentElement, btn = document.getElementById('themebtn');
+  const now = () => root.dataset.theme === 'dark' ? 'dark' : 'light';
+  const sync = () => { const to = now() === 'dark' ? 'light' : 'dark'; btn.dataset.to = to; btn.title = `Switch to ${to} theme`; btn.setAttribute('aria-label', btn.title); };
+  btn.addEventListener('click', () => { const to = now() === 'dark' ? 'light' : 'dark'; if (window.Tweaks) Tweaks.set({ mode: to }); else { root.dataset.theme = to; try { localStorage.setItem('bezel-theme', to); } catch (e) {} } sync(); });
+  document.addEventListener('tweakchange', sync); sync();
+})();
+})();
+/* ================= the digit field =================
+   The Gimorra swirl set in lit digits. Each <canvas class="digits"> says where the mark stands: data-x and data-y (its centre, as a
+   share of the box), data-w (its width, px), data-cell (a digit's width, px). It turns slowly, 12 frames a second, only while it is on
+   screen; reduced motion, print and a hidden tab get one still frame. */
+(() => {
+  const RAMP = '.:1742359608', calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const hash = (x, y) => { const h = Math.trunc(x * 374761393 + y * 668265263) | 0, m = Math.imul(h ^ (h >>> 13), 1274126177); return ((m ^ (m >>> 16)) >>> 0) / 4294967295; };
+  /* six arms of a logarithmic spiral in a unit circle, each tapering to a point at both ends, like the logo's */
+  const swirl = () => {
+    const p = new Path2D(), N = 6, IN = .055, wind = .5, n = 72;
+    for (let k = 0; k < N; k++) {
+      const pts = [], back = [];
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, r = IN * Math.pow(1 / IN, t), a = k * 2 * Math.PI / N - Math.log(r / IN) / wind, w = 2 * Math.PI / N * .7 * Math.min(1, t * 6) * Math.pow(1 - Math.pow(t, 7), .8);
+        pts.push([r * Math.cos(a - w / 2), r * Math.sin(a - w / 2)]); back.unshift([r * Math.cos(a + w / 2), r * Math.sin(a + w / 2)]);
+      }
+      pts.concat(back).forEach(([x, y], i) => i ? p.lineTo(x, y) : p.moveTo(x, y)); p.closePath();
+    }
+    return p;
+  };
+  function field(cv, mark) {
+    const ctx = cv.getContext('2d'), small = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const num = (k, d) => +(cv.dataset[k] || d), cw = num('cell', 8), ch = cw * 1.5; let seen = true;
+    function draw(sec) {
+      const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+      const dpr = Math.min(3, Math.max(2, devicePixelRatio * (cv.getBoundingClientRect().width / W || 1))), pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+      if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+      const cols = Math.ceil(W / cw), rows = Math.ceil(H / ch), R = Math.min(num('w', 460), W * .96) / 2, cx = W * num('x', .5), cy = H * num('y', .5), a = -sec * .05, cs = getComputedStyle(cv);
+      small.canvas.width = cols; small.canvas.height = rows;
+      small.setTransform(R * Math.cos(a) / cw, R * Math.sin(a) / ch, -R * Math.sin(a) / cw, R * Math.cos(a) / ch, cx / cw, cy / ch); small.fill(mark);
+      const { data } = small.getImageData(0, 0, cols, rows), lamp = Math.sin(sec * .4 - .6) * .6;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.font = `600 ${ch}px ${cs.fontFamily}`; ctx.fillStyle = cs.color;
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const cov = data[(r * cols + c) * 4 + 3] / 255; if (cov < .3) continue;
+        const lit = 1 - Math.min(1, Math.abs((c * cw - cx) / R - lamp + (r / rows - .5) * .5) * .8);
+        const v = Math.max(.06, Math.min(1, (.5 + cov * .5) * (.36 + lit * .72)) + (hash(c, r + Math.floor(sec * 2)) - .5) * .14);
+        ctx.globalAlpha = Math.min(1, .2 + v * .8); ctx.fillText(RAMP.charAt(Math.max(2, Math.min(11, Math.floor(v * 12)))), (c + .5) * cw, r * ch);
+      }
+    }
+    const still = () => draw(4);
+    const on = () => { const s = cv.closest('.slide'); return seen && (!s || s.classList.contains('on')); };
+    setInterval(() => { if (!calm.matches && !document.hidden && on()) draw(4 + performance.now() / 1000); }, 1000 / 12);
+    if ('IntersectionObserver' in window) new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(cv);
+    new ResizeObserver(still).observe(cv); new MutationObserver(still).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
+    if (document.fonts) document.fonts.ready.then(still); addEventListener('beforeprint', still);
+  }
+  const mark = swirl(); document.querySelectorAll('canvas.digits').forEach(cv => field(cv, mark));
+})();
+</script>
+</body>
+</html>
