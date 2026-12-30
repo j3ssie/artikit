@@ -55,7 +55,7 @@ Kept in make-guardrails.py; run it again after changing the list. -->
 <meta property="og:title" content="Gimorra console" />
 <meta property="og:description" content="The Gimorra Console on Acme sample data: raised keys, sunken wells, a dot-matrix chart, a live scan, findings to decide and a wire diagram of how a scan works." />
 <meta property="og:image" content="../thumbs/dashboard-gimorra-console-keycap.png" />
-<link rel="icon" href="../assets/gimorra-mark.svg" />
+<link rel="icon" href="../assets/gimorra-logo.png" />
 <!-- scheme: follows the system until the key in the header picks one -->
 <script>(function(){try{var t=localStorage.getItem('gk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -85,7 +85,6 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --green-ink:light-dark(color-mix(in oklab,var(--green) 60%,var(--text-1)),var(--green));
   --red-ink:light-dark(color-mix(in oklab,var(--red) 70%,var(--text-1)),color-mix(in oklab,var(--red) 80%,var(--text-1)));
   --yellow-ink:light-dark(color-mix(in oklab,var(--yellow) 58%,var(--text-1)),var(--yellow));
-  --mark:var(--green); /* the logo */
   --accent:#78d670;
   --accent-fg:light-dark(color-mix(in oklab,var(--accent) 43%,#0b2a0a),var(--accent));
   --accent-fill:light-dark(color-mix(in oklab,var(--accent) 86%,#1d4a1a),var(--accent));
@@ -130,7 +129,7 @@ button,input,select{font:inherit;color:inherit}
 .skip:focus{top:12px}
 /* brand */
 .brand{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--text-1);text-decoration:none}
-.gm{flex:none;display:block;fill:var(--mark)}
+.gm{flex:none;display:block}
 /* a card: pane, its header row and the sunken well that holds a chart or a list */
 .pane{display:flex;flex-direction:column;gap:8px;min-width:0;padding:8px;border-radius:var(--r-panel);background:var(--bg-card);box-shadow:var(--sh-card)}
 .pane-h{display:flex;align-items:center;gap:12px;min-height:32px;padding-right:4px}
@@ -155,7 +154,7 @@ button,input,select{font:inherit;color:inherit}
 :root[data-theme=dark] .scheme .sun{display:block}:root[data-theme=dark] .scheme .moon{display:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme]) .scheme .sun{display:block}:root:not([data-theme]) .scheme .moon{display:none}}
 @media(pointer:coarse){.key{min-height:44px}.key.sq{width:44px}.seg button{min-height:40px}}
-/* the digit field: the Gimorra mark in lit digits */
+/* the digit field: the Gimorra logo in lit digits */
 canvas.digits{display:block;width:100%;height:100%;pointer-events:none;font-family:var(--mono);color:var(--digit);outline-color:var(--digit-hot)} /* the script reads color and outline-color, so it gets the resolved light-dark() value */
 /* wires on a dotted sheet */
 .nd rect{fill:var(--bg-raised);stroke:var(--seam);filter:drop-shadow(0 2px 2px var(--drop))}
@@ -219,8 +218,8 @@ kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 
 .vh:not(.tall)>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .vh:not(.tall) .acts{grid-area:1/2/3/3}
 .vh.tall .acts{margin:12px 0 0}
-.swirl{position:absolute;right:8px;top:0;width:200px;height:156px}
-.vh:not(.tall) .swirl{display:none}
+.digit-logo{position:absolute;right:8px;top:0;width:200px;height:156px}
+.vh:not(.tall) .digit-logo{display:none}
 .view,.g{display:grid;gap:8px;min-width:0}
 .sm{font-size:13px;color:var(--text-2)}
 .num{font-variant-numeric:tabular-nums}
@@ -469,7 +468,7 @@ dialog::backdrop{background:light-dark(color-mix(in oklab,var(--text-1) 45%,tran
   .main{padding-inline:8px}
   .vh{flex-wrap:wrap}
   .vh .acts{margin-left:0}
-  .swirl{right:0;top:8px;width:120px;height:120px}
+  .digit-logo{right:0;top:8px;width:120px;height:120px}
   .vh.tall>div:first-child{max-width:calc(100% - 128px)}
   .gauge{grid-template-columns:minmax(0,1fr);gap:16px}
   .bar .field{flex:1 1 100%}
@@ -523,8 +522,7 @@ window.TWEAK_PAGE = {
     '--mark-off': mix(p.text, 18, p.solid), '--mark-on': mix(p.text, 58, p.solid),
     '--digit': ink, '--digit-hot': p.primary,
   }; },
-  /* the logo is green like the page's marks: it takes the theme's green through --mark, which follows --green by itself.
-     The accent drives the plus key, the pressed marks, the lit wires and the focus ring, through --accent-fg, -fill and -soft. The label on it is dark or light, whichever reads */
+  /* the accent drives the plus key, the pressed marks, the lit wires and the focus ring, through --accent-fg, -fill and -soft. The label on it is dark or light, whichever reads */
   accent: (c, mix, mode) => {
     const lin = c.slice(1).match(/../g).map(h => { const v = parseInt(h, 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }), y = .2126 * lin[0] + .7152 * lin[1] + .0722 * lin[2];
     return { '--accent': c, '--on-accent': y > (mode === 'light' ? .24 : .18) ? '#10140f' : '#ffffff' };
@@ -849,12 +847,11 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
 <!-- tweaks:end -->
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gm-mark" viewBox="46 47 368 368"><path fill-rule="evenodd" d="M209.1 410.3C224.2 403 240.6 397.9 254.7 387.9C268.7 379 281.4 367.6 291.2 354.3C301.9 341.6 309.9 326.4 314.5 310.5C317.4 302.7 319.1 294.4 319.8 286.1C319.9 278.8 322.2 268.1 319.2 261.7C309.4 295.4 294 323.3 263.6 342.9C234.7 361.1 200.2 367.9 166.8 360.3C100.2 347 48.7 282.6 53.3 214.7C57.7 220.7 58.6 231 62.9 238C66.4 245.6 70.6 252.9 75.2 259.8C84.1 273.8 96.9 286.5 110.2 296.4C136.4 316.1 173.5 327.5 206.1 320.6C198.6 317.7 189.3 317.1 181.4 313.9C173.2 311.2 165.3 307.3 157.8 303.2C142.5 294.3 130.6 281.9 120.2 267.8C101.3 238.3 94.7 202.7 101.2 168.2C108.3 133.5 126.8 103.4 154.6 81.4C168.5 71.3 183.9 62.4 200.4 57.5C208.8 55.1 217.2 53.3 225.8 52C233 51.7 244 48.9 250.2 51.9C243.6 56.1 234.3 56.9 227.3 61.3C219.8 64.9 212.4 68.8 205.5 73.5C192.2 82 179.2 93.8 169.8 106.5C149.5 131.9 137.9 166.4 141.5 198.8C144 198.2 144.2 190 145.7 187.4C146.5 183.1 148.1 179.2 149.8 175.1C153.2 167.6 156.2 159.6 161.4 153.1C170.4 139.1 183.1 127.7 196.7 118.2C225 100.6 260.2 94.4 292.9 100.6C325.4 106.7 356.3 124.8 376.5 151.1C387.1 163.8 395.2 179 400.5 194.6C403 202.5 404.9 210.8 405.9 219C406.4 223.3 406.9 227.6 407.1 232C406.8 234.3 408.5 242.3 406.3 243.1C395.4 211.7 376.8 181.4 349.1 162C335.8 152.2 320.1 145.1 304.1 141C288.2 138 270.3 135.6 254.7 139.9C271.6 144 288.8 148.3 303.9 157.9C318.9 166.9 330.6 180 341.1 193.7C360 223.7 366.8 258.7 359.6 293.5C352.4 328.3 333 358.5 305.6 381C291.5 391.1 276.6 400.2 259.8 405C251.3 407.1 243.1 409.5 234.4 410.3C230 410.9 225.8 411.2 221.4 411.3C218.5 410.8 210.5 412.7 209.1 410.3ZM178.8 230.8a51.5 51.5 0 1 0 103 0a51.5 51.5 0 1 0 -103 0Z"/></symbol></svg>
 <a class="skip" href="#main">Skip to content</a>
 <div class="app" id="app">
   <header class="side">
     <div class="side-top">
-      <a class="brand" href="#overview"><svg class="gm" width="28" height="28" aria-hidden="true"><use href="#gm-mark"/></svg>Gimorra</a>
+      <a class="brand" href="#overview"><img class="gm" src="../assets/gimorra-logo.png" alt="" width="28" height="28" />Gimorra</a>
       <button type="button" class="bare" id="rail" aria-expanded="true" aria-controls="navs" aria-label="Collapse sidebar"><svg class="i" data-i="panel"></svg></button>
     </div>
     <button type="button" class="row up" id="newscan" aria-haspopup="dialog" aria-keyshortcuts="N" aria-label="New scan"><span class="plus"><svg class="i" data-i="plus"></svg></span><span class="t">New scan</span><span class="keys" aria-hidden="true"><kbd>N</kbd></span></button>
@@ -885,7 +882,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
   <main class="main" id="main" tabindex="-1">
     <div class="vh tall" id="vh">
       <div><h1 id="h1" tabindex="-1">Gimorra console</h1><p class="lede" id="lede"></p><div class="acts" id="acts"></div></div>
-      <div class="swirl"><canvas class="digits" data-w="150" data-cell="4" data-light="1" aria-hidden="true"></canvas></div>
+      <div class="digit-logo"><canvas class="digits" data-w="150" data-cell="3" data-light="1" aria-hidden="true"></canvas></div>
     </div>
     <noscript><p>This sample console is drawn with JavaScript. Its views are Overview, Findings, Scan and How it works.</p></noscript>
 
@@ -1476,12 +1473,20 @@ addEventListener('hashchange', () => route());
 route(true);
 let width = $('#main').clientWidth;
 new ResizeObserver(() => { const w = $('#main').clientWidth; if (w === width) return; width = w; drawCharts(); if (at) light(at); }).observe($('#main'));
-/* The digit field: the Gimorra mark drawn in lit digits, with the odd patch slipping sideways. Each <canvas class="digits"> says where the mark
+/* The digit field: the Gimorra logo drawn in lit digits, its light facets brightest, with the odd patch slipping sideways. Each <canvas class="digits"> says where the mark
    stands: data-x and data-y (shares of the canvas), data-w (the mark's width, px), data-cell (a digit's width, px), data-light (0 to 1).
    Drawn 12 times a second while on screen; one still frame under reduced motion and in print. */
 (() => {
-  const B = 368, RAMP = '.:1742359608', SCRAMBLE = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&@*+=<>?/{}[]~^';
-  const mark = new Path2D(document.querySelector('#gm-mark path').getAttribute('d')); /* drawn in a 368 box that starts at 46, 47 */
+  const B = 444, RAMP = '.:1742359608', SCRAMBLE = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&@*+=<>?/{}[]~^';
+  /* the facets of the logo in a 444 box that starts at 8, 8, from the ground up. A facet's tone is how bright its digits are; the script reads it back from the red channel */
+  const FACETS = [
+    [.2, 'M230 7.5L423 118.5L230 230L38 118.5Z'],
+    [.14, 'M38 118.5L230 230L230 452.5L38 342Z'],
+    [.09, 'M423 118.5L423 342L230 452.5L230 230Z'],
+    [1, 'M225 61L131 187.5L167 185ZM374 141.5L217 122.5L237.5 152.5ZM379 310L317 165L301.5 197.5ZM235 399L330 272.5L294 275ZM86.5 319L244 337.5L223 307.5ZM81.5 150.5L143.5 295.5L159 263ZM230 200.5L256 215L230 230L204.5 215Z'],
+    [.72, 'M225 61L167 185L181.5 237ZM374 141.5L237.5 152.5L200 191.5ZM379 310L301.5 197.5L248.5 185ZM235 399L294 275L278.5 223.5ZM86.5 319L223 307.5L260.5 269ZM81.5 150.5L159 263L211.5 275ZM204.5 215L230 230L230 259.5L204.5 245Z'],
+    [.45, 'M131 187.5L181.5 237L167 185ZM217 122.5L200 191.5L237.5 152.5ZM317 165L248.5 185L301.5 197.5ZM330 272.5L278.5 223.5L294 275ZM244 337.5L260.5 269L223 307.5ZM143.5 295.5L211.5 275L159 263ZM256 215L256 245L230 259.5L230 230Z']
+  ].map(([tone, d]) => [`rgb(${tone * 255} 0 0)`, new Path2D(d)]);
   const hash = (x, y) => { const h = Math.trunc(x * 374761393 + y * 668265263) | 0, m = Math.imul(h ^ (h >>> 13), 1274126177); return ((m ^ (m >>> 16)) >>> 0) / 4294967295; };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   function glitches(sec, cols, rows, solid) {
@@ -1510,22 +1515,22 @@ new ResizeObserver(() => { const w = $('#main').clientWidth; if (w === width) re
       small.canvas.width = cols; small.canvas.height = rows;
       const turn = still ? 1 : Math.cos(Math.sin(sec * 0.5) * 0.45), mid = W * num('x', 0.5), top = H * num('y', 0.5) - size / 2;
       small.setTransform(unit * turn / cw, 0, 0, unit / ch, (mid - B / 2 * unit * turn) / cw, top / ch);
-      small.translate(-46, -47); small.fill(mark, 'evenodd');
-      const { data } = small.getImageData(0, 0, cols, rows), cov = (c, r) => c >= 0 && c < cols && r >= 0 && r < rows ? data[(r * cols + c) * 4 + 3] / 255 : 0;
+      small.translate(-8, -8); FACETS.forEach(([ink, facet]) => { small.fillStyle = ink; small.fill(facet); });
+      const { data } = small.getImageData(0, 0, cols, rows), cov = (c, r) => c >= 0 && c < cols && r >= 0 && r < rows ? data[(r * cols + c) * 4 + 3] / 255 : 0, tone = (c, r) => c >= 0 && c < cols ? data[(r * cols + c) * 4] / 255 : 0;
       const lamp = still ? -0.45 : Math.sin(sec * 0.45) * 0.7, reach = size / 2, tick = Math.floor(sec * 14), slips = still ? [] : glitches(sec, cols, rows, (c, r) => cov(c, r) > 0.4);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.font = '600 ' + (ch + 0.5) + 'px ' + cs.fontFamily;
       const hot = cs.getPropertyValue('outline-color'), cold = cs.color, lift = num('light', 0.85);
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        const slip = slips.find(s => r >= s.r && r < s.r + s.h && c >= s.c && c < s.c + s.w), a = cov(c + (slip ? slip.by : 0), r);
+        const slip = slips.find(s => r >= s.r && r < s.r + s.h && c >= s.c && c < s.c + s.w), from = c + (slip ? slip.by : 0), a = cov(from, r);
         let v = 0, stirred = false;
         if (a > 0.4) {
           const lit = 1 - Math.min(1, Math.abs((c * cw - mid) / reach - lamp + (r / rows - 0.5) * 0.5) * 0.85);
-          v = Math.min(1, (0.5 + a * 0.5) * (0.42 + lit * 0.7)) + (hash(c, r + Math.floor(sec * 2)) - 0.5) * 0.12;
+          v = Math.min(1, (0.5 + a * 0.5) * (0.7 + lit * 0.4)) * tone(from, r) + (hash(c, r + Math.floor(sec * 2)) - 0.5) * 0.05;
         }
         if (slip && hash(c + tick * 13, r + tick * 7) < 0.6) { v = Math.max(v, 0.5); stirred = true; }
         v *= lift; if (v <= 0.04) continue;
-        ctx.globalAlpha = Math.min(1, 0.25 + v * 0.75); ctx.fillStyle = stirred ? hot : cold;
+        ctx.globalAlpha = Math.min(1, 0.12 + v * 0.95); ctx.fillStyle = stirred ? hot : cold;
         ctx.fillText(stirred ? SCRAMBLE.charAt(Math.floor(hash(c + tick * 17, r + tick * 5) * SCRAMBLE.length)) : RAMP.charAt(Math.min(11, Math.floor(v * 12))), (c + 0.5) * cw, r * ch);
       }
     }

@@ -24,8 +24,7 @@ window.TWEAK_PAGE = {
     '--mark-off': mix(p.text, 18, p.solid), '--mark-on': mix(p.text, 58, p.solid),
     '--digit': ink, '--digit-hot': p.primary,
   }; },
-  /* the logo is green like the page's marks: it takes the theme's green through --mark, which follows --green by itself.
-     The accent drives the plus key, the pressed marks, the lit wires and the focus ring, through --accent-fg, -fill and -soft. The label on it is dark or light, whichever reads */
+  /* the accent drives the plus key, the pressed marks, the lit wires and the focus ring, through --accent-fg, -fill and -soft. The label on it is dark or light, whichever reads */
   accent: (c, mix, mode) => {
     const lin = c.slice(1).match(/../g).map(h => { const v = parseInt(h, 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }), y = .2126 * lin[0] + .7152 * lin[1] + .0722 * lin[2];
     return { '--accent': c, '--on-accent': y > (mode === 'light' ? .24 : .18) ? '#10140f' : '#ffffff' };

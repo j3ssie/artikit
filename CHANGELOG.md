@@ -2,12 +2,15 @@
 
 ## 2026-12-30
 
+- Every Gimorra page now carries the new logo, the faceted green hexagon from the gimorra organization. `assets/gimorra-logo.png` is that file as it is published, 460px square, and replaces the blue tile on fourteen pages; the four Keycap pages load it too, so `gimorra-mark.svg` is gone.
+- The square frames, rounded corners and icon shadows made for the blue tile are gone from the pages that had them. On Gimorra · Console · Copperplate the hover sheen is cut to the hexagon.
+- The digit drawings on five pages (three Keycap, two Bezel) now draw the new logo facet by facet, light facets brightest, and stand upright.
 - Add the Keycap theme on four pages: warm paper or graphite, cards cut out by an engraved seam, controls as raised keys, charts in sunken wells, one green accent, DM Sans with Geist Mono. The pages share one `:root` block and the same card, key, well and switch rules.
 - Gimorra · Keycap landing page: a dense one-pager with a four-step ring, one flaw with its proof, a flow chart drawn from a table, wait-time bars and a roadmap.
 - Gimorra · Console · Keycap dashboard: Overview, a scan that runs live, Findings with Confirm, Reject and Reopen, and a wire map of how a scan works. New scan opens on `N` and search on Ctrl K.
 - Keycap · Coverage data page: seven layers as an isometric stack that filters the page, a tile map with callouts, an attack matrix, a slope chart, a Gantt and the shared `recordsTable`.
 - Keycap deep dive blog template: a system picture whose parts open callouts, option cards, a parts table, a timed flow, a chart, a risks table and a contents rail.
-- Add `assets/gimorra-mark.svg`, the one-colour Gimorra mark. The Keycap pages draw it inline in their own green, and three of them also draw it as a field of moving digits. The older Gimorra pages keep `gimorra-logo.png`.
+- Three of the Keycap pages draw the Gimorra logo as a field of moving digits.
 - The console, data and blog pages carry the tweak dock, each with its own adapter. All four are listed in the gallery index, README, `llms.txt` and `index.json`.
 
 ## 2026-12-29

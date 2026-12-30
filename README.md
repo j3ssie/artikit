@@ -35,7 +35,7 @@ Every page opens with a second comment, right after the doctype: the design guar
 Things a copied page still depends on:
 
 - Most pages load web fonts from Google Fonts and fall back to system fonts without them.
-- The Gimorra and Vigolium pages load a logo from `../assets/`. Copy the logo too, or replace it. The Keycap pages carry the Gimorra mark inline and load only their tab icon from there.
+- The Gimorra and Vigolium pages load a logo from `../assets/`. Copy the logo too, or replace it.
 - The Gimorra · Architecture canvas page loads React, React Flow, htm and marked from esm.sh, so it needs a network connection. The other canvas pages have no dependencies.
 - The two terminal pages are bundled apps of about 2.3 MB each. Open them in a browser instead of reading the source.
 

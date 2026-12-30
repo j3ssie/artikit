@@ -115,7 +115,6 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --sh-b: light-dark(#33302b0d, #00000047);
   --sh-hi: light-dark(#ffffff00, #ead9c00a);
   --shadow-surface: 0 0 0 1px var(--sh-ring), inset 0 1px 0 var(--sh-hi), 0 1px 1px var(--sh-a), 0 2px 2px -1px var(--sh-a), 0 4px 6px -3px var(--sh-b);
-  --shadow-icon: 0 0 0 0.5px var(--sh-ring), 0 1px 1px -0.5px var(--sh-a), 0 2px 2px -1px var(--sh-a), 0 4px 4px -2px var(--sh-a), 0 8px 8px -4px var(--sh-b), 0 12px 12px -6px var(--sh-b);
   --shadow-float: var(--shadow-surface), 0 24px 60px -20px light-dark(#33302b33, #000000aa);
   /* plate paint */
   --pl-dot-plate: color-mix(in oklab, var(--text-dim) 26%, transparent);
@@ -147,8 +146,6 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --shadow-glass: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 var(--glass-lo), 0 0 0 1px var(--glass-ring), 0 1px 2px var(--glass-drop), 0 6px 16px -8px var(--glass-drop);
   --sheen-band: rgb(255 255 255 / 0.55);
   --sheen-tail: rgb(255 255 255 / 0.15);
-  --sheen-rim: rgb(255 255 255 / 0.45);
-  --sheen-ring: rgb(255 255 255 / 0.18);
   --drop-tip: rgb(20 16 11 / 0.5);
   /* field edges: 3:1 or better against the inset fill in both schemes */
   --field-edge: light-dark(color-mix(in oklab, var(--text-dim) 76%, var(--bg-inset)), color-mix(in oklab, var(--text-dim) 64%, var(--bg-inset)));
@@ -179,12 +176,12 @@ header.nav{position:sticky;top:0;z-index:40;background:var(--bg-app);border-bott
 header.nav.stuck{border-bottom-color:var(--border-1)}
 .nav-inner{display:flex;align-items:center;gap:14px;min-height:calc(36px + 24px * var(--tw-d, 1))} /* 60px, shorter as the dock's density tightens */
 .mark{display:inline-flex;align-items:center;gap:10px;flex:none;color:var(--text-1);font-size:15px;letter-spacing:-0.01em;text-decoration:none}
-.mark .glyph{display:block;width:28px;height:28px;border-radius:7px;box-shadow:var(--shadow-icon);transition:box-shadow 0.3s ease,filter 0.3s ease}
+.mark .glyph{display:block;width:28px;height:28px;transition:filter 0.3s ease}
 /* glass on hover: an accent rim glow and one band of light across the badge; nothing moves */
 .mark .gw{position:relative;display:block;flex:none}
-.mark .sheen{position:absolute;inset:0;border-radius:7px;pointer-events:none;background-image:linear-gradient(115deg,transparent 32%,var(--sheen-band) 48%,var(--sheen-tail) 54%,transparent 66%);background-size:260% 100%;background-position:130% 0;box-shadow:inset 0 1px 0 var(--sheen-rim),inset 0 0 0 1px var(--sheen-ring);opacity:0;transition:opacity 0.25s ease,background-position 0s linear 0.25s}
+.mark .sheen{position:absolute;inset:0;clip-path:polygon(50% 1.7%,91.8% 25.8%,91.8% 74.4%,50% 98.3%,8.2% 74.4%,8.2% 25.8%);pointer-events:none;background-image:linear-gradient(115deg,transparent 32%,var(--sheen-band) 48%,var(--sheen-tail) 54%,transparent 66%);background-size:260% 100%;background-position:130% 0;opacity:0;transition:opacity 0.25s ease,background-position 0s linear 0.25s}
 .mark:hover .sheen{opacity:1;background-position:-30% 0;transition:opacity 0.2s ease,background-position 0.8s cubic-bezier(0.22,0.68,0.24,1)}
-.mark:hover .gw .glyph{box-shadow:0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent);filter:brightness(1.06) saturate(1.1)}
+.mark:hover .gw .glyph{filter:brightness(1.06) saturate(1.1)}
 .ver{flex:none;padding:2px 9px;border-radius:var(--r-pill);background:var(--accent-soft);box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent);color:var(--accent-fg);font-family:var(--mono);font-size:11.5px;white-space:nowrap}
 /* the segmented pill: primary tabs, engagement tabs and every small switch on the page */
 .seg{display:inline-flex;align-items:center;gap:2px;min-width:0;max-width:100%;padding:3px;border-radius:var(--r-pill);background:var(--glass);box-shadow:var(--shadow-glass);overflow-x:auto;scrollbar-width:none}
@@ -570,7 +567,7 @@ footer{margin-top:calc(var(--band) / 1.5);font-size:13px;color:var(--text-dim)}
 .foot{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;padding-block:22px 40px}
 .foot::before{content:"";flex-basis:100%;height:1px;margin-bottom:14px;background:var(--border-1)}
 .foot .mark{font-size:13px;gap:8px;color:var(--text-2)}
-.foot .mark .glyph{width:20px;height:20px;border-radius:5px;box-shadow:none}
+.foot .mark .glyph{width:20px;height:20px}
 .foot a{color:var(--text-2)}
 .foot a:hover{color:var(--text-1)}
 .foot-note{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px}
