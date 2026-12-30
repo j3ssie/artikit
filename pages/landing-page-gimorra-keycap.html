@@ -80,13 +80,6 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --yellow:light-dark(#a16207,#f5c542);
   --orange:light-dark(#c2560f,#fb923c);
   --blue:light-dark(#2563c9,#60a5fa);
-  --cyan:light-dark(#0e7490,#67e8f9);
-  /* the same hues, deepened for text */
-  --green-ink:light-dark(color-mix(in oklab,var(--green) 60%,var(--text-1)),var(--green));
-  --red-ink:light-dark(color-mix(in oklab,var(--red) 70%,var(--text-1)),color-mix(in oklab,var(--red) 80%,var(--text-1)));
-  --yellow-ink:light-dark(color-mix(in oklab,var(--yellow) 58%,var(--text-1)),var(--yellow));
-  --orange-ink:light-dark(color-mix(in oklab,var(--orange) 72%,var(--text-1)),var(--orange));
-  --blue-ink:light-dark(color-mix(in oklab,var(--blue) 72%,var(--text-1)),var(--blue));
   --mark:var(--green); /* the logo */
   --accent:#78d670;
   --accent-fg:light-dark(color-mix(in oklab,var(--accent) 43%,#0b2a0a),var(--accent));
@@ -105,7 +98,6 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --sh-key:0 0 0 1px var(--seam),inset 0 1px 0 var(--lip),0 2px 3px -1px var(--drop);
   --sh-well:0 0 0 1px var(--seam),0 2px 0 -.5px var(--lip),inset 0 3px 6px var(--well-shade);
   --sh-accent:inset 0 0 0 1px light-dark(color-mix(in oklab,var(--accent-fill) 70%,var(--seam)),color-mix(in oklab,var(--accent) 45%,transparent)),inset 0 2px 0 var(--lip),inset 0 0 0 2px var(--glint);
-  --sh-float:0 0 0 1px var(--border-2),0 12px 32px -14px rgb(0 0 0/.3),0 1px 2px rgb(0 0 0/.06);
   --dots:color-mix(in oklab,var(--border-2) 70%,transparent);
   --mark-off:light-dark(#c4c3bc,#2f2f30); /* an empty dot, tick or track in a chart */
   --mark-on:light-dark(#74746f,#a9a9a6);  /* a counted one */
@@ -137,10 +129,9 @@ button,input,select{font:inherit;color:inherit}
 .gm{flex:none;display:block;fill:var(--mark)}
 /* a card: pane, its header row and the sunken well that holds a chart or a list */
 .pane{display:flex;flex-direction:column;gap:8px;min-width:0;padding:8px;border-radius:var(--r-panel);background:var(--bg-card);box-shadow:var(--sh-card)}
-.pane.on{background:var(--accent-soft);box-shadow:var(--sh-accent)}
 .pane-h{display:flex;align-items:center;gap:12px;min-height:32px;padding-right:4px}
 .pane-h h2,.pane-h h3{font-size:15px;line-height:1.3;letter-spacing:-.01em}
-.pane-h>:last-child:not(h2,h3){margin-left:auto}
+.pane-h>:where(:last-child):not(h2,h3){margin-left:auto}
 .well{min-width:0;padding:12px 16px;border-radius:var(--r-well);background:var(--bg-inset);box-shadow:var(--sh-well)}
 .well.dotted{background-image:radial-gradient(var(--dots) 1px,transparent 1.4px);background-size:16px 16px}
 /* a key: every button, and a link that acts like one */
@@ -163,6 +154,7 @@ button,input,select{font:inherit;color:inherit}
 canvas.digits{display:block;width:100%;height:100%;pointer-events:none;font-family:var(--mono);color:var(--digit);outline-color:var(--digit-hot)} /* the script reads color and outline-color, so it gets the resolved light-dark() value */
 /* dots that run along a wire */
 .wi .f{fill:none;stroke:var(--accent-fill);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:.1 26;animation:flow 1.4s linear infinite}
+.wi.rest .f{animation-play-state:paused}
 @keyframes flow{to{stroke-dashoffset:-26.1}}
 /* the page: one narrow column of panes, 4px apart */
 .pg{max-width:976px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-area-inset-left))}
@@ -189,8 +181,8 @@ section,.hero{scroll-margin-top:16px}
 .ring .arc{fill:none;stroke:var(--accent-fill);stroke-width:2;stroke-linecap:round}
 .ring .next .arc{stroke-dasharray:4 5}
 .ring circle{fill:var(--accent-fill);stroke:var(--accent-fill);stroke-width:1.5}
-.ring .next circle{fill:var(--bg-card);stroke-dasharray:3 2.5}
-.ring .halo{fill:none!important;stroke-dasharray:none!important;visibility:hidden}
+.ring .next circle:not(.halo){fill:var(--bg-card);stroke-dasharray:3 2.5}
+.ring .halo{fill:none;visibility:hidden}
 .ring .f{visibility:hidden}
 .ring .sel :is(.halo,.f){visibility:visible}
 .ring text{font-size:13px;font-weight:600;text-anchor:middle;fill:var(--on-accent)}
@@ -264,12 +256,12 @@ pre .good{background:color-mix(in oklab,var(--accent-fill) 24%,var(--bg-inset))}
 .bars div{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;font-size:13px;line-height:1.4}
 .bars span{padding-right:4px;background:var(--bg-inset);color:var(--text-2)}
 .bars b{padding-left:4px;background:var(--bg-inset);font-weight:500;font-variant-numeric:tabular-nums}
-.bars i{flex:0 0 100%;height:12px;background:var(--mark-on);transform:scaleX(max(var(--v),.007));transform-origin:0 50%;transition:transform .32s var(--ease)}
+.bars i{flex:0 0 100%;height:12px;background:var(--mark-on);transform:scaleX(max(var(--h)/1344,.007));transform-origin:0 50%;transition:transform .32s var(--ease)}
 .bars .me i{background:var(--accent-fill)}
 .bars .ax{color:var(--text-dim);flex-wrap:nowrap;gap:0;margin-top:-8px}
 .bars .ax span{flex:0 0 25%;padding:0 0 0 4px;background:none;color:inherit}
 /* roadmap */
-.stage{padding:12px 16px 16px!important}
+.stage{padding:12px 16px 16px}
 .stage ul{display:grid;gap:4px;margin:12px 0 0;padding-left:16px;font-size:13px;line-height:1.5;color:var(--text-2)}
 .stage li::marker{color:var(--accent-fg)}
 .prose p{color:var(--text-2);text-wrap:pretty}
@@ -289,9 +281,8 @@ pre .good{background:color-mix(in oklab,var(--accent-fill) 24%,var(--bg-inset))}
 .cmd .well{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px}
 .cmd code{flex:1;min-width:0;font:400 13px/1.5 var(--mono);overflow-wrap:anywhere}
 .cmd .key{min-width:72px}
-.swirl{min-height:272px;padding:0}
+.swirl{position:relative;min-height:272px;padding:0}
 .swirl canvas{position:absolute;inset:0}
-.swirl{position:relative}
 .ft{display:flex;align-items:baseline;gap:8px 24px;padding:16px 0 0;font-size:13px;color:var(--text-dim)}
 .ft p{flex:1;text-wrap:pretty}
 .ft a{color:var(--text-2);text-underline-offset:4px;white-space:nowrap}
@@ -308,7 +299,7 @@ pre .good{background:color-mix(in oklab,var(--accent-fill) 24%,var(--bg-inset))}
   .stp{text-align:left;align-items:flex-start;align-self:stretch;grid-column:auto;grid-row:auto}
   .s1,.s2{grid-row:2}.s3,.s4{grid-row:3}.s1,.s3{grid-column:1}.s2,.s4{grid-column:2}
   .pane-h:has(.seg){flex-wrap:wrap;padding-bottom:4px}
-  .pane-h .seg{margin-left:0!important}
+  .pane-h .seg{margin-left:0}
   .flow{padding:12px 8px}
   .vs>*{padding:12px 8px}
   .stages{grid-template-columns:minmax(0,1fr)}
@@ -442,9 +433,9 @@ Content-Type: application/json
       <div class="pane-h"><h2 id="wait-h">How long Acme waits</h2>
         <div class="seg" role="group" aria-label="Wait for" id="waits"><button type="button" aria-pressed="true">For proof</button><button type="button" aria-pressed="false">For a checked patch</button></div></div>
       <div class="well bars grow" id="bars">
-        <div data-h="504 1248"><span>Manual test, release 4.10</span><b>21 days</b><i style="--v:.375" aria-hidden="true"></i></div>
-        <div data-h="96 744"><span>Scanner, release 4.11</span><b>4 days</b><i style="--v:.0714" aria-hidden="true"></i></div>
-        <div data-h="6 192" class="me"><span>Gimorra, release 4.12</span><b>6 hours</b><i style="--v:.0045" aria-hidden="true"></i></div>
+        <div data-h="504 1248"><span>Manual test, release 4.10</span><b>21 days</b><i style="--h:504" aria-hidden="true"></i></div>
+        <div data-h="96 744"><span>Scanner, release 4.11</span><b>4 days</b><i style="--h:96" aria-hidden="true"></i></div>
+        <div data-h="6 192" class="me"><span>Gimorra, release 4.12</span><b>6 hours</b><i style="--h:6" aria-hidden="true"></i></div>
         <div class="ax" aria-hidden="true"><span>0</span><span>2 weeks</span><span>4 weeks</span><span>6 weeks</span></div>
       </div>
       <p class="small">Counted from the moment a build is tagged. The scanner's time includes sorting its alerts by hand.</p>
@@ -486,8 +477,8 @@ Content-Type: application/json
     <div>
       <h2 id="start-h">Test your next build</h2>
       <p>The installer adds one program. It asks for your list of addresses before it sends anything.</p>
-      <div class="cmd"><h3>Install</h3><div class="well"><code>curl -fsSL https://get.gimorra.test | sh</code><button type="button" class="key pri" data-copy="curl -fsSL https://get.gimorra.test | sh" aria-label="Copy the install command">Copy</button></div></div>
-      <div class="cmd"><h3>Test a build</h3><div class="well"><code>gimorra test https://staging.acme.test</code><button type="button" class="key" data-copy="gimorra test https://staging.acme.test" aria-label="Copy the test command">Copy</button></div></div>
+      <div class="cmd"><h3>Install</h3><div class="well"><code>curl -fsSL https://get.gimorra.test | sh</code><button type="button" class="key pri" data-copy aria-label="Copy the install command">Copy</button></div></div>
+      <div class="cmd"><h3>Test a build</h3><div class="well"><code>gimorra test https://staging.acme.test</code><button type="button" class="key" data-copy aria-label="Copy the test command">Copy</button></div></div>
     </div>
     <div class="well swirl"><canvas class="digits" data-w="248" data-x=".5" data-y=".5" aria-hidden="true"></canvas></div>
   </section>
@@ -520,21 +511,24 @@ $$('.loop [data-s]').forEach(b => b.addEventListener('click', () => {
 /* the proof, before and after the patch */
 $$('#builds button').forEach((b, i, all) => b.addEventListener('click', () => { press(all, b); $$('.two-up').forEach(s => turn(s, i)); }));
 
-/* the wait: data-h holds both spans in hours, and the ruler is eight weeks long */
+/* the wait: data-h holds both spans in hours. The ruler is eight weeks long, 1344 hours */
 const span = h => h < 24 ? h + ' hours' : h / 24 + ' days';
 $$('#waits button').forEach((b, i, all) => b.addEventListener('click', () => {
   press(all, b);
-  $$('#bars [data-h]').forEach(r => { const h = +r.dataset.h.split(' ')[i]; $('b', r).textContent = span(h); $('i', r).style.setProperty('--v', h / 1344); });
+  $$('#bars [data-h]').forEach(r => { const h = +r.dataset.h.split(' ')[i]; $('b', r).textContent = span(h); $('i', r).style.setProperty('--h', h); });
 }));
 
-/* copy keys */
+/* off screen the wires stand still: the browser would go on painting them */
+{ const rest = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('rest', !e.isIntersecting))); $$('svg.wi').forEach(b => rest.observe(b)); }
+
+/* copy keys: data-copy holds the text, or the command beside the key is copied */
 $$('[data-copy]').forEach(b => {
-  const was = b.textContent; let t;
+  const was = b.textContent, text = b.dataset.copy || $('code', b.parentNode).textContent; let t;
   b.addEventListener('click', async () => {
     let ok = true;
-    try { await navigator.clipboard.writeText(b.dataset.copy); }
+    try { await navigator.clipboard.writeText(text); }
     catch (e) { /* no clipboard on file: pages in some browsers */
-      const a = document.createElement('textarea'); a.value = b.dataset.copy; a.className = 'sr'; document.body.append(a); a.select();
+      const a = document.createElement('textarea'); a.value = text; a.className = 'sr'; document.body.append(a); a.select();
       ok = document.execCommand('copy'); a.remove(); b.focus();
     }
     b.style.minWidth = b.offsetWidth + 'px'; b.textContent = ok ? 'Copied' : 'Not copied'; $('#said').textContent = ok ? 'Copied' : 'The browser did not allow the copy';

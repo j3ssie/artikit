@@ -8,7 +8,7 @@ window.TWEAK_PAGE = {
   setMode: m => { const r = document.documentElement; if (!r.hasAttribute('data-theme') && m === window.TWEAK_PAGE.getMode()) return; r.setAttribute('data-theme', m); try { localStorage.setItem('artikit-blog-theme', m); } catch (e) {} },
   sans: '--sans', mono: '--mono', scale: { r: ['--r-panel', '--r-well', '--r-ctl'] },
   chrome: { bg: 'var(--bg-raised)', fg: 'var(--text-1)', dim: 'var(--text-dim)', line: 'var(--border-2)', hover: 'var(--bg-hover)', accent: 'var(--accent-fg)' },
-  accentOwn: { light: '#3d8038', dark: '#78d670' },
+  accentOwn: { light: '#366e32', dark: '#78d670' },
   /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
   own: {
     light: 'ebeae6 efeeea fbfaf8 dfded9 e4e3de cbcac3 b9b8b1 1b1b19 50504c 5b5b56 2c7a29 c8302c a16207 2563c9 ad3d8d c2560f',
@@ -21,8 +21,8 @@ window.TWEAK_PAGE = {
       '--bg-app': p.app, '--bg-card': p.surf, '--bg-raised': p.glass ? p.solid : p.raised, '--bg-inset': p.inset, '--bg-hover': p.hover,
       '--border-1': p.line, '--border-2': p.line2, '--seam': p.line2, '--text-1': ink, '--text-2': mix(p.text2, 60, ink), '--text-dim': mix(p.text2, 64, ink),
       '--key-face': light ? `linear-gradient(${p.raised},${mix(p.raised, 60, p.solid)})` : `linear-gradient(${mix(p.text, 13, p.solid)},${mix(p.text, 8, p.solid)})`,
-      '--green': p.green, '--mark': p.green, '--red': p.red, '--yellow': p.yellow, '--orange': p.warn, '--blue': p.blue,
-      '--mark-off': mix(p.text, 18, p.solid), '--mark-on': mix(p.text, 55, p.solid), '--digit': p.text, '--digit-hot': p.green,
+      '--green': p.green, '--red': p.red, '--orange': p.warn, /* the logo follows --green by itself */
+      '--mark-off': mix(p.text, 18, p.solid), '--mark-on': mix(p.text, 55, p.solid),
     };
   },
   /* the accent is the picked option, the band, the wires, the links and the ring. Text on the band is ink or paper, whichever reads better on that hue */
