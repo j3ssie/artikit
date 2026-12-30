@@ -881,7 +881,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
         <p id="lede">Acme runs its own controls on seven layers, from the edge to the hardware. Each one is tested every week.</p>
         <noscript><p>The charts and tables on this page are drawn by its script.</p></noscript>
       </div>
-      <div class="field"><canvas class="digits" data-w="216" data-cell="4" aria-hidden="true"></canvas></div>
+      <div class="field"><canvas class="digits" data-w="216" aria-hidden="true"></canvas></div>
     </div>
 
     <div class="bar" id="bar" role="group" aria-label="Filters for the whole page">
@@ -1600,11 +1600,11 @@ if (document.fonts) document.fonts.ready.then(slope); /* the one drawing that ta
 })();
 
 /* The digit field: the Gimorra logo drawn in lit digits, its light facets brightest, with the odd patch slipping sideways. Each <canvas class="digits"> says where the mark
-   stands: data-x and data-y (shares of the canvas), data-w (the mark's width, px), data-cell (a digit's width, px), data-light (0 to 1).
+   stands: data-x and data-y (shares of the canvas), data-w (the logo's height, px; it is .87 as wide), data-cell (a digit's width, px), data-light (0 to 1).
    Drawn 12 times a second while on screen; one still frame under reduced motion and in print. */
 (() => {
-  const B = 444, RAMP = '.:1742359608', SCRAMBLE = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&@*+=<>?/{}[]~^';
-  /* the facets of the logo in a 444 box that starts at 8, 8, from the ground up. A facet's tone is how bright its digits are; the script reads it back from the red channel */
+  const RAMP = '.:1742359608', SCRAMBLE = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&@*+=<>?/{}[]~^';
+  /* the facets of the logo in a 444 box centred on 230, 230, from the ground up. A facet's tone is how bright its digits are; the script reads it back from the red channel */
   const FACETS = [
     [.2, 'M230 7.5L423 118.5L230 230L38 118.5Z'],
     [.14, 'M38 118.5L230 230L230 452.5L38 342Z'],
@@ -1632,17 +1632,17 @@ if (document.fonts) document.fonts.ready.then(slope); /* the one drawing that ta
   }
   function field(cv) {
     const ctx = cv.getContext('2d'), small = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    const num = (k, d) => +(cv.dataset[k] || d), cw = num('cell', 7), ch = cw * 1.5; let seen = true;
+    const num = (k, d) => +(cv.dataset[k] || d), cw = num('cell', 4), ch = cw * 1.5; let seen = true;
     function draw(sec, still) {
       const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
       const dpr = Math.min(3, Math.max(2, devicePixelRatio || 1));
       if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-      const cs = getComputedStyle(cv), cols = Math.ceil(W / cw), rows = Math.ceil(H / ch), size = Math.min(num('w', 320), W * 0.94), unit = size / B;
+      const cs = getComputedStyle(cv), cols = Math.ceil(W / cw), rows = Math.ceil(H / ch), size = Math.min(num('w', 320), W * 0.94), unit = size / 444;
       small.canvas.width = cols; small.canvas.height = rows;
-      const turn = still ? 1 : Math.cos(Math.sin(sec * 0.5) * 0.45), mid = W * num('x', 0.5), top = H * num('y', 0.5) - size / 2;
-      small.setTransform(unit * turn / cw, 0, 0, unit / ch, (mid - B / 2 * unit * turn) / cw, top / ch);
-      small.translate(-8, -8); FACETS.forEach(([ink, facet]) => { small.fillStyle = ink; small.fill(facet); });
-      const { data } = small.getImageData(0, 0, cols, rows), cov = (c, r) => c >= 0 && c < cols && r >= 0 && r < rows ? data[(r * cols + c) * 4 + 3] / 255 : 0, tone = (c, r) => c >= 0 && c < cols ? data[(r * cols + c) * 4] / 255 : 0;
+      const turn = still ? 1 : Math.cos(Math.sin(sec * 0.5) * 0.45), mid = W * num('x', 0.5), cy = H * num('y', 0.5);
+      small.setTransform(unit * turn / cw, 0, 0, unit / ch, mid / cw, cy / ch);
+      small.translate(-230, -230); FACETS.forEach(([ink, facet]) => { small.fillStyle = ink; small.fill(facet); });
+      const { data } = small.getImageData(0, 0, cols, rows), cov = (c, r) => c >= 0 && c < cols && r >= 0 && r < rows ? data[(r * cols + c) * 4 + 3] / 255 : 0, tone = (c, r) => data[(r * cols + c) * 4] / 255;
       const lamp = still ? -0.45 : Math.sin(sec * 0.45) * 0.7, reach = size / 2, tick = Math.floor(sec * 14), slips = still ? [] : glitches(sec, cols, rows, (c, r) => cov(c, r) > 0.4);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.font = '600 ' + (ch + 0.5) + 'px ' + cs.fontFamily;
