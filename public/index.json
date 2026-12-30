@@ -2,7 +2,7 @@
   "name": "Artikit",
   "description": "Standalone HTML sample pages to use as starting points for new UI. Each page is one self-contained file with its CSS and JavaScript inline and sample data only.",
   "url": "https://artikit.vigolium.com",
-  "count": 39,
+  "count": 43,
   "kinds": [
     "landing",
     "dashboard",
@@ -37,6 +37,31 @@
       "url": "https://artikit.vigolium.com/pages/landing-page-gimorra-copperplate.html",
       "thumb": "thumbs/landing-page-gimorra-copperplate.png",
       "bytes": 125837,
+      "tweakDock": false
+    },
+    {
+      "id": "landing-page-gimorra-keycap",
+      "name": "Gimorra · Keycap",
+      "kind": "landing",
+      "description": "Dense one-pager of engraved panes on warm paper or graphite: a four-step ring, one flaw with its proof, a flow chart you can trace, wait-time bars, a roadmap and an install pane.",
+      "tags": [
+        "DM Sans + Geist Mono",
+        "light + dark",
+        "SVG ring + flow chart"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#ebeae6",
+        "#131314",
+        "#78d670"
+      ],
+      "path": "pages/landing-page-gimorra-keycap.html",
+      "url": "https://artikit.vigolium.com/pages/landing-page-gimorra-keycap.html",
+      "thumb": "thumbs/landing-page-gimorra-keycap.png",
+      "bytes": 52420,
       "tweakDock": false
     },
     {
@@ -139,6 +164,32 @@
       "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console-schematic.html",
       "thumb": "thumbs/dashboard-gimorra-console-schematic.png",
       "bytes": 120762,
+      "tweakDock": true
+    },
+    {
+      "id": "dashboard-gimorra-console-keycap",
+      "name": "Gimorra · Console · Keycap",
+      "kind": "dashboard",
+      "description": "A Gimorra console in the Keycap theme: raised keys and sunken wells, a dot-matrix chart, a scan that runs live, findings to confirm or reject and a wire map of how a scan works.",
+      "tags": [
+        "DM Sans + Geist Mono",
+        "light + dark",
+        "live triage + wire map",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#ebeae6",
+        "#131314",
+        "#78d670"
+      ],
+      "path": "pages/dashboard-gimorra-console-keycap.html",
+      "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console-keycap.html",
+      "thumb": "thumbs/dashboard-gimorra-console-keycap.png",
+      "bytes": 151886,
       "tweakDock": true
     },
     {
@@ -501,6 +552,32 @@
       "tweakDock": true
     },
     {
+      "id": "data-keycap-coverage",
+      "name": "Keycap · Coverage",
+      "kind": "data",
+      "description": "Which controls protect each of seven layers: an isometric stack that filters the page, a tile map with callouts, an attack matrix, a slope chart, a Gantt and a records table.",
+      "tags": [
+        "DM Sans + Geist Mono",
+        "light + dark",
+        "isometric stack + SVG charts",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#ebeae6",
+        "#131314",
+        "#78d670"
+      ],
+      "path": "pages/data-keycap-coverage.html",
+      "url": "https://artikit.vigolium.com/pages/data-keycap-coverage.html",
+      "thumb": "thumbs/data-keycap-coverage.png",
+      "bytes": 158832,
+      "tweakDock": true
+    },
+    {
       "id": "canvas-gimorra-architecture",
       "name": "Gimorra · Architecture",
       "kind": "canvas",
@@ -757,6 +834,32 @@
       "url": "https://artikit.vigolium.com/pages/blog-panel-feature.html",
       "thumb": "thumbs/blog-panel-feature.png",
       "bytes": 99268,
+      "tweakDock": true
+    },
+    {
+      "id": "blog-keycap-deep-dive",
+      "name": "Keycap deep dive",
+      "kind": "blog",
+      "description": "Technical deep dive template: a system picture whose parts open callouts, option cards with a pick, a parts table, a timed flow, a chart, a risks table and a contents rail.",
+      "tags": [
+        "DM Sans + Geist Mono",
+        "light + dark",
+        "system picture + chart",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#ebeae6",
+        "#131314",
+        "#78d670"
+      ],
+      "path": "pages/blog-keycap-deep-dive.html",
+      "url": "https://artikit.vigolium.com/pages/blog-keycap-deep-dive.html",
+      "thumb": "thumbs/blog-keycap-deep-dive.png",
+      "bytes": 119083,
       "tweakDock": true
     },
     {

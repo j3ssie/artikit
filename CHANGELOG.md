@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-30
+
+- Add the Keycap theme on four pages: warm paper or graphite, cards cut out by an engraved seam, controls as raised keys, charts in sunken wells, one green accent, DM Sans with Geist Mono. The pages share one `:root` block and the same card, key, well and switch rules.
+- Gimorra · Keycap landing page: a dense one-pager with a four-step ring, one flaw with its proof, a flow chart drawn from a table, wait-time bars and a roadmap.
+- Gimorra · Console · Keycap dashboard: Overview, a scan that runs live, Findings with Confirm, Reject and Reopen, and a wire map of how a scan works. New scan opens on `N` and search on Ctrl K.
+- Keycap · Coverage data page: seven layers as an isometric stack that filters the page, a tile map with callouts, an attack matrix, a slope chart, a Gantt and the shared `recordsTable`.
+- Keycap deep dive blog template: a system picture whose parts open callouts, option cards, a parts table, a timed flow, a chart, a risks table and a contents rail.
+- Add `assets/gimorra-mark.svg`, the one-colour Gimorra mark. The Keycap pages draw it inline in their own green, and three of them also draw it as a field of moving digits. The older Gimorra pages keep `gimorra-logo.png`.
+- The console, data and blog pages carry the tweak dock, each with its own adapter. All four are listed in the gallery index, README, `llms.txt` and `index.json`.
+
 ## 2026-12-10
 
 - Add Report · Findings data page: the Gimorra · Report theme — warm near-black or paper, Geist, 18px cards — carried onto a wide data page, with the report's five severity tokens standing in as the chart series. A quarter of a sample estate reads as a five-up summary with a share bar, then twelve chart forms: stacked weeks, a verdict donut, ranked classes, a severity-against-asset heat grid, a reported-against-proven butterfly, a diverging change-by-class chart, an open-backlog line against the window it owes, days-to-fix box plots on a square-root axis, per-severity window meters, a CVSS scatter, a coverage waffle and a sparkline per team, all scoped by a range switch. Every figure carries a screen-reader table of the same numbers; the records table is the shared `recordsTable`. Comes with its own tweak dock adapter and thumbnail.

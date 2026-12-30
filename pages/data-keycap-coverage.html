@@ -1,0 +1,1673 @@
+<!doctype html>
+<!-- Artikit design guardrails
+
+Artikit pages are starting points. When you build from one, keep its system and keep out the patterns below: they are the defaults that make a page look generated. Any one of them can be a fair choice on its own; several together make a page that could belong to any product. Where a sample page still shows one, do not carry it forward.
+
+Colour and effects
+- No purple, violet or indigo gradient fading into blue or pink, and no gradient text.
+- No coloured glow around boxes or buttons, no glassmorphism (blur over a translucent panel), no glowing blobs or soft orbs in the background, no grain over a gradient.
+- No cursor-following beams. No sections that fade or slide in as you scroll. No buttons that fade on hover: show a state change, not a dissolve.
+- Every colour comes from a token in :root. No pure black or white literals, no framework stock swatch (Tailwind indigo-500, violet-600 and the like).
+
+Type
+- Not Inter, Geist or the system font as the only typeface, and never Inter at a heavy weight as the display face.
+- One face per headline: no second font mixed in, no italic serif accent word, no Space Grotesk paired with Instrument Serif.
+- No small uppercase, letter-spaced label above a heading (the eyebrow). Labels, table heads, tags and nav links use the body face, a step smaller, sentence case, untracked.
+- A heading is one colour and one weight: no word or phrase picked out in the accent colour, in bold or on a highlight.
+- Text sizes on a scale with clear steps, not sizes that are almost the same. One ink and two greys at most, not a different grey per element. Text at 4.5:1 contrast or better, in dark mode too.
+
+Layout
+- No centred hero of pill badge, headline, subheading and two buttons. No small pill or "New" badge above the headline. No giant hero taller than its screen.
+- No row of three or four matching feature cards with an icon on top, no grid of identical cards or identical three-column bento boxes, no card inside a card, no row of big stat numbers.
+- Not everything centred. Not the stock order of hero, three cards, logos, pricing, FAQ and footer.
+- Dark mode is a decision the page makes, not an always-on template default.
+
+Components and icons
+- No untouched shadcn styling and colours, and not the stack of Next.js, Tailwind, shadcn and a purple gradient.
+- Not Lucide as the only icon set at its defaults. No icon in a coloured square on every card. No emoji as icons, in the nav or in headings. No sparkle, lightning or brain icons.
+- No pill-shaped buttons and pills everywhere, and not the same rounded corners on everything.
+- No coloured card borders that mean nothing, no chips that do nothing, no decorative lines, dots or status dots.
+- No drawn browser bar or window with traffic-light dots: show a real screenshot.
+
+Copy and content
+- No vague buzzwords: unlock the power of, supercharge, seamless, robust, empower, elevate, effortless, unleash, next-generation, world-class, best-in-class.
+- No hero that says "the AI-native platform for X". Say what the product does, in its own nouns.
+- No stock second action beside the main one (Learn more, Get started, Book a demo). Name what the button does: Install, Get an API key, Read the docs.
+- No em dashes or en dashes in copy, no meta strings joined with middle dots, no arrows glued to link text, no "not X, Y" cadence more than once a page.
+- No placeholder claims such as "Trusted by 10,000+ teams", and no invented metrics, testimonials or logo walls.
+- Keep copy on cards and navigation short: one idea per screen, about 80 words in a 900px window.
+- Show original photos or real product screenshots, and give every page an image for link previews (og:image).
+
+Spacing
+- Every padding, margin and gap comes from one spacing scale (4px steps). No one-off values.
+
+Motion and access
+- Animate transform and opacity only: never width, height, top or left, and never transition: all. Every animation has a prefers-reduced-motion fallback, and the content is visible with scripting off.
+- Every control has a :focus-visible ring that appears instantly.
+
+Kept in make-guardrails.py; run it again after changing the list. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Coverage by layer, a Gimorra sample</title>
+<meta name="description" content="Which of Acme's own controls protect each of seven layers of its estate, with every check behind the charts." />
+<meta property="og:title" content="Coverage by layer, a Gimorra sample" />
+<meta property="og:description" content="Which of Acme's own controls protect each of seven layers of its estate, with every check behind the charts." />
+<meta property="og:image" content="../thumbs/data-keycap-coverage.png" />
+<link rel="icon" href="../assets/gimorra-mark.svg" />
+<!-- scheme: follows the system until the key in the header picks one -->
+<script>(function(){try{var t=localStorage.getItem('gk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" />
+<style>
+/* Keycap: warm paper or graphite. A card is cut out of the page by an engraved seam, a control is a raised key, a chart sits in a sunken well. One green accent. */
+:root{
+  color-scheme:light dark;
+  --text-1:light-dark(#1b1b19,#f5f5f3);
+  --text-2:light-dark(#50504c,#b5b5b2);
+  --text-dim:light-dark(#5b5b56,#92928e);
+  --bg-app:light-dark(#ebeae6,#101011);
+  --bg-card:light-dark(#efeeea,#131314);
+  --bg-raised:light-dark(#fbfaf8,#1a1a1b);
+  --bg-inset:light-dark(#dfded9,#0a0a0b);
+  --bg-hover:light-dark(#e4e3de,#1d1d1e);
+  --border-1:light-dark(#cbcac3,#222223);
+  --border-2:light-dark(#b9b8b1,#3d3d3a);
+  --green:light-dark(#2c7a29,#78d670);
+  --red:light-dark(#c8302c,#f0524a);
+  --yellow:light-dark(#a16207,#f5c542);
+  --orange:light-dark(#c2560f,#fb923c);
+  --blue:light-dark(#2563c9,#60a5fa);
+  --cyan:light-dark(#0e7490,#67e8f9);
+  /* the same hues, deepened for text */
+  --green-ink:light-dark(color-mix(in oklab,var(--green) 60%,var(--text-1)),var(--green));
+  --red-ink:light-dark(color-mix(in oklab,var(--red) 70%,var(--text-1)),color-mix(in oklab,var(--red) 80%,var(--text-1)));
+  --yellow-ink:light-dark(color-mix(in oklab,var(--yellow) 58%,var(--text-1)),var(--yellow));
+  --orange-ink:light-dark(color-mix(in oklab,var(--orange) 72%,var(--text-1)),var(--orange));
+  --blue-ink:light-dark(color-mix(in oklab,var(--blue) 72%,var(--text-1)),var(--blue));
+  --mark:var(--green); /* the logo */
+  --accent:#78d670;
+  --accent-fg:light-dark(color-mix(in oklab,var(--accent) 43%,#0b2a0a),var(--accent));
+  --accent-fill:light-dark(color-mix(in oklab,var(--accent) 86%,#1d4a1a),var(--accent));
+  --accent-soft:light-dark(color-mix(in oklab,var(--accent) 16%,var(--bg-card)),color-mix(in oklab,var(--accent) 14%,var(--bg-card)));
+  --on-accent:#0f1f0d;
+  --focus:var(--accent-fg);
+  /* the bezel: the seam round a card, the light on its lip, the raised face of a key, the shade in a well */
+  --seam:light-dark(#b9b8b1,#2b2b2c);
+  --lip:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.08));
+  --glint:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.03));
+  --drop:light-dark(rgb(60 58 50/.22),rgb(0 0 0/.55));
+  --well-shade:light-dark(rgb(0 0 0/.08),rgb(0 0 0/.7));
+  --key-face:linear-gradient(light-dark(#fefefd,#2a2a2b),light-dark(#f1f0ec,#202021));
+  --sh-card:inset 0 0 0 1px var(--seam),inset 0 2px 0 var(--lip),inset 0 0 0 2px var(--glint);
+  --sh-key:0 0 0 1px var(--seam),inset 0 1px 0 var(--lip),0 2px 3px -1px var(--drop);
+  --sh-well:0 0 0 1px var(--seam),0 2px 0 -.5px var(--lip),inset 0 3px 6px var(--well-shade);
+  --sh-accent:inset 0 0 0 1px light-dark(color-mix(in oklab,var(--accent-fill) 70%,var(--seam)),color-mix(in oklab,var(--accent) 45%,transparent)),inset 0 2px 0 var(--lip),inset 0 0 0 2px var(--glint);
+  --sh-float:0 0 0 1px var(--border-2),0 12px 32px -14px rgb(0 0 0/.3),0 1px 2px rgb(0 0 0/.06);
+  --dots:color-mix(in oklab,var(--border-2) 70%,transparent);
+  --mark-off:light-dark(#c4c3bc,#2f2f30); /* an empty dot, tick or track in a chart */
+  --mark-on:light-dark(#74746f,#a9a9a6);  /* a counted one */
+  --digit:light-dark(#1b1b19,#f4f4f2);
+  --digit-hot:light-dark(#13804a,#5cc598);
+  --sans:"DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --r-panel:8px;--r-well:5px;--r-ctl:4px;
+  --ease:cubic-bezier(.22,.68,.24,1);
+}
+:root[data-theme=light]{color-scheme:only light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{overflow-x:clip;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg-app);color:var(--text-1);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{font-weight:500;letter-spacing:-.02em;text-wrap:balance}
+h1{font-weight:400;letter-spacing:-.03em;line-height:1.08}
+b,strong{font-weight:600}
+button,input,select{font:inherit;color:inherit}
+::selection{background:color-mix(in oklab,var(--accent) 38%,transparent)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-ctl)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-60px;z-index:99;padding:8px 12px;border-radius:var(--r-ctl);background:var(--text-1);color:var(--bg-app)}
+.skip:focus{top:12px}
+/* brand */
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--text-1);text-decoration:none}
+.gm{flex:none;display:block;fill:var(--mark)}
+/* a card: pane, its header row and the sunken well that holds a chart or a list */
+.pane{display:flex;flex-direction:column;gap:8px;min-width:0;padding:8px;border-radius:var(--r-panel);background:var(--bg-card);box-shadow:var(--sh-card)}
+.pane.on{background:var(--accent-soft);box-shadow:var(--sh-accent)}
+.pane-h{display:flex;align-items:center;gap:12px;min-height:32px;padding-right:4px}
+.pane-h h2,.pane-h h3{font-size:15px;line-height:1.3;letter-spacing:-.01em}
+.pane-h>:last-child:not(h2,h3){margin-left:auto}
+.ic{flex:none;width:32px;height:32px;padding:8px;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.well{min-width:0;padding:12px 16px;border-radius:var(--r-well);background:var(--bg-inset);box-shadow:var(--sh-well)}
+.well.dotted{background-image:radial-gradient(var(--dots) 1px,transparent 1.4px);background-size:16px 16px}
+/* a key: every button, and a link that acts like one */
+.key{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:32px;padding:0 12px;border:0;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);font-size:13px;font-weight:500;color:var(--text-1);text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform .1s ease-out}
+.key svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.key.sq{width:32px;padding:0}
+@media(hover:hover){.key:hover{background:var(--bg-raised)}}
+.key:active{transform:scale(.97)}
+/* a row of switches: a sunken track, the pressed one is a raised key */
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:6px;background:var(--bg-inset);box-shadow:var(--sh-well)}
+.seg button{min-height:28px;padding:0 10px;border:0;border-radius:var(--r-ctl);background:none;font-size:13px;color:var(--text-2);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--key-face);box-shadow:var(--sh-key);color:var(--text-1)}
+/* the scheme key shows the scheme it switches to */
+.scheme .sun{display:none}
+:root[data-theme=dark] .scheme .sun{display:block}:root[data-theme=dark] .scheme .moon{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .scheme .sun{display:block}:root:not([data-theme]) .scheme .moon{display:none}}
+@media(pointer:coarse){.key{min-height:44px}.key.sq{width:44px}.seg button{min-height:40px}}
+/* the digit field: the Gimorra mark in lit digits */
+canvas.digits{display:block;width:100%;height:100%;pointer-events:none;font-family:var(--mono);color:var(--digit);outline-color:var(--digit-hot)} /* the script reads color and outline-color, so it gets the resolved light-dark() value */
+/* ---------- this page's own parts ---------- */
+:root{
+  /* the three kinds of protection. Checked as a set in both schemes on the well, so a dock theme leaves them alone */
+  --k-block:light-dark(#2563c9,#5b98ec);
+  --k-fix:light-dark(#378f32,#5fb558);
+  --k-watch:light-dark(#963c09,#c2560f);
+  /* a check: held recedes into grey, late and missed carry the colour */
+  --r-held:var(--mark-on);
+  --r-late:var(--yellow);
+  --r-missed:var(--red);
+  --trial:light-dark(color-mix(in oklab,#f5c542 24%,var(--bg-raised)),color-mix(in oklab,var(--yellow) 14%,var(--bg-raised)));
+  /* the faces of a slab, lit from above */
+  --slab-top:light-dark(var(--bg-raised),color-mix(in oklab,var(--bg-raised) 88%,var(--text-1)));
+  --slab-left:light-dark(color-mix(in oklab,var(--bg-raised) 45%,var(--border-1)),color-mix(in oklab,var(--bg-raised) 96%,var(--text-1)));
+  --slab-right:light-dark(color-mix(in oklab,var(--bg-raised) 10%,var(--border-1)),var(--bg-card));
+  --bar:64px;
+}
+html{scroll-behavior:smooth}
+/* room for the filter bar. A margin on the targets, since padding on the page would make the table's menus scroll it */
+section.part{scroll-margin-top:var(--bar)}
+main :is(button,.slab,svg[tabindex]){scroll-margin-top:calc(var(--bar) + 16px)}
+main:focus{outline:0}
+.page{display:grid;grid-template-columns:minmax(0,1280px) 184px;justify-content:center;gap:0 24px;padding:0 24px 48px}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:12px;min-height:64px;width:100%;border-bottom:1px solid var(--border-1)}
+.top p{font-size:13px;color:var(--text-dim)}
+.top .scheme{margin-left:auto}
+main{display:block;container:main/inline-size;min-width:0}
+.b{--m:var(--k-block)}.f{--m:var(--k-fix)}.w{--m:var(--k-watch)}
+/* one mark for each kind, told apart by shape too: a square blocks, a disc fixes, a ring watches */
+.tm{flex:none;display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--m)}
+.f>.tm,.f>header>.tm,.tm.f{border-radius:50%}
+.w>.tm,.tm.w{border-radius:50%;background:none;box-shadow:inset 0 0 0 2px var(--m)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:24px;align-items:center;padding:24px 0}
+.hero h1{max-width:18ch;font-size:44px}
+.hero p{max-width:60ch;margin-top:16px;font-size:16px;color:var(--text-2);text-wrap:pretty}
+.hero .field{height:216px}
+/* the filters: one bar that stays in view, and everything below it reads the same slice */
+.bar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 -8px;padding:12px 8px;background:var(--bg-app)}
+.seg button{flex:none;white-space:nowrap}
+.kinds{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:0;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);font-size:13px;cursor:pointer}
+.chip[aria-pressed=false]{background:var(--bg-inset);box-shadow:var(--sh-well);color:var(--text-dim);text-decoration:line-through}
+.chip[aria-pressed=false] .tm{opacity:.45}
+.tag{flex:none;padding:0 4px;border-radius:3px;font-size:11px;font-weight:500;line-height:16px;color:var(--bg-card);background:var(--text-1)}
+#only{margin-left:auto}
+#only svg{width:12px;height:12px}
+section.part{padding:24px 0 16px;border-top:1px solid var(--border-1)}
+.hd{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;margin-bottom:12px}
+.hd h2{font-size:24px;font-weight:400;line-height:1.2}
+.hd p{font-size:13px;color:var(--text-dim)}
+.row{display:grid;gap:8px;margin-top:8px}
+.row:first-of-type{margin-top:0}
+.pane-h small{font-size:13px;color:var(--text-dim);text-align:right}
+.pane>.note{padding:0 8px 4px;font-size:13px;line-height:1.45;color:var(--text-2);text-wrap:pretty}
+.plot{position:relative}
+.plot svg{display:block;overflow:visible}
+.plot svg:focus-visible{outline-offset:8px}
+.plot text{font-family:var(--sans);font-size:12px;fill:var(--text-dim);font-variant-numeric:tabular-nums}
+.plot .t1{fill:var(--text-1);font-size:13px}
+.plot .t2{fill:var(--text-2);font-size:13px}
+.grid{stroke:var(--border-1);stroke-width:1;shape-rendering:crispEdges}
+.base{stroke:var(--border-2);stroke-width:1;shape-rendering:crispEdges}
+.hl{fill:var(--text-1);opacity:.08}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0;list-style:none;font-size:13px;color:var(--text-2)}
+.lgd li{display:flex;align-items:center;gap:8px}
+.sw{flex:none;width:10px;height:10px;border-radius:2px;background:var(--c)}
+.sw.o{border-radius:50%;background:none;box-shadow:inset 0 0 0 2px var(--c)}
+.sw.d{border-radius:50%}
+/* ---- the seven layers: a stack of slabs, its names, brackets out to notes, and the figures of the slice ---- */
+.stack{display:grid;grid-template-columns:440px minmax(0,1fr) minmax(264px,320px);gap:16px 24px;padding:16px 24px 24px}
+.stack>svg{display:block;width:440px;height:auto;overflow:visible}
+.stack text{font-family:var(--sans)}
+.slab{cursor:pointer;outline:none}
+.slab .nm{font-size:15px;fill:var(--text-1)}
+.slab .nn{fill:var(--text-dim)}
+.slab .cv{font-size:12px;fill:var(--text-dim)}
+.slab .pl>path{stroke:var(--border-2);stroke-width:1;stroke-linejoin:round}
+.slab .pl>.s1{fill:var(--slab-top)}.slab .pl>.s2{fill:var(--slab-left)}.slab .pl>.s3{fill:var(--slab-right)}
+.slab.least .pl>.edge{stroke:var(--text-dim);stroke-dasharray:4 4}
+.slab .tray{fill:var(--bg-inset);stroke:none}
+.slab .li{fill:none;stroke:var(--text-1);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.lamp rect{fill:var(--m)}
+.lamp.off rect{fill:none;stroke:var(--mark-on);stroke-width:1.25}
+.slab :is(.zr,.hit){fill:transparent}
+.slab:focus-visible .zr{stroke:var(--focus);stroke-width:2}
+@media(hover:hover){.slab:hover .zr{fill:var(--bg-hover);opacity:.7}}
+.slab .pl{transition:transform .24s var(--ease)}
+.slab.on .pl{transform:translateX(-8px)}
+.slab.on .pl>:is(.s1,.s3){stroke:color-mix(in oklab,var(--accent-fill) 60%,var(--text-1))}
+.slab.on .pl>.s1{fill:var(--accent-fill)}
+.slab.on .pl>.s3{fill:color-mix(in oklab,var(--accent-fill) 78%,var(--bg-app))}
+.slab.on .nm{font-weight:600}
+.brk{fill:none;stroke:var(--border-2);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.brk.on{stroke:var(--accent-fg);stroke-width:2}
+.notes{display:grid;grid-template-rows:88px 88px 44px 88px;align-content:start;padding-top:48px}
+.notes>div{display:flex;flex-direction:column;justify-content:center}
+.notes h3{font-size:15px;line-height:1.3}
+.notes p{font-size:13px;line-height:1.4;color:var(--text-2);text-wrap:pretty}
+.slice{align-self:center;min-width:0;padding:16px;border-radius:var(--r-well);background:var(--bg-card);box-shadow:var(--sh-key)}
+.slice h3{font-size:18px;font-weight:400;line-height:1.25}
+.slice>p{margin-top:4px;font-size:13px;line-height:1.45;color:var(--text-2)}
+.split{display:flex;gap:2px;height:28px;margin:12px 0 8px}
+.split i{flex:var(--n) 0 0;min-width:3px;border-radius:3px;background:var(--c)}
+.kv{margin:0}
+.kv div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid var(--border-1);font-size:13px;line-height:1.4}
+.kv dt{display:flex;align-items:center;gap:8px;color:var(--text-2)}
+.kv dd{margin:0;font-variant-numeric:tabular-nums}
+/* ---- block or fix: two drawings, each with its callout open under it ---- */
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ways{padding:16px}
+.way{display:flex;flex-direction:column;min-width:0}
+.ways .row{gap:24px;margin:0}
+.dg text{font-family:var(--sans);font-size:14px;fill:var(--text-1)}
+.dg .d{font-size:13px;fill:var(--text-2)}
+.dg .bx{fill:var(--bg-raised);stroke:var(--seam)}
+.dg .gate{fill:color-mix(in oklab,var(--m) 18%,var(--bg-raised));stroke:var(--m);stroke-width:2}
+.dg .bm{fill:color-mix(in oklab,var(--m) 16%,transparent)}
+.dg .hit{fill:none;stroke:var(--red);stroke-width:2}
+.dg .hh{fill:var(--red)}
+.dg .dash{fill:none;stroke:var(--text-dim);stroke-width:1.5;stroke-dasharray:4 4}
+.dg .xx{fill:none;stroke:var(--m);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.dg .gone{fill:none;stroke:var(--m);stroke-width:1.5;stroke-dasharray:3 3}
+.dg .flow{stroke-dasharray:6 6;animation:run 1s linear infinite}
+@keyframes run{to{stroke-dashoffset:-12}}
+.way .zc{flex:1}
+/* ---- controls by layer: a key for each control, in a well tinted by its kind ---- */
+.map{margin:0;padding:0 8px;list-style:none}
+.map>li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--border-1)}
+.map>li:first-child{border-top:0;padding-top:8px}
+.lhd{display:flex;align-items:flex-start;gap:12px;width:100%;padding:4px;border:0;border-radius:6px;background:none;text-align:left;cursor:zoom-in}
+.lhd b{display:block;font-size:15px;font-weight:500;line-height:1.3}
+.lhd i{font-style:normal;font-weight:400;color:var(--text-dim)}
+.lhd span span{display:block;font-size:13px;line-height:1.35;color:var(--text-2)}
+.lhd small{display:block;margin-top:4px;font-size:12px;color:var(--text-dim)}
+.lanes{display:flex;flex-wrap:wrap;gap:8px;align-content:start}
+.lane{flex:0 1 auto;min-width:0;padding:4px 8px 8px;border-radius:8px;background:color-mix(in oklab,var(--m) 15%,var(--bg-inset));box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--m) 42%,var(--bg-inset)),inset 0 3px 6px var(--well-shade)}
+.lane p{display:flex;align-items:center;gap:8px;min-height:24px;font-size:12px}
+.lane>div{display:grid;grid-template-columns:repeat(var(--c),var(--tile,136px));gap:8px}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-height:76px;padding:8px 4px;border:0;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);text-align:center;cursor:zoom-in}
+.tile.tr{background:var(--trial)}
+.tile b{font-size:13px;font-weight:500;line-height:1.2;letter-spacing:-.01em;white-space:nowrap}
+.tile .tag{position:absolute;right:0;top:0;border-radius:0 4px 0 4px}
+.gl{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.pips{display:flex;gap:4px}
+.pips i{width:12px;height:4px;border-radius:1px;box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--mark-on) 65%,transparent)}
+.pips .y{background:var(--mark-on)}
+.pips .me{outline:1.5px solid var(--text-1);outline-offset:1px}
+@media(hover:hover){.tile:hover,.mini:hover{background:var(--bg-raised)}.tile.tr:hover{background:color-mix(in oklab,var(--trial) 70%,var(--bg-raised))}.lhd:hover,.br:hover,.gt:hover{background:var(--bg-hover)}}
+.empty{padding:16px;font-size:13px;color:var(--text-2)}
+/* ---- attacks by layer: a table whose cells are keys, or empty sockets ---- */
+.mx-w{position:relative;overflow-x:auto;scrollbar-width:thin}
+.mx{width:100%;min-width:640px;border-collapse:separate;border-spacing:4px;font-size:13px}
+.mx th{padding:4px;font-weight:400;color:var(--text-2);text-align:center;line-height:1.3}
+.mx tbody th{width:152px;text-align:left;color:var(--text-1);white-space:nowrap}
+.mx th.on{font-weight:600;color:var(--text-1)}
+.mx td{padding:0}
+.cell{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:36px;padding:0 4px;border:0;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);font-variant-numeric:tabular-nums;cursor:zoom-in}
+.cell svg{flex:none;width:14px;height:14px;fill:none;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+.q3{stroke:var(--green-ink)}.q2{stroke:var(--yellow-ink)}.q1{stroke:var(--red-ink)}
+.sock{display:block;height:36px;border-radius:var(--r-ctl);background:radial-gradient(circle,var(--mark-off) 2px,transparent 2.5px)}
+.wide{grid-template-columns:minmax(0,1fr) 376px}
+.ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+/* ---- coverage week by week, one small chart a layer ---- */
+.minis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:0}
+.mini{display:block;min-width:0;padding:8px 12px;border:0;border-radius:var(--r-well);background:var(--key-face);box-shadow:var(--sh-key);text-align:left;cursor:pointer}
+.mini[aria-pressed=true]{background:var(--accent-soft);box-shadow:var(--sh-accent)}
+.mini span{display:flex;justify-content:space-between;gap:4px;font-size:13px}
+.mini b{font-weight:500}
+.mini svg{display:block;width:100%;height:48px;margin-top:8px}
+.mini .ar{fill:color-mix(in oklab,var(--accent-fill) 24%,transparent)}
+.mini .ln{stroke:var(--accent-fg);vector-effect:non-scaling-stroke}
+.mini .base{vector-effect:non-scaling-stroke}
+/* ---- ranked bars ---- */
+.rank{display:grid;gap:0}
+.ax,.br{display:grid;grid-template-columns:24px 208px minmax(0,1fr) 88px;align-items:center;gap:12px;width:100%}
+.ax{height:20px;padding:0 8px;font-size:12px;color:var(--text-dim)}
+.ax>div{position:relative;grid-column:3;height:20px}
+.ax span{position:absolute;left:var(--x);transform:translateX(-50%);white-space:nowrap}
+.ax span:first-child{transform:none}
+.br{min-height:36px;padding:0 8px;border:0;border-radius:var(--r-ctl);background:none;text-align:left;font-size:13px;cursor:zoom-in}
+.br b{font-weight:500}.br small{margin-left:8px;font-size:12px;color:var(--text-dim)}
+.br>span:nth-child(2){white-space:nowrap}
+.br .trk{height:12px;border-radius:0 4px 4px 0;background:color-mix(in oklab,var(--mark-off) 40%,transparent)}
+.br .trk i{display:block;width:var(--w);min-width:2px;height:100%;border-radius:0 4px 4px 0;background:var(--m)}
+.br em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.more{align-self:flex-start;margin:0 0 4px 8px}
+/* ---- planned work ---- */
+.gt-h,.gt{display:grid;grid-template-columns:24px 208px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:4px 8px}
+.gt-h div{grid-column:3;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;font-size:12px;color:var(--text-dim)}
+.gt-h span{grid-column:span 4}
+.gt{border:0;border-radius:var(--r-ctl);background:none;text-align:left;font-size:13px;cursor:zoom-in}
+.gt b{display:block;font-weight:500;line-height:1.3}.gt small{display:block;font-size:12px;line-height:1.3;color:var(--text-2)}
+.gt .trk{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;height:24px}
+.gt .trk i{grid-row:1;border-radius:2px;background:color-mix(in oklab,var(--mark-off) 40%,transparent)}
+.gt .trk em{grid-row:1;z-index:1;grid-column:var(--a)/span var(--n);border-radius:3px;background:var(--m)}
+.gt .trk .try{background:repeating-linear-gradient(135deg,var(--m) 0 3px,color-mix(in oklab,var(--m) 30%,var(--bg-inset)) 3px 7px)}
+.sw.try{width:16px;background:repeating-linear-gradient(135deg,var(--mark-on) 0 3px,transparent 3px 7px);box-shadow:inset 0 0 0 1px var(--mark-on)}
+.sw.on{width:16px}
+/* ---- records table (see recordsTable in the script) ---- */
+.rt{padding:4px 0 0}
+.rt-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 4px 8px}
+.rt-search{display:flex;align-items:center;gap:8px;flex:1 1 200px;max-width:280px;height:32px;padding:0 12px;border-radius:var(--r-ctl);background:var(--bg-inset);box-shadow:var(--sh-well);color:var(--text-dim);cursor:text}
+.rt-search:focus-within{color:var(--text-1);outline:2px solid var(--focus);outline-offset:2px}
+.rt-search svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.rt-search input{all:unset;flex:1;min-width:0;font-size:13px;color:var(--text-1)}
+.rt-search input::placeholder{color:var(--text-dim)}
+.rt-search input::-webkit-search-cancel-button{display:none}
+.rt-search input:focus-visible{outline:0}
+.rt-seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+.rt-seg b{margin-left:8px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--text-dim)}
+.rt-pick b{max-width:18ch;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.rt-pick span{font-weight:400;color:var(--text-2)}
+.rt-pick i{width:0;height:0;margin-top:2px;border:4px solid transparent;border-top-color:currentColor;border-bottom:0}
+.rt-pick.on b{color:var(--accent-fg)}
+.rt-reset{margin-left:auto}
+.rt-scroll{border-radius:var(--r-well);background:var(--bg-inset);box-shadow:var(--sh-well);overflow-x:auto;scrollbar-width:thin}
+.rt-table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+.rt-table th,.rt-table td{padding:8px 12px;text-align:left}
+.rt-table th{font-weight:500;color:var(--text-2);border-bottom:1px solid var(--border-2)}
+.rt-table tbody tr+tr td{border-top:1px solid var(--border-1)}
+.rt-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.rt-table th button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.rt-table th button:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
+.rt-table th.num button{flex-direction:row-reverse}
+.rt-table th[aria-sort$="ending"] button{color:var(--text-1)}
+.rt-table th i{width:0;height:0;border:4px solid transparent;border-bottom-color:currentColor;border-top:0;opacity:0}
+.rt-table th button:hover i{opacity:.45}
+.rt-table th[aria-sort$="ending"] i{opacity:1}
+.rt-table th[aria-sort="descending"] i{transform:rotate(180deg)}
+.rt-table tbody tr:hover td{background:color-mix(in oklab,var(--bg-hover) 70%,transparent)}
+.rt-table td b{font-weight:500}
+.rt-table td small{margin-left:8px;font-size:13px;color:var(--text-dim)}
+.ctl{display:inline-flex;align-items:center;gap:8px}
+.res{display:inline-flex;align-items:center;gap:8px}
+.rt-none td{padding:32px 12px;text-align:center;color:var(--text-2)}
+.rt-clear{all:unset;cursor:pointer;margin-left:4px;color:var(--text-1);text-decoration:underline;text-underline-offset:3px}
+.rt-clear:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.rt-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 4px 0;font-size:13px;color:var(--text-2)}
+.rt-pager{display:flex;align-items:center;gap:8px}
+.rt-page{min-width:6ch;text-align:center;font-variant-numeric:tabular-nums}
+.rt-step:disabled{background:var(--bg-inset);box-shadow:var(--sh-well);color:var(--text-dim);cursor:not-allowed}
+.rt-step:disabled svg{opacity:.5}
+.rt-menu{position:fixed;z-index:70;min-width:152px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:4px;border-radius:6px;background:var(--bg-raised);box-shadow:var(--sh-float);font-size:13px;outline:0;scrollbar-width:thin}
+.rt-menu [role=option]{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:8px 12px;border-radius:var(--r-ctl);white-space:nowrap;cursor:pointer}
+.rt-menu [role=option].act{background:var(--bg-hover)}
+.rt-menu [role=option][aria-selected=true]{color:var(--accent-fg);font-weight:500}
+.rt-menu b{font-weight:400;font-variant-numeric:tabular-nums;color:var(--text-dim)}
+/* ---- the callout: the thing you point at, a beam, and its detail at reading size ---- */
+[data-z]{cursor:zoom-in}
+.zoomed [data-z]{transition:opacity .2s ease-out}
+.zoomed [data-z]:not(.zsrc,.slab){opacity:.42}
+.zb{position:fixed;inset:0;z-index:898;width:100%;height:100%;pointer-events:none;opacity:0}
+.zb,.zm,.zc{--kc:var(--m,var(--text-2))}
+.zb .be{fill:color-mix(in oklab,var(--kc) 16%,transparent);stroke:var(--kc);stroke-width:1.25;stroke-opacity:.6}
+.zb .rg{fill:none;stroke:var(--kc);stroke-width:2.5}
+.zm{position:fixed;left:0;top:0;z-index:899;width:400px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:20px 20px 16px;border-radius:8px;background:var(--bg-raised);box-shadow:0 0 0 2px var(--kc),var(--sh-float);font-size:14px;line-height:1.45;color:var(--text-2);visibility:hidden;opacity:0;pointer-events:none;transform-origin:0 0}
+.zm.mv{overflow:hidden}
+.zm.show{visibility:visible}
+.zm.pin{pointer-events:auto}
+.zc{padding:16px;border-radius:8px;background:var(--bg-raised);box-shadow:0 0 0 2px var(--kc),var(--sh-float);font-size:14px;line-height:1.45;color:var(--text-2)}
+:is(.zm,.zc) header{display:flex;align-items:center;gap:12px}
+.zm header .gl{width:48px;height:48px;padding:12px;border-radius:6px;background:var(--key-face);box-shadow:var(--sh-key);color:var(--text-1)}
+.zm header .ic{width:48px;height:48px;padding:12px;color:var(--text-1)}
+.zm h4{font-size:20px;line-height:1.2;color:var(--text-1)}
+.zc h3{font-size:16px;color:var(--text-1)}
+:is(.zm,.zc) header p{margin-top:4px;font-size:13px;line-height:1.3}
+.zm .what,.zc .what{margin-top:12px;color:var(--text-1);text-wrap:pretty}
+:is(.zm,.zc) dl{margin:12px 0 0}
+:is(.zm,.zc) dl div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--border-1);font-size:13px;line-height:1.4}
+:is(.zm,.zc) dt{color:var(--text-dim)}:is(.zm,.zc) dd{margin:0;color:var(--text-1)}
+.wk{display:flex;gap:2px;margin-top:12px}
+.wk i{flex:1 1 0;max-width:16px;height:16px;border-radius:2px;background:var(--c,transparent);box-shadow:inset 0 0 0 1px var(--border-2)}
+.wk+p{margin-top:4px;font-size:12px;color:var(--text-dim)}
+.acts{display:none;flex-wrap:wrap;gap:8px;margin-top:12px}
+.zm.pin .acts{display:flex}
+.zm .cl{display:none;position:absolute;right:12px;top:12px}
+.zm.pin .cl{display:inline-flex}
+.zm.pin header{padding-right:40px}
+/* the small tooltip of a chart */
+.tip{position:fixed;left:0;top:0;z-index:890;max-width:min(280px,calc(100vw - 16px));padding:8px 12px;border-radius:6px;background:var(--bg-raised);box-shadow:var(--sh-float);font-size:13px;line-height:1.45;color:var(--text-2);pointer-events:none;visibility:hidden}
+.tip.show{visibility:visible}
+.tip b{display:block;font-weight:500;color:var(--text-1)}
+.tip span{display:flex;align-items:center;gap:8px}
+.tip em{margin-left:auto;padding-left:16px;font-style:normal;color:var(--text-1);font-variant-numeric:tabular-nums}
+/* ---- the contents beside the page, with the way back to the top. On a narrower window a key opens the list ---- */
+.nv{position:sticky;top:16px;align-self:start;margin-top:24px;font-size:13px;line-height:1.35}
+.nv-l{position:relative;display:block}
+.nv-l>u{position:absolute;left:0;right:0;top:0;height:32px;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);transform:translateY(var(--y,0));transition:transform .24s var(--ease)}
+.nv-l a{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;height:32px;padding:0 12px;border-radius:var(--r-ctl);color:var(--text-2);text-decoration:none;white-space:nowrap}
+.nv-l a i{font-style:normal;color:var(--text-dim);font-variant-numeric:tabular-nums}
+.nv-l a[aria-current]{color:var(--text-1);font-weight:500}
+@media(hover:hover){.nv-l a:not([aria-current]):hover{background:var(--bg-hover);color:var(--text-1)}}
+.nv-k{display:flex;gap:8px;margin-top:12px}
+.nv-k button{display:none}
+.nv-k svg{width:14px;height:14px}
+@media(max-width:1199px){
+  .page{grid-template-columns:minmax(0,1280px)}
+  .nv{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:var(--dock,56px);top:auto;z-index:800;margin:0;display:grid;justify-items:end;gap:8px}
+  .nv-l{display:none;width:200px;padding:4px;border-radius:8px;background:var(--bg-raised);box-shadow:var(--sh-float)}
+  .nv-l>u{left:4px;right:4px}
+  .nv.open .nv-l{display:block}
+  .nv-k{margin:0}.nv-k button{display:inline-flex}
+  .nv-k .key{box-shadow:var(--sh-key),0 6px 16px -8px var(--drop)}
+}
+@container main (max-width:1100px){
+  .lane{--tile:104px}
+  .stack{grid-template-columns:440px minmax(0,1fr)}
+  .slice{grid-column:1/-1;width:100%}
+}
+@container main (max-width:900px){
+  .minis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .wide{grid-template-columns:minmax(0,1fr)}
+  .map>li{grid-template-columns:minmax(0,1fr);gap:8px}
+}
+@container main (max-width:760px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:8px;padding-top:32px}
+  .hero h1{font-size:36px}
+  .hero .field{height:224px}
+  .stack{grid-template-columns:minmax(0,1fr);padding:16px 12px}
+  .stack>svg{width:100%;max-width:440px;margin:0 auto}
+  .brk{display:none}
+  .notes{grid-template-rows:none;padding:0}
+  .notes>div{padding:12px 0;border-top:1px solid var(--border-1)}
+  .two,.ways .row{grid-template-columns:minmax(0,1fr)}
+  .ways{padding:12px}
+  .ax{display:none}
+  .br{grid-template-columns:24px minmax(0,1fr) auto;gap:4px 12px;padding:8px}
+  .br .trk{grid-column:1/-1;grid-row:2}
+  .gt-h,.gt{grid-template-columns:24px minmax(0,1fr)}
+  .gt-h div,.gt .trk{grid-column:1/-1}
+  .gt{gap:4px 12px;padding:8px}
+}
+@container main (max-width:560px){
+  .minis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lane{flex:1 1 auto}
+  .lane>div{grid-template-columns:repeat(var(--cc),minmax(88px,1fr))}
+  .pane-h{flex-wrap:wrap}
+  .pane-h .lgd{margin-left:0!important}
+  .pane-h .seg{margin-left:0!important}
+  .mx-w{padding-left:0}
+  /* the ring covers the gaps between rows, so no key shows through beside a name */
+  .mx tr>:first-child{position:sticky;left:0;z-index:1;background:var(--bg-inset);box-shadow:0 0 0 2px var(--bg-inset)}
+  .mx tbody th{width:112px;padding-left:12px}
+  .pane-h small{width:100%;margin-left:0!important;text-align:left}
+}
+@media(max-width:760px){
+  .page{padding:0 16px 48px}
+  .bar{position:static}
+  .bar .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .rt-search{flex-basis:100%;max-width:none}
+  .top p{display:none}
+}
+@media(pointer:coarse){.chip{min-height:44px}.nv-l a{height:44px}.nv-l>u{height:44px}.tile{min-height:80px}}
+@media print{.bar,.nv,.rt-bar,.rt-pager,.scheme{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+<!-- tweaks:start -->
+<script>
+/* how this page's tokens line up with the shared tweak palettes.
+   Keycap draws its seams, lips and key faces from a few tokens; a theme gives each of them the nearest colour it has. */
+window.TWEAK_PAGE = {
+  key: 'keycap-coverage',
+  modes: ['light', 'dark'], /* the page ships both, through light-dark() tokens */
+  /* no data-theme yet means the page is following the system */
+  getMode: () => { const t = document.documentElement.getAttribute('data-theme'); return t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; },
+  setMode: m => { document.documentElement.setAttribute('data-theme', m); try { localStorage.setItem('gk-theme', m); } catch (e) {} },
+  sans: '--sans', mono: '--mono', scale: { r: ['--r-panel', '--r-well', '--r-ctl'] },
+  chrome: { bg: 'var(--bg-raised)', fg: 'var(--text-1)', dim: 'var(--text-dim)', line: 'var(--border-2)', hover: 'var(--bg-hover)', accent: 'var(--accent-fg)' },
+  accentOwn: { light: '#4d8a45', dark: '#78d670' },
+  /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
+  own: {
+    light: 'ebeae6 efeeea fbfaf8 dfded9 e4e3de cbcac3 b9b8b1 1b1b19 50504c 5b5b56 2c7a29 c8302c a16207 2563c9 9a4f86 c2560f',
+    dark: '101011 131314 1a1a1b 0a0a0b 1d1d1e 222223 3d3d3a f5f5f3 b5b5b2 92928e 78d670 f0524a f5c542 60a5fa c58ab6 fb923c',
+  },
+  map: (p, mix) => {
+    const light = p.mode === 'light', key = p.glass ? p.solid : p.raised; /* a key stays solid on glass, so its face never shows what is behind it */
+    /* labels sit on wells and tinted keys, so they stay near the body colour, and the text is taken a step further from the ground */
+    const ink = light ? mix(p.text, 72, '#0f0f0e') : mix(p.text, 74, '#fafaf7');
+    return {
+      '--bg-app': p.app, '--bg-card': p.surf, '--bg-raised': key, '--bg-inset': p.inset, '--bg-hover': p.hover,
+      '--border-1': p.line, '--border-2': p.line2, '--text-1': ink, '--text-2': mix(ink, light ? 60 : 30, p.text2), '--text-dim': mix(p.text2, light ? 50 : 70, ink),
+      '--green': p.green, '--mark': p.green, '--red': p.red, '--yellow': p.yellow, '--orange': p.warn, '--blue': p.blue,
+      /* the bezel: the seam is the theme's stronger rule, the light on a lip is its text colour in dark and its surface in light */
+      '--seam': p.line2, '--lip': light ? mix(key, 90) : mix(p.text, 9), '--glint': light ? mix(key, 50) : mix(p.text, 3),
+      '--key-face': `linear-gradient(${light ? key : mix(p.text, 7, key)}, ${light ? mix(p.text, 5, key) : key})`,
+      '--mark-off': mix(p.text2, 30, p.solid), '--mark-on': mix(p.text2, 78, p.solid),
+      '--digit': p.text, '--digit-hot': p.primary,
+    };
+  },
+  /* the accent is the pressed slab, the coverage lines and the focus ring, through --accent-fg, -fill and -soft */
+  accent: (c, mix, mode, p, tokens) => ({ '--accent': c, ...(tokens ? { '--digit-hot': c } : null) }),
+  gutter: { own: 'boxed', css: 'html[data-tw-gutter="full-width"] .page{grid-template-columns:minmax(0,1fr) 184px}@media(max-width:1199px){html[data-tw-gutter="full-width"] .page{grid-template-columns:minmax(0,1fr)}}' },
+  glass: '.tip, .rt-menu, .nv.open .nv-l', /* only boxes that float over other content */
+};
+</script>
+<style id="tw-css">
+/* tweak dock: same controls as the terminal design system's config bar. Colours come from --tw-* so it follows whatever theme is active. */
+:root{--tw-s1:2px;--tw-s2:4px;--tw-s3:6px;--tw-s4:8px;--tw-s5:10px;--tw-s6:12px;--tw-s7:14px;--tw-type:500 11px/1 var(--tw-font,ui-monospace,SFMono-Regular,Menlo,monospace);--tw-drop:0 12px 32px -14px rgb(0 0 0 / .4),0 1px 2px rgb(0 0 0 / .14)}
+.tw{position:fixed;left:50%;bottom:var(--tw-s6);transform:translateX(-50%);z-index:900;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--tw-s1) var(--tw-s5);width:max-content;max-width:calc(100vw - 24px);padding:var(--tw-s2) var(--tw-s3);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-dim);font:var(--tw-type);letter-spacing:0;text-transform:none;box-shadow:var(--tw-drop)}
+html[data-tw-surface="glass"] .tw{-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}
+.tw[hidden],.tw-chip[hidden]{display:none}
+.tw-ctl{display:flex;align-items:center;gap:var(--tw-s3);height:24px;padding:0 var(--tw-s2);white-space:nowrap}
+.tw button,.tw-chip{all:unset;box-sizing:border-box;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* a chooser is a button showing its value; its list is .tw-menu below, drawn by the page, never the system's popup */
+.tw button.tw-val{position:relative;display:inline-block;vertical-align:middle;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tw-fg);padding:var(--tw-s2) var(--tw-s7) var(--tw-s2) 0}
+.tw button.tw-val::after{content:"";position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:calc(var(--tw-s2)*-1);border-right:1.5px solid var(--tw-dim);border-bottom:1.5px solid var(--tw-dim);transform:rotate(45deg)}
+.tw button.tw-val:hover,.tw button.tw-val[aria-expanded="true"]{color:var(--tw-acc)}
+.tw-seg{display:flex;gap:var(--tw-s1)}
+.tw-seg button{padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-fg);opacity:.88}
+.tw-seg button:hover{background:var(--tw-hover);opacity:1}
+/* the pressed segment keeps the accent as a tint behind full-contrast text, so it reads at 11px on any theme */
+.tw-seg button[aria-pressed="true"]{background:color-mix(in srgb,var(--tw-acc) 15%,var(--tw-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tw-acc) 55%,transparent);color:var(--tw-fg);font-weight:700;opacity:1}
+.tw-sws{display:flex;align-items:center;gap:var(--tw-s4)}
+.tw button.tw-sw{width:11px;height:11px;border-radius:50%;background:var(--c);outline:1px solid transparent;outline-offset:2px}
+.tw button.tw-sw[aria-pressed="true"]{outline-color:var(--tw-fg)}
+.tw button.tw-x{margin-left:var(--tw-s1);padding:var(--tw-s2) 7px;border-radius:4px;color:var(--tw-dim)}
+.tw button.tw-x:hover{background:var(--tw-hover);color:var(--tw-fg)}
+.tw button:focus-visible,.tw-chip:focus-visible{outline:2px solid var(--tw-acc);outline-offset:2px}
+.tw-chip{position:fixed;right:var(--tw-s6);bottom:var(--tw-s6);z-index:900;padding:7px var(--tw-s5);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-bg);color:var(--tw-fg);font:var(--tw-type);box-shadow:var(--tw-drop)}
+.tw-chip:hover{color:var(--tw-acc)}
+.tw-space{height:56px}
+.tw-menu{position:fixed;z-index:901;box-sizing:border-box;min-width:132px;max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain;padding:var(--tw-s2);border-radius:8px;border:1px solid var(--tw-line);background:var(--tw-menu);color:var(--tw-fg);font:var(--tw-type);letter-spacing:0;text-transform:none;text-align:left;box-shadow:var(--tw-drop);outline:0;scrollbar-width:thin;scrollbar-color:var(--tw-dim) transparent;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tw-menu[hidden]{display:none}
+.tw-menu [role="option"]{display:flex;align-items:center;gap:var(--tw-s4);padding:7px var(--tw-s6) 7px var(--tw-s4);border-radius:4px;white-space:nowrap;cursor:pointer}
+.tw-menu [role="option"].act{background:var(--tw-hover)}
+.tw-menu [role="option"][aria-selected="true"]{color:var(--tw-acc);font-weight:700}
+.tw-menu .tw-grp{padding:9px var(--tw-s4) 5px;color:var(--tw-dim);font-size:11px}
+.tw-dot{flex:none;width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px var(--tw-line)} /* a theme's surface and primary */
+@media (max-width:720px){.tw{left:var(--tw-s4);right:var(--tw-s4);bottom:var(--tw-s4);transform:none;width:auto;max-width:none;justify-content:flex-start}.tw-ctl{height:30px}.tw-space{height:150px}.tw-menu [role="option"]{padding-block:var(--tw-s5)}}
+@media print{.tw,.tw-chip,.tw-space,.tw-menu{display:none}}
+/* glass surface: a soft backdrop behind translucent panels */
+html[data-tw-surface="glass"]{background:var(--tw-app)!important}
+html[data-tw-surface="glass"] body{background:transparent!important}
+html[data-tw-surface="glass"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(60% 50% at 18% 0%,color-mix(in srgb,var(--tw-acc) 16%,transparent),transparent 70%),radial-gradient(50% 45% at 100% 100%,color-mix(in srgb,var(--tw-warn) 13%,transparent),transparent 70%)}
+</style>
+<script id="tw-js">
+/* Tweaks: mode / theme / surface / font / size / corners / density / gutter / accent. All but gutter are the terminal design system page's controls.
+   Each page describes itself in window.TWEAK_PAGE (which of its tokens mean what); everything else here is shared.
+   With every control on its default the page's own CSS is untouched.
+   The look is also written to the address as ?mode=&theme=&surface=&font=&size=&corners=&density=&gutter=&accent=, and read back from it, so a link carries it. */
+(function(){
+'use strict';
+const P = window.TWEAK_PAGE, root = document.documentElement, KEY = 'artikit-tweaks:' + P.key;
+/* palettes, in this order: */
+const ROLES = ['app','surf','raised','inset','hover','line','line2','text','text2','dim','green','red','yellow','blue','magenta','warn','primary']; /* primary: the hue a theme is known by. It is the theme's accent until the accent control picks another */
+const THEMES = {
+ "dark": {
+  "Copperplate": "14100b 1a150e 241d14 100c08 2c2418 332917 54432a ead9c0 b59c7a 77664c a4c26f e0705a d8a24a 8aa8bd c98da4 cf8236 cf8236",
+  "Midnight": "0d0d13 16161e 1d1d28 12121a 232330 2a2a38 383848 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 6f9ef1",
+  "Graphite": "101012 151517 1c1c1f 0c0c0e 232326 2a2a2e 3a3a40 c9ccd6 9096a8 565b6e 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f b9c0d0",
+  "Phosphor": "060a06 0a120a 101a10 050905 152415 1c301c 2a462a b8e0b0 7aa874 4a6a46 78d670 e0616d e3c078 6f9ef1 ec6bb4 e2953f 78d670",
+  "Dracula": "1e1f29 282a36 343746 21222c 3c3f52 3a3d4f 4d5069 f8f8f2 a8abc7 6272a4 50fa7b ff5555 f1fa8c 8be9fd ff79c6 ffb86c bd93f9",
+  "Nord": "242933 2e3440 3b4252 272c37 434c5e 3b4252 4c566a e5e9f0 aeb8cc 616e88 a3be8c bf616a ebcb8b 81a1c1 b48ead d08770 88c0d0",
+  "Solarized Dark": "00212b 002b36 073642 001f27 0a4050 073642 586e75 93a1a1 839496 586e75 859900 dc322f b58900 268bd2 d33682 cb4b16 2aa198",
+  "Tidewatch": "0a1220 0e1728 16233a 091020 1c2c47 1e2f4a 2e4368 d7e3f2 93a8c4 54688a 4fd6be ff6b7f e5c07b 56b3fa c792ea e5a45b 4fd6be",
+  "Iris": "14121f 191627 221e35 110f1c 2a2542 2b2545 413866 e6e1f5 a79fc7 675f8a 72e0a5 ff6b9d f0c674 82aaff c792ea f0a35e a99cf5",
+  "Emberline": "0c1210 101915 18241e 0a0f0d 1f2e26 22332a 35503f d8e6dc 96ad9d 587263 7fce6f f26d4f f0a848 6db2c9 d78ab0 f08c3a f08c3a",
+  "Oceanic": "0b141f 0f1a29 172538 0a111c 1d3049 203450 31507a d9e6f5 8ea9c4 526b88 5fd39b f2708a e8c268 58a6ff bc8cff e09a4e 58a6ff",
+  "Grove": "0d130c 121a10 1a2618 0b100a 21301e 263a22 3b5a35 dde8d6 a2b797 647a5a 9ccb72 e06c5f d9b656 72aec4 c194bd d19042 9ccb72",
+  "Rosewire": "170f14 1e1319 291b23 130c10 32212b 36242e 523847 f0dfe8 bd9cab 7c6070 7fd2a0 ff5c8a e8b465 7ba6e0 e56ba8 e0955a ef6fa0",
+  "Halide": "0c0c0c 111111 1a1a1a 080808 222222 262626 3d3d3d e8e8e8 a0a0a0 606060 a9c4a9 cf9a9a c9bd9a 9ab1c4 bda4b8 c4ad8f c4ad8f"
+ },
+ "light": {
+  "Porcelain": "efece8 fbf9f6 ffffff f4f1ec e9e5df ddd8d0 c2bab0 33302b 6b655c a39c90 3d8b3d c53a3a a37414 3565c0 ad3d8d bb6a1e 3565c0",
+  "Paper": "eceff1 fafbfc ffffff f0f2f4 e4e8ec d5dade b8c0c8 2a3138 5a656e 9aa4ac 188038 c5221f a86a00 1a63d0 b8207e c26401 1a63d0",
+  "Solarized Light": "eee8d5 fdf6e3 ffffff f3edda e8e1cc ddd6c1 c0b99f 586e75 657b83 93a1a1 859900 dc322f b58900 268bd2 d33682 cb4b16 1b817a",
+  "Frost": "e8edf3 f6f9fc ffffff eef2f7 dfe7ef d0dae4 aabccd 26313c 54687a 93a5b5 2e9440 d13b45 ad7a12 3a6ec4 b8459a c47222 2b7a9e",
+  "Dawn": "f2eae8 fcf7f5 ffffff f5edeb ecdfdc e2d3cf c8b1ab 3a2d2a 75605b ab948e 2c8a44 cc3344 a86e10 3565c0 c03a7e bd6420 c2456b",
+  "Linen": "efe9dd faf6ec fffdf6 f3eee1 e8e1d0 ded5c1 bfb298 38321f 6e6650 a49a80 4c7f22 bd3e2e 976a08 2e6a9e a5498a af6a12 a4532a",
+  "Sage": "e9eee6 f6f9f3 ffffff eef3ea dfe7da d2ddcb adbfa3 2b352a 5c6c58 93a58c 347a34 c04040 9c7212 33689e 9c4a8a b06a1c 347a34",
+  "Lavender": "edeaf3 f9f7fc ffffff f2eff7 e4dfee d9d3e4 b5aacb 312b3d 655c78 a096b3 2f8a48 cc3550 a06d10 4a5ecc a63cae bb681e 6d55c9"
+ }
+};
+const ACCENTS = { cyan:['#66c7d6','#1a7f8e'], green:['#78d670','#2f8a3a'], magenta:['#ec6bb4','#b8328a'], blue:['#6f9ef1','#3565c0'], orange:['#e2953f','#b5651a'] };
+const FONTS = { mono:['JetBrains Mono','Fira Code','IBM Plex Mono','Source Code Pro','Space Mono','Inconsolata','Ubuntu Mono','Victor Mono','Red Hat Mono'], sans:['Inter','Geist','IBM Plex Sans','Hanken Grotesk','Figtree','Manrope'] };
+const TWO_WEIGHTS = ['Space Mono','Ubuntu Mono']; /* static families with only regular and bold */
+const GUTTERS = ['boxed', 'full-width'], OWN_GUTTER = P.gutter ? P.gutter.own : null; /* P.gutter: { own: which of the two the page ships, css: rules for the other, keyed on html[data-tw-gutter] } */
+const SIZE = { small:.9, default:1, large:1.12, 'x-large':1.25 }, CORNER = { sharp:0, default:1, round:1.8 }, DENSITY = P.density || { compact:.72, default:1, relaxed:1.32 }; /* P.density: a page may list its own levels, in menu order */
+const pal = s => Object.fromEntries(s.split(' ').map((h, i) => [ROLES[i], '#' + h]));
+const mix = (a, pct, b) => `color-mix(in srgb, ${a} ${pct}%, ${b || 'transparent'})`;
+
+/* ---- one pass over the page's own rules: px font sizes, radii and spacing get a multiplier that defaults to 1,
+        so nothing moves until size, corners or density is changed ---- */
+const FAMILY = [[/^font-size$/, 'fs'], [/^border-(top|bottom|start|end)-(left|right|start|end)-radius$/, 'r'], [/^(padding|margin)-(top|right|bottom|left|block-start|block-end|inline-start|inline-end)$|^(row|column)-gap$/, 'd']];
+const PX = /-?\d*\.?\d+px/g, tokens = P.scale || {};
+/* negative margins are left alone: they pull a box out to an edge whose gutter is fixed, so scaling them would overshoot */
+const scaled = (v, k) => v.replace(PX, m => parseFloat(m) > 0 ? `calc(${m}*var(--tw-${k},1))` : m);
+(function walk(rules){
+  for (const r of rules){
+    if (r instanceof CSSKeyframesRule) continue;
+    const st = r.style;
+    if (st) for (const prop of Array.from(st)){
+      const k = prop.startsWith('--') ? Object.keys(tokens).find(k => tokens[k].includes(prop)) : (FAMILY.find(f => f[0].test(prop)) || [])[1];
+      if (!k) continue;
+      const v = st.getPropertyValue(prop);
+      if (v && !v.includes('--tw-') && v.search(PX) >= 0) st.setProperty(prop, scaled(v, k), st.getPropertyPriority(prop));
+    }
+    if (r.cssRules && r.cssRules.length) walk(r.cssRules);
+  }
+})(Array.from(document.styleSheets).flatMap(s => { try { return s.ownerNode && s.ownerNode.id === 'tw-css' ? [] : Array.from(s.cssRules); } catch (e) { return []; } }));
+
+/* ---- state ---- */
+const themesFor = m => (P.modes.includes(m) ? ['page'] : []).concat(Object.keys(THEMES[m]));
+const cfg = { mode: P.getMode(), theme: null, surface: 'solid', font: 'default', size: 'default', corner: 'default', density: 'default', gutter: OWN_GUTTER, accent: 'page', open: null };
+/* one address parameter per control. Values are matched loosely (case, spaces and dashes ignored); "default" means the page's own */
+const QK = { mode: 'mode', theme: 'theme', surface: 'surface', font: 'font', size: 'size', corner: 'corners', density: 'density', gutter: 'gutter', accent: 'accent' };
+const norm = v => String(v).toLowerCase().replace(/[^a-z0-9]+/g, ''), among = (v, list) => list.find(o => norm(o) === norm(v));
+function fromURL(){
+  let q; try { q = new URLSearchParams(location.search); } catch (e) { return null; }
+  if (!Object.values(QK).some(name => q.has(name))) return null;
+  const g = k => q.get(QK[k]) || '', own = v => ['default', 'page', 'pagedefault'].includes(norm(v)), th = g('theme');
+  /* a link is a complete look: anything it leaves out is the default, not what this browser had saved */
+  const out = { mode: among(g('mode'), ['dark', 'light']) || (own(th) ? null : ['dark', 'light'].find(m => among(th, Object.keys(THEMES[m])))) || cfg.mode }; /* ?theme=Nord alone implies dark */
+  out.theme = own(th) ? 'page' : among(th, Object.keys(THEMES[out.mode])) || null;
+  out.surface = among(g('surface'), ['solid', 'glass']) || 'solid';
+  out.font = among(g('font'), FONTS.mono.concat(FONTS.sans)) || 'default';
+  out.size = among(g('size'), Object.keys(SIZE)) || 'default'; out.corner = among(g('corner'), Object.keys(CORNER)) || 'default'; out.density = among(g('density'), Object.keys(DENSITY)) || 'default';
+  out.accent = among(g('accent'), Object.keys(ACCENTS)) || 'page';
+  out.gutter = among(g('gutter'), GUTTERS) || (norm(g('gutter')) === 'full' ? 'full-width' : OWN_GUTTER);
+  return out;
+}
+let inURL = false;
+function toURL(){
+  try {
+    const q = new URLSearchParams(location.search);
+    for (const k in QK) if (cfg[k] != null) q.set(QK[k], cfg[k] === 'page' ? 'default' : cfg[k]);
+    history.replaceState(history.state, '', '?' + q + location.hash); inURL = true; /* the page's own #section stays */
+  } catch (e) {}
+}
+let stored = {}; try { stored = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const linked = fromURL();
+Object.assign(cfg, linked ? { ...linked, open: stored.open == null ? null : stored.open } : stored);
+function settle(){
+  if (!THEMES[cfg.mode]) cfg.mode = P.getMode();
+  if (!themesFor(cfg.mode).includes(cfg.theme)) cfg.theme = themesFor(cfg.mode)[0];
+  if (cfg.surface !== 'glass') cfg.surface = 'solid';
+  if (cfg.font !== 'default' && !FONTS.mono.concat(FONTS.sans).includes(cfg.font)) cfg.font = 'default';
+  if (!(cfg.size in SIZE)) cfg.size = 'default'; if (!(cfg.corner in CORNER)) cfg.corner = 'default'; if (!(cfg.density in DENSITY)) cfg.density = 'default';
+  if (cfg.accent !== 'page' && !ACCENTS[cfg.accent]) cfg.accent = 'page';
+  cfg.gutter = P.gutter ? (GUTTERS.includes(cfg.gutter) ? cfg.gutter : OWN_GUTTER) : null;
+}
+settle();
+
+/* glass: the page names which boxes are panels (they blur what is behind them) and which wrappers must stop painting an opaque fill.
+   gutter: the page gives the rules for the layout it does not ship (boxed for a full-width page, full-width for a boxed one) */
+if (P.glass || P.clear || P.gutter){
+  const st = document.createElement('style'); st.id = 'tw-dyn';
+  st.textContent = (P.glass ? `html[data-tw-surface="glass"] :is(${P.glass}){-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}` : '') +
+    (P.clear ? `html[data-tw-surface="glass"] :is(${P.clear}){background:transparent!important}` : '') + (P.gutter ? P.gutter.css : '');
+  document.head.append(st);
+}
+const applied = new Set(), loaded = new Set(); let baseAccent;
+function loadFont(name){
+  if (loaded.has(name)) return; loaded.add(name);
+  const l = document.createElement('link'); l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=' + name.replace(/ /g, '+') + ':wght@' + (TWO_WEIGHTS.includes(name) ? '400;700' : '400;500;600;700') + '&display=swap';
+  document.head.append(l);
+}
+function apply(){
+  const c = cfg, light = c.mode === 'light', own = c.theme === 'page', glass = c.surface === 'glass';
+  applied.forEach(k => root.style.removeProperty(k)); applied.clear();
+  const put = (k, v) => { if (k && v != null){ root.style.setProperty(k, String(v)); applied.add(k); } }, putAll = o => Object.entries(o).forEach(([k, v]) => put(k, v));
+  P.setMode(c.mode);
+  root.dataset.twMode = c.mode; if (glass) root.dataset.twSurface = 'glass'; else delete root.dataset.twSurface;
+  if (P.gutter && c.gutter !== OWN_GUTTER) root.dataset.twGutter = c.gutter; else delete root.dataset.twGutter;
+  const accent = c.accent === 'page' ? null : ACCENTS[c.accent][light ? 1 : 0];
+  let chrome = P.chrome, warn = 'transparent', app = 'transparent', p = null, tokens = null; /* the palette in force and what map() made of it: both stay null while the page's own look is untouched */
+  baseAccent = P.accentOwn[c.mode] || P.accentOwn[P.modes[0]];
+  if (!own || glass){
+    p = pal(own ? P.own[c.mode] : THEMES[c.mode][c.theme]);
+    if (!p.primary) p.primary = own ? baseAccent : p.blue; /* the page's own palette lists sixteen colours: its primary is its accent */
+    p.solid = p.surf; p.mode = c.mode; p.glass = glass; app = p.app; warn = p.warn;
+    if (glass){ /* same recipe as the terminal kit: translucent surface, tinted raised/hover layers, hairlines from the text colour */
+      const t = p.text;
+      p.surf = mix(p.surf, light ? 64 : 72); p.raised = light ? 'rgba(255,255,255,.6)' : mix(t, 5); p.inset = light ? mix(t, 4) : 'rgba(0,0,0,.18)';
+      p.hover = mix(t, light ? 7 : 9); p.line = mix(t, light ? 10 : 9); p.line2 = mix(t, light ? 18 : 16);
+    }
+    putAll(tokens = P.map(p, mix));
+    put('color-scheme', c.mode);
+    chrome = { bg: glass ? mix(p.solid, 82) : p.raised, fg: p.text, dim: mix(p.text2, 62, p.dim), line: p.line2, hover: p.hover, accent: own ? P.accentOwn[c.mode] : p.primary, menu: p.solid };
+    if (!own) baseAccent = p.primary; /* a shared theme brings its own default accent: its primary */
+  }
+  const hue = accent || (own ? null : p.primary);
+  if (hue) putAll(P.accent(hue, mix, c.mode, p, tokens));
+  put('--tw-bg', chrome.bg); put('--tw-fg', chrome.fg); put('--tw-dim', chrome.dim); put('--tw-line', chrome.line); put('--tw-hover', chrome.hover);
+  put('--tw-acc', accent || chrome.accent); put('--tw-menu', chrome.menu || chrome.bg); put('--tw-app', app); put('--tw-warn', warn);
+  if (P.mono) put('--tw-font', `var(${P.mono})`);
+  if (c.font !== 'default'){
+    const mono = FONTS.mono.includes(c.font), stack = `"${c.font}",` + (mono ? 'ui-monospace,SFMono-Regular,Menlo,monospace' : 'system-ui,-apple-system,"Segoe UI",sans-serif');
+    loadFont(c.font); put(P.sans, stack); if (mono) put(P.mono, stack);
+  }
+  if (SIZE[c.size] !== 1) put('--tw-fs', SIZE[c.size]);
+  if (CORNER[c.corner] !== 1) put('--tw-r', CORNER[c.corner]);
+  if (DENSITY[c.density] !== 1) put('--tw-d', DENSITY[c.density]);
+}
+apply();
+if (linked || cfg.theme !== 'page' || cfg.surface !== 'solid' || cfg.accent !== 'page' || cfg.gutter !== OWN_GUTTER || ['font', 'size', 'corner', 'density'].some(k => cfg[k] !== 'default')) toURL();
+
+/* ---- dock ---- */
+let dock, chip, space;
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+const seg = (k, opts) => `<span class="tw-seg">${opts.map(o => `<button type="button" data-k="${k}" data-v="${o}" aria-pressed="${cfg[k] === o}">${o}</button>`).join('')}</span>`;
+const NAME = { theme: 'theme', font: 'font', size: 'size', corner: 'corners', density: 'density' };
+const sw = (hexes, b) => { const h = hexes.split(' '); return { a: '#' + h[1], b: b || '#' + (h[16] || h[13]) }; }; /* surface + primary of a palette */
+const choices = k => k === 'theme' ? themesFor(cfg.mode).map(t => t === 'page' ? { v: t, label: 'page default', sw: P.own && P.own[cfg.mode] ? sw(P.own[cfg.mode], P.accentOwn[cfg.mode]) : null } : { v: t, label: t, sw: sw(THEMES[cfg.mode][t]) })
+  : k === 'font' ? [{ v: 'default', label: 'default' }, { group: 'mono, whole page' }].concat(FONTS.mono.map(f => ({ v: f, label: f })), [{ group: 'sans' }], FONTS.sans.map(f => ({ v: f, label: f })))
+  : Object.keys({ size: SIZE, corner: CORNER, density: DENSITY }[k]).map(o => ({ v: o, label: o }));
+const pick = k => { const now = (choices(k).find(o => o.v === cfg[k]) || { label: cfg[k] }).label; return `<button type="button" class="tw-val" data-k="${k}" aria-haspopup="listbox" aria-expanded="false" aria-controls="tw-menu" aria-label="${NAME[k]}: ${esc(now)}">${esc(now)}</button>`; };
+
+/* the list of a chooser: a listbox the page draws, so it wears the active theme. Arrow keys, Home/End, typing a name, Enter, Escape */
+let menu, menuFor = null, opts = [], at = -1, typed = '', typedAt = 0;
+function setAt(i, quiet){
+  at = i; opts.forEach((o, n) => o.classList.toggle('act', n === i));
+  const o = opts[i]; if (!o) return; menu.setAttribute('aria-activedescendant', o.id);
+  if (quiet) return; /* the pointer is already on it */
+  if (o.offsetTop < menu.scrollTop + 4) menu.scrollTop = o.offsetTop - 4; else if (o.offsetTop + o.offsetHeight > menu.scrollTop + menu.clientHeight - 4) menu.scrollTop = o.offsetTop + o.offsetHeight - menu.clientHeight + 4;
+}
+function place(){ /* above the control when the dock sits at the bottom, kept inside the window */
+  const r = menuFor.getBoundingClientRect(), up = r.top > innerHeight - r.bottom;
+  menu.style.minWidth = Math.max(132, Math.round(r.width) + 18) + 'px';
+  menu.style.maxHeight = Math.max(120, Math.min(480, (up ? r.top : innerHeight - r.bottom) - 14)) + 'px';
+  menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left - 9)) + 'px';
+  menu.style.top = up ? 'auto' : r.bottom + 6 + 'px'; menu.style.bottom = up ? innerHeight - r.top + 6 + 'px' : 'auto';
+}
+function openMenu(btn){
+  closeMenu(); const k = btn.dataset.k;
+  menu.innerHTML = choices(k).map((o, i) => o.group ? `<div class="tw-grp" role="presentation">${esc(o.group)}</div>` :
+    `<div role="option" id="tw-o${i}" data-v="${esc(o.v)}" aria-selected="${cfg[k] === o.v}">${o.sw ? `<i class="tw-dot" style="--a:${o.sw.a};--b:${o.sw.b}"></i>` : ''}${esc(o.label)}</div>`).join('');
+  opts = Array.from(menu.querySelectorAll('[role="option"]')); menuFor = btn; typed = '';
+  btn.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-label', NAME[k]); menu.hidden = false; menu.scrollTop = 0;
+  place(); setAt(Math.max(0, opts.findIndex(o => o.getAttribute('aria-selected') === 'true'))); menu.focus({ preventScroll: true });
+}
+function closeMenu(refocus){
+  if (!menuFor) return; const b = menuFor; menuFor = null; menu.hidden = true;
+  if (b.isConnected){ b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus({ preventScroll: true }); }
+}
+function choose(i){ const b = menuFor, o = opts[i]; closeMenu(true); if (b && o && cfg[b.dataset.k] !== o.dataset.v) set({ [b.dataset.k]: o.dataset.v }); }
+function menuKey(e){
+  const n = opts.length, k = e.key;
+  if (k === 'ArrowDown') setAt((at + 1) % n); else if (k === 'ArrowUp') setAt((at - 1 + n) % n);
+  else if (k === 'Home' || k === 'PageUp') setAt(0); else if (k === 'End' || k === 'PageDown') setAt(n - 1);
+  else if (k === 'Enter' || k === ' ') choose(at); else if (k === 'Escape') closeMenu(true);
+  else if (k === 'Tab'){ closeMenu(true); return; } /* focus is back on the control, so Tab moves on from there */
+  else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey){ /* type a name to jump to it */
+    const t = Date.now(); typed = (t - typedAt > 700 ? '' : typed) + k.toLowerCase(); typedAt = t;
+    for (let j = 0, from = typed.length > 1 ? at : at + 1; j < n; j++){ const i = (from + j) % n; if (opts[i].textContent.trim().toLowerCase().startsWith(typed)){ setAt(i); break; } }
+  } else return;
+  e.preventDefault(); e.stopPropagation();
+}
+
+function render(){
+  if (!dock) return;
+  closeMenu();
+  const light = cfg.mode === 'light', had = document.activeElement, keep = had && dock.contains(had) ? [had.dataset.k, had.dataset.v] : null;
+  dock.innerHTML =
+    `<div class="tw-ctl">mode ${seg('mode', ['dark', 'light'])}</div>` +
+    `<div class="tw-ctl">theme ${pick('theme')}</div>` +
+    `<div class="tw-ctl">surface ${seg('surface', ['solid', 'glass'])}</div>` +
+    `<div class="tw-ctl">font ${pick('font')}</div>` +
+    `<div class="tw-ctl">size ${pick('size')}</div>` +
+    `<div class="tw-ctl">corners ${pick('corner')}</div>` +
+    `<div class="tw-ctl">density ${pick('density')}</div>` +
+    (P.gutter ? `<div class="tw-ctl">gutter ${seg('gutter', GUTTERS)}</div>` : '') +
+    `<div class="tw-ctl">accent <span class="tw-sws">${['page'].concat(Object.keys(ACCENTS)).map(a => `<button type="button" class="tw-sw" data-k="accent" data-v="${a}" title="${a === 'page' ? 'default' : a}" aria-label="${a === 'page' ? 'default' : a} accent" aria-pressed="${cfg.accent === a}" style="--c:${a === 'page' ? baseAccent : ACCENTS[a][light ? 1 : 0]}"></button>`).join('')}</span></div>` +
+    `<button type="button" class="tw-x" data-k="open" data-v="" aria-label="Hide tweaks" title="Hide tweaks">hide</button>`;
+  dock.hidden = !cfg.open; chip.hidden = !!cfg.open; if (space) space.hidden = !cfg.open;
+  if (keep){ const el = keep[1] != null ? dock.querySelector(`[data-k="${keep[0]}"][data-v="${keep[1]}"]`) : dock.querySelector(`.tw-val[data-k="${keep[0]}"]`); if (el) el.focus({ preventScroll: true }); }
+}
+function set(patch){
+  const before = { ...cfg };
+  Object.assign(cfg, patch);
+  if (patch.mode && patch.mode !== before.mode && !('theme' in patch)) cfg.theme = cfg.theme === 'page' && P.modes.includes(cfg.mode) ? 'page' : themesFor(cfg.mode)[0];
+  settle(); apply(); render();
+  try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {}
+  if (inURL || Object.keys(QK).some(k => cfg[k] !== before[k])) toURL();
+  document.dispatchEvent(new CustomEvent('tweakchange', { detail: { ...cfg } }));
+  /* text, spacing, font and width changes move boxes: let the page redraw anything it sized in script */
+  if (['font', 'size', 'density', 'corner', 'gutter'].some(k => cfg[k] !== before[k])){
+    const again = () => window.dispatchEvent(new Event('resize'));
+    requestAnimationFrame(() => requestAnimationFrame(again));
+    if (cfg.font !== before.font && document.fonts) document.fonts.ready.then(() => setTimeout(again, 60));
+  }
+}
+function mount(){
+  dock = document.createElement('div'); dock.className = 'tw'; dock.id = 'tweaks'; dock.setAttribute('role', 'group'); dock.setAttribute('aria-label', 'Theme tweaks');
+  chip = document.createElement('button'); chip.type = 'button'; chip.className = 'tw-chip'; chip.textContent = 'tweaks'; chip.setAttribute('aria-label', 'Show tweaks');
+  if (P.spacer !== false){ space = document.createElement('div'); space.className = 'tw-space'; space.setAttribute('aria-hidden', 'true'); document.body.append(space); }
+  menu = document.createElement('div'); menu.className = 'tw-menu'; menu.id = 'tw-menu'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1; menu.hidden = true;
+  document.body.append(dock, chip, menu);
+  if (cfg.open == null) cfg.open = innerWidth > 720;
+  dock.addEventListener('click', e => {
+    const v = e.target.closest('.tw-val'); if (v){ if (menuFor === v) closeMenu(true); else openMenu(v); return; }
+    const b = e.target.closest('button[data-k]'); if (!b) return; set({ [b.dataset.k]: b.dataset.k === 'open' ? false : b.dataset.v }); if (b.dataset.k === 'open') chip.focus();
+  });
+  dock.addEventListener('keydown', e => { const v = e.target.closest('.tw-val'); if (v && (e.key === 'ArrowDown' || e.key === 'ArrowUp')){ e.preventDefault(); openMenu(v); } });
+  menu.addEventListener('keydown', menuKey);
+  menu.addEventListener('click', e => { const o = e.target.closest('[role="option"]'); if (o) choose(opts.indexOf(o)); });
+  menu.addEventListener('pointermove', e => { const o = e.target.closest('[role="option"]'), i = opts.indexOf(o); if (o && i !== at) setAt(i, true); });
+  menu.addEventListener('focusout', e => { if (menuFor && e.relatedTarget !== menuFor && !menu.contains(e.relatedTarget)) closeMenu(); });
+  document.addEventListener('pointerdown', e => { if (menuFor && !menu.contains(e.target) && !menuFor.contains(e.target)) closeMenu(); }, true);
+  addEventListener('resize', () => closeMenu()); addEventListener('blur', () => closeMenu());
+  chip.addEventListener('click', () => { set({ open: true }); const f = dock.querySelector('button'); if (f) f.focus(); });
+  render();
+}
+if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
+window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
+})();
+</script>
+<!-- tweaks:end -->
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gm-mark" viewBox="46 47 368 368"><path fill-rule="evenodd" d="M209.1 410.3C224.2 403 240.6 397.9 254.7 387.9C268.7 379 281.4 367.6 291.2 354.3C301.9 341.6 309.9 326.4 314.5 310.5C317.4 302.7 319.1 294.4 319.8 286.1C319.9 278.8 322.2 268.1 319.2 261.7C309.4 295.4 294 323.3 263.6 342.9C234.7 361.1 200.2 367.9 166.8 360.3C100.2 347 48.7 282.6 53.3 214.7C57.7 220.7 58.6 231 62.9 238C66.4 245.6 70.6 252.9 75.2 259.8C84.1 273.8 96.9 286.5 110.2 296.4C136.4 316.1 173.5 327.5 206.1 320.6C198.6 317.7 189.3 317.1 181.4 313.9C173.2 311.2 165.3 307.3 157.8 303.2C142.5 294.3 130.6 281.9 120.2 267.8C101.3 238.3 94.7 202.7 101.2 168.2C108.3 133.5 126.8 103.4 154.6 81.4C168.5 71.3 183.9 62.4 200.4 57.5C208.8 55.1 217.2 53.3 225.8 52C233 51.7 244 48.9 250.2 51.9C243.6 56.1 234.3 56.9 227.3 61.3C219.8 64.9 212.4 68.8 205.5 73.5C192.2 82 179.2 93.8 169.8 106.5C149.5 131.9 137.9 166.4 141.5 198.8C144 198.2 144.2 190 145.7 187.4C146.5 183.1 148.1 179.2 149.8 175.1C153.2 167.6 156.2 159.6 161.4 153.1C170.4 139.1 183.1 127.7 196.7 118.2C225 100.6 260.2 94.4 292.9 100.6C325.4 106.7 356.3 124.8 376.5 151.1C387.1 163.8 395.2 179 400.5 194.6C403 202.5 404.9 210.8 405.9 219C406.4 223.3 406.9 227.6 407.1 232C406.8 234.3 408.5 242.3 406.3 243.1C395.4 211.7 376.8 181.4 349.1 162C335.8 152.2 320.1 145.1 304.1 141C288.2 138 270.3 135.6 254.7 139.9C271.6 144 288.8 148.3 303.9 157.9C318.9 166.9 330.6 180 341.1 193.7C360 223.7 366.8 258.7 359.6 293.5C352.4 328.3 333 358.5 305.6 381C291.5 391.1 276.6 400.2 259.8 405C251.3 407.1 243.1 409.5 234.4 410.3C230 410.9 225.8 411.2 221.4 411.3C218.5 410.8 210.5 412.7 209.1 410.3ZM178.8 230.8a51.5 51.5 0 1 0 103 0a51.5 51.5 0 1 0 -103 0Z"/></symbol></svg>
+<a class="skip" href="#main">Skip to content</a>
+<div class="page" id="top">
+  <header class="top">
+    <a class="brand" href="#top"><svg class="gm" width="28" height="28" aria-hidden="true"><use href="#gm-mark"/></svg>Gimorra</a>
+    <p>Acme Corp, 29 June to 27 December 2026</p>
+    <button type="button" class="key sq scheme" aria-label="Switch colour scheme">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>
+    </button>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="hero">
+      <div>
+        <h1>What protects each layer of Acme</h1>
+        <p id="lede">Acme runs its own controls on seven layers, from the edge to the hardware. Each one is tested every week.</p>
+        <noscript><p>The charts and tables on this page are drawn by its script.</p></noscript>
+      </div>
+      <div class="field"><canvas class="digits" data-w="216" data-cell="6" aria-hidden="true"></canvas></div>
+    </div>
+
+    <div class="bar" id="bar" role="group" aria-label="Filters for the whole page">
+      <div class="seg" id="range" role="group" aria-label="Time range"><button type="button" data-n="4" aria-pressed="false">4 weeks</button><button type="button" data-n="12" aria-pressed="true">12 weeks</button><button type="button" data-n="26" aria-pressed="false">26 weeks</button></div>
+      <div class="seg" id="team" role="group" aria-label="Team"></div>
+      <div class="kinds" id="kinds" role="group" aria-label="Kind of control"></div>
+      <button type="button" class="key" id="only" hidden></button>
+    </div>
+
+    <section class="part" id="layers" aria-labelledby="h-layers">
+      <div class="hd"><h2 id="h-layers">The seven layers</h2><p>Pick a layer and the rest of the page follows it</p></div>
+      <div class="pane"><div class="well dotted stack" id="stack"></div>
+        <ul class="lgd note"><li class="b"><i class="tm"></i>Block</li><li class="f"><i class="tm"></i>Fix</li><li class="w"><i class="tm"></i>Watch</li><li>Each light on a slab is one control. A hollow light is off for the chosen teams. The dashed slab is the least covered.</li></ul></div>
+      <div class="row"><div class="pane"><div class="pane-h"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h5v-5h5V9h5V5h3"/><path d="M3 21h18"/></svg><h3>Coverage by week</h3><small>Share of control and team pairs that are switched on</small></div><div class="minis" id="minis"></div></div></div>
+    </section>
+
+    <section class="part" id="ways" aria-labelledby="h-ways">
+      <div class="hd"><h2 id="h-ways">Block the exploit or remove the flaw</h2><p>A watch control does neither. It tells a team, and the team picks one</p></div>
+      <div class="pane"><div class="well dotted ways"><div class="row two">
+        <div class="way b"><div class="dg" id="dg-b"></div><div class="zc" id="zc-b"></div></div>
+        <div class="way f"><div class="dg" id="dg-f"></div><div class="zc" id="zc-f"></div></div>
+      </div></div></div>
+      <div class="row"><div class="pane"><div class="pane-h"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><h3>How long each kind takes to act</h3><small>Checks that got an answer, on a log scale</small></div><div class="well"><div class="plot" id="p-hist"></div></div></div></div>
+    </section>
+
+    <section class="part" id="controls" aria-labelledby="h-controls">
+      <div class="hd"><h2 id="h-controls">Controls by layer</h2><p>Point at a control or a layer for its detail, or press it to keep the detail open</p></div>
+      <div class="pane"><ol class="map" id="map"></ol>
+        <p class="note">The four ticks under a name are the teams: Platform, Payments, Storefront and Data. A filled tick means the control is on there. A yellow key is still in trial, so a person checks each thing it does.</p></div>
+    </section>
+
+    <section class="part" id="attacks" aria-labelledby="h-attacks">
+      <div class="hd"><h2 id="h-attacks">Attacks and the layers that answer them</h2><p>Share of checks that held</p></div>
+      <div class="row wide">
+        <div class="pane"><div class="pane-h"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.500h16M4 15h16M9.500 4v16M15 4v16"/></svg><h3>Ten attacks, seven layers</h3>
+          <ul class="lgd" id="mx-lgd"></ul></div>
+          <div class="well mx-w" id="matrix"></div></div>
+        <div class="pane"><div class="pane-h"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16M19 4v16M5 15l14-7M5 9l14 7"/></svg><h3>Is each team getting better?</h3></div><div class="well" style="flex:1"><div class="plot" id="p-slope"></div></div><p class="note" id="slope-n"></p></div>
+      </div>
+    </section>
+
+    <section class="part" id="weeks" aria-labelledby="h-weeks">
+      <div class="hd"><h2 id="h-weeks">Checks over time</h2>
+        <ul class="lgd"><li><i class="sw" style="--c:var(--r-held)"></i>Held in time</li><li><i class="sw o" style="--c:var(--r-late)"></i>Late</li><li><i class="sw d" style="--c:var(--r-missed)"></i>Missed</li></ul></div>
+      <div class="row">
+        <div class="pane"><div class="pane-h"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><h3 id="cols-h">Checks a week</h3><small id="cols-s"></small></div><div class="well"><div class="plot" id="p-cols"></div></div></div>
+        <div class="pane"><div class="pane-h"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="8" r="2"/><circle cx="13" cy="15" r="2"/><circle cx="18" cy="6" r="2"/><path d="M3 20h18"/></svg><h3>Every late or missed check</h3><small>One mark each, on the day it ran</small></div><div class="well"><div class="plot" id="p-dots"></div></div></div>
+      </div>
+    </section>
+
+    <section class="part" id="rank" aria-labelledby="h-rank">
+      <div class="hd"><h2 id="h-rank">Controls in order</h2><p id="rank-s"></p></div>
+      <div class="pane"><div class="pane-h"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h11M4 19h6"/></svg><h3 id="rank-h">Slowest to act</h3>
+        <div class="seg" id="metric" role="group" aria-label="Order by"><button type="button" data-m="time" aria-pressed="true">Time to act</button><button type="button" data-m="miss" aria-pressed="false">Checks missed</button></div></div>
+        <div class="well rank" id="bars"></div>
+        <button type="button" class="key more" id="more" aria-expanded="false"></button></div>
+    </section>
+
+    <section class="part" id="plan" aria-labelledby="h-plan">
+      <div class="hd"><h2 id="h-plan">Planned work</h2><p>Twelve weeks from Monday 4 January 2027</p></div>
+      <div class="pane"><div class="pane-h"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M8 12h9M13 18h7"/></svg><h3>Gaps that will close</h3>
+        <ul class="lgd"><li><i class="sw try"></i>Trial</li><li><i class="sw on" style="--c:var(--mark-on)"></i>Switched on, service by service</li></ul></div>
+        <div class="well" id="gantt"></div><p class="note" id="plan-n"></p></div>
+    </section>
+
+    <section class="part" id="checks" aria-labelledby="h-checks">
+      <div class="hd"><h2 id="h-checks">All checks</h2><p>The rows behind every chart above, in the same slice</p></div>
+      <div class="pane"><div id="records-table"></div></div>
+    </section>
+  </main>
+
+  <nav class="nv" id="nv" aria-label="On this page">
+    <div class="nv-l" id="nv-l"><u aria-hidden="true"></u><a href="#layers">The seven layers<i>1</i></a><a href="#ways">Block or fix<i>2</i></a><a href="#controls">Controls<i>3</i></a><a href="#attacks">Attacks<i>4</i></a><a href="#weeks">Over time<i>5</i></a><a href="#rank">In order<i>6</i></a><a href="#plan">Planned work<i>7</i></a><a href="#checks">All checks<i>8</i></a></div>
+    <div class="nv-k"><button type="button" class="key" aria-expanded="false" aria-controls="nv-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/></svg>Contents</button><a class="key" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 12l7-7 7 7"/></svg>To top</a></div>
+  </nav>
+</div>
+<div class="sr" id="live" role="status"></div>
+<script>
+/* the skip link moves focus without touching the hash */
+document.querySelector('.skip').addEventListener('click', e => { e.preventDefault(); document.getElementById('main').focus(); });
+/* ================= sample data: one set of controls, one log of checks, and every chart reads them ================= */
+const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const DAYS = 182, FIRST = Date.UTC(2026, 5, 29); /* Monday 29 June to Sunday 27 December 2026 */
+const TEAM = ['Platform', 'Payments', 'Storefront', 'Data'];
+const SERVICE = [['login', 'mail-relay', 'build-farm'], ['checkout', 'ledger', 'refunds'], ['web-shop', 'search', 'media'], ['warehouse', 'exports', 'reports']];
+const KIND = { b: 'Block', f: 'Fix', w: 'Watch' }, KIND_DID = { b: 'Stopped it', f: 'Removed the flaw', w: 'Reported it' };
+const RESULT = ['Held', 'Late', 'Missed'], RCOL = ['var(--r-held)', 'var(--r-late)', 'var(--r-missed)'];
+/* name, what it covers, who looks after it, its drawing */
+const LAYER = [
+  ['Edge', 'Where traffic arrives', 'Maya Lindqvist', '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c3 2.500 3 14.500 0 17M12 3.500c-3 2.500-3 14.500 0 17"/>'],
+  ['API', 'Every call between services', 'Tomas Reyes', '<circle cx="6" cy="6" r="2.500"/><circle cx="18" cy="18" r="2.500"/><path d="M8.500 6H15a3 3 0 0 1 3 3v6.500M6 8.500V15a3 3 0 0 0 3 3h6.500"/>'],
+  ['Application', "Acme's own code and its libraries", 'Priya Nair', '<path d="M6 3h8l5 5v13H6zM14 3v5h5M10.500 12 8.500 14.500l2 2.500M14 12l2 2.500-2 2.500"/>'],
+  ['Runtime', 'The service while it runs', 'Jonah Weiss', '<path d="M3 12h4l3-7 4 14 3-7h4"/>'],
+  ['Container', 'The image a service starts from', 'Aiko Brandt', '<path d="m12 3 8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>'],
+  ['Host', 'The operating system below', 'Sam Okoro', '<path d="M4 4h16v16H4zM8 9l3 3-3 3M13 15h3"/>'],
+  ['Hardware', 'Machines, racks and firmware', 'Ines Duarte', '<path d="M6 6h12v12H6zM10 10h4v4h-4zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>'],
+];
+const ATTACK = ['Injection', 'Stolen token', 'Request flood', 'Bad library', 'Data taken out', 'Container escape', 'Raised rights', 'Forged image', 'Tampered firmware', 'Leaked secret'];
+const N = null;
+/* layer, kind, name, what it does, usual minutes to act, its limit in minutes, chance of a miss, the attacks it answers,
+   the day it went on for each team (0 is before the log starts, N is not on), in trial, its drawing */
+const CTRL = [
+  [0, 'b', 'Front gate', 'It reads each request and refuses the ones that match a known attack.', .2, 1, .03, [0, 2], [0, 0, 0, 0], 0, '<path d="M4 20V9l8-5 8 5v11M9 20v-7h6v7M4 20h16"/>'],
+  [0, 'b', 'Rate fence', 'It slows down a caller that sends too much.', .5, 3, .04, [2, 1], [0, 0, 0, 0], 0, '<path d="M5 6v14M12 6v14M19 6v14M3 10h18M3 16h18"/>'],
+  [0, 'b', 'Bot sieve', 'It turns away scripts that pose as shoppers.', 1.5, 8, .08, [2, 1], [30, 0, 0, N], 0, '<path d="M3 5h18l-7 8v6l-4 2v-8z"/>'],
+  [0, 'b', 'Region lock', 'It closes sign-in from countries where Acme has no staff.', .3, 2, .03, [1], [0, 0, 60, 0], 0, '<path d="M12 21c5-5 7-8 7-11a7 7 0 0 0-14 0c0 3 2 6 7 11zM9.500 10h5"/>'],
+  [0, 'f', 'Cert renewer', 'It replaces a certificate a month before it lapses.', 180, 720, .02, [4], [0, 0, 0, 0], 0, '<path d="M5 4h14v11H5zM9 8h6M9 11h3M14 15v6l2-1.500 2 1.500v-6"/>'],
+  [0, 'w', 'Name watch', 'It finds hosts under acme.test that no team has claimed.', 240, 1440, .06, [4, 1], [0, 12, 0, 0], 0, '<path d="M4 8h10l6 4-6 4H4zM8 12h.1"/>'],
+  [1, 'b', 'Shape check', 'It refuses a request that does not fit the published format.', .2, 1, .04, [0, 4], [0, 0, 48, N], 0, '<path d="M4 4h7v7H4zM17 4l4 7h-8zM7.500 14a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM14 17l3 3 4-5"/>'],
+  [1, 'b', 'Token desk', 'It checks who a token belongs to and when it runs out.', .2, 1, .03, [1, 9], [0, 0, 0, 0], 0, '<circle cx="12" cy="12" r="8.500"/><path d="M12 7l1.500 3.500L17 12l-3.500 1.500L12 17l-1.500-3.500L7 12l3.500-1.500z"/>'],
+  [1, 'b', 'Quota meter', 'It counts the calls made with a key and stops at the limit.', 1, 5, .05, [2, 4], [0, 0, 74, 116], 0, '<path d="M4 17a8.500 8.500 0 1 1 16 0M12 15l4-6"/>'],
+  [1, 'f', 'Key turner', 'It swaps a leaked API key for a new one.', 35, 120, .06, [9, 1], [0, 20, 0, N], 0, '<circle cx="8" cy="8" r="4"/><path d="m11 11 9 9M17 17l2-2M14 14l2-2"/>'],
+  [1, 'w', 'Route census', 'It lists routes that are live but missing from the docs.', 360, 1440, .09, [4, 0], [0, N, 54, 0], 0, '<path d="M5 20V9a4 4 0 0 1 8 0v6a3 3 0 0 0 6 0V4M16 7l3-3 3 3"/>'],
+  [2, 'b', 'Query guard', 'It lets the database run prepared queries only.', .1, 1, .02, [0], [0, 0, 0, 88], 0, '<path d="M5 6c0-4 14-4 14 0v12c0 4-14 4-14 0zM5 6c0 4 14 4 14 0M5 12c0 4 14 4 14 0"/>'],
+  [2, 'f', 'Fix drafter', 'It writes a patch for a finding and opens a pull request.', 540, 2880, .14, [0, 3], [70, N, 102, N], 1, '<path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/>'],
+  [2, 'f', 'Library bump', 'It moves a library to the version without the flaw.', 1500, 4320, .05, [3], [0, 0, 0, 0], 0, '<path d="M4 4h4v16H4zM10 8h4v12h-4zM16 13h4v7h-4zM18 10V3M16 5l2-2 2 2"/>'],
+  [2, 'f', 'Secret sweep', 'It takes secrets out of the code and replaces them.', 95, 480, .05, [9], [0, 0, 34, 0], 0, '<path d="M14 4 9 13M5 20l3-7 6 3-2 5zM16 20h4"/>'],
+  [2, 'w', 'Code reader', 'It reads each change and points at the risky lines.', 14, 60, .08, [0, 9], [0, 0, 0, 0], 0, '<path d="M4 5h16M4 10h9M4 15h7M4 20h5"/><circle cx="16" cy="15" r="3.500"/><path d="m18.500 17.500 2.500 2.500"/>'],
+  [2, 'w', 'Replay bench', "It runs last year's attacks against each build.", 45, 240, .07, [0, 3, 1], [0, 0, N, N], 0, '<path d="M5 12a7 7 0 1 1 2 5M5 21v-4h4M11 9l4 3-4 3z"/>'],
+  [3, 'b', 'Call filter', 'It stops a process that calls something it never used before.', .4, 3, .07, [0, 3, 6], [0, 60, N, N], 0, '<path d="M3 7h6l6 10h6M3 17h6M15 7h6"/><path d="m18 4 3 3-3 3"/>'],
+  [3, 'b', 'Exit valve', 'It lets a service talk only to the hosts on its list.', .3, 2, .05, [4, 9], [0, 0, 110, N], 0, '<path d="M3 9v6l8-3zM21 9v6l-8-3zM12 12V5M8 5h8"/>'],
+  [3, 'f', 'Hot swap', 'It replaces a flawed library while the service keeps running.', 210, 1440, .16, [3], [96, N, N, N], 1, '<path d="M4 9h13l-4-4M20 15H7l4 4"/>'],
+  [3, 'w', 'Crash diary', 'It groups the crashes that look like an attack.', 8, 45, .09, [0, 5], [0, 25, 0, 0], 0, '<path d="M5 4h14v16H5zM12 4v5l-3 3 5 2-2 6"/>'],
+  [3, 'w', 'Memory watch', 'It looks for code that turns up in memory from nowhere.', 6, 30, .1, [3, 6], [0, 0, N, 130], 0, '<path d="M3 8h18v9H3zM7 8v4M11 8v4M15 8v4M6 17v3M18 17v3"/>'],
+  [4, 'b', 'Image seal', 'It starts only the images that Acme signed.', .5, 3, .04, [7], [0, 0, 64, N], 0, '<circle cx="12" cy="10" r="6"/><path d="m9.500 10 2 2 3.500-4M9 15.500 7.500 21l4.500-2 4.500 2L15 15.500"/>'],
+  [4, 'b', 'Shell lock', 'It refuses a shell inside a running container.', .3, 2, .08, [5, 6], [40, N, N, N], 0, '<path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3M12 14.500v2"/>'],
+  [4, 'f', 'Base rebuild', 'It builds every base image again each night.', 620, 1440, .04, [3, 7], [0, 0, 0, 120], 0, '<path d="M4 15h7v5H4zM13 15h7v5h-7zM8.500 9h7v5h-7zM12 6V3M9.500 4.500 12 3l2.500 1.500"/>'],
+  [4, 'w', 'Drift watch', 'It reports files that changed after the container started.', 25, 120, .15, [5, 7], [84, N, N, N], 1, '<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 14c3-3 6 3 9 0s6 3 9 0M12 18v3"/>'],
+  [5, 'b', 'Login gate', 'It asks for a hardware key at every admin login.', .4, 3, .02, [1, 6], [0, 0, 0, 0], 0, '<path d="M10 4h9v16h-9M4 12h10M11 9l3 3-3 3"/>'],
+  [5, 'b', 'Port closer', 'It shuts the ports that no service has asked for.', 4, 30, .06, [4, 6], [0, 0, 0, N], 0, '<circle cx="12" cy="12" r="8.500"/><path d="M8 9v3M16 9v3M9 16h6"/>'],
+  [5, 'f', 'Kernel swap', 'It fixes the kernel without a restart.', 780, 2880, .06, [5, 6], [0, 0, 90, N], 0, '<circle cx="12" cy="12" r="3"/><path d="M12 3.500a8.500 8.500 0 0 1 8.500 8.500M12 20.500A8.500 8.500 0 0 1 3.500 12M18 10l2.500 2L23 10M1 14l2.500-2L6 14"/>'],
+  [5, 'f', 'Package train', 'It installs the system updates every Tuesday.', 4300, 10080, .05, [3, 6], [0, 0, 0, 0], 0, '<path d="M3 7h8v8H3zM13 7h8v8h-8zM11 12h2"/><circle cx="7" cy="18" r="1.500"/><circle cx="17" cy="18" r="1.500"/>'],
+  [5, 'w', 'Process diary', 'It keeps a record of every program that starts.', 5, 30, .07, [5, 6], [0, 44, 0, N], 0, '<path d="M6 3h13v18H6zM3 8h5M3 12h5M3 16h5M12 8h4M12 12h4"/>'],
+  [6, 'b', 'Boot check', 'It starts a machine only from signed firmware.', .8, 5, .03, [8, 7], [0, 0, N, N], 0, '<path d="M12 3v8M7 6a8 8 0 1 0 10 0"/><path d="m9.500 14 2 2 3.500-3.500"/>'],
+  [6, 'f', 'Firmware round', 'It updates the firmware rack by rack.', 14000, 30240, .08, [8], [0, 0, 100, N], 0, '<path d="M4 4h16v5H4zM4 11h16v5H4zM7 6.500h.1M7 13.500h.1M12 18v4M10 20l2 2 2-2"/>'],
+  [6, 'w', 'Slot audit', 'It compares the parts in each rack with the order list.', 2600, 10080, .13, [8], [58, N, N, N], 1, '<path d="M4 4h10v16H4zM7 8h4M7 12h4M7 16h4M17 9l2 2 3-4M17 16l2 2 3-4"/>'],
+].map(([layer, kind, name, what, mid, limit, miss, attacks, on, trial, glyph], id) => ({ id, layer, kind, name, what, mid, limit, miss, attacks, on, trial: !!trial, glyph }));
+/* planned work closes gaps in the table above: control, teams, first week, weeks of trial, weeks to switch on, who runs it */
+const PLAN = [
+  ['Shell lock', [1, 2], 0, 2, 3, 'Aiko Brandt'], ['Image seal', [3], 1, 1, 2, 'Aiko Brandt'], ['Call filter', [2], 1, 2, 3, 'Jonah Weiss'], ['Boot check', [2, 3], 2, 3, 5, 'Ines Duarte'],
+  ['Port closer', [3], 3, 1, 2, 'Sam Okoro'], ['Exit valve', [3], 4, 2, 2, 'Jonah Weiss'], ['Drift watch', [1, 2], 4, 3, 4, 'Aiko Brandt'], ['Kernel swap', [3], 5, 2, 2, 'Sam Okoro'],
+  ['Fix drafter', [1], 6, 3, 3, 'Priya Nair'], ['Shape check', [3], 7, 1, 2, 'Tomas Reyes'], ['Hot swap', [1], 7, 3, 2, 'Jonah Weiss'], ['Firmware round', [3], 8, 1, 3, 'Ines Duarte'],
+].map(([name, teams, at, trial, roll, who], id) => ({ id, c: CTRL.find(c => c.name === name), teams, at, trial, roll, who }));
+/* the log: each control is tried about every other week on a service of each team that has it. The same seed gives the same log */
+const LOG = (() => {
+  let seed = 20261228; const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const bell = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd()), care = [.9, .7, 1.1, 1.6], out = [];
+  for (let w = 0; w < DAYS / 7; w++) for (const c of CTRL) for (let t = 0; t < 4; t++) {
+    const roll = rnd(), day = w * 7 + (rnd() < .92 ? Math.floor(rnd() * 5) : 5 + Math.floor(rnd() * 2)), hour = 7 + Math.floor(rnd() * 12), min = Math.floor(rnd() * 60);
+    const attack = c.attacks[Math.floor(rnd() * rnd() * c.attacks.length)], service = SERVICE[t][Math.floor(rnd() * 3)], luck = rnd(), pace = bell();
+    if (roll > .52 || c.on[t] === N || day < c.on[t]) continue;
+    const mins = luck < c.miss * care[t] * (1.5 - w / 26) ? null : Math.max(.05, c.mid * Math.exp(pace * .72));
+    out.push({ c, layer: c.layer, kind: c.kind, team: t, day, hour, min, attack, service, mins, result: mins === null ? 2 : mins > c.limit ? 1 : 0 });
+  }
+  out.sort((a, b) => a.day - b.day || a.hour - b.hour || a.min - b.min).forEach((r, i) => r.id = 'CK-' + (2001 + i));
+  return out;
+})();
+
+/* ================= the slice: a time range, a team, a layer, and the kinds that are switched on ================= */
+const S = { n: 12, team: -1, layer: -1, off: new Set(), metric: 'time', all: false };
+const shown = c => !S.off.has(c.kind) && !(c.trial && S.off.has('t'));
+const teams = () => S.team < 0 ? [0, 1, 2, 3] : [S.team];
+const from = () => DAYS - S.n * 7;
+const inSlice = (r, skip) => r.day >= from() && shown(r.c) && (skip === 'team' || S.team < 0 || r.team === S.team) && (skip === 'layer' || S.layer < 0 || r.layer === S.layer);
+let ROWS = [];
+/* share of control and team pairs that are on at the end of a day */
+const pairs = cs => cs.length * teams().length, onPairs = (cs, day) => cs.reduce((n, c) => n + teams().filter(t => c.on[t] !== N && c.on[t] <= day).length, 0);
+const cover = (cs, day) => pairs(cs) ? onPairs(cs, day) / pairs(cs) : 0;
+const inLayer = i => CTRL.filter(c => c.layer === i && shown(c));
+const count = rows => { const n = [0, 0, 0]; for (const r of rows) n[r.result]++; return n; };
+const pct = x => Math.round(x * 100) + '%', nf = n => n.toLocaleString('en-US'), many = (n, a, b) => nf(n) + ' ' + (n === 1 ? a : b || a + 's');
+const mid = list => { const a = list.slice().sort((x, y) => x - y), h = a.length >> 1; return a.length ? a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2 : null; };
+const answers = rows => rows.filter(r => r.mins !== null).map(r => r.mins);
+const lasts = m => m === null ? 'no answer' : m < 1 ? many(Math.max(1, Math.round(m * 60)), 'second') : m < 90 ? many(Math.round(m), 'minute') : m < 2160 ? many(Math.round(m / 60), 'hour') : many(Math.round(m / 1440), 'day');
+const short = m => m === null ? 'none' : m < 1 ? Math.max(1, Math.round(m * 60)) + ' s' : m < 90 ? Math.round(m) + ' min' : m < 2160 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d';
+const date = (d, o) => new Date(FIRST + d * 864e5).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', ...o });
+const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const ic = i => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${LAYER[i][3]}</svg>`, gl = c => `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true">${c.glyph}</svg>`;
+const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '';
+const split = n => `<div class="split" aria-hidden="true">${n.map((v, i) => v ? `<i style="--n:${v};--c:${RCOL[i]}"></i>` : '').join('')}</div>`;
+const srTable = (cap, head, rows) => `<div class="sr"><table><caption>${esc(cap)}</caption><thead><tr>${head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => '<tr>' + r.map((v, i) => i ? `<td>${esc(v)}</td>` : `<th scope="row">${esc(v)}</th>`).join('') + '</tr>').join('')}</tbody></table></div>`;
+
+/* ================= tooltip and chart frame: marks answer to the pointer and to the arrow keys ================= */
+const tip = document.body.appendChild(document.createElement('div')); tip.className = 'tip'; tip.setAttribute('aria-hidden', 'true');
+const hideTip = () => { tip.classList.remove('show'); $$('.hl').forEach(h => h.setAttribute('width', 0)); };
+function showTip(x, y, html) {
+  tip.innerHTML = html; tip.classList.add('show');
+  const w = tip.offsetWidth, h = tip.offsetHeight, W = document.documentElement.clientWidth;
+  tip.style.transform = `translate(${Math.round(Math.max(8, Math.min(W - w - 8, x + 16 + w > W - 8 ? x - w - 16 : x + 16)))}px,${Math.round(Math.max(8, y - h - 12 < 8 ? y + 20 : y - h - 12))}px)`;
+}
+/* marks: [{ x, y, w, h, tip, say }] in the drawing's own pixels. near: how far a small mark reaches */
+function chart(sel, W, H, body, marks, label, table, near) {
+  const box = $(sel);
+  box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" tabindex="0" aria-label="${esc(label)} Use the arrow keys to read the marks.">${body}<rect class="hl" width="0" height="0" rx="3"/></svg>${table}`;
+  const svg = box.firstElementChild, hl = svg.lastElementChild; let at = -1;
+  const mark = (i, x, y) => {
+    at = i; if (i < 0) return hideTip();
+    const m = marks[i], r = svg.getBoundingClientRect();
+    hl.setAttribute('x', m.x - 1); hl.setAttribute('y', m.y - 1); hl.setAttribute('width', m.w + 2); hl.setAttribute('height', m.h + 2);
+    showTip(x == null ? r.left + m.x + m.w / 2 : x, y == null ? r.top + m.y : y, m.tip);
+  };
+  const find = e => {
+    const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    if (!near) return marks.findIndex(m => x >= m.x && x < m.x + m.w && y >= m.y && y <= m.y + m.h);
+    let best = -1, d = near; marks.forEach((m, i) => { const v = Math.hypot(m.x + m.w / 2 - x, m.y + m.h / 2 - y); if (v < d) { d = v; best = i; } }); return best;
+  };
+  svg.addEventListener('pointermove', e => mark(find(e), e.clientX, e.clientY));
+  svg.addEventListener('pointerdown', e => mark(find(e), e.clientX, e.clientY));
+  svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); });
+  svg.addEventListener('blur', hideTip);
+  svg.addEventListener('keydown', e => {
+    const n = marks.length, k = e.key; if (!n) return;
+    const to = k === 'ArrowRight' || k === 'ArrowDown' ? (at + 1) % n : k === 'ArrowLeft' || k === 'ArrowUp' ? (at - 1 + n) % n : k === 'Home' ? 0 : k === 'End' ? n - 1 : null;
+    if (k === 'Escape') return hideTip(); if (to === null) return;
+    e.preventDefault(); svg.scrollIntoView({ block: 'nearest', behavior: 'instant' }); mark(to); $('#live').textContent = marks[to].say;
+  });
+}
+const T = (x, y, s, cls, end) => `<text x="${x}" y="${y}"${cls ? ` class="${cls}"` : ''}${end ? ` text-anchor="${end}"` : ''}>${esc(s)}</text>`;
+const wide = sel => Math.max(240, Math.floor($(sel).clientWidth));
+const tipRow = (c, name, v, round) => `<span><i class="sw ${round || ''}" style="--c:${c}"></i>${name}<em>${v}</em></span>`;
+
+/* ================= the seven layers ================= */
+const PITCH = 44, HW = 84, HH = 26, THICK = 36;
+/* the note beside each group of layers; its figures come from the slice */
+const NOTES = [
+  [[0, 1], 'Stopped before it reaches the code', cs => `${cs.filter(c => c.kind === 'b').length} of the ${many(cs.length, 'control')} here block. They act in ${lasts(mid(answers(ROWSL.filter(r => r.layer < 2 && r.kind === 'b'))))} as a rule.`],
+  [[2, 3], 'Where Acme changes its own code', cs => `${many(cs.filter(c => c.kind === 'f').length, 'control')} here ${cs.filter(c => c.kind === 'f').length === 1 ? 'removes' : 'remove'} a flaw for good, and ${cs.filter(c => c.kind === 'w').length} only report it.`],
+  [[4], 'Built again every night', () => 'A new image drops whatever changed in the old one.'],
+  [[5, 6], 'Fixed on a schedule', () => `Updates here take ${lasts(mid(answers(ROWSL.filter(r => r.layer > 4 && r.kind === 'f'))))}, so blocking comes first.`],
+];
+let ROWSL = []; /* the slice before the layer filter */
+function stackOnce() {
+  const slab = i => {
+    const y = 36 + PITCH * i, cs = CTRL.filter(c => c.layer === i);
+    const lamps = cs.map((c, k) => `<g class="lamp ${c.kind}" data-c="${c.id}"><rect x="${10 + k * 12}" y="${-3.5}" width="7" height="7" rx="${c.kind === 'b' ? 1.5 : 3.5}"/></g>`).join('');
+    return `<g class="slab" data-layer="${i}" data-z="l-${i}" tabindex="0" role="button" aria-pressed="false"><rect class="hit" x="164" y="${y + 8}" width="24" height="42"/><rect class="zr" x="184" y="${y + 8}" width="232" height="42" rx="6"/><g class="pl">
+      <path class="s2" d="M0 ${y}l${HW} ${HH}v${THICK}l-${HW}-${HH}Z"/><path class="s3" d="M${HW * 2} ${y}l-${HW} ${HH}v${THICK}l${HW}-${HH}Z"/><path class="s1" d="M${HW} ${y - HH}l${HW} ${HH}-${HW} ${HH}L0 ${y}Z"/>
+      <g transform="matrix(1 ${(HH / HW).toFixed(4)} 0 1 0 ${y + THICK / 2})"><rect class="tray" x="6" y="-7.500" width="73" height="15" rx="4"/>${lamps}</g>
+      <g transform="matrix(1 ${(-HH / HW).toFixed(4)} 0 1 ${HW * 1.5} ${y + HH / 2 + THICK / 2})"><svg class="li" x="-10" y="-10" width="20" height="20" viewBox="0 0 24 24">${LAYER[i][3]}</svg></g></g>
+      <text class="nm" x="192" y="${y + 26}"><tspan class="nn">${i + 1}</tspan> ${LAYER[i][0]}</text><text class="cv" x="206" y="${y + 43}"></text></g>`;
+  };
+  const brk = NOTES.map(([g], k) => { const a = 36 + PITCH * g[0] + 14, b = 36 + PITCH * g[g.length - 1] + 44; return `<path class="brk" data-g="${k}" d="${g.length > 1 ? `M424 ${a}h8v${b - a}h-8M432 ${(a + b) / 2}h8` : `M424 ${(a + b) / 2}h16`}"/>`; }).join('');
+  $('#stack').innerHTML = `<svg viewBox="0 0 440 368" role="group" aria-label="The seven layers, from the edge at the top to the hardware at the bottom">${LAYER.map((l, i) => slab(i)).reverse().join('')}${brk}</svg><div class="notes" id="notes"></div><div class="slice" id="slice" aria-live="polite"></div>`;
+}
+function stack() {
+  /* a phone gives the brackets' room to the names, so the words stay at reading size */
+  const tight = $('#stack').clientWidth < 460; $('#stack>svg').setAttribute('viewBox', tight ? '-8 0 356 368' : '0 0 440 368'); $$('.slab .zr').forEach(r => r.setAttribute('width', tight ? 160 : 232));
+  const cov = LAYER.map((l, i) => cover(inLayer(i), DAYS)), lows = cov.filter((v, i) => inLayer(i).length), low = Math.min(...lows);
+  $$('.slab').forEach(g => {
+    const i = +g.dataset.layer, cs = inLayer(i), txt = cs.length ? `${many(cs.length, 'control')}, ${pct(cov[i])} covered` : 'No control in this slice';
+    g.classList.toggle('on', S.layer === i); g.classList.toggle('least', cs.length > 0 && cov[i] === low && low < 1); g.setAttribute('aria-pressed', S.layer === i);
+    g.setAttribute('aria-label', `Layer ${i + 1}, ${LAYER[i][0]}. ${txt}`); $('.cv', g).textContent = txt;
+    $$('.s1,.s3', g).forEach(p => p.classList.add('edge'));
+    $$('.lamp', g).forEach(l => { const c = CTRL[l.dataset.c]; l.classList.toggle('off', !teams().some(t => c.on[t] !== N)); l.style.display = shown(c) ? '' : 'none'; });
+  });
+  $$('.brk').forEach(b => b.classList.toggle('on', NOTES[b.dataset.g][0].includes(S.layer)));
+  $('#notes').innerHTML = NOTES.map(([g, h, say]) => { const cs = g.flatMap(inLayer); return `<div><h3>${h}</h3><p>${cs.length ? say(cs) : 'Every control here is switched off by the filters.'}</p></div>`; }).join('');
+  const n = count(ROWS), all = ROWS.length, cs = S.layer < 0 ? CTRL.filter(shown) : inLayer(S.layer), who = S.team < 0 ? 'all four teams' : TEAM[S.team];
+  $('#slice').innerHTML = `<h3>${S.layer < 0 ? 'All seven layers' : LAYER[S.layer][0] + ', layer ' + (S.layer + 1)}</h3><p>${many(cs.length, 'control')} for ${who}, tried ${many(all, 'time')} in ${S.n} weeks.</p>${split(n)}
+    <dl class="kv">${n.map((v, i) => `<div><dt><i class="sw ${['', 'o', 'd'][i]}" style="--c:${RCOL[i]}"></i>${['Held in time', 'Late', 'Missed'][i]}</dt><dd>${nf(v)}</dd></div>`).join('')}
+    <div><dt>Switched on</dt><dd>${onPairs(cs, DAYS)} of ${pairs(cs)} pairs</dd></div>${S.layer < 0 ? '' : `<div><dt>Looked after by</dt><dd>${LAYER[S.layer][2]}</dd></div>`}</dl>`;
+}
+function minis() {
+  const a = from(), step = Array.from({ length: S.n + 1 }, (_, i) => a + i * 7);
+  $('#minis').innerHTML = LAYER.map((l, i) => {
+    const cs = inLayer(i), v = step.map(d => cover(cs, d)), x = k => k / S.n * 100, y = p => 46 - p * 44;
+    const line = v.map((p, k) => k ? `H${x(k).toFixed(1)}V${y(p).toFixed(1)}` : `M0 ${y(p).toFixed(1)}`).join('');
+    return `<button type="button" class="mini" data-layer="${i}" data-k="m${i}" aria-pressed="${S.layer === i}" aria-label="${l[0]}: ${cs.length ? `${pct(v[0])} covered ${S.n} weeks ago, ${pct(v[S.n])} now` : 'no control in this slice'}. Show only this layer"><span><b>${l[0]}</b>${cs.length ? pct(v[S.n]) : 'None'}</span>${cs.length ? `<svg viewBox="0 0 100 48" preserveAspectRatio="none" aria-hidden="true"><path class="ar" d="${line}V46H0Z"/><path class="base" d="M0 46H100"/><path class="ln" d="${line}"/></svg>` : ''}</button>`;
+  }).join('') + srTable('Coverage by layer', ['Layer', S.n + ' weeks ago', 'Now'], LAYER.map((l, i) => [l[0], pct(cover(inLayer(i), a)), pct(cover(inLayer(i), DAYS))]));
+}
+
+/* ================= block or fix ================= */
+function ways() {
+  for (const k of ['b', 'f']) {
+    const box = $('#dg-' + k), W = wide('#dg-' + k), H = 128, y = 46, small = W < 440;
+    const gw = 64, bw = small ? 104 : 144, bx = W - bw - 1, gx = Math.round((W - gw) * (small ? .4 : .46)), a = small ? 52 : 60;
+    const head = x => `<path class="hh" d="M${x} ${y}l-9-5v10z"/>`;
+    const app = (cls, l2) => `<g><rect class="${cls}" x="${bx}" y="${y - 28}" width="${bw}" height="56" rx="6"/>${T(bx + bw / 2, y - 4, 'Your app', '', 'middle')}${T(bx + bw / 2, y + 16, l2, 'd', 'middle')}</g>`;
+    const src = k === 'b' ? [gx, gx + gw, y + 28] : [bx, bx + bw, y + 28];
+    box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block" role="img" aria-label="${k === 'b' ? 'An attack stops at the control. The flaw is still in the app.' : 'An attack reaches the app and finds that the flaw is gone.'}"><path class="bm" d="M${src[0]} ${src[2]}H${src[1]}L${W - 4} ${H}H4Z"/>${T(0, y + 5, 'Attack')}`
+      + (k === 'b' ? `<path class="hit flow" d="M${a} ${y}H${gx - 10}"/>${head(gx - 2)}<path class="dash" d="M${gx + gw + 8} ${y}H${bx - 8}"/><rect class="gate" x="${gx}" y="${y - 28}" width="${gw}" height="56" rx="6"/><path class="xx" d="M${gx + 24} ${y - 8}l16 16m0-16-16 16"/>${app('bx', small ? 'still flawed' : 'flaw still there')}`
+        : `<path class="hit flow" d="M${a} ${y}H${bx - 10}"/>${head(bx - 2)}${app('gate', 'flaw removed')}`) + '</svg>';
+    const cs = CTRL.filter(c => c.kind === k && (S.layer < 0 || c.layer === S.layer) && shown(c)), rows = ROWS.filter(r => r.kind === k), m = mid(answers(rows)), n = count(rows);
+    $('#zc-' + k).innerHTML = `<header><i class="tm"></i><h3>${k === 'b' ? 'Block' : 'Fix'}</h3></header><p class="what">${k === 'b' ? 'A rule recognises the attack and stops it. Take the rule away and the attack works again.' : 'A team changes the code, the image, the kernel or the firmware. The attack has nothing left to use.'}</p>
+      <dl>${row('Speed', rows.length ? `${lasts(m)[0].toUpperCase() + lasts(m).slice(1)} at the median` : 'No checks in this slice')}${row('Checks', rows.length ? `${nf(n[0])} of ${nf(rows.length)} held in time` : '')}${row('Controls', cs.length ? `${cs.length}, such as ${list(cs.slice(0, 2).map(c => c.name))}` : 'None in this slice')}${row('Limit', k === 'b' ? 'Someone may find a way round the rule' : 'It has to be tested and released first')}</dl>`;
+  }
+}
+const LOGT = [[1 / 6, '10 s'], [1, '1 min'], [10, '10 min'], [60, '1 hour'], [1440, '1 day'], [10080, '1 week']], LO = Math.log(.05), HI = Math.log(80640);
+const logx = m => (Math.log(m) - LO) / (HI - LO);
+function hist() {
+  const W = wide('#p-hist'), L = W < 560 ? 0 : 128, rowH = L ? 64 : 84, top = 8, BINS = L ? 48 : 30, bw = (W - L) / BINS, kinds = ['b', 'f', 'w'].filter(k => !S.off.has(k)), H = top + rowH * kinds.length + 28;
+  let body = '', max = 1; const marks = [], tab = [];
+  const bins = kinds.map(k => { const b = Array(BINS).fill(0); for (const m of answers(ROWS.filter(r => r.kind === k))) b[Math.max(0, Math.min(BINS - 1, Math.floor(logx(m) * BINS)))]++; max = Math.max(max, ...b); return b; });
+  LOGT.forEach(([m, s], i) => { const x = Math.round(L + logx(m) * (W - L)); body += `<path class="grid" d="M${x} ${top}V${H - 24}"/>`; if (L || i % 2 === 0) body += T(x, H - 6, s, '', 'middle'); });
+  kinds.forEach((k, r) => {
+    const y1 = top + rowH * (r + 1) - 1, h = rowH - (L ? 12 : 44), list = answers(ROWS.filter(x => x.kind === k)), m = mid(list);
+    body += `<g class="${k}">` + (k === 'b' ? `<rect x="0" y="${y1 - rowH + 25}" width="8" height="8" rx="2" fill="var(--m)"/>` : `<circle cx="4" cy="${y1 - rowH + 29}" r="${k === 'f' ? 4 : 3}" fill="${k === 'f' ? 'var(--m)' : 'none'}"${k === 'w' ? ' stroke="var(--m)" stroke-width="2"' : ''}/>`) + T(16, y1 - rowH + 33, KIND[k], 't1') + T(L ? 0 : W, y1 - rowH + (L ? 51 : 33), list.length ? 'Median ' + short(m) : 'No checks', '', L ? '' : 'end');
+    bins[r].forEach((n, i) => {
+      if (!n) return; const bh = Math.max(2, n / max * h), x = L + i * bw, lo = Math.exp(LO + i / BINS * (HI - LO)), hi = Math.exp(LO + (i + 1) / BINS * (HI - LO));
+      body += `<path fill="var(--m)" d="M${(x + 1).toFixed(1)} ${y1}v${(-bh + 2).toFixed(1)}q0-2 2-2h${(bw - 6).toFixed(1)}q2 0 2 2v${(bh - 2).toFixed(1)}z"/>`;
+      marks.push({ x, y: y1 - h, w: bw, h, tip: `<b>${KIND[k]}</b>${many(n, 'check')} answered in ${short(lo)} to ${short(hi)}`, say: `${KIND[k]}: ${many(n, 'check')} in ${short(lo)} to ${short(hi)}` });
+    });
+    body += `<path class="base" d="M${L} ${y1 + .5}H${W}"/></g>`; tab.push([KIND[k], nf(list.length), lasts(m), lasts(list.length ? Math.min(...list) : null), lasts(list.length ? Math.max(...list) : null)]);
+  });
+  chart('#p-hist', W, H, body, marks, 'Three rows of columns on one log scale of time, one for each kind of control.', srTable('Time to act by kind', ['Kind', 'Answered checks', 'Median', 'Fastest', 'Slowest'], tab));
+}
+
+/* ================= controls by layer ================= */
+const kindRow = { b: 'Block', f: 'Fix', w: 'Watch' };
+function map() {
+  const li = LAYER.map((l, i) => {
+    if (S.layer >= 0 && S.layer !== i) return '';
+    const cs = inLayer(i); if (!cs.length) return '';
+    return `<li><div><button type="button" class="lhd" data-z="l-${i}" data-k="h${i}">${ic(i)}<span><b><i>${i + 1}</i> ${l[0]}</b><span>${l[1]}</span><small>${pct(cover(cs, DAYS))} covered</small></span></button></div><div class="lanes">`
+      + ['b', 'f', 'w'].map(k => { const mine = cs.filter(c => c.kind === k); return mine.length ? `<div class="lane ${k}" role="group" aria-label="${KIND[k]}"><p class="${k}"><i class="tm"></i>${kindRow[k]}</p><div style="--c:${mine.length};--cc:${mine.length === 4 ? 2 : Math.min(3, mine.length)}">${mine.map(tile).join('')}</div></div>` : ''; }).join('') + '</div></li>';
+  }).join('');
+  $('#map').innerHTML = li || '<li class="empty">No control matches the filters above.</li>';
+}
+function tile(c) {
+  const on = TEAM.filter((t, i) => c.on[i] !== N);
+  return `<button type="button" class="tile${c.trial ? ' tr' : ''}" data-z="c-${c.id}" data-k="c${c.id}" aria-label="${c.name}${c.trial ? ', in trial' : ''}. On for ${list(on)}">${gl(c)}<b>${c.name}</b><span class="pips" aria-hidden="true">${TEAM.map((t, i) => `<i class="${c.on[i] !== N ? 'y' : ''}${S.team === i ? ' me' : ''}"></i>`).join('')}</span>${c.trial ? '<span class="tag">Trial</span>' : ''}</button>`;
+}
+
+/* ================= attacks by layer ================= */
+const Q = [null, ['Under 80%', 'M6 6l12 12M18 6 6 18'], ['80% to 94%', 'M5 12h14'], ['95% or more', 'm5 13 4.500 4.500L19 7']];
+const grade = p => p >= .945 ? 3 : p >= .8 ? 2 : 1, qmark = g => `<svg class="q${g}" viewBox="0 0 24 24" aria-hidden="true"><path d="${Q[g][1]}"/></svg>`;
+function matrix() {
+  const cell = (a, i) => {
+    const rows = ROWS.filter(r => r.attack === a && r.layer === i); if (!rows.length) return '<td><span class="sock"></span><span class="sr">No check</span></td>';
+    const p = count(rows)[0] / rows.length;
+    return `<td><button type="button" class="cell" data-z="x-${a}-${i}" data-k="x${a}-${i}" aria-label="${ATTACK[a]} at the ${LAYER[i][0]} layer: ${pct(p)} of ${many(rows.length, 'check')} held">${qmark(grade(p))}${pct(p)}</button></td>`;
+  };
+  $('#matrix').innerHTML = `<table class="mx"><thead><tr><td></td>${LAYER.map((l, i) => `<th scope="col"${S.layer === i ? ' class="on"' : ''}>${l[0]}</th>`).join('')}</tr></thead><tbody>${ATTACK.map((n, a) => `<tr><th scope="row">${n}</th>${LAYER.map((l, i) => cell(a, i)).join('')}</tr>`).join('')}</tbody></table>`;
+}
+$('#mx-lgd').innerHTML = [3, 2, 1].map(g => `<li><svg class="q${g}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${Q[g][1]}"/></svg>${Q[g][0]}</li>`).join('');
+/* held share of each team in the first and the second half of the range */
+function slope() {
+  const half = from() + S.n * 3.5, base = LOG.filter(r => inSlice(r, 'team')), W = wide('#p-slope'), H = Math.max(280, Math.min(376, Math.floor($('#matrix').clientHeight - 24))), L = 44, R = 132;
+  const d = TEAM.map((t, i) => { const mine = base.filter(r => r.team === i), of = rows => rows.length ? count(rows)[0] / rows.length : null; return { t, i, a: of(mine.filter(r => r.day < half)), b: of(mine.filter(r => r.day >= half)) }; }).filter(x => x.a !== null && x.b !== null);
+  const lo = Math.max(0, Math.min(...d.flatMap(x => [x.a, x.b])) - .02), hi = Math.min(1, Math.max(...d.flatMap(x => [x.a, x.b])) + .005), y = p => 40 + (hi - p) / (hi - lo || 1) * (H - 72);
+  /* labels that would touch are pushed apart, in order */
+  const place = k => { const s = d.slice().sort((p, q) => q[k] - p[k]), at = {}; let last = -99; for (const x of s) { last = Math.max(last + 18, y(x[k])); at[x.i] = last; } const over = last - (H - 16); if (over > 0) for (const i in at) at[i] -= over; return at; };
+  const la = place('a'), lb = place('b'), x1 = L + 12, x2 = W - R; let body = T(x1, 16, 'First half', '', 'middle') + T(x2, 16, 'Second half', '', 'middle') + `<path class="grid" d="M${x1} 28V${H - 8}M${x2} 28V${H - 8}"/>`; const marks = [];
+  d.slice().sort((p, q) => (p.i === S.team) - (q.i === S.team)).forEach(x => {
+    const on = S.team === x.i, c = on ? 'var(--accent-fg)' : 'var(--mark-on)', ya = y(x.a), yb = y(x.b);
+    body += `<path class="ln" style="stroke:${c};stroke-width:${on ? 3 : 2}" d="M${x1} ${ya}L${x2} ${yb}"/><circle cx="${x1}" cy="${ya}" r="5" fill="${c}" stroke="var(--bg-inset)" stroke-width="2"/><circle cx="${x2}" cy="${yb}" r="5" fill="${c}" stroke="var(--bg-inset)" stroke-width="2"/>`
+      + `<path class="grid" style="shape-rendering:auto" d="M${x2 + 7} ${yb}L${x2 + 14} ${lb[x.i]}"/>` + T(x1 - 10, la[x.i] + 4, pct(x.a), '', 'end') + `<text x="${x2 + 18}" y="${lb[x.i] + 4}" class="${on ? 't1' : 't2'}"${on ? ' font-weight="600"' : ''}>${x.t} ${pct(x.b)}</text>`;
+    marks.push({ x: x2 + 14, y: lb[x.i] - 9, w: R - 14, h: 18, tip: `<b>${x.t}</b>${tipRow(c, 'First half', pct(x.a), 'd')}${tipRow(c, 'Second half', pct(x.b), 'd')}`, say: `${x.t}: ${pct(x.a)} then ${pct(x.b)}` });
+  });
+  chart('#p-slope', W, H, d.length ? body : T(0, 40, 'No checks in this slice', 't2'), marks, 'Two columns of dots joined by a line for each team.', srTable('Checks held by team', ['Team', 'First half', 'Second half'], d.map(x => [x.t, pct(x.a), pct(x.b)])), 60);
+  const best = d.slice().sort((p, q) => q.b - q.a - (p.b - p.a))[0], up = d.filter(x => Math.round(x.b * 100) > Math.round(x.a * 100)).length;
+  $('#slope-n').textContent = best ? `${up === 4 ? 'All four teams' : up ? ['One team', 'Two teams', 'Three teams'][up - 1] : 'No team'} held a larger share in the second half of the ${S.n} weeks.` : '';
+}
+
+/* ================= checks over time ================= */
+function cols() {
+  const daily = S.n === 4, n = daily ? 28 : S.n, len = daily ? 1 : 7, a = from(), W = wide('#p-cols'), H = 220, L = 32, top = 12, bot = H - 24, step = (W - L) / n, bw = Math.min(24, Math.max(4, step - (step > 14 ? 6 : 2)));
+  const b = Array.from({ length: n }, () => [0, 0, 0]); for (const r of ROWS) b[Math.floor((r.day - a) / len)][r.result]++;
+  const peak = Math.max(4, ...b.map(v => v[0] + v[1] + v[2])), tick = [1, 2, 5, 10, 20, 50].find(t => peak / t <= 5) || 100, max = Math.ceil(peak / tick) * tick, y = v => bot - v / max * (bot - top);
+  let body = ''; for (let t = 0; t <= max; t += tick) body += `<path class="${t ? 'grid' : 'base'}" d="M${L} ${Math.round(y(t)) + .5}H${W}"/>` + T(L - 8, y(t) + 4, t, '', 'end');
+  const every = Math.ceil(n / Math.max(2, Math.floor((W - L) / 72))), marks = [], rows = [];
+  b.forEach((v, i) => {
+    const x = L + i * step + (step - bw) / 2, name = daily ? date(a + i, { weekday: 'short' }) : `${date(a + i * 7)} to ${date(a + i * 7 + 6)}`; let base = bot;
+    /* misses stand on the baseline, so they can be compared; held closes the column */
+    [2, 1, 0].forEach(k => { if (!v[k]) return; const h = v[k] / max * (bot - top), last = ![1, 0].slice(2 - k).some(q => v[q]), r = last ? Math.min(3, h) : 0, hh = Math.max(1.5, h - (last ? 0 : 2)); body += `<path fill="${RCOL[k]}" d="M${x.toFixed(1)} ${base.toFixed(1)}v${(-hh + r).toFixed(1)}q0-${r} ${r}-${r}h${(bw - 2 * r).toFixed(1)}q${r} 0 ${r} ${r}v${(hh - r).toFixed(1)}z"/>`; base -= h; });
+    if (i % every === 0) body += T(L + i * step + step / 2, H - 4, date(a + i * len), '', 'middle');
+    marks.push({ x: L + i * step, y: top, w: step, h: bot - top, tip: `<b>${name}</b>${RESULT.map((q, k) => tipRow(RCOL[k], q, v[k], ['', 'o', 'd'][k])).join('')}`, say: `${name}: ${v[0]} held, ${v[1]} late, ${v[2]} missed` }); rows.push([name, ...v]);
+  });
+  $('#cols-h').textContent = daily ? 'Checks a day' : 'Checks a week'; $('#cols-s').textContent = many(ROWS.length, 'check') + ' from ' + date(a) + ' to ' + date(DAYS - 1);
+  chart('#p-cols', W, H, body, marks, 'Stacked columns of held, late and missed checks.', srTable('Checks by result', [daily ? 'Day' : 'Week', ...RESULT], rows));
+}
+function dots() {
+  const W = wide('#p-dots'), small = W < 560, L = small ? 0 : 104, rowH = small ? 48 : 36, a = from(), len = DAYS - a, ls = LAYER.map((l, i) => i).filter(i => S.layer < 0 || S.layer === i), H = 4 + ls.length * rowH + 24, x = d => L + 8 + (d + .5) / len * (W - L - 16);
+  let body = ''; const marks = [], seen = {}, bad = ROWS.filter(r => r.result);
+  ls.forEach((i, k) => { const y = 4 + rowH * k + rowH - 10; body += T(0, small ? y - 26 : y + 4 - 4, LAYER[i][0], 't2') + `<path class="grid" d="M${L} ${y + 5.5}H${W}"/>`; });
+  for (let w = 0; w <= S.n; w += S.n === 26 ? (small ? 8 : 4) : S.n === 12 ? (small ? 4 : 2) : 1) { if (w * 7 >= len) break; const at = Math.round(x(w * 7 - .5)); body += `<path class="grid" d="M${at + .5} 4V${H - 20}"/>` + T(at, H - 4, date(a + w * 7), '', w ? 'middle' : 'start'); }
+  bad.forEach(r => {
+    const key = r.layer + '-' + r.day, up = seen[key] = (seen[key] || 0) + 1, cx = x(r.day - a), cy = 4 + rowH * ls.indexOf(r.layer) + rowH - 10 - (up - 1) * 9;
+    body += r.result === 2 ? `<circle cx="${cx.toFixed(1)}" cy="${cy}" r="4.500" fill="var(--r-missed)" stroke="var(--bg-inset)" stroke-width="1.500"/>` : `<circle cx="${cx.toFixed(1)}" cy="${cy}" r="3.250" fill="var(--bg-inset)" stroke="var(--r-late)" stroke-width="2"/>`;
+    marks.push({ x: cx - 6, y: cy - 6, w: 12, h: 12, tip: `<b>${r.c.name}, ${RESULT[r.result].toLowerCase()}</b>${ATTACK[r.attack]} on ${r.service}.acme.test<br>${date(r.day, { weekday: 'long' })}${r.mins ? '<br>Took ' + lasts(r.mins) + ', limit ' + lasts(r.c.limit) : ''}`, say: `${r.c.name} ${RESULT[r.result].toLowerCase()} on ${date(r.day)}, ${ATTACK[r.attack]} on ${r.service}` });
+  });
+  chart('#p-dots', W, H, body, marks, 'A row for each layer with a mark on every day a check was late or missed.', srTable('Late and missed checks by layer', ['Layer', 'Late', 'Missed'], ls.map(i => { const n = count(ROWS.filter(r => r.layer === i)); return [LAYER[i][0], n[1], n[2]]; })), 16);
+}
+
+/* ================= controls in order ================= */
+function bars() {
+  const time = S.metric === 'time', d = CTRL.filter(c => shown(c) && (S.layer < 0 || c.layer === S.layer)).map(c => { const rows = ROWS.filter(r => r.c === c); return { c, rows, v: time ? mid(answers(rows)) : count(rows)[2] }; }).filter(x => x.rows.length && x.v).sort((p, q) => q.v - p.v || p.c.id - q.c.id);
+  const top = Math.max(1, ...d.map(x => x.v)), part = S.all ? d : d.slice(0, 10), w = v => time ? logx(v) / logx(80640) * 100 : v / top * 100;
+  const ticks = time ? LOGT.map(([m, s]) => [w(m), s]) : [0, .5, 1].map(k => Math.round(top * k)).filter((v, i, all) => all.indexOf(v) === i).map(v => [w(v), v]);
+  $('#rank-h').textContent = time ? 'Slowest to act' : 'Most checks missed'; $('#rank-s').textContent = time ? 'The median time of each control, on a log scale' : 'Checks where the control did nothing';
+  $('#bars').innerHTML = d.length ? `<div class="ax" aria-hidden="true"><div>${ticks.map(([x, s]) => `<span style="--x:${x.toFixed(1)}%">${s}</span>`).join('')}</div></div>` + part.map(({ c, v }) => `<button type="button" class="br ${c.kind}" data-z="c-${c.id}" data-k="b${c.id}" aria-label="${c.name}, ${KIND[c.kind]}, ${LAYER[c.layer][0]}: ${time ? lasts(v) : many(v, 'check') + ' missed'}">${gl(c)}<span><b>${c.name}</b><small>${LAYER[c.layer][0]}</small></span><span class="trk"><i style="--w:${w(v).toFixed(1)}%"></i></span><em>${time ? lasts(v) : v}</em></button>`).join('') : `<p class="empty">${time ? 'No control answered a check in this slice.' : 'No check was missed in this slice.'}</p>`;
+  const more = $('#more'); more.hidden = d.length <= 10; more.textContent = S.all ? 'Show the first ten' : `Show all ${d.length}`; more.setAttribute('aria-expanded', S.all);
+  $$('#metric button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.metric));
+}
+
+/* ================= planned work ================= */
+const PLAN0 = 189; /* Monday 4 January 2027, counted like the days of the log */
+function gantt() {
+  const d = PLAN.filter(p => shown(p.c) && (S.layer < 0 || p.c.layer === S.layer) && (S.team < 0 || p.teams.includes(S.team)));
+  $('#gantt').innerHTML = d.length ? `<div class="gt-h" aria-hidden="true"><div>${[0, 4, 8].map(w => `<span>${date(PLAN0 + w * 7)}</span>`).join('')}</div></div>` + d.map(p => `<button type="button" class="gt ${p.c.kind}" data-z="g-${p.id}" data-k="g${p.id}" aria-label="${p.c.name} for ${list(p.teams.map(t => TEAM[t]))}: starts ${date(PLAN0 + p.at * 7)}, on everywhere by ${date(PLAN0 + (p.at + p.trial + p.roll) * 7 - 3)}">${gl(p.c)}<span><b>${p.c.name}</b><small>${list(p.teams.map(t => TEAM[t]))}</small></span><span class="trk">${Array.from({ length: 12 }, (_, i) => `<i style="grid-column:${i + 1}"></i>`).join('')}<em class="try" style="--a:${p.at + 1};--n:${p.trial}"></em><em style="--a:${p.at + p.trial + 1};--n:${p.roll}"></em></span></button>`).join('') : '<p class="empty">Nothing is planned for this slice.</p>';
+  const cs = CTRL.filter(c => shown(c) && (S.layer < 0 || c.layer === S.layer)), now = onPairs(cs, DAYS), all = pairs(cs), adds = d.reduce((n, p) => n + p.teams.filter(t => teams().includes(t)).length, 0);
+  $('#plan-n').textContent = all ? `${many(all - now, 'pair')} of control and team ${all - now === 1 ? 'is' : 'are'} off today, and this work switches on ${adds === all - now && adds ? 'all of them' : adds}. Coverage goes from ${pct(now / all)} to ${pct((now + adds) / all)}.` : '';
+}
+
+/* ================= all checks ================= */
+let recs;
+function records() {
+  const rows = ROWS.map(r => ({ id: r.id, host: r.service + '.acme.test', result: RESULT[r.result], res: r.result, control: r.c.name, kind: KIND[r.kind], k: r.kind, layer: LAYER[r.layer][0], ln: r.layer, attack: ATTACK[r.attack], team: TEAM[r.team], mins: r.mins, t: r.day * 1440 + r.hour * 60 + r.min, when: `${date(r.day)}, ${String(r.hour).padStart(2, '0')}:${String(r.min).padStart(2, '0')}` }));
+  if (recs) return recs.rows(rows);
+  recs = recordsTable($('#records-table'), {
+    rows, noun: ['check', 'checks'], label: 'All checks in the slice', placeholder: 'Find a check, control or host', search: ['id', 'host', 'control', 'attack', 'team', 'layer'], size: 10, sort: { key: 't', dir: 'desc' },
+    cls: { seg: 'seg', pick: 'key', reset: 'key', step: 'key sq' },
+    seg: { key: 'result', label: 'Result', options: RESULT },
+    picks: [{ key: 'attack', label: 'Attack', options: ATTACK }, { key: 'control', label: 'Control' }],
+    columns: [
+      { key: 'id', label: 'Check', cell: r => `<b>${r.id}</b><small>${r.host}</small>` },
+      { key: 'result', label: 'Result', sort: r => r.res, cell: r => `<span class="res"><i class="sw ${['', 'o', 'd'][r.res]}" style="--c:${RCOL[r.res]}"></i>${r.result}</span>` },
+      { key: 'control', label: 'Control', cell: r => `<span class="ctl ${r.k}"><i class="tm"></i>${r.control}</span>` },
+      { key: 'layer', label: 'Layer', sort: r => r.ln },
+      { key: 'attack', label: 'Attack' },
+      { key: 'team', label: 'Team' },
+      { key: 'mins', label: 'Time to act', num: true, sort: r => r.mins === null ? -1 : r.mins, cell: r => r.mins === null ? 'No answer' : lasts(r.mins) },
+      { key: 't', label: 'Ran', num: true, cell: r => r.when },
+    ],
+  });
+}
+/* ================= records table: recordsTable(root, options) =================
+   One table with a search box, a segmented filter, choosers, sortable columns and pages. It only writes markup and rt-* classes: the look is the page's CSS.
+   options  rows      the records, plain objects
+            columns   [{ key, label, num, cls, cell(row), sort(row) }]  cell returns the cell's HTML and sort what to order by; both default to row[key]. sort: false leaves a column unsortable
+            search    the keys the search box reads
+            seg       { key, label, options }  one filter as a row of switches, each with its count
+            picks     [{ key, label, options }]  filters as choosers; without options they list the values found in the rows
+            sort      { key, dir }   size, sizes  rows a page   noun  ['run', 'runs']   glyph  { search, prev, next } as HTML
+            cls       { search, seg, pick, reset, table, step }  class names to add, so a part can wear a control the page already has
+   Returns { rows(next) }: swap the records, keep the filters and the sort, and go back to the first page. */
+function recordsTable(root, o) {
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cols = o.columns, picks = o.picks || [], noun = o.noun || ['row', 'rows'], sizes = o.sizes || [10, 25, 50], id = 'rt' + (recordsTable.n = (recordsTable.n || 0) + 1);
+  const G = Object.assign({ search: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>', prev: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.500"/></svg>', next: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.500 4.500 4.500-4.500 4.500"/></svg>' }, o.glyph);
+  const K = o.cls || {}, cl = k => 'rt-' + k + (K[k] ? ' ' + K[k] : '');
+  const st = { q: '', seg: '', pick: {}, sort: o.sort ? { ...o.sort } : null, page: 0, size: o.size || sizes[0] };
+  let rows = o.rows;
+  const found = k => Array.from(new Set(rows.map(r => String(r[k])))).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  /* does a row pass every filter, leaving out the one whose options are being counted */
+  const pass = (r, skip) => (!st.q || o.search.some(k => String(r[k]).toLowerCase().includes(st.q)))
+    && (!o.seg || skip === o.seg.key || !st.seg || String(r[o.seg.key]) === st.seg)
+    && picks.every(p => skip === p.key || !st.pick[p.key] || String(r[p.key]) === st.pick[p.key]);
+  const tally = k => { const n = { '': 0 }; for (const r of rows) if (pass(r, k)) { n[r[k]] = (n[r[k]] || 0) + 1; n['']++; } return n; };
+  const pick = (k, label) => `<button type="button" class="${cl('pick')}" data-k="${k}" aria-haspopup="listbox" aria-expanded="false"><span>${esc(label)}</span><b></b><i aria-hidden="true"></i></button>`;
+  const nf = n => (n || 0).toLocaleString('en-US');
+  const tdc = c => [c.num ? 'num' : '', c.cls || ''].join(' ').trim();
+
+  root.classList.add('rt');
+  root.innerHTML = `<div class="rt-bar"><label class="${cl('search')}">${G.search}<input type="search" placeholder="${esc(o.placeholder || 'Filter ' + noun[1])}" aria-label="${esc(o.placeholder || 'Filter ' + noun[1])}" spellcheck="false" autocomplete="off"></label>`
+    + (o.seg ? `<div class="${cl('seg')}" role="group" aria-label="${esc(o.seg.label)}">${[''].concat(o.seg.options || found(o.seg.key)).map(v => `<button type="button" data-v="${esc(v)}" aria-pressed="${!v}">${esc(v || 'All')}<b></b></button>`).join('')}</div>` : '')
+    + picks.map(p => pick(p.key, p.label)).join('') + `<button type="button" class="${cl('reset')}" hidden>Reset</button></div>`
+    + `<div class="rt-scroll"><table class="${cl('table')}" aria-label="${esc(o.label || noun[1])}"><thead><tr>${cols.map(c => `<th scope="col"${tdc(c) ? ` class="${tdc(c)}"` : ''}${c.sort === false ? `>${esc(c.label)}` : ` aria-sort="none"><button type="button" data-k="${c.key}">${esc(c.label)}<i aria-hidden="true"></i></button>`}</th>`).join('')}</tr></thead><tbody></tbody></table></div>`
+    + `<div class="rt-foot"><span class="rt-count" role="status"></span><span class="rt-pager">${pick('#size', 'Rows')}<button type="button" class="${cl('step')}" data-d="-1" aria-label="Previous page">${G.prev}</button><span class="rt-page"></span><button type="button" class="${cl('step')}" data-d="1" aria-label="Next page">${G.next}</button></span></div>`;
+  const $ = s => root.querySelector(s), input = $('input'), body = $('tbody'), steps = root.querySelectorAll('.rt-step');
+
+  function draw() {
+    const c = st.sort && cols.find(c => c.key === st.sort.key), dir = st.sort && st.sort.dir === 'desc' ? -1 : 1, by = r => typeof c.sort === 'function' ? c.sort(r) : r[c.key];
+    const all = rows.filter(r => pass(r));
+    if (c) all.sort((a, b) => { const x = by(a), y = by(b); return dir * (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true })); });
+    const pages = Math.max(1, Math.ceil(all.length / st.size)); st.page = Math.max(0, Math.min(st.page, pages - 1));
+    const from = st.page * st.size, part = all.slice(from, from + st.size);
+    body.innerHTML = part.length ? part.map(r => '<tr>' + cols.map(c => `<td${tdc(c) ? ` class="${tdc(c)}"` : ''}>${c.cell ? c.cell(r) : esc(r[c.key])}</td>`).join('') + '</tr>').join('')
+      : `<tr class="rt-none"><td colspan="${cols.length}">No ${esc(noun[1])} match these filters. <button type="button" class="rt-clear">Clear filters</button></td></tr>`;
+    $('.rt-count').textContent = (all.length ? `${from + 1} to ${from + part.length} of ${nf(all.length)}` : '0') + ' ' + noun[all.length === 1 ? 0 : 1] + (all.length < rows.length ? `, filtered from ${nf(rows.length)}` : '');
+    $('.rt-page').textContent = `${st.page + 1} / ${pages}`; steps[0].disabled = st.page === 0; steps[1].disabled = st.page >= pages - 1;
+    if (o.seg) { const n = tally(o.seg.key); root.querySelectorAll('.rt-seg button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.v === st.seg); b.lastElementChild.textContent = nf(n[b.dataset.v]); }); }
+    root.querySelectorAll('.rt-pick').forEach(b => { const k = b.dataset.k; b.querySelector('b').textContent = k === '#size' ? st.size : st.pick[k] || 'All'; b.classList.toggle('on', k !== '#size' && !!st.pick[k]); });
+    root.querySelectorAll('th[aria-sort]').forEach(th => th.setAttribute('aria-sort', c && th.firstElementChild.dataset.k === c.key ? (dir > 0 ? 'ascending' : 'descending') : 'none'));
+    $('.rt-reset').hidden = !(st.q || st.seg || picks.some(p => st.pick[p.key]));
+  }
+
+  /* a chooser's list: a listbox the page draws, so it wears the theme and never the system's popup. Arrow keys, Home/End, typing a name, Enter, Escape */
+  const menu = document.createElement('div'); menu.className = 'rt-menu'; menu.setAttribute('role', 'listbox'); menu.tabIndex = -1; menu.hidden = true; document.body.append(menu);
+  let forBtn = null, opts = [], at = -1, typed = '', typedAt = 0;
+  const setAt = (i, quiet) => { at = i; opts.forEach((el, n) => el.classList.toggle('act', n === i)); const el = opts[i]; if (!el) return; menu.setAttribute('aria-activedescendant', el.id); if (!quiet) el.scrollIntoView({ block: 'nearest' }); };
+  function open(btn) {
+    close(); const k = btn.dataset.k, p = picks.find(p => p.key === k), n = p && tally(k), cur = p ? st.pick[k] || '' : String(st.size);
+    const list = p ? [['', 'All']].concat((p.options || found(k)).map(v => [v, v])) : sizes.map(v => [String(v), v + ' rows']);
+    menu.innerHTML = list.map(([v, label], i) => `<div role="option" id="${id}-${i}" data-v="${esc(v)}" aria-selected="${v === cur}"><span>${esc(label)}</span>${n ? `<b>${nf(n[v])}</b>` : ''}</div>`).join('');
+    opts = Array.from(menu.children); forBtn = btn; typed = ''; btn.setAttribute('aria-expanded', 'true'); menu.setAttribute('aria-label', p ? p.label : 'Rows a page'); menu.hidden = false; menu.scrollTop = 0;
+    const r = btn.getBoundingClientRect(), below = innerHeight - r.bottom, up = below < 200 && r.top > below; /* above the control only when there is no room under it */
+    menu.style.minWidth = Math.round(r.width) + 'px'; menu.style.maxHeight = Math.max(120, Math.min(340, (up ? r.top : below) - 12)) + 'px';
+    menu.style.left = Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, r.left)) + 'px';
+    menu.style.top = up ? 'auto' : r.bottom + 4 + 'px'; menu.style.bottom = up ? innerHeight - r.top + 4 + 'px' : 'auto';
+    setAt(Math.max(0, opts.findIndex(el => el.getAttribute('aria-selected') === 'true'))); menu.focus({ preventScroll: true });
+  }
+  function close(refocus) { if (!forBtn) return; const b = forBtn; forBtn = null; menu.hidden = true; b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus({ preventScroll: true }); }
+  function choose(i) { const b = forBtn, el = opts[i]; close(true); if (!b || !el) return; if (b.dataset.k === '#size') st.size = +el.dataset.v; else st.pick[b.dataset.k] = el.dataset.v; st.page = 0; draw(); }
+  menu.addEventListener('keydown', e => {
+    const n = opts.length, k = e.key;
+    if (k === 'ArrowDown') setAt((at + 1) % n); else if (k === 'ArrowUp') setAt((at - 1 + n) % n);
+    else if (k === 'Home' || k === 'PageUp') setAt(0); else if (k === 'End' || k === 'PageDown') setAt(n - 1);
+    else if (k === 'Enter' || k === ' ') choose(at); else if (k === 'Escape') close(true);
+    else if (k === 'Tab') { close(true); return; } /* focus is back on the control, so Tab moves on from there */
+    else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) { /* type a name to jump to it */
+      const t = Date.now(); typed = (t - typedAt > 700 ? '' : typed) + k.toLowerCase(); typedAt = t;
+      for (let j = 0, from = typed.length > 1 ? at : at + 1; j < n; j++) { const i = (from + j) % n; if (opts[i].textContent.trim().toLowerCase().startsWith(typed)) { setAt(i); break; } }
+    } else return;
+    e.preventDefault(); e.stopPropagation();
+  });
+  menu.addEventListener('click', e => { const el = e.target.closest('[role="option"]'); if (el) choose(opts.indexOf(el)); });
+  menu.addEventListener('pointermove', e => { const i = opts.indexOf(e.target.closest('[role="option"]')); if (i >= 0 && i !== at) setAt(i, true); });
+  menu.addEventListener('focusout', e => { if (forBtn && e.relatedTarget !== forBtn && !menu.contains(e.relatedTarget)) close(); });
+  document.addEventListener('pointerdown', e => { if (forBtn && !menu.contains(e.target) && !forBtn.contains(e.target)) close(); }, true);
+  addEventListener('resize', () => close()); addEventListener('scroll', e => { if (e.target !== menu) close(); }, true);
+
+  root.addEventListener('keydown', e => { const b = e.target.closest('.rt-pick'); if (b && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); open(b); } });
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.classList.contains('rt-pick')) return forBtn === b ? close(true) : open(b);
+    if (b.classList.contains('rt-step')) st.page += +b.dataset.d;
+    else {
+      if (b.closest('.rt-seg')) st.seg = b.dataset.v;
+      else if (b.closest('thead')) { const k = b.dataset.k, same = st.sort && st.sort.key === k; st.sort = { key: k, dir: same ? (st.sort.dir === 'asc' ? 'desc' : 'asc') : cols.find(c => c.key === k).num ? 'desc' : 'asc' }; } /* numbers start from the largest */
+      else if (b.matches('.rt-reset, .rt-clear')) { st.q = input.value = ''; st.seg = ''; st.pick = {}; input.focus({ preventScroll: true }); } /* the button is about to go */
+      else return;
+      st.page = 0;
+    }
+    draw();
+  });
+  input.addEventListener('input', () => { st.q = input.value.trim().toLowerCase(); st.page = 0; draw(); });
+  draw();
+  return { rows(next) { rows = next; st.page = 0; draw(); } };
+}
+
+/* ================= the callout: what you point at, a beam, and its detail ================= */
+const zoom = (() => {
+  const NS = 'http://www.w3.org/2000/svg', calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const beam = document.body.appendChild(document.createElementNS(NS, 'svg')), poly = beam.appendChild(document.createElementNS(NS, 'path')), ring = beam.appendChild(document.createElementNS(NS, 'rect'));
+  beam.setAttribute('aria-hidden', 'true'); poly.setAttribute('class', 'be'); ring.setAttribute('class', 'rg'); ring.setAttribute('rx', 6);
+  const card = document.body.appendChild(document.createElement('div')); card.id = 'zm'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Detail');
+  let at = null, pin = false, soon = 0, touch = false;
+  const shut = '<button type="button" class="key sq cl" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+  const tried = rows => { const n = count(rows); return rows.length ? `${n[0]} held, ${n[1]} late and ${n[2]} missed in ${S.n} weeks` : 'None in this slice'; };
+  /* one square a week: the worst thing that happened in it */
+  const weeks = rows => `<div class="wk" aria-hidden="true">${Array.from({ length: S.n }, (_, w) => { const mine = rows.filter(r => Math.floor((r.day - from()) / 7) === w); return `<i${mine.length ? ` style="--c:${RCOL[Math.max(...mine.map(r => r.result))]}"` : ''}></i>`; }).join('')}</div><p>One square a week, coloured by its worst check</p>`;
+  const act = (d, s) => `<button type="button" class="key" ${d}>${s}</button>`;
+  /* writes the card and returns the kind that colours it */
+  function fill(id) {
+    const [t, a, b] = id.split('-');
+    const put = (pic, name, sub, what, rows, end) => { card.innerHTML = `<header>${pic}<div><h4>${name}</h4><p>${sub}</p></div></header><p class="what">${what}</p>${rows ? `<dl>${rows}</dl>` : ''}${end || ''}${shut}`; };
+    if (t === 'c') {
+      const c = CTRL[a], rows = ROWS.filter(r => r.c === c), on = TEAM.filter((n, i) => c.on[i] !== N), p = PLAN.filter(p => p.c === c);
+      put(gl(c), c.name, `${KIND[c.kind]}, ${LAYER[c.layer][0]} layer${c.trial ? ', in trial' : ''}`, c.what,
+        row('On for', list(on)) + row('Planned', p.length ? list(p.flatMap(q => q.teams).map(i => TEAM[i])) + ' from ' + date(PLAN0 + p[0].at * 7) : '') + row('Answers', list(c.attacks.map((i, k) => k ? ATTACK[i].toLowerCase() : ATTACK[i]))) + row('Acts in', `${lasts(mid(answers(rows)) ?? c.mid)}, with a limit of ${lasts(c.limit)}`) + row('Checks', tried(rows)) + row('Owner', LAYER[c.layer][2]),
+        weeks(rows) + `<div class="acts">${act(`data-find="${c.name}"`, 'See its checks')}</div>`);
+      return c.kind;
+    }
+    if (t === 'l') {
+      const i = +a, cs = inLayer(i), rows = LOG.filter(r => inSlice(r, 'layer') && r.layer === i), of = k => cs.filter(c => c.kind === k).map(c => c.name).join(', '), off = pairs(cs) - onPairs(cs, DAYS);
+      put(ic(i), `${i + 1}. ${LAYER[i][0]}`, LAYER[i][1], `${pct(cover(cs, DAYS))} covered. ${off ? many(off, 'pair') + ' of control and team ' + (off === 1 ? 'is' : 'are') + ' still off.' : 'Every control is on.'}`,
+        row('Block', of('b')) + row('Fix', of('f')) + row('Watch', of('w')) + row('Checks', tried(rows)) + row('Owner', LAYER[i][2]), weeks(rows) + `<div class="acts">${act(`data-layer="${S.layer === i ? -1 : i}"`, S.layer === i ? 'Show every layer' : 'Show only this layer')}</div>`);
+      return '';
+    }
+    if (t === 'x') {
+      const rows = ROWS.filter(r => r.attack === +a && r.layer === +b), cs = [...new Set(rows.map(r => r.c))], n = count(rows), last = rows.filter(r => r.result === 2).pop(), g = grade(n[0] / rows.length);
+      put(ic(+b), ATTACK[a], `At the ${LAYER[b][0]} layer`, `${pct(n[0] / rows.length)} of ${many(rows.length, 'check')} held in time.`,
+        cs.map(c => { const m = rows.filter(r => r.c === c); return row(c.name, tried(m)); }).join('') + row('Last miss', last ? `${last.c.name} on ${last.service}, ${date(last.day)}` : 'None in this range'), weeks(rows) + `<div class="acts">${act(`data-find="${ATTACK[a]}" data-in="${b}"`, 'See these checks')}</div>`);
+      return g === 1 ? 'r1' : '';
+    }
+    const p = PLAN[a], c = p.c, end = PLAN0 + (p.at + p.trial + p.roll) * 7 - 3;
+    put(gl(c), c.name, `For ${list(p.teams.map(i => TEAM[i]))}`, c.what, row('Trial', `${date(PLAN0 + p.at * 7)}, for ${many(p.trial, 'week')}`) + row('On', `${date(PLAN0 + (p.at + p.trial) * 7)} to ${date(end)}`) + row('Services', p.teams.flatMap(i => SERVICE[i]).join(', ')) + row('Run by', p.who));
+    return c.kind;
+  }
+  /* everything that moves is one list of numbers: the card's x, y, scale and opacity, the ring's box and the beam's four corners.
+     One loop eases them all, so they never part, and a new target starts from wherever they are */
+  let now = null, to = null, raf = 0;
+  const paint = () => {
+    const [x, y, s, o, rx, ry, rw, rh, ...q] = now;
+    card.style.transform = `translate(${x}px,${y}px) scale(${s})`; card.style.opacity = beam.style.opacity = o;
+    ring.setAttribute('x', rx); ring.setAttribute('y', ry); ring.setAttribute('width', Math.max(0, rw)); ring.setAttribute('height', Math.max(0, rh));
+    poly.setAttribute('d', 'M' + [0, 2, 4, 6].map(i => q[i].toFixed(1) + ' ' + q[i + 1].toFixed(1)).join('L') + 'Z');
+  };
+  const glide = (end, ms, done) => {
+    cancelAnimationFrame(raf); const was = now || end; let t0 = 0; to = end;
+    if (calm.matches) { now = end; paint(); if (done) done(); return; }
+    const step = t => { t0 = t0 || t; const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 4); now = was.map((v, i) => v + (end[i] - v) * e); paint(); if (k < 1) raf = requestAnimationFrame(step); else { card.classList.remove('mv'); if (done) done(); } };
+    card.classList.add('mv'); raf = requestAnimationFrame(step);
+  };
+  const hide = () => { card.className = 'zm'; beam.setAttribute('class', 'zb'); beam.style.opacity = 0; now = null; };
+  const drop = () => { clearTimeout(soon); if (!at) return false; at.classList.remove('zsrc'); $$('.zoomed').forEach(p => p.classList.remove('zoomed')); at.removeAttribute('aria-describedby'); at = null; pin = false; card.classList.remove('pin'); return true; };
+  const close = fast => { if (!drop()) return; if (fast === true) { cancelAnimationFrame(raf); return hide(); } const e = to.slice(); e[2] = .97; e[3] = 0; glide(e, 160, hide); };
+  function open(el, keep) {
+    clearTimeout(soon); hideTip();
+    if (at === el) { if (keep && !pin) { pin = true; card.classList.add('pin'); if (!touch) $('.cl', card).focus({ preventScroll: true }); } return; }
+    drop(); at = el; pin = !!keep;
+    const was = now, kind = fill(el.dataset.z), r = ($('.zr', el) || el).getBoundingClientRect();
+    card.className = 'zm show ' + kind + (pin ? ' pin' : ''); card.scrollTop = 0;
+    const w = card.offsetWidth, h = card.offsetHeight, gap = 32, W = document.documentElement.clientWidth, H = innerHeight, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const right = W - 8 - r.right, left = r.left - 8, clamp = (v, a, b) => Math.max(a, Math.min(b, v)); let x, y, d, ox, oy;
+    if (Math.max(right, left) >= w + gap) {
+      const go = right >= w + gap; x = go ? r.right + gap : r.left - gap - w; y = clamp(cy - h / 2, 8, Math.max(8, H - h - 8)); ox = go ? 0 : w; oy = clamp(cy - y, 0, h);
+      d = go ? [r.right, r.top, x, y + 8, x, y + h - 8, r.right, r.bottom] : [r.left, r.top, x + w, y + 8, x + w, y + h - 8, r.left, r.bottom];
+    } else {
+      const g = 16, down = H - r.bottom >= r.top; x = clamp(cx - w / 2, 8, Math.max(8, W - w - 8)); y = down ? Math.min(r.bottom + g, Math.max(8, H - h - 8)) : Math.max(8, r.top - g - h); ox = clamp(cx - x, 0, w); oy = down ? 0 : h;
+      d = down ? [r.left, r.bottom, x + 8, y, x + w - 8, y, r.right, r.bottom] : [r.left, r.top, x + 8, y + h, x + w - 8, y + h, r.right, r.top];
+    }
+    const end = [x, y, 1, 1, r.left - 2, r.top - 2, r.width + 4, r.height + 4, ...d];
+    el.classList.add('zsrc'); el.closest('.pane').classList.add('zoomed'); el.setAttribute('aria-describedby', 'zm'); beam.setAttribute('class', 'zb ' + kind);
+    /* the first one grows out of the thing itself. After that the open card slides over to the next */
+    if (!was) { const s = .88, q = d.slice(); q[2] = q[0]; q[3] = q[1]; q[4] = q[6]; q[5] = q[7]; now = [x + ox * (1 - s), y + oy * (1 - s), s, 0, ...end.slice(4, 8), ...q]; paint(); }
+    glide(end, was ? 300 : 260); if (pin && !touch) $('.cl', card).focus({ preventScroll: true });
+  }
+  const hit = e => e.target.closest && e.target.closest('[data-z]');
+  document.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; }, true);
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType === 'touch' || pin) return; const el = hit(e); clearTimeout(soon);
+    if (!el) { if (at) soon = setTimeout(close, 140); return; }
+    if (el !== at) soon = setTimeout(() => open(el), at ? 70 : 180);
+  });
+  document.documentElement.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !pin) close(); });
+  document.addEventListener('click', e => {
+    if (card.contains(e.target)) {
+      const b = e.target.closest('button'); if (!b) return; const was = at;
+      if (b.matches('.cl')) { close(); if (was) was.focus({ preventScroll: true }); }
+      else if (b.dataset.find) { close(true); find(b.dataset.find, b.dataset.in); }
+      else if (b.dataset.layer) { close(true); pickLayer(+b.dataset.layer); }
+      return;
+    }
+    const el = hit(e); if (!el) { close(); return; }
+    if (el.dataset.layer) return; /* a slab filters the page instead */
+    if (el === at && pin) close(); else open(el, true);
+  });
+  document.addEventListener('focusin', e => { if (e.target.matches('[data-z]') && e.target.matches(':focus-visible') && !pin) open(e.target); });
+  document.addEventListener('focusout', e => { if (!pin && e.target === at) close(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && at) { const was = at, had = pin; e.stopPropagation(); close(); if (had) was.focus({ preventScroll: true }); }
+    else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.slab')) { e.preventDefault(); pickLayer(S.layer === +e.target.dataset.layer ? -1 : +e.target.dataset.layer); }
+    else if (e.key === 'Tab' && pin && card.contains(e.target)) { const f = $$('button', card), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); }
+  }, true);
+  addEventListener('resize', () => close(true));
+  addEventListener('scroll', e => { if (!card.contains(e.target)) { close(); hideTip(); } }, { passive: true, capture: true });
+  hide(); return { close };
+})();
+
+/* ================= filters: every one of them repaints the page from the same rows ================= */
+$('#team').innerHTML = ['All teams', ...TEAM].map((t, i) => `<button type="button" data-t="${i - 1}" aria-pressed="${!i}">${t}</button>`).join('');
+$('#kinds').innerHTML = [['b', 'Block'], ['f', 'Fix'], ['w', 'Watch'], ['t', 'In trial']].map(([k, s]) => `<button type="button" class="chip ${k}" data-kind="${k}" aria-pressed="true">${k === 't' ? '<span class="tag">Trial</span>' : '<i class="tm"></i>'}${s}</button>`).join('');
+function paint() {
+  zoom.close(true); hideTip();
+  const had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null, inTable = document.activeElement && document.activeElement.closest('#records-table');
+  ROWSL = LOG.filter(r => inSlice(r, 'layer')); ROWS = ROWSL.filter(r => S.layer < 0 || r.layer === S.layer);
+  [stack, minis, ways, hist, map, matrix, slope, cols, dots, bars, gantt, records].forEach(f => f());
+  if (had && !inTable) { const el = $(`[data-k="${had}"]`); if (el) el.focus({ preventScroll: true }); }
+  $$('#range button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === S.n));
+  $$('#team button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.t === S.team));
+  $$('#kinds button').forEach(b => b.setAttribute('aria-pressed', !S.off.has(b.dataset.kind)));
+  const only = $('#only'); only.hidden = S.layer < 0;
+  if (S.layer >= 0) { only.innerHTML = `Only ${LAYER[S.layer][0].toLowerCase() === 'api' ? 'API' : LAYER[S.layer][0].toLowerCase()}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`; only.setAttribute('aria-label', `Only the ${LAYER[S.layer][0]} layer is shown. Show every layer`); }
+}
+function pickLayer(i) { S.layer = S.layer === i ? -1 : i; paint(); }
+/* from a callout to its rows: put the name in the table's search box and go there */
+function find(text, layer) {
+  if (layer != null) { S.layer = +layer; paint(); }
+  const reset = $('#records-table .rt-reset'); if (!reset.hidden) reset.click();
+  const box = $('#records-table input'); box.value = text; box.dispatchEvent(new Event('input'));
+  $('#checks').scrollIntoView(); box.focus({ preventScroll: true });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#range button,#team button,#kinds button,#metric button,#more,#only,.slab,.mini'); if (!b) return;
+  const d = b.dataset;
+  if (d.n) S.n = +d.n; else if (d.t) S.team = +d.t; else if (d.m) S.metric = d.m; else if (b.id === 'more') S.all = !S.all; else if (b.id === 'only') { S.layer = -1; $('#range button[aria-pressed=true]').focus({ preventScroll: true }); }
+  else if (d.kind) { if (!S.off.delete(d.kind)) S.off.add(d.kind); if (['b', 'f', 'w'].every(k => S.off.has(k))) S.off = new Set(); } /* switching off the last kind brings all of them back */
+  else return pickLayer(+d.layer);
+  if (d.m || b.id === 'more') { zoom.close(true); bars(); } else paint();
+});
+stackOnce(); paint();
+{ const all = pairs(CTRL); $('#lede').textContent = `Acme runs ${CTRL.length} of its own controls on seven layers, from the edge to the hardware. Each is tested on the services of four teams, and ${pct(onPairs(CTRL, DAYS) / all)} of the ${all} possible pairs are switched on.`; }
+
+/* drawings are sized in pixels, so they are drawn again when the column changes width */
+let width = 0, redraw = 0;
+const again = () => { clearTimeout(redraw); redraw = setTimeout(() => { zoom.close(true); [stack, ways, hist, slope, cols, dots].forEach(f => f()); }, 80); };
+new ResizeObserver(() => { const w = $('#main').clientWidth; if (width && w !== width) again(); width = w; }).observe($('#main'));
+if (document.fonts) document.fonts.ready.then(again);
+
+/* ================= the bar, the contents beside the page, the scheme key ================= */
+(() => {
+  const root = document.documentElement, nav = $('#nv'), key = $('button', nav), links = $$('#nv-l a'), plate = $('#nv-l>u'), parts = links.map(a => $(a.getAttribute('href')));
+  const measure = () => {
+    root.style.setProperty('--bar', (getComputedStyle($('#bar')).position === 'sticky' ? $('#bar').offsetHeight : 0) + 'px');
+    /* the folded keys stand on top of the tweak dock, or beside its chip */
+    const dock = $('#tweaks'); root.style.setProperty('--dock', (dock && !dock.hidden ? innerHeight - dock.getBoundingClientRect().top + 8 : dock ? 56 : 16) + 'px');
+    place();
+  };
+  const place = () => { const a = links.find(a => a.hasAttribute('aria-current')); if (a) plate.style.setProperty('--y', a.offsetTop + 'px'); };
+  const open = on => { nav.classList.toggle('open', on); key.setAttribute('aria-expanded', on); place(); };
+  let busy = 0;
+  const spy = () => { busy = 0; const line = innerHeight * .35; let i = parts.findLastIndex(p => p.getBoundingClientRect().top < line); if (innerHeight + scrollY > root.scrollHeight - 8) i = parts.length - 1; links.forEach((a, k) => k === Math.max(0, i) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')); place(); };
+  addEventListener('scroll', () => { if (!busy) busy = requestAnimationFrame(spy); }, { passive: true });
+  key.addEventListener('click', () => open(!nav.classList.contains('open')));
+  document.addEventListener('click', e => { if (!key.contains(e.target) && (!nav.contains(e.target) || e.target.closest('a'))) open(false); });
+  nav.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { open(false); key.focus(); } });
+  document.addEventListener('tweakchange', () => requestAnimationFrame(measure)); addEventListener('resize', measure); measure(); spy();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', measure);
+
+  const btn = $('.scheme'), sys = matchMedia('(prefers-color-scheme: dark)'), active = () => root.dataset.theme || (sys.matches ? 'dark' : 'light');
+  const sync = () => btn.setAttribute('aria-label', `Switch to the ${active() === 'dark' ? 'light' : 'dark'} scheme`);
+  /* the tweak dock owns the scheme when it is on the page: it sets data-theme and remembers it */
+  btn.addEventListener('click', () => {
+    const to = active() === 'dark' ? 'light' : 'dark';
+    if (window.Tweaks) Tweaks.set({ mode: to }); else { root.dataset.theme = to; try { localStorage.setItem('gk-theme', to); } catch (e) {} }
+    sync();
+  });
+  sys.addEventListener('change', sync); document.addEventListener('tweakchange', sync); sync();
+})();
+
+/* The digit field: the Gimorra mark drawn in lit digits, with the odd patch slipping sideways. Each <canvas class="digits"> says where the mark
+   stands: data-x and data-y (shares of the canvas), data-w (the mark's width, px), data-cell (a digit's width, px), data-light (0 to 1).
+   Drawn 12 times a second while on screen; one still frame under reduced motion and in print. */
+(() => {
+  const B = 368, RAMP = '.:1742359608', SCRAMBLE = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&@*+=<>?/{}[]~^';
+  const mark = new Path2D(document.querySelector('#gm-mark path').getAttribute('d')); /* drawn in a 368 box that starts at 46, 47 */
+  const hash = (x, y) => { const h = Math.trunc(x * 374761393 + y * 668265263) | 0, m = Math.imul(h ^ (h >>> 13), 1274126177); return ((m ^ (m >>> 16)) >>> 0) / 4294967295; };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  function glitches(sec, cols, rows, solid) {
+    const out = [];
+    for (let k = 0; k < 3; k++) {
+      const clock = sec + k * 2.6 / 3, turn = Math.floor(clock / 2.6), roll = n => hash(turn * 97 + k * 31, n);
+      const lasts = 0.18 + roll(1) * 0.27, since = clock - turn * 2.6 - roll(2) * (2.6 - lasts);
+      if (since < 0 || since >= lasts) continue;
+      const w = 5 + Math.floor(roll(3) * 12), h = 1 + Math.floor(roll(4) * 3);
+      for (let a = 0; a < 8; a++) {
+        const c = Math.floor(roll(10 + a * 2) * Math.max(1, cols - w)), r = Math.floor(roll(11 + a * 2) * Math.max(1, rows - h));
+        if (!solid(c + (w >> 1), r)) continue;
+        out.push({ c, r, w, h, by: (roll(5) < 0.5 ? -1 : 1) * (2 + Math.floor(roll(6) * 3)) }); break;
+      }
+    }
+    return out;
+  }
+  function field(cv) {
+    const ctx = cv.getContext('2d'), small = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const num = (k, d) => +(cv.dataset[k] || d), cw = num('cell', 7), ch = cw * 1.5; let seen = true;
+    function draw(sec, still) {
+      const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+      const dpr = Math.min(3, Math.max(2, devicePixelRatio || 1));
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const cs = getComputedStyle(cv), cols = Math.ceil(W / cw), rows = Math.ceil(H / ch), size = Math.min(num('w', 320), W * 0.94), unit = size / B;
+      small.canvas.width = cols; small.canvas.height = rows;
+      const turn = still ? 1 : Math.cos(Math.sin(sec * 0.5) * 0.45), mid = W * num('x', 0.5), top = H * num('y', 0.5) - size / 2;
+      small.setTransform(unit * turn / cw, 0, 0, unit / ch, (mid - B / 2 * unit * turn) / cw, top / ch);
+      small.translate(-46, -47); small.fill(mark, 'evenodd');
+      const { data } = small.getImageData(0, 0, cols, rows), cov = (c, r) => c >= 0 && c < cols && r >= 0 && r < rows ? data[(r * cols + c) * 4 + 3] / 255 : 0;
+      const lamp = still ? -0.45 : Math.sin(sec * 0.45) * 0.7, reach = size / 2, tick = Math.floor(sec * 14), slips = still ? [] : glitches(sec, cols, rows, (c, r) => cov(c, r) > 0.4);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.font = '600 ' + (ch + 0.5) + 'px ' + cs.fontFamily;
+      const hot = cs.getPropertyValue('outline-color'), cold = cs.color, lift = num('light', 0.85);
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const slip = slips.find(s => r >= s.r && r < s.r + s.h && c >= s.c && c < s.c + s.w), a = cov(c + (slip ? slip.by : 0), r);
+        let v = 0, stirred = false;
+        if (a > 0.4) {
+          const lit = 1 - Math.min(1, Math.abs((c * cw - mid) / reach - lamp + (r / rows - 0.5) * 0.5) * 0.85);
+          v = Math.min(1, (0.5 + a * 0.5) * (0.42 + lit * 0.7)) + (hash(c, r + Math.floor(sec * 2)) - 0.5) * 0.12;
+        }
+        if (slip && hash(c + tick * 13, r + tick * 7) < 0.6) { v = Math.max(v, 0.5); stirred = true; }
+        v *= lift; if (v <= 0.04) continue;
+        ctx.globalAlpha = Math.min(1, 0.25 + v * 0.75); ctx.fillStyle = stirred ? hot : cold;
+        ctx.fillText(stirred ? SCRAMBLE.charAt(Math.floor(hash(c + tick * 17, r + tick * 5) * SCRAMBLE.length)) : RAMP.charAt(Math.min(11, Math.floor(v * 12))), (c + 0.5) * cw, r * ch);
+      }
+    }
+    const still = () => draw(12, true);
+    setInterval(() => { if (seen && !calm.matches && !document.hidden) draw(performance.now() / 1000, false); }, 1000 / 12);
+    new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(cv);
+    if (document.fonts) document.fonts.ready.then(still);
+    new MutationObserver(still).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', still);
+    new ResizeObserver(still).observe(cv); addEventListener('beforeprint', still);
+  }
+  document.querySelectorAll('canvas.digits').forEach(field);
+})();
+</script>
+</body>
+</html>

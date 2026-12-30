@@ -10,11 +10,11 @@ Every page is in [`pages/`](pages/). The file name starts with the kind of page.
 
 | Kind | Prefix | Pages |
 | --- | --- | --- |
-| Landing | `landing-page-` | Gimorra · Copperplate, Gimorra · Verdicts, Gimorra · Stage, Coding agents |
-| Dashboard | `dashboard-` | Gimorra · Console, Gimorra · Console · Copperplate, Gimorra · Console · Activity, Gimorra · Console · Schematic, Vigolium · Workbench, Vigolium · Triage, Delivery analytics |
-| Data | `data-` | Observability, Model Data, Prompt analytics, Evals, Analysis workbench, Vigolium · Charts, Vigolium · Text charts, Copperplate · Runs, Surface · Isometric, Console · Activity |
+| Landing | `landing-page-` | Gimorra · Copperplate, Gimorra · Keycap, Gimorra · Verdicts, Gimorra · Stage, Coding agents |
+| Dashboard | `dashboard-` | Gimorra · Console, Gimorra · Console · Copperplate, Gimorra · Console · Activity, Gimorra · Console · Schematic, Gimorra · Console · Keycap, Vigolium · Workbench, Vigolium · Triage, Delivery analytics |
+| Data | `data-` | Observability, Model Data, Prompt analytics, Evals, Analysis workbench, Vigolium · Charts, Vigolium · Text charts, Copperplate · Runs, Surface · Isometric, Console · Activity, Keycap · Coverage |
 | Canvas | `canvas-` | Gimorra · Architecture, Vigolium · Scan lifecycle, Gimorra · Workflows, Status filter · Component tree |
-| Blog | `blog-` | Release post, Research note, Terminal playbook, Workbench post, Docs guide, Panel feature |
+| Blog | `blog-` | Release post, Research note, Terminal playbook, Workbench post, Docs guide, Panel feature, Keycap deep dive |
 | Docs | `docs-` | Gimorra · Report |
 | Slides | `slides-` | Vigolium · Charts · Slides, Console · Activity · Slides, Gimorra · Copperplate · Slides, Vigolium · Workbench · Slides |
 | Terminal | `terminal-` | Terminal Design System, Terminal Design System · Field Notes |
@@ -35,7 +35,7 @@ Every page opens with a second comment, right after the doctype: the design guar
 Things a copied page still depends on:
 
 - Most pages load web fonts from Google Fonts and fall back to system fonts without them.
-- The Gimorra and Vigolium pages load a logo from `../assets/`. Copy the logo too, or replace it.
+- The Gimorra and Vigolium pages load a logo from `../assets/`. Copy the logo too, or replace it. The Keycap pages carry the Gimorra mark inline and load only their tab icon from there.
 - The Gimorra · Architecture canvas page loads React, React Flow, htm and marked from esm.sh, so it needs a network connection. The other canvas pages have no dependencies.
 - The two terminal pages are bundled apps of about 2.3 MB each. Open them in a browser instead of reading the source.
 
@@ -74,7 +74,7 @@ wrangler.jsonc      Cloudflare Worker config
 
 ## Tweak dock
 
-The data pages, the slide decks, the Gimorra · Console · Copperplate, · Activity and · Schematic dashboards the Gimorra · Report docs page and the blog templates carry a floating tweak dock with the same controls as the terminal design system's config bar, plus a gutter switch between a boxed and a full-width layout. It is built from `tweaks/module.html`, the token sets in `tweaks/themes.json` and one adapter per page in `tweaks/adapters/`. After editing any of those, inject the block again:
+The data pages, the slide decks, the Gimorra · Console · Copperplate, · Activity, · Schematic and · Keycap dashboards, the Gimorra · Report docs page and the blog templates carry a floating tweak dock with the same controls as the terminal design system's config bar, plus a gutter switch between a boxed and a full-width layout. It is built from `tweaks/module.html`, the token sets in `tweaks/themes.json` and one adapter per page in `tweaks/adapters/`. After editing any of those, inject the block again:
 
 ```sh
 python3 tweaks/inject.py                                                        # every page that has an adapter
