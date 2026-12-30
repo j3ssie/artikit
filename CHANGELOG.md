@@ -10,7 +10,6 @@
 - Gimorra · Console · Keycap dashboard: Overview, a scan that runs live, Findings with Confirm, Reject and Reopen, and a wire map of how a scan works. New scan opens on `N` and search on Ctrl K.
 - Keycap · Coverage data page: seven layers as an isometric stack that filters the page, a tile map with callouts, an attack matrix, a slope chart, a Gantt and the shared `recordsTable`.
 - Keycap deep dive blog template: a system picture whose parts open callouts, option cards, a parts table, a timed flow, a chart, a risks table and a contents rail.
-- Three of the Keycap pages draw the Gimorra logo as a field of moving digits.
 - The console, data and blog pages carry the tweak dock, each with its own adapter. All four are listed in the gallery index, README, `llms.txt` and `index.json`.
 
 ## 2026-12-29
