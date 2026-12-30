@@ -1,0 +1,676 @@
+<!doctype html>
+<!-- Artikit design guardrails
+
+Artikit pages are starting points. When you build from one, keep its system and keep out the patterns below: they are the defaults that make a page look generated. Any one of them can be a fair choice on its own; several together make a page that could belong to any product. Where a sample page still shows one, do not carry it forward.
+
+Colour and effects
+- No purple, violet or indigo gradient fading into blue or pink, and no gradient text.
+- No coloured glow around boxes or buttons, no glassmorphism (blur over a translucent panel), no glowing blobs or soft orbs in the background, no grain over a gradient.
+- No cursor-following beams. No sections that fade or slide in as you scroll. No buttons that fade on hover: show a state change, not a dissolve.
+- Every colour comes from a token in :root. No pure black or white literals, no framework stock swatch (Tailwind indigo-500, violet-600 and the like).
+
+Type
+- Not Inter, Geist or the system font as the only typeface, and never Inter at a heavy weight as the display face.
+- One face per headline: no second font mixed in, no italic serif accent word, no Space Grotesk paired with Instrument Serif.
+- No small uppercase, letter-spaced label above a heading (the eyebrow). Labels, table heads, tags and nav links use the body face, a step smaller, sentence case, untracked.
+- A heading is one colour and one weight: no word or phrase picked out in the accent colour, in bold or on a highlight.
+- Text sizes on a scale with clear steps, not sizes that are almost the same. One ink and two greys at most, not a different grey per element. Text at 4.5:1 contrast or better, in dark mode too.
+
+Layout
+- No centred hero of pill badge, headline, subheading and two buttons. No small pill or "New" badge above the headline. No giant hero taller than its screen.
+- No row of three or four matching feature cards with an icon on top, no grid of identical cards or identical three-column bento boxes, no card inside a card, no row of big stat numbers.
+- Not everything centred. Not the stock order of hero, three cards, logos, pricing, FAQ and footer.
+- Dark mode is a decision the page makes, not an always-on template default.
+
+Components and icons
+- No untouched shadcn styling and colours, and not the stack of Next.js, Tailwind, shadcn and a purple gradient.
+- Not Lucide as the only icon set at its defaults. No icon in a coloured square on every card. No emoji as icons, in the nav or in headings. No sparkle, lightning or brain icons.
+- No pill-shaped buttons and pills everywhere, and not the same rounded corners on everything.
+- No coloured card borders that mean nothing, no chips that do nothing, no decorative lines, dots or status dots.
+- No drawn browser bar or window with traffic-light dots: show a real screenshot.
+
+Copy and content
+- No vague buzzwords: unlock the power of, supercharge, seamless, robust, empower, elevate, effortless, unleash, next-generation, world-class, best-in-class.
+- No hero that says "the AI-native platform for X". Say what the product does, in its own nouns.
+- No stock second action beside the main one (Learn more, Get started, Book a demo). Name what the button does: Install, Get an API key, Read the docs.
+- No em dashes or en dashes in copy, no meta strings joined with middle dots, no arrows glued to link text, no "not X, Y" cadence more than once a page.
+- No placeholder claims such as "Trusted by 10,000+ teams", and no invented metrics, testimonials or logo walls.
+- Keep copy on cards and navigation short: one idea per screen, about 80 words in a 900px window.
+- Show original photos or real product screenshots, and give every page an image for link previews (og:image).
+
+Spacing
+- Every padding, margin and gap comes from one spacing scale (4px steps). No one-off values.
+
+Motion and access
+- Animate transform and opacity only: never width, height, top or left, and never transition: all. Every animation has a prefers-reduced-motion fallback, and the content is visible with scripting off.
+- Every control has a :focus-visible ring that appears instantly.
+
+Kept in make-guardrails.py; run it again after changing the list. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Gimorra | Proof for every flaw</title>
+<meta name="description" content="A sample landing page for Gimorra, a tool that tests each Acme release and hands over a request, an answer and a verdict for every flaw it reports." />
+<meta property="og:title" content="Gimorra | Proof for every flaw" />
+<meta property="og:description" content="A sample landing page for Gimorra, a tool that tests each Acme release and hands over a request, an answer and a verdict for every flaw it reports." />
+<meta property="og:image" content="../thumbs/landing-page-gimorra-keycap.png" />
+<link rel="icon" href="../assets/gimorra-mark.svg" />
+<!-- scheme: follows the system until the key in the header picks one -->
+<script>(function(){try{var t=localStorage.getItem('gk-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" />
+<style>
+/* Keycap: warm paper or graphite. A card is cut out of the page by an engraved seam, a control is a raised key, a chart sits in a sunken well. One green accent. */
+:root{
+  color-scheme:light dark;
+  --text-1:light-dark(#1b1b19,#f5f5f3);
+  --text-2:light-dark(#50504c,#b5b5b2);
+  --text-dim:light-dark(#5b5b56,#92928e);
+  --bg-app:light-dark(#ebeae6,#101011);
+  --bg-card:light-dark(#efeeea,#131314);
+  --bg-raised:light-dark(#fbfaf8,#1a1a1b);
+  --bg-inset:light-dark(#dfded9,#0a0a0b);
+  --bg-hover:light-dark(#e4e3de,#1d1d1e);
+  --border-1:light-dark(#cbcac3,#222223);
+  --border-2:light-dark(#b9b8b1,#3d3d3a);
+  --green:light-dark(#2c7a29,#78d670);
+  --red:light-dark(#c8302c,#f0524a);
+  --yellow:light-dark(#a16207,#f5c542);
+  --orange:light-dark(#c2560f,#fb923c);
+  --blue:light-dark(#2563c9,#60a5fa);
+  --cyan:light-dark(#0e7490,#67e8f9);
+  /* the same hues, deepened for text */
+  --green-ink:light-dark(color-mix(in oklab,var(--green) 60%,var(--text-1)),var(--green));
+  --red-ink:light-dark(color-mix(in oklab,var(--red) 70%,var(--text-1)),color-mix(in oklab,var(--red) 80%,var(--text-1)));
+  --yellow-ink:light-dark(color-mix(in oklab,var(--yellow) 58%,var(--text-1)),var(--yellow));
+  --orange-ink:light-dark(color-mix(in oklab,var(--orange) 72%,var(--text-1)),var(--orange));
+  --blue-ink:light-dark(color-mix(in oklab,var(--blue) 72%,var(--text-1)),var(--blue));
+  --mark:var(--green); /* the logo */
+  --accent:#78d670;
+  --accent-fg:light-dark(color-mix(in oklab,var(--accent) 43%,#0b2a0a),var(--accent));
+  --accent-fill:light-dark(color-mix(in oklab,var(--accent) 86%,#1d4a1a),var(--accent));
+  --accent-soft:light-dark(color-mix(in oklab,var(--accent) 16%,var(--bg-card)),color-mix(in oklab,var(--accent) 14%,var(--bg-card)));
+  --on-accent:#0f1f0d;
+  --focus:var(--accent-fg);
+  /* the bezel: the seam round a card, the light on its lip, the raised face of a key, the shade in a well */
+  --seam:light-dark(#b9b8b1,#2b2b2c);
+  --lip:light-dark(rgb(255 255 255/.9),rgb(255 255 255/.08));
+  --glint:light-dark(rgb(255 255 255/.5),rgb(255 255 255/.03));
+  --drop:light-dark(rgb(60 58 50/.22),rgb(0 0 0/.55));
+  --well-shade:light-dark(rgb(0 0 0/.08),rgb(0 0 0/.7));
+  --key-face:linear-gradient(light-dark(#fefefd,#2a2a2b),light-dark(#f1f0ec,#202021));
+  --sh-card:inset 0 0 0 1px var(--seam),inset 0 2px 0 var(--lip),inset 0 0 0 2px var(--glint);
+  --sh-key:0 0 0 1px var(--seam),inset 0 1px 0 var(--lip),0 2px 3px -1px var(--drop);
+  --sh-well:0 0 0 1px var(--seam),0 2px 0 -.5px var(--lip),inset 0 3px 6px var(--well-shade);
+  --sh-accent:inset 0 0 0 1px light-dark(color-mix(in oklab,var(--accent-fill) 70%,var(--seam)),color-mix(in oklab,var(--accent) 45%,transparent)),inset 0 2px 0 var(--lip),inset 0 0 0 2px var(--glint);
+  --sh-float:0 0 0 1px var(--border-2),0 12px 32px -14px rgb(0 0 0/.3),0 1px 2px rgb(0 0 0/.06);
+  --dots:color-mix(in oklab,var(--border-2) 70%,transparent);
+  --mark-off:light-dark(#c4c3bc,#2f2f30); /* an empty dot, tick or track in a chart */
+  --mark-on:light-dark(#74746f,#a9a9a6);  /* a counted one */
+  --digit:light-dark(#1b1b19,#f4f4f2);
+  --digit-hot:light-dark(#13804a,#5cc598);
+  --sans:"DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --r-panel:8px;--r-well:5px;--r-ctl:4px;
+  --ease:cubic-bezier(.22,.68,.24,1);
+}
+:root[data-theme=light]{color-scheme:only light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{overflow-x:clip;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg-app);color:var(--text-1);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{font-weight:500;letter-spacing:-.02em;text-wrap:balance}
+h1{font-weight:400;letter-spacing:-.03em;line-height:1.08}
+b,strong{font-weight:600}
+button,input,select{font:inherit;color:inherit}
+::selection{background:color-mix(in oklab,var(--accent) 38%,transparent)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-ctl)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-60px;z-index:99;padding:8px 12px;border-radius:var(--r-ctl);background:var(--text-1);color:var(--bg-app)}
+.skip:focus{top:12px}
+/* brand */
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em;color:var(--text-1);text-decoration:none}
+.gm{flex:none;display:block;fill:var(--mark)}
+/* a card: pane, its header row and the sunken well that holds a chart or a list */
+.pane{display:flex;flex-direction:column;gap:8px;min-width:0;padding:8px;border-radius:var(--r-panel);background:var(--bg-card);box-shadow:var(--sh-card)}
+.pane.on{background:var(--accent-soft);box-shadow:var(--sh-accent)}
+.pane-h{display:flex;align-items:center;gap:12px;min-height:32px;padding-right:4px}
+.pane-h h2,.pane-h h3{font-size:15px;line-height:1.3;letter-spacing:-.01em}
+.pane-h>:last-child:not(h2,h3){margin-left:auto}
+.well{min-width:0;padding:12px 16px;border-radius:var(--r-well);background:var(--bg-inset);box-shadow:var(--sh-well)}
+.well.dotted{background-image:radial-gradient(var(--dots) 1px,transparent 1.4px);background-size:16px 16px}
+/* a key: every button, and a link that acts like one */
+.key{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:32px;padding:0 12px;border:0;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);font-size:13px;font-weight:500;color:var(--text-1);text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform .1s ease-out}
+.key svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.key.sq{width:32px;padding:0}
+@media(hover:hover){.key:hover{background:var(--bg-raised)}.key.pri:hover{background:color-mix(in oklab,var(--accent-fill) 86%,var(--text-1))}}
+.key:active{transform:scale(.97)}
+.key.pri{background:var(--accent-fill);color:var(--on-accent)}
+/* a row of switches: a sunken track, the pressed one is a raised key */
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:6px;background:var(--bg-inset);box-shadow:var(--sh-well)}
+.seg button{min-height:28px;padding:0 10px;border:0;border-radius:var(--r-ctl);background:none;font-size:13px;color:var(--text-2);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--key-face);box-shadow:var(--sh-key);color:var(--text-1)}
+/* the scheme key shows the scheme it switches to */
+.scheme .sun{display:none}
+:root[data-theme=dark] .scheme .sun{display:block}:root[data-theme=dark] .scheme .moon{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme]) .scheme .sun{display:block}:root:not([data-theme]) .scheme .moon{display:none}}
+@media(pointer:coarse){.key{min-height:44px}.key.sq{width:44px}.seg button{min-height:40px}}
+/* the digit field: the Gimorra mark in lit digits */
+canvas.digits{display:block;width:100%;height:100%;pointer-events:none;font-family:var(--mono);color:var(--digit);outline-color:var(--digit-hot)} /* the script reads color and outline-color, so it gets the resolved light-dark() value */
+/* dots that run along a wire */
+.wi .f{fill:none;stroke:var(--accent-fill);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:.1 26;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-26.1}}
+/* the page: one narrow column of panes, 4px apart */
+.pg{max-width:976px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-area-inset-left))}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+main:focus-visible{outline-offset:8px}
+.pg .pane{padding:12px 16px 16px}
+.pane-h{padding-right:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.small{font-size:13px;line-height:1.5;color:var(--text-2);text-wrap:pretty}
+.pane-h small{font-size:13px;color:var(--text-dim);white-space:nowrap}
+.grow{flex:1}
+section,.hero{scroll-margin-top:16px}
+@media(hover:hover){.seg button:hover,.stp:hover{color:var(--text-1);background:var(--bg-hover)}.seg button[aria-pressed=true]:hover,.stp[aria-pressed=true]:hover{background:var(--key-face)}}
+.seg button{font-weight:500;white-space:nowrap}
+/* header strip */
+.hd{display:flex;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--border-1)}
+.hd p{margin:0 auto 0 8px;font-size:13px;color:var(--text-dim)}
+/* headline beside the ring */
+.hero{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:32px;align-items:center;padding:28px 0 24px}
+.hero h1{font-size:clamp(30px,3.8vw,36px)}
+.lede{margin:16px 0 20px;color:var(--text-2);text-wrap:pretty}
+.loop{display:grid;grid-template-columns:minmax(0,1fr) 176px minmax(0,1fr);gap:16px 4px}
+.ring{grid-column:2;grid-row:1/3;align-self:center;width:176px;height:176px;overflow:visible}
+.ring .arc{fill:none;stroke:var(--accent-fill);stroke-width:2;stroke-linecap:round}
+.ring .next .arc{stroke-dasharray:4 5}
+.ring circle{fill:var(--accent-fill);stroke:var(--accent-fill);stroke-width:1.5}
+.ring .next circle{fill:var(--bg-card);stroke-dasharray:3 2.5}
+.ring .halo{fill:none!important;stroke-dasharray:none!important;visibility:hidden}
+.ring .f{visibility:hidden}
+.ring .sel :is(.halo,.f){visibility:visible}
+.ring text{font-size:13px;font-weight:600;text-anchor:middle;fill:var(--on-accent)}
+.ring .next text{fill:var(--accent-fg)}
+.ring .ct{font-weight:400;fill:var(--text-dim)}
+.ring g[data-s]{cursor:pointer}
+.stp{display:flex;flex-direction:column;gap:4px;padding:8px;border:0;border-radius:var(--r-ctl);background:none;text-align:left;font-size:13px;line-height:1.4;color:var(--text-2);cursor:pointer}
+.stp[aria-pressed=true]{background:var(--key-face);box-shadow:var(--sh-key)}
+.stp span{text-wrap:balance}
+.stp b{font-size:15px;line-height:1.2;color:var(--text-1)}
+.s1,.s4{grid-column:1;text-align:right;align-items:flex-end}
+.s2,.s3{grid-column:3}
+.s1,.s2{grid-row:1;align-self:start}.s3,.s4{grid-row:2;align-self:end}
+.now{color:var(--accent-fg);font-weight:500}
+.why{grid-column:1/-1;display:grid;font-size:13px;line-height:1.5;color:var(--text-2)}
+/* with scripting on, one of a stack shows at a time and the stack keeps the height of the tallest */
+.js .stack{display:grid}
+.js .stack>*{grid-area:1/1}
+.js .stack>:not(.on){visibility:hidden}
+:root:not(.js) .stack>*+*{margin-top:12px}
+:root:not(.js) .swirl{display:none}
+/* one flaw and its proof */
+.proof{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:16px 24px}
+.proof h3,.stage h3{font-size:20px;line-height:1.25}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);margin:16px 0;font-size:13px}
+.facts>*{margin:0;padding:8px 0;border-top:1px solid var(--border-1)}
+.facts dt{padding-right:20px;color:var(--text-dim)}
+.wire{display:grid;gap:8px;align-content:start}
+.wire .well{padding:8px 16px 12px}
+.wire-h{display:flex;align-items:center;justify-content:space-between;min-height:32px;font-size:13px;color:var(--text-dim)}
+.wire .key{margin-right:-8px}
+pre{margin:0;font:400 13px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text-1)}
+pre mark{display:inline-block;margin:0 -8px;padding:0 8px;border-radius:2px;color:inherit;background:color-mix(in oklab,var(--red) 20%,var(--bg-inset))}
+pre .good{background:color-mix(in oklab,var(--accent-fill) 24%,var(--bg-inset))}
+/* a sunken track cut in three, with one raised and lit plate in it */
+.track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:4px;border-radius:var(--r-well);background:var(--bg-inset);box-shadow:var(--sh-well)}
+.track>*{min-width:0;padding:12px}
+.track>*+*{border-left:1px solid var(--border-1)}
+.track>.on{border-radius:var(--r-ctl);background:var(--accent-soft);box-shadow:var(--sh-accent)}
+.track>.on+*{border-left:0}
+.vs h3{font-size:13px;line-height:1.3;color:var(--text-2)}
+.vs p{margin:4px 0 12px;font-size:15px}
+.sev{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13px;line-height:1.3;color:var(--text-2)}
+.sev li{display:grid;grid-template-columns:1fr auto;gap:4px}
+.sev b{font-weight:500;color:var(--text-1);font-variant-numeric:tabular-nums}
+/* one tick for each flaw */
+.sev i{grid-column:1/-1;height:6px;background:linear-gradient(90deg,var(--mark-off) 2px,transparent 0)}
+.sev i::before{content:"";display:block;width:calc(var(--n)*12px - 2px);height:100%;background:repeating-linear-gradient(90deg,var(--c) 0 10px,var(--bg-inset) 10px 12px)}
+.on .sev i::before{background:repeating-linear-gradient(90deg,var(--c) 0 10px,var(--accent-soft) 10px 12px)}
+/* from suspected, through the check, to a result */
+.flow{position:relative;height:264px;padding:12px}
+.flow svg{display:block;width:100%;height:100%;overflow:visible}
+.flow path{transition:opacity .12s}
+.flow text{font-size:13px;fill:var(--text-dim)}
+.flow .base{cursor:pointer}
+.flow.pick .base{opacity:.28}
+.flow .strand{stroke-width:.8;opacity:0;pointer-events:none}
+.flow .strand.hit{opacity:1}
+.node{position:absolute;min-height:24px;padding:0 4px;border:0;border-radius:var(--r-ctl);background:none;font-size:13px;line-height:24px;white-space:nowrap;color:var(--text-1);cursor:pointer}
+.node[aria-pressed=true],.node.hit{background:var(--key-face);box-shadow:var(--sh-key)}
+.follow{min-height:40px}
+.plain{width:100%;border-collapse:collapse;font-size:13px}
+.plain :is(th,td){padding:4px;text-align:left}
+/* dated points */
+.pts{list-style:none;margin:0;padding:0}
+.pts li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-top:1px solid var(--border-1)}
+.pts li:last-child{padding-bottom:0}
+.pts time{font-weight:500}
+/* how long: every bar sits on the same eight-week ruler */
+.bars{display:grid;gap:16px;padding-bottom:8px;background:linear-gradient(90deg,var(--border-1) 1px,transparent 0) 0 0/25% 100% repeat-x content-box,linear-gradient(var(--bg-inset),var(--bg-inset))}
+.bars div{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;font-size:13px;line-height:1.4}
+.bars span{padding-right:4px;background:var(--bg-inset);color:var(--text-2)}
+.bars b{padding-left:4px;background:var(--bg-inset);font-weight:500;font-variant-numeric:tabular-nums}
+.bars i{flex:0 0 100%;height:12px;background:var(--mark-on);transform:scaleX(max(var(--v),.007));transform-origin:0 50%;transition:transform .32s var(--ease)}
+.bars .me i{background:var(--accent-fill)}
+.bars .ax{color:var(--text-dim);flex-wrap:nowrap;gap:0;margin-top:-8px}
+.bars .ax span{flex:0 0 25%;padding:0 0 0 4px;background:none;color:inherit}
+/* roadmap */
+.stage{padding:12px 16px 16px!important}
+.stage ul{display:grid;gap:4px;margin:12px 0 0;padding-left:16px;font-size:13px;line-height:1.5;color:var(--text-2)}
+.stage li::marker{color:var(--accent-fg)}
+.prose p{color:var(--text-2);text-wrap:pretty}
+/* people */
+.who{margin:0}
+.who div{display:grid;grid-template-columns:152px 184px minmax(0,1fr);gap:4px 16px;padding:12px 0;border-top:1px solid var(--border-1)}
+.who div:last-child{padding-bottom:0}
+.who dd{margin:0;color:var(--text-2)}
+.who dt{font-weight:500}
+/* install, beside the swirl */
+.start{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:24px}
+.start>div:first-child{padding:12px 0}
+.start h2{font-size:20px;line-height:1.25}
+.start p{margin:8px 0 20px;color:var(--text-2);text-wrap:pretty}
+.cmd{margin-top:12px}
+.cmd h3{margin-bottom:8px;font-size:13px;color:var(--text-2)}
+.cmd .well{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 12px}
+.cmd code{flex:1;min-width:0;font:400 13px/1.5 var(--mono);overflow-wrap:anywhere}
+.cmd .key{min-width:72px}
+.swirl{min-height:272px;padding:0}
+.swirl canvas{position:absolute;inset:0}
+.swirl{position:relative}
+.ft{display:flex;align-items:baseline;gap:8px 24px;padding:16px 0 0;font-size:13px;color:var(--text-dim)}
+.ft p{flex:1;text-wrap:pretty}
+.ft a{color:var(--text-2);text-underline-offset:4px;white-space:nowrap}
+@media(max-width:860px){
+  .hero,.two,.proof{grid-template-columns:minmax(0,1fr)}
+  .hero{gap:24px}
+  .hero h1{max-width:560px}
+}
+@media(max-width:600px){
+  .hd p{display:none}.hd .brand{margin-right:auto}
+  .pg .pane{padding:12px 12px 16px}
+  .loop{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .ring{grid-column:1/-1;grid-row:1;justify-self:center;margin-bottom:12px}
+  .stp{text-align:left;align-items:flex-start;align-self:stretch;grid-column:auto;grid-row:auto}
+  .s1,.s2{grid-row:2}.s3,.s4{grid-row:3}.s1,.s3{grid-column:1}.s2,.s4{grid-column:2}
+  .pane-h:has(.seg){flex-wrap:wrap;padding-bottom:4px}
+  .pane-h .seg{margin-left:0!important}
+  .flow{padding:12px 8px}
+  .vs>*{padding:12px 8px}
+  .stages{grid-template-columns:minmax(0,1fr)}
+  .stages>*+*{border-left:0;border-top:1px solid var(--border-1)}
+  .stages>.on+*{border-top:0}
+  .pts li,.who div,.start{grid-template-columns:minmax(0,1fr)}
+  .follow{min-height:60px}
+  .cmd .well{align-items:flex-start}
+  .swirl{min-height:304px}
+  .ft{flex-direction:column}
+}
+@media(pointer:coarse){.ft a{padding:12px 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body id="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gm-mark" viewBox="46 47 368 368"><path fill-rule="evenodd" d="M209.1 410.3C224.2 403 240.6 397.9 254.7 387.9C268.7 379 281.4 367.6 291.2 354.3C301.9 341.6 309.9 326.4 314.5 310.5C317.4 302.7 319.1 294.4 319.8 286.1C319.9 278.8 322.2 268.1 319.2 261.7C309.4 295.4 294 323.3 263.6 342.9C234.7 361.1 200.2 367.9 166.8 360.3C100.2 347 48.7 282.6 53.3 214.7C57.7 220.7 58.6 231 62.9 238C66.4 245.6 70.6 252.9 75.2 259.8C84.1 273.8 96.9 286.5 110.2 296.4C136.4 316.1 173.5 327.5 206.1 320.6C198.6 317.7 189.3 317.1 181.4 313.9C173.2 311.2 165.3 307.3 157.8 303.2C142.5 294.3 130.6 281.9 120.2 267.8C101.3 238.3 94.7 202.7 101.2 168.2C108.3 133.5 126.8 103.4 154.6 81.4C168.5 71.3 183.9 62.4 200.4 57.5C208.8 55.1 217.2 53.3 225.8 52C233 51.7 244 48.9 250.2 51.9C243.6 56.1 234.3 56.9 227.3 61.3C219.8 64.9 212.4 68.8 205.5 73.5C192.2 82 179.2 93.8 169.8 106.5C149.5 131.9 137.9 166.4 141.5 198.8C144 198.2 144.2 190 145.7 187.4C146.5 183.1 148.1 179.2 149.8 175.1C153.2 167.6 156.2 159.6 161.4 153.1C170.4 139.1 183.1 127.7 196.7 118.2C225 100.6 260.2 94.4 292.9 100.6C325.4 106.7 356.3 124.8 376.5 151.1C387.1 163.8 395.2 179 400.5 194.6C403 202.5 404.9 210.8 405.9 219C406.4 223.3 406.9 227.6 407.1 232C406.8 234.3 408.5 242.3 406.3 243.1C395.4 211.7 376.8 181.4 349.1 162C335.8 152.2 320.1 145.1 304.1 141C288.2 138 270.3 135.6 254.7 139.9C271.6 144 288.8 148.3 303.9 157.9C318.9 166.9 330.6 180 341.1 193.7C360 223.7 366.8 258.7 359.6 293.5C352.4 328.3 333 358.5 305.6 381C291.5 391.1 276.6 400.2 259.8 405C251.3 407.1 243.1 409.5 234.4 410.3C230 410.9 225.8 411.2 221.4 411.3C218.5 410.8 210.5 412.7 209.1 410.3ZM178.8 230.8a51.5 51.5 0 1 0 103 0a51.5 51.5 0 1 0 -103 0Z"/></symbol></svg>
+<a class="skip" href="#main">Skip to content</a>
+<div class="pg">
+  <header class="hd">
+    <a class="brand" href="#top"><svg class="gm" width="28" height="28" aria-hidden="true"><use href="#gm-mark"/></svg>Gimorra</a>
+    <p>Security testing for each Acme release</p>
+    <a class="key" href="#install">Install</a>
+    <button type="button" class="key sq scheme" aria-label="Switch colour scheme">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>
+    </button>
+  </header>
+
+  <main id="main" tabindex="-1">
+  <div class="hero">
+    <div>
+      <h1>Gimorra tests each release and proves every flaw it reports.</h1>
+      <p class="lede">Acme runs Gimorra on each build before customers get it. Give it a web address, an API file or a repository. It lists what is exposed and tries to break it. If an attack works, Gimorra sends it again to be sure, and you get the request and the answer as proof.</p>
+      <a class="key pri" href="#proof">Read a proof</a>
+    </div>
+    <!-- the loop: solid steps run today, dashed steps are planned. A step is a button, and the ring follows it -->
+    <div class="loop" role="group" aria-label="The four steps run on each release">
+      <button type="button" class="stp s1" data-s="1" aria-pressed="true"><span class="now">Now</span><b>1. Attack</b><span>Gimorra tests the build and proves each flaw.</span></button>
+      <svg class="ring wi" viewBox="0 0 160 160" aria-hidden="true">
+        <defs><marker id="tip" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 8 4 0 8Z" fill="var(--accent-fill)"/></marker></defs>
+        <g data-s="1" class="sel"><path class="arc" d="M55.500 29.700A56 56 0 0 1 104.500 29.700" marker-end="url(#tip)"/><path class="f" d="M55.500 29.700A56 56 0 0 1 100 27.700"/><circle class="halo" cx="40.400" cy="40.400" r="17"/><circle cx="40.400" cy="40.400" r="13"/><text x="40.400" y="45">1</text></g>
+        <g data-s="2" class="next"><path class="arc" d="M130.300 55.500A56 56 0 0 1 130.300 104.500" marker-end="url(#tip)"/><path class="f" d="M130.300 55.500A56 56 0 0 1 132.300 100"/><circle class="halo" cx="119.600" cy="40.400" r="17"/><circle cx="119.600" cy="40.400" r="13"/><text x="119.600" y="45">2</text></g>
+        <g data-s="3" class="next"><path class="arc" d="M104.500 130.300A56 56 0 0 1 55.500 130.300" marker-end="url(#tip)"/><path class="f" d="M104.500 130.300A56 56 0 0 1 60 132.300"/><circle class="halo" cx="119.600" cy="119.600" r="17"/><circle cx="119.600" cy="119.600" r="13"/><text x="119.600" y="124">3</text></g>
+        <g data-s="4"><path class="arc" d="M29.700 104.500A56 56 0 0 1 29.700 55.500" marker-end="url(#tip)"/><path class="f" d="M29.700 104.500A56 56 0 0 1 27.700 60"/><circle class="halo" cx="40.400" cy="119.600" r="17"/><circle cx="40.400" cy="119.600" r="13"/><text x="40.400" y="124">4</text></g>
+        <text class="ct" x="80" y="76">each</text><text class="ct" x="80" y="92">release</text>
+      </svg>
+      <button type="button" class="stp s2" data-s="2" aria-pressed="false"><span>March</span><b>2. Block</b><span>A firewall rule stops the attack that worked.</span></button>
+      <button type="button" class="stp s3" data-s="3" aria-pressed="false"><span>June</span><b>3. Fix</b><span>Gimorra drafts the code change for review.</span></button>
+      <button type="button" class="stp s4" data-s="4" aria-pressed="false"><span class="now">Now</span><b>4. Test again</b><span>The same attack runs on the patched build.</span></button>
+      <div class="well why stack" id="why" aria-live="polite">
+        <p class="on">Release 4.12 raised 28 suspected flaws in 6 hours. Gimorra proved 9 of them, and each of the 9 is in the report with its proof.</p>
+        <p>The rule will cover only the request that proved the flaw. A person at Acme approves it before it goes live, and it comes off when the fix ships.</p>
+        <p>The draft will be a pull request with the proof added as a failing test. Acme's developers decide whether to merge it.</p>
+        <p>Acme patched the build as 4.12.1. Gimorra sent all 9 proofs again and found 8 flaws closed and 1 low flaw still open.</p>
+      </div>
+    </div>
+  </div>
+
+  <section class="pane" id="proof" aria-labelledby="proof-h">
+    <div class="pane-h"><h2 id="proof-h">One flaw, with its proof</h2>
+      <div class="seg" role="group" aria-label="Build" id="builds"><button type="button" aria-pressed="true">Release 4.12</button><button type="button" aria-pressed="false">Patched 4.12.1</button></div></div>
+    <div class="proof">
+      <div>
+        <h3>A customer can open another customer's invoice</h3>
+        <dl class="facts"><dt>Severity</dt><dd>High</dd><dt>Area</dt><dd>Accounts</dd><dt>Signed in as</dt><dd>Test customer 2207</dd><dt>Data changed</dt><dd>None</dd></dl>
+        <div class="stack two-up small" aria-live="polite">
+          <p class="on"><b>Verdict: proved.</b> Customer 2207 asked for invoice 88213 and got it, but the invoice belongs to customer 1940. The same request worked three times in a row.</p>
+          <p><b>Verdict: closed.</b> The same request now gets a 404. Customer 1940 can still open the invoice, so the patch did not break the page.</p>
+        </div>
+      </div>
+      <div class="wire">
+        <div class="well"><div class="wire-h">Request<button type="button" class="key" data-copy="curl -i https://api.acme.test/v2/invoices/88213 -H 'Cookie: session=test-2207'" aria-label="Copy the request as a curl command">Copy as curl</button></div>
+<pre>GET /v2/invoices/88213 HTTP/1.1
+Host: api.acme.test
+Cookie: session=test-2207</pre></div>
+        <div class="well"><div class="wire-h">Response</div><div class="stack two-up">
+<pre class="on">HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "invoice": 88213,
+  <mark>"owner": "customer-1940",</mark>
+  "total": "412.50"
+}</pre>
+<pre><mark class="good">HTTP/1.1 404 Not Found</mark>
+Content-Type: application/json
+
+{
+  "error": "invoice not found"
+}</pre></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="pane" aria-labelledby="vs-h">
+      <div class="pane-h"><h2 id="vs-h">The same build, tested three ways</h2><small>Sample data</small></div>
+      <div class="track vs">
+        <div class="on"><h3>Gimorra</h3><p>9 proved</p>
+          <ul class="sev"><li>Critical <b>1</b><i style="--n:1;--c:var(--red)"></i></li><li>High <b>3</b><i style="--n:3;--c:var(--orange)"></i></li><li>Medium <b>4</b><i style="--n:4;--c:var(--yellow)"></i></li><li>Low <b>1</b><i style="--n:1;--c:var(--blue)"></i></li></ul></div>
+        <div><h3>Manual test</h3><p>6 proved</p>
+          <ul class="sev"><li>Critical <b>1</b><i style="--n:1;--c:var(--red)"></i></li><li>High <b>2</b><i style="--n:2;--c:var(--orange)"></i></li><li>Medium <b>2</b><i style="--n:2;--c:var(--yellow)"></i></li><li>Low <b>1</b><i style="--n:1;--c:var(--blue)"></i></li></ul></div>
+        <div><h3>Scanner</h3><p>5 proved</p>
+          <ul class="sev"><li>Critical <b>0</b><i style="--n:0;--c:var(--red)"></i></li><li>High <b>1</b><i style="--n:1;--c:var(--orange)"></i></li><li>Medium <b>2</b><i style="--n:2;--c:var(--yellow)"></i></li><li>Low <b>2</b><i style="--n:2;--c:var(--blue)"></i></li></ul></div>
+      </div>
+      <p class="small">All three worked on a copy of release 4.12. The scanner raised 61 alerts, and a person had to throw out the 56 that were wrong.</p>
+    </section>
+    <section class="pane" aria-labelledby="flow-h">
+      <div class="pane-h"><h2 id="flow-h">What happened to 28 suspected flaws</h2><small>Release 4.12</small></div>
+      <!-- the drawing is made from this table, which shows by itself when scripting is off -->
+      <div id="run"><table class="plain"><caption class="sr">Suspected flaws in release 4.12 by area and result</caption>
+        <thead><tr><th scope="col">Area</th><th scope="col">Proved</th><th scope="col">Ruled out</th><th scope="col">Unclear</th><th scope="col">Asks a person</th></tr></thead>
+        <tbody><tr><th scope="row">Checkout</th><td>4</td><td>2</td><td>1</td><td>2</td></tr><tr><th scope="row">Accounts</th><td>3</td><td>3</td><td>2</td><td>0</td></tr><tr><th scope="row">Search</th><td>0</td><td>5</td><td>0</td><td>0</td></tr><tr><th scope="row">Uploads</th><td>2</td><td>3</td><td>1</td><td>0</td></tr></tbody></table></div>
+      <div class="well dotted flow grow" id="flow" role="group" aria-label="Follow the flaws from an area to a result" hidden><svg aria-hidden="true"></svg></div>
+      <p class="small follow" id="follow" aria-live="polite">Each suspected flaw is checked once more before it counts. Only the proved ones go in the report.</p>
+    </section>
+  </div>
+
+  <div class="two">
+    <section class="pane" aria-labelledby="days-h">
+      <div class="pane-h"><h2 id="days-h">Nine days with release 4.12</h2></div>
+      <ol class="pts">
+        <li><time datetime="12-02">2 December</time><span class="small">Acme tags the build at 09:10. The report arrives at 15:10 with 9 proved flaws.</span></li>
+        <li><time datetime="12-03">3 December</time><span class="small">Acme holds the release back. The critical flaw let one gift card pay for two orders.</span></li>
+        <li><time datetime="12-09">9 December</time><span class="small">The developers finish the patch and tag it as 4.12.1.</span></li>
+        <li><time datetime="12-10">10 December</time><span class="small">Gimorra sends the 9 proofs again, and 8 are closed. The open one is a low flaw that Acme moves to 4.13. Customers get 4.12.1.</span></li>
+      </ol>
+    </section>
+    <section class="pane" aria-labelledby="wait-h">
+      <div class="pane-h"><h2 id="wait-h">How long Acme waits</h2>
+        <div class="seg" role="group" aria-label="Wait for" id="waits"><button type="button" aria-pressed="true">For proof</button><button type="button" aria-pressed="false">For a checked patch</button></div></div>
+      <div class="well bars grow" id="bars">
+        <div data-h="504 1248"><span>Manual test, release 4.10</span><b>21 days</b><i style="--v:.375" aria-hidden="true"></i></div>
+        <div data-h="96 744"><span>Scanner, release 4.11</span><b>4 days</b><i style="--v:.0714" aria-hidden="true"></i></div>
+        <div data-h="6 192" class="me"><span>Gimorra, release 4.12</span><b>6 hours</b><i style="--v:.0045" aria-hidden="true"></i></div>
+        <div class="ax" aria-hidden="true"><span>0</span><span>2 weeks</span><span>4 weeks</span><span>6 weeks</span></div>
+      </div>
+      <p class="small">Counted from the moment a build is tagged. The scanner's time includes sorting its alerts by hand.</p>
+    </section>
+  </div>
+
+  <section class="pane" aria-labelledby="road-h">
+    <div class="pane-h"><h2 id="road-h">What works now and what comes next</h2></div>
+    <div class="track stages">
+      <div class="stage on"><span class="small now">Now</span><h3>Prove</h3><ul><li>Tests web apps and APIs on each release</li><li>Repeats a flaw before it reports it</li><li>Tests again when the patch is ready</li></ul></div>
+      <div class="stage"><span class="small">March</span><h3>Block</h3><ul><li>Writes a firewall rule for each proved flaw</li><li>Waits for a person to approve the rule</li><li>Removes the rule when the fix ships</li></ul></div>
+      <div class="stage"><span class="small">June</span><h3>Fix</h3><ul><li>Drafts the code change</li><li>Adds the proof as a failing test</li><li>Opens a pull request for review</li></ul></div>
+    </div>
+  </section>
+
+  <div class="two">
+    <section class="pane prose" aria-labelledby="how-h">
+      <div class="pane-h"><h2 id="how-h">How a flaw gets proved</h2></div>
+      <p>The first pass is wide and is sometimes wrong, so nothing from it goes in a report. The second pass takes each suspected flaw and sends the smallest request that would show it.</p>
+      <p>The same request has to work three times in a row. A flaw that works once and then stops is marked unclear, and Gimorra tries it again on the next release.</p>
+    </section>
+    <section class="pane prose" aria-labelledby="safe-h">
+      <div class="pane-h"><h2 id="safe-h">What Gimorra leaves alone</h2></div>
+      <p>It only tests the addresses on Acme's list. It refuses any other address, even when a page links to it. It leaves the data as it found it.</p>
+      <p>Some tests could change an order or a payment. Gimorra stops before those and asks a person. Release 4.12 had 2 of them, both in checkout.</p>
+    </section>
+  </div>
+
+  <section class="pane" aria-labelledby="who-h">
+    <div class="pane-h"><h2 id="who-h">Who works with it at Acme</h2></div>
+    <dl class="who small">
+      <div><dt>Mara Okafor</dt><dd>Security lead</dd><dd>Keeps the list of addresses and answers when a test needs a person.</dd></div>
+      <div><dt>Jonas Weil</dt><dd>Checkout engineer</dd><dd>Gets the checkout proofs, and wrote the gift card patch in 4.12.1.</dd></div>
+      <div><dt>Lin Duarte</dt><dd>Release manager</dd><dd>Tags the build, which starts the test, and holds it back when a flaw is critical.</dd></div>
+    </dl>
+  </section>
+
+  <section class="pane start" id="install" aria-labelledby="start-h">
+    <div>
+      <h2 id="start-h">Test your next build</h2>
+      <p>The installer adds one program. It asks for your list of addresses before it sends anything.</p>
+      <div class="cmd"><h3>Install</h3><div class="well"><code>curl -fsSL https://get.gimorra.test | sh</code><button type="button" class="key pri" data-copy="curl -fsSL https://get.gimorra.test | sh" aria-label="Copy the install command">Copy</button></div></div>
+      <div class="cmd"><h3>Test a build</h3><div class="well"><code>gimorra test https://staging.acme.test</code><button type="button" class="key" data-copy="gimorra test https://staging.acme.test" aria-label="Copy the test command">Copy</button></div></div>
+    </div>
+    <div class="well swirl"><canvas class="digits" data-w="248" data-x=".5" data-y=".5" aria-hidden="true"></canvas></div>
+  </section>
+  </main>
+
+  <footer class="ft"><p>Sample page. Acme, its people, its releases and every number and command here are invented.</p><a href="#top">Back to the top</a></footer>
+  <p class="sr" role="status" id="said"></p>
+</div>
+<script>
+/* the skip link moves focus without touching the hash */
+document.querySelector('.skip').addEventListener('click', e => { e.preventDefault(); document.getElementById('main').focus(); });
+/* scheme key. */
+document.querySelector('.scheme').addEventListener('click', () => {
+  const r = document.documentElement, now = r.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'), next = now === 'dark' ? 'light' : 'dark';
+  r.dataset.theme = next; try { localStorage.setItem('gk-theme', next); } catch (e) {}
+});
+const $$ = (q, r = document) => [...r.querySelectorAll(q)], $ = (q, r = document) => r.querySelector(q);
+document.documentElement.classList.add('js');
+const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', b === on));
+const turn = (stack, n) => [...stack.children].forEach((c, i) => c.classList.toggle('on', i === n));
+
+/* the ring: a step button, or its number in the drawing, picks the step */
+$$('.loop [data-s]').forEach(b => b.addEventListener('click', () => {
+  const n = b.dataset.s;
+  press($$('.stp'), $('.stp[data-s="' + n + '"]'));
+  $$('.ring [data-s]').forEach(g => g.classList.toggle('sel', g.dataset.s === n));
+  turn($('#why'), n - 1);
+}));
+
+/* the proof, before and after the patch */
+$$('#builds button').forEach((b, i, all) => b.addEventListener('click', () => { press(all, b); $$('.two-up').forEach(s => turn(s, i)); }));
+
+/* the wait: data-h holds both spans in hours, and the ruler is eight weeks long */
+const span = h => h < 24 ? h + ' hours' : h / 24 + ' days';
+$$('#waits button').forEach((b, i, all) => b.addEventListener('click', () => {
+  press(all, b);
+  $$('#bars [data-h]').forEach(r => { const h = +r.dataset.h.split(' ')[i]; $('b', r).textContent = span(h); $('i', r).style.setProperty('--v', h / 1344); });
+}));
+
+/* copy keys */
+$$('[data-copy]').forEach(b => {
+  const was = b.textContent; let t;
+  b.addEventListener('click', async () => {
+    let ok = true;
+    try { await navigator.clipboard.writeText(b.dataset.copy); }
+    catch (e) { /* no clipboard on file: pages in some browsers */
+      const a = document.createElement('textarea'); a.value = b.dataset.copy; a.className = 'sr'; document.body.append(a); a.select();
+      ok = document.execCommand('copy'); a.remove(); b.focus();
+    }
+    b.style.minWidth = b.offsetWidth + 'px'; b.textContent = ok ? 'Copied' : 'Not copied'; $('#said').textContent = ok ? 'Copied' : 'The browser did not allow the copy';
+    clearTimeout(t); t = setTimeout(() => { b.textContent = was; $('#said').textContent = ''; }, 1600);
+  });
+});
+
+/* the flow drawing. Pointing at or focusing an area or a result follows its flaws; a click keeps it picked, Escape lets go */
+{
+  const table = $('#run'), box = $('#flow'), svg = $('svg', box), note = $('#follow'), idle = note.textContent;
+  const RESULT = $$('thead th', table).slice(1).map(t => t.textContent), INK = ['--accent-fill', '--mark-on', '--yellow', '--blue'];
+  const AREA = $$('tbody th', table).map(t => t.textContent), N = $$('tbody tr', table).map(r => $$('td', r).map(d => +d.textContent));
+  const sum = a => a.reduce((x, y) => x + y, 0), byArea = N.map(sum), byResult = RESULT.map((_, r) => sum(N.map(row => row[r]))), total = sum(byArea);
+  const TELL = [n => n + ' proved', n => n + ' ruled out', n => n + ' unclear', n => n + ' left for a person to answer'];
+  const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  const say = k => {
+    if (!k) return idle;
+    const i = +k[1];
+    return k[0] === 'a'
+      ? AREA[i] + ' had ' + byArea[i] + ' suspected flaws: ' + list(N[i].map((n, r) => n && TELL[r](n)).filter(Boolean)) + '.'
+      : [n => 'Proved three times in a row and sent to Acme: ' + n, n => 'The second pass could not break anything, so these are dropped: ' + n, n => 'Worked once and then stopped, so these wait for the next release: ' + n, n => 'Could change an order or a payment, so a person decides: ' + n][i](list(N.map((row, a) => row[i] && row[i] + ' in ' + AREA[a].toLowerCase()).filter(Boolean))) + '.';
+  };
+  const node = (key, name, n) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'node'; b.dataset.k = key; b.textContent = name + ' ' + n; b.setAttribute('aria-pressed', false); box.append(b); return b; };
+  table.classList.add('sr'); box.hidden = false;
+  const left = AREA.map((a, i) => node('a' + i, a, byArea[i])), right = RESULT.map((r, i) => node('r' + i, r, byResult[i]));
+  let pin = null, over = null;
+  const show = () => {
+    const k = over || pin;
+    box.classList.toggle('pick', !!k);
+    $$('.strand', svg).forEach(p => p.classList.toggle('hit', !!k && p.dataset[k[0]] === k[1]));
+    [...left, ...right].forEach(b => { b.classList.toggle('hit', b.dataset.k === k); b.setAttribute('aria-pressed', b.dataset.k === pin); });
+    note.textContent = say(k);
+  };
+  const el = (tag, at, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in at) e.setAttribute(k, at[k]); if (text) e.textContent = text; svg.append(e); return e; };
+  const band = (x0, y0, x1, y1, h) => { const m = (x0 + x1) / 2; return `M${x0} ${y0}C${m} ${y0} ${m} ${y1} ${x1} ${y1}V${y1 + h}C${m} ${y1 + h} ${m} ${y0 + h} ${x0} ${y0 + h}Z`; };
+  function draw() {
+    const pad = parseFloat(getComputedStyle(box).paddingLeft), W = box.clientWidth - pad * 2, H = box.clientHeight - 24; if (W < 1 || H < 1) return;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.replaceChildren();
+    const top = 28, gap = 12, bar = 4, k = (H - top - gap * 3) / total, mid = top + (H - top - total * k) / 2;
+    const x0 = Math.max(...left.map(b => b.offsetWidth)) + 4, x1 = W - Math.max(...right.map(b => b.offsetWidth)) - 4 - bar, gx = Math.round((x0 + x1) / 2);
+    el('text', { x: 4, y: 12 }, 'Suspected'); el('text', { x: gx, y: 12, 'text-anchor': 'middle' }, 'Checked'); el('text', { x: W - 4, y: 12, 'text-anchor': 'end' }, 'Result');
+    const lit = 'color-mix(in oklab,var(--text-1) 46%,var(--bg-inset))', strands = [];
+    let y = top, g = mid;
+    byArea.forEach((n, a) => {
+      const h = n * k;
+      el('path', { class: 'base', 'data-k': 'a' + a, d: band(x0 + bar, y, gx, g, h), fill: 'color-mix(in oklab,var(--mark-on) 34%,var(--bg-inset))' });
+      let at = 0; N[a].forEach((m, r) => { if (m) strands.push([a, r, band(x0 + bar, y + at, gx, g + at, m * k), lit]); at += m * k; });
+      el('rect', { x: x0, y, width: bar, height: h, fill: 'var(--mark-on)' });
+      left[a].style.cssText = `right:${W - x0 + 4 + pad}px;top:${12 + y + h / 2 - 12}px`; y += h + gap; g += h;
+    });
+    y = top; g = mid;
+    byResult.forEach((n, r) => {
+      const h = n * k;
+      el('path', { class: 'base', 'data-k': 'r' + r, d: band(gx, g, x1, y, h), fill: `color-mix(in oklab,var(${INK[r]}) 36%,var(--bg-inset))` });
+      let at = 0; N.forEach((row, a) => { const m = row[r]; if (m) strands.push([a, r, band(gx, g + at, x1, y + at, m * k), `color-mix(in oklab,var(${INK[r]}) 80%,var(--bg-inset))`]); at += m * k; });
+      el('rect', { x: x1, y, width: bar, height: h, fill: `var(${INK[r]})` });
+      right[r].style.cssText = `left:${x1 + bar + 4 + pad}px;top:${12 + y + h / 2 - 12}px`; y += h + gap; g += h;
+    });
+    strands.forEach(([a, r, d, fill]) => el('path', { class: 'strand', 'data-a': a, 'data-r': r, d, fill, stroke: fill }));
+    el('rect', { x: gx - 7, y: mid - 6, width: 14, height: total * k + 12, rx: 3, fill: 'var(--bg-raised)', stroke: 'var(--seam)' });
+    el('path', { d: `M${gx} ${mid}v${total * k}`, stroke: 'var(--accent-fill)', 'stroke-width': 2 });
+    show();
+  }
+  const key = e => e.target.dataset && e.target.dataset.k || null;
+  box.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') { over = key(e); show(); } });
+  box.addEventListener('pointerleave', () => { over = null; show(); });
+  box.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) { over = key(e); show(); } });
+  box.addEventListener('focusout', () => { over = null; show(); });
+  box.addEventListener('click', e => { const k = key(e); pin = k === pin ? null : k; if (!pin) over = null; show(); });
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') { pin = over = null; show(); } });
+  new ResizeObserver(draw).observe(box); if (document.fonts) document.fonts.ready.then(draw);
+}
+
+/* The digit field: the Gimorra mark drawn in lit digits, with the odd patch slipping sideways. Each <canvas class="digits"> says where the mark
+   stands: data-x and data-y (shares of the canvas), data-w (the mark's width, px), data-cell (a digit's width, px), data-light (0 to 1).
+   Drawn 12 times a second while on screen; one still frame under reduced motion and in print. */
+(() => {
+  const B = 368, RAMP = '.:1742359608', SCRAMBLE = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&@*+=<>?/{}[]~^';
+  const mark = new Path2D(document.querySelector('#gm-mark path').getAttribute('d')); /* drawn in a 368 box that starts at 46, 47 */
+  const hash = (x, y) => { const h = Math.trunc(x * 374761393 + y * 668265263) | 0, m = Math.imul(h ^ (h >>> 13), 1274126177); return ((m ^ (m >>> 16)) >>> 0) / 4294967295; };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  function glitches(sec, cols, rows, solid) {
+    const out = [];
+    for (let k = 0; k < 3; k++) {
+      const clock = sec + k * 2.6 / 3, turn = Math.floor(clock / 2.6), roll = n => hash(turn * 97 + k * 31, n);
+      const lasts = 0.18 + roll(1) * 0.27, since = clock - turn * 2.6 - roll(2) * (2.6 - lasts);
+      if (since < 0 || since >= lasts) continue;
+      const w = 5 + Math.floor(roll(3) * 12), h = 1 + Math.floor(roll(4) * 3);
+      for (let a = 0; a < 8; a++) {
+        const c = Math.floor(roll(10 + a * 2) * Math.max(1, cols - w)), r = Math.floor(roll(11 + a * 2) * Math.max(1, rows - h));
+        if (!solid(c + (w >> 1), r)) continue;
+        out.push({ c, r, w, h, by: (roll(5) < 0.5 ? -1 : 1) * (2 + Math.floor(roll(6) * 3)) }); break;
+      }
+    }
+    return out;
+  }
+  function field(cv) {
+    const ctx = cv.getContext('2d'), small = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const num = (k, d) => +(cv.dataset[k] || d), cw = num('cell', 7), ch = cw * 1.5; let seen = true;
+    function draw(sec, still) {
+      const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+      const dpr = Math.min(3, Math.max(2, devicePixelRatio || 1));
+      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const cs = getComputedStyle(cv), cols = Math.ceil(W / cw), rows = Math.ceil(H / ch), size = Math.min(num('w', 320), W * 0.94), unit = size / B;
+      small.canvas.width = cols; small.canvas.height = rows;
+      const turn = still ? 1 : Math.cos(Math.sin(sec * 0.5) * 0.45), mid = W * num('x', 0.5), top = H * num('y', 0.5) - size / 2;
+      small.setTransform(unit * turn / cw, 0, 0, unit / ch, (mid - B / 2 * unit * turn) / cw, top / ch);
+      small.translate(-46, -47); small.fill(mark, 'evenodd');
+      const { data } = small.getImageData(0, 0, cols, rows), cov = (c, r) => c >= 0 && c < cols && r >= 0 && r < rows ? data[(r * cols + c) * 4 + 3] / 255 : 0;
+      const lamp = still ? -0.45 : Math.sin(sec * 0.45) * 0.7, reach = size / 2, tick = Math.floor(sec * 14), slips = still ? [] : glitches(sec, cols, rows, (c, r) => cov(c, r) > 0.4);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.font = '600 ' + (ch + 0.5) + 'px ' + cs.fontFamily;
+      const hot = cs.getPropertyValue('outline-color'), cold = cs.color, lift = num('light', 0.85);
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const slip = slips.find(s => r >= s.r && r < s.r + s.h && c >= s.c && c < s.c + s.w), a = cov(c + (slip ? slip.by : 0), r);
+        let v = 0, stirred = false;
+        if (a > 0.4) {
+          const lit = 1 - Math.min(1, Math.abs((c * cw - mid) / reach - lamp + (r / rows - 0.5) * 0.5) * 0.85);
+          v = Math.min(1, (0.5 + a * 0.5) * (0.42 + lit * 0.7)) + (hash(c, r + Math.floor(sec * 2)) - 0.5) * 0.12;
+        }
+        if (slip && hash(c + tick * 13, r + tick * 7) < 0.6) { v = Math.max(v, 0.5); stirred = true; }
+        v *= lift; if (v <= 0.04) continue;
+        ctx.globalAlpha = Math.min(1, 0.25 + v * 0.75); ctx.fillStyle = stirred ? hot : cold;
+        ctx.fillText(stirred ? SCRAMBLE.charAt(Math.floor(hash(c + tick * 17, r + tick * 5) * SCRAMBLE.length)) : RAMP.charAt(Math.min(11, Math.floor(v * 12))), (c + 0.5) * cw, r * ch);
+      }
+    }
+    const still = () => draw(12, true);
+    setInterval(() => { if (seen && !calm.matches && !document.hidden) draw(performance.now() / 1000, false); }, 1000 / 12);
+    new IntersectionObserver(e => { seen = e[0].isIntersecting; }).observe(cv);
+    if (document.fonts) document.fonts.ready.then(still);
+    new MutationObserver(still).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', still);
+    new ResizeObserver(still).observe(cv); addEventListener('beforeprint', still);
+  }
+  document.querySelectorAll('canvas.digits').forEach(field);
+})();
+</script>
+</body>
+</html>
