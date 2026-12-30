@@ -21,7 +21,7 @@ window.TWEAK_PAGE = {
       '--bg-app': p.app, '--bg-card': p.surf, '--bg-raised': p.glass ? p.solid : p.raised, '--bg-inset': p.inset, '--bg-hover': p.hover,
       '--border-1': p.line, '--border-2': p.line2, '--seam': p.line2, '--text-1': ink, '--text-2': mix(p.text2, 60, ink), '--text-dim': mix(p.text2, 64, ink),
       '--key-face': light ? `linear-gradient(${p.raised},${mix(p.raised, 60, p.solid)})` : `linear-gradient(${mix(p.text, 13, p.solid)},${mix(p.text, 8, p.solid)})`,
-      '--green': p.green, '--red': p.red, '--orange': p.warn, /* the logo follows --green by itself */
+      '--green': p.green, '--red': p.red, '--orange': p.warn,
       '--mark-off': mix(p.text, 18, p.solid), '--mark-on': mix(p.text, 55, p.solid),
     };
   },

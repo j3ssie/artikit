@@ -21,7 +21,7 @@ window.TWEAK_PAGE = {
     return {
       '--bg-app': p.app, '--bg-card': p.surf, '--bg-raised': key, '--bg-inset': p.inset, '--bg-hover': p.hover,
       '--border-1': p.line, '--border-2': p.line2, '--text-1': ink, '--text-2': mix(ink, light ? 60 : 30, p.text2), '--text-dim': mix(p.text2, light ? 50 : 70, ink),
-      '--green': p.green, '--red': p.red, '--yellow': p.yellow, /* the logo follows --green by itself */
+      '--green': p.green, '--red': p.red, '--yellow': p.yellow,
       /* the bezel: the seam is the theme's stronger rule, the light on a lip is its text colour in dark and its surface in light */
       '--seam': p.line2, '--lip': light ? mix(key, 90) : mix(p.text, 9), '--glint': light ? mix(key, 50) : mix(p.text, 3),
       '--key-face': `linear-gradient(${light ? key : mix(p.text, 7, key)}, ${light ? mix(p.text, 5, key) : key})`,

@@ -36,7 +36,7 @@
       "path": "pages/landing-page-gimorra-copperplate.html",
       "url": "https://artikit.vigolium.com/pages/landing-page-gimorra-copperplate.html",
       "thumb": "thumbs/landing-page-gimorra-copperplate.png",
-      "bytes": 125837,
+      "bytes": 125755,
       "tweakDock": false
     },
     {
@@ -61,7 +61,7 @@
       "path": "pages/landing-page-gimorra-keycap.html",
       "url": "https://artikit.vigolium.com/pages/landing-page-gimorra-keycap.html",
       "thumb": "thumbs/landing-page-gimorra-keycap.png",
-      "bytes": 51942,
+      "bytes": 51276,
       "tweakDock": false
     },
     {
@@ -86,7 +86,7 @@
       "path": "pages/dashboard-gimorra-console.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console.html",
       "thumb": "thumbs/dashboard-gimorra-console.png",
-      "bytes": 98245,
+      "bytes": 98227,
       "tweakDock": false
     },
     {
@@ -112,7 +112,7 @@
       "path": "pages/dashboard-gimorra-console-copperplate.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console-copperplate.html",
       "thumb": "thumbs/dashboard-gimorra-console-copperplate.png",
-      "bytes": 171825,
+      "bytes": 171369,
       "tweakDock": true
     },
     {
@@ -138,7 +138,7 @@
       "path": "pages/dashboard-gimorra-console-activity.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console-activity.html",
       "thumb": "thumbs/dashboard-gimorra-console-activity.png",
-      "bytes": 177530,
+      "bytes": 177512,
       "tweakDock": true
     },
     {
@@ -189,7 +189,7 @@
       "path": "pages/dashboard-gimorra-console-keycap.html",
       "url": "https://artikit.vigolium.com/pages/dashboard-gimorra-console-keycap.html",
       "thumb": "thumbs/dashboard-gimorra-console-keycap.png",
-      "bytes": 150959,
+      "bytes": 150182,
       "tweakDock": true
     },
     {
@@ -574,7 +574,7 @@
       "path": "pages/data-keycap-coverage.html",
       "url": "https://artikit.vigolium.com/pages/data-keycap-coverage.html",
       "thumb": "thumbs/data-keycap-coverage.png",
-      "bytes": 158082,
+      "bytes": 157366,
       "tweakDock": true
     },
     {
@@ -625,7 +625,7 @@
       "path": "pages/canvas-gimorra-architecture.html",
       "url": "https://artikit.vigolium.com/pages/canvas-gimorra-architecture.html",
       "thumb": "thumbs/canvas-gimorra-architecture.png",
-      "bytes": 124594,
+      "bytes": 124347,
       "tweakDock": false
     },
     {
@@ -675,7 +675,7 @@
       "path": "pages/canvas-gimorra-workflows.html",
       "url": "https://artikit.vigolium.com/pages/canvas-gimorra-workflows.html",
       "thumb": "thumbs/canvas-gimorra-workflows.png",
-      "bytes": 59117,
+      "bytes": 59082,
       "tweakDock": false
     },
     {
@@ -885,14 +885,14 @@
       "path": "pages/blog-keycap-deep-dive.html",
       "url": "https://artikit.vigolium.com/pages/blog-keycap-deep-dive.html",
       "thumb": "thumbs/blog-keycap-deep-dive.png",
-      "bytes": 118863,
+      "bytes": 117069,
       "tweakDock": true
     },
     {
       "id": "blog-bezel-brief",
       "name": "Bezel brief",
       "kind": "blog",
-      "description": "Dense article template in the Bezel theme: a swirl drawn in digits, three figures in one strip, a contents rail, hairline figure panes, a four-step loop and code wells.",
+      "description": "Dense article template in the Bezel theme: the Gimorra logo in digits, three figures in one strip, a contents rail, hairline figure panes, a four-step loop and code wells.",
       "tags": [
         "DM Sans + Geist Mono",
         "light + dark",
@@ -911,7 +911,7 @@
       "path": "pages/blog-bezel-brief.html",
       "url": "https://artikit.vigolium.com/pages/blog-bezel-brief.html",
       "thumb": "thumbs/blog-bezel-brief.png",
-      "bytes": 69896,
+      "bytes": 70289,
       "tweakDock": true
     },
     {
@@ -938,7 +938,7 @@
       "path": "pages/docs-gimorra-report.html",
       "url": "https://artikit.vigolium.com/pages/docs-gimorra-report.html",
       "thumb": "thumbs/docs-gimorra-report.png",
-      "bytes": 130635,
+      "bytes": 130404,
       "tweakDock": true
     },
     {
@@ -1016,14 +1016,14 @@
       "path": "pages/slides-gimorra-copperplate.html",
       "url": "https://artikit.vigolium.com/pages/slides-gimorra-copperplate.html",
       "thumb": "thumbs/slides-gimorra-copperplate.png",
-      "bytes": 127121,
+      "bytes": 126836,
       "tweakDock": true
     },
     {
       "id": "slides-gimorra-bezel",
       "name": "Gimorra · Bezel · Slides",
       "kind": "slides",
-      "description": "Fourteen-slide review in the Bezel theme: a digit swirl, chart panes, how a run is wired, the checks a release has to pass, a replay flow and one flaw from start to fix. Keys, overview, notes and print.",
+      "description": "Fourteen-slide review in the Bezel theme: the logo in digits, chart panes, how a run is wired, the checks a release has to pass, a replay flow and one flaw from start to fix. Keys, overview, notes and print.",
       "tags": [
         "DM Sans + Geist Mono",
         "light + dark",
@@ -1042,7 +1042,7 @@
       "path": "pages/slides-gimorra-bezel.html",
       "url": "https://artikit.vigolium.com/pages/slides-gimorra-bezel.html",
       "thumb": "thumbs/slides-gimorra-bezel.png",
-      "bytes": 105808,
+      "bytes": 106201,
       "tweakDock": true
     },
     {
@@ -1141,7 +1141,7 @@
       "path": "pages/landing-page-gimorra-verdicts.html",
       "url": "https://artikit.vigolium.com/pages/landing-page-gimorra-verdicts.html",
       "thumb": "thumbs/landing-page-gimorra-verdicts.png",
-      "bytes": 87214,
+      "bytes": 87158,
       "tweakDock": false
     },
     {
@@ -1165,7 +1165,7 @@
       "path": "pages/landing-page-gimorra-stage.html",
       "url": "https://artikit.vigolium.com/pages/landing-page-gimorra-stage.html",
       "thumb": "thumbs/landing-page-gimorra-stage.png",
-      "bytes": 62852,
+      "bytes": 62797,
       "tweakDock": false
     },
     {
