@@ -122,16 +122,11 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --border-2:light-dark(#b9b8b1,#3d3d3a);
   --green:light-dark(#2c7a29,#78d670);
   --red:light-dark(#c8302c,#f0524a);
-  --yellow:light-dark(#a16207,#f5c542);
   --orange:light-dark(#c2560f,#fb923c);
-  --blue:light-dark(#2563c9,#60a5fa);
-  --cyan:light-dark(#0e7490,#67e8f9);
   /* the same hues, deepened for text */
   --green-ink:light-dark(color-mix(in oklab,var(--green) 60%,var(--text-1)),var(--green));
   --red-ink:light-dark(color-mix(in oklab,var(--red) 70%,var(--text-1)),color-mix(in oklab,var(--red) 80%,var(--text-1)));
-  --yellow-ink:light-dark(color-mix(in oklab,var(--yellow) 58%,var(--text-1)),var(--yellow));
   --orange-ink:light-dark(color-mix(in oklab,var(--orange) 72%,var(--text-1)),var(--orange));
-  --blue-ink:light-dark(color-mix(in oklab,var(--blue) 72%,var(--text-1)),var(--blue));
   --mark:var(--green); /* the logo */
   --accent:#78d670;
   --accent-fg:light-dark(color-mix(in oklab,var(--accent) 43%,#0b2a0a),var(--accent));
@@ -151,11 +146,8 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --sh-well:0 0 0 1px var(--seam),0 2px 0 -.5px var(--lip),inset 0 3px 6px var(--well-shade);
   --sh-accent:inset 0 0 0 1px light-dark(color-mix(in oklab,var(--accent-fill) 70%,var(--seam)),color-mix(in oklab,var(--accent) 45%,transparent)),inset 0 2px 0 var(--lip),inset 0 0 0 2px var(--glint);
   --sh-float:0 0 0 1px var(--border-2),0 12px 32px -14px rgb(0 0 0/.3),0 1px 2px rgb(0 0 0/.06);
-  --dots:color-mix(in oklab,var(--border-2) 70%,transparent);
   --mark-off:light-dark(#c4c3bc,#2f2f30); /* an empty dot, tick or track in a chart */
   --mark-on:light-dark(#74746f,#a9a9a6);  /* a counted one */
-  --digit:light-dark(#1b1b19,#f4f4f2);
-  --digit-hot:light-dark(#13804a,#5cc598);
   --sans:"DM Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"Geist Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
   --r-panel:8px;--r-well:5px;--r-ctl:4px;
@@ -185,8 +177,8 @@ button,input,select{font:inherit;color:inherit}
 .pane.on{background:var(--accent-soft);box-shadow:var(--sh-accent)}
 .pane-h{display:flex;align-items:center;gap:12px;min-height:32px;padding-right:4px}
 .pane-h h2,.pane-h h3{font-size:15px;line-height:1.3;letter-spacing:-.01em}
-.pane-h>:last-child:not(h2,h3){margin-left:auto}
-.ic{flex:none;width:32px;height:32px;padding:8px;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.pane-h>:where(:last-child):not(h2,h3){margin-left:auto}
+.ic{flex:none;width:32px;height:32px;padding:.5rem;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .well{min-width:0;padding:12px 16px;border-radius:var(--r-well);background:var(--bg-inset);box-shadow:var(--sh-well)}
 /* a key: every button, and a link that acts like one */
 .key{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:32px;padding:0 12px;border:0;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);font-size:13px;font-weight:500;color:var(--text-1);text-decoration:none;white-space:nowrap;cursor:pointer;transition:transform .1s ease-out}
@@ -199,9 +191,10 @@ button,input,select{font:inherit;color:inherit}
 :root[data-theme=dark] .scheme .sun{display:block}:root[data-theme=dark] .scheme .moon{display:none}
 @media(prefers-color-scheme:dark){:root:not([data-theme]) .scheme .sun{display:block}:root:not([data-theme]) .scheme .moon{display:none}}
 @media(pointer:coarse){.key{min-height:44px}.key.sq{width:44px}}
-/* wires on a dotted sheet */
+/* wires */
 .wi .w{fill:none;stroke:var(--text-dim);stroke-width:1.5;opacity:.75}
 .wi .f{fill:none;stroke:var(--accent-fill);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:.1 26;animation:flow 1.4s linear infinite}
+.wi.rest .f{animation-play-state:paused}
 @keyframes flow{to{stroke-dashoffset:-26.1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
@@ -228,10 +221,10 @@ h1{max-width:25ch;padding-top:48px;font-size:44px}
 .prose>:is(p,ul,ol){font-size:17px;line-height:1.6;color:var(--text-1);text-wrap:pretty}
 .prose>h2{padding-top:24px;border-top:1px solid var(--border-1);font-size:26px;font-weight:400;line-height:1.2;letter-spacing:-.025em}
 .prose>:is(figure,.table-wrap,blockquote,.note){margin-top:28px}
-.prose>:is(figure,.table-wrap,blockquote,.note)+*{margin-top:28px}
+.prose>:where(figure,.table-wrap,blockquote,.note)+*{margin-top:28px}
 .prose>h2+*{margin-top:12px}
 .prose>h2+.wide{margin-top:16px}
-.prose>.notes,.prose>h2:nth-child(n){margin-top:56px}
+.prose>.notes,.prose>h2{margin-top:56px}
 .prose>:is(ul,ol){padding-left:24px}
 .prose>:is(ul,ol)>li+li{margin-top:12px}
 .prose>:is(ul,ol)>li::marker{color:var(--text-dim)}
@@ -290,9 +283,9 @@ figcaption{padding:4px 8px;font-size:13px;line-height:1.5;color:var(--text-2);te
 .gate:active{transform:scale(.98)}
 .stop{position:absolute;left:-12px;top:calc(34*var(--u) + 76px);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--red);box-shadow:0 0 0 3px var(--bg-app)}
 .stop svg{width:14px;height:14px;fill:none;stroke:var(--bg-raised);stroke-width:3;stroke-linecap:round}
-.out .tip-a{right:-4px;top:calc(116*var(--u) - 8px);rotate:90deg;stroke:var(--accent-fg)}
+.out .tip-a{right:-4px;top:calc(116*var(--u) - 8px);rotate:90deg}
 .to{display:grid;justify-items:center;align-content:center;gap:4px;height:168px;border-radius:var(--r-panel);background:var(--bg-card);box-shadow:var(--sh-card);text-align:center}
-.to .ic{width:44px;height:44px;margin-bottom:8px;padding:12px}
+.to .ic{width:44px;height:44px;margin-bottom:8px;padding:.75rem}
 .to b{font-size:15px}
 .goal{display:grid;grid-template-columns:168px minmax(0,1fr);align-items:center;gap:16px;padding:16px 20px;border-radius:var(--r-panel);background:var(--accent-fill);color:var(--on-accent)}
 .goal ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -311,15 +304,14 @@ figcaption{padding:4px 8px;font-size:13px;line-height:1.5;color:var(--text-2);te
 
 /* the callout: the part is ringed, a beam opens from it to the card, and the other parts step back */
 .system.zoomed .part-key:not(.at){opacity:.4}
-.beam{position:fixed;inset:0;z-index:898;width:100%;height:100%;pointer-events:none;--c:var(--accent-fg)}
+.beam{position:fixed;inset:0;z-index:898;width:100%;height:100%;pointer-events:none;--c:var(--accent-fg);transition:opacity .14s ease-out}
 .beam path{fill:color-mix(in oklab,var(--c) 14%,transparent);stroke:var(--c);stroke-opacity:.6}
 .beam rect{fill:none;stroke:var(--c);stroke-width:2}
 .callout{position:fixed;left:0;top:0;z-index:899;width:400px;max-width:calc(100vw - 16px);overflow:auto;padding:20px;border-radius:var(--r-panel);background:var(--bg-raised);box-shadow:0 0 0 2px var(--c),0 16px 40px -16px var(--drop);--c:var(--accent-fg);transition:opacity .14s ease-out,scale .18s var(--ease)}
-.beam{transition:opacity .14s ease-out}
 .bad-c{--c:var(--red)}
 .callout[data-off],.beam[data-off]{opacity:0;visibility:hidden}.callout[data-off]{scale:.94}
 .callout header{display:flex;align-items:center;gap:16px;padding-right:40px}
-.callout .ic,.callout .gm{flex:none;width:48px;height:48px}.callout .ic{padding:12px}
+.callout .ic,.callout .gm{flex:none;width:48px;height:48px}.callout .ic{padding:.75rem}
 .callout h4{font-size:20px;line-height:1.2}
 .callout header p{margin-top:4px;font-size:13px;line-height:1.35;color:var(--text-2)}
 .callout>p{margin-top:16px;font-size:15px;text-wrap:pretty}
@@ -397,7 +389,7 @@ blockquote footer{margin-top:12px;font-size:13px;color:var(--text-2)}
 .chart.reading g:not(.on)>rect{opacity:.4}
 .tip{position:absolute;left:0;top:0;z-index:1;display:grid;gap:2px;padding:8px 12px;border-radius:var(--r-ctl);background:var(--bg-raised);box-shadow:var(--sh-float);font-size:13px;line-height:1.4;white-space:nowrap;pointer-events:none}
 .tip span{display:flex;align-items:center;gap:8px}
-.tip b{margin-left:auto;padding-left:16px}
+.tip span b{margin-left:auto;padding-left:16px}
 .data table{width:auto;min-width:min(320px,100% - 16px);margin:0 8px 8px}
 .data :is(th,td){padding:4px 16px 4px 0;border-top:1px solid var(--border-1)}
 .data thead :is(th,td){border:0;color:var(--text-dim)}
@@ -436,8 +428,7 @@ body:has(>.tw-chip:not([hidden])) .rail{right:84px} /* leaves the corner to the 
 @media(max-width:760px){
   h1{padding-top:32px;font-size:34px}
   .lede{font-size:18px}
-  .prose>h2:nth-child(n){margin-top:40px}
-  .prose>h2{font-size:24px}
+  .prose>h2{margin-top:40px;font-size:24px}
   .prose>.notes{margin-top:40px}
   .byline .key{margin:8px 0 0}
   .parts-row.five,.parts-row.four{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -492,7 +483,7 @@ window.TWEAK_PAGE = {
   setMode: m => { const r = document.documentElement; if (!r.hasAttribute('data-theme') && m === window.TWEAK_PAGE.getMode()) return; r.setAttribute('data-theme', m); try { localStorage.setItem('artikit-blog-theme', m); } catch (e) {} },
   sans: '--sans', mono: '--mono', scale: { r: ['--r-panel', '--r-well', '--r-ctl'] },
   chrome: { bg: 'var(--bg-raised)', fg: 'var(--text-1)', dim: 'var(--text-dim)', line: 'var(--border-2)', hover: 'var(--bg-hover)', accent: 'var(--accent-fg)' },
-  accentOwn: { light: '#3d8038', dark: '#78d670' },
+  accentOwn: { light: '#366e32', dark: '#78d670' },
   /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
   own: {
     light: 'ebeae6 efeeea fbfaf8 dfded9 e4e3de cbcac3 b9b8b1 1b1b19 50504c 5b5b56 2c7a29 c8302c a16207 2563c9 ad3d8d c2560f',
@@ -505,8 +496,8 @@ window.TWEAK_PAGE = {
       '--bg-app': p.app, '--bg-card': p.surf, '--bg-raised': p.glass ? p.solid : p.raised, '--bg-inset': p.inset, '--bg-hover': p.hover,
       '--border-1': p.line, '--border-2': p.line2, '--seam': p.line2, '--text-1': ink, '--text-2': mix(p.text2, 60, ink), '--text-dim': mix(p.text2, 64, ink),
       '--key-face': light ? `linear-gradient(${p.raised},${mix(p.raised, 60, p.solid)})` : `linear-gradient(${mix(p.text, 13, p.solid)},${mix(p.text, 8, p.solid)})`,
-      '--green': p.green, '--mark': p.green, '--red': p.red, '--yellow': p.yellow, '--orange': p.warn, '--blue': p.blue,
-      '--mark-off': mix(p.text, 18, p.solid), '--mark-on': mix(p.text, 55, p.solid), '--digit': p.text, '--digit-hot': p.green,
+      '--green': p.green, '--red': p.red, '--orange': p.warn, /* the logo follows --green by itself */
+      '--mark-off': mix(p.text, 18, p.solid), '--mark-on': mix(p.text, 55, p.solid),
     };
   },
   /* the accent is the picked option, the band, the wires, the links and the ring. Text on the band is ink or paper, whichever reads better on that hue */
@@ -835,7 +826,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
 <!-- tweaks:end -->
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gm-mark" viewBox="46 47 368 368"><path fill-rule="evenodd" d="M209.1 410.3C224.2 403 240.6 397.9 254.7 387.9C268.7 379 281.4 367.6 291.2 354.3C301.9 341.6 309.9 326.4 314.5 310.5C317.4 302.7 319.1 294.4 319.8 286.1C319.9 278.8 322.2 268.1 319.2 261.7C309.4 295.4 294 323.3 263.6 342.9C234.7 361.1 200.2 367.9 166.8 360.3C100.2 347 48.7 282.6 53.3 214.7C57.7 220.7 58.6 231 62.9 238C66.4 245.6 70.6 252.9 75.2 259.8C84.1 273.8 96.9 286.5 110.2 296.4C136.4 316.1 173.5 327.5 206.1 320.6C198.6 317.7 189.3 317.1 181.4 313.9C173.2 311.2 165.3 307.3 157.8 303.2C142.5 294.3 130.6 281.9 120.2 267.8C101.3 238.3 94.7 202.7 101.2 168.2C108.3 133.5 126.8 103.4 154.6 81.4C168.5 71.3 183.9 62.4 200.4 57.5C208.8 55.1 217.2 53.3 225.8 52C233 51.7 244 48.9 250.2 51.9C243.6 56.1 234.3 56.9 227.3 61.3C219.8 64.9 212.4 68.8 205.5 73.5C192.2 82 179.2 93.8 169.8 106.5C149.5 131.9 137.9 166.4 141.5 198.8C144 198.2 144.2 190 145.7 187.4C146.5 183.1 148.1 179.2 149.8 175.1C153.2 167.6 156.2 159.6 161.4 153.1C170.4 139.1 183.1 127.7 196.7 118.2C225 100.6 260.2 94.4 292.9 100.6C325.4 106.7 356.3 124.8 376.5 151.1C387.1 163.8 395.2 179 400.5 194.6C403 202.5 404.9 210.8 405.9 219C406.4 223.3 406.9 227.6 407.1 232C406.8 234.3 408.5 242.3 406.3 243.1C395.4 211.7 376.8 181.4 349.1 162C335.8 152.2 320.1 145.1 304.1 141C288.2 138 270.3 135.6 254.7 139.9C271.6 144 288.8 148.3 303.9 157.9C318.9 166.9 330.6 180 341.1 193.7C360 223.7 366.8 258.7 359.6 293.5C352.4 328.3 333 358.5 305.6 381C291.5 391.1 276.6 400.2 259.8 405C251.3 407.1 243.1 409.5 234.4 410.3C230 410.9 225.8 411.2 221.4 411.3C218.5 410.8 210.5 412.7 209.1 410.3ZM178.8 230.8a51.5 51.5 0 1 0 103 0a51.5 51.5 0 1 0 -103 0Z"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gm-mark" viewBox="46 47 368 368"><path fill-rule="evenodd" d="M209.1 410.3C224.2 403 240.6 397.9 254.7 387.9C268.7 379 281.4 367.6 291.2 354.3C301.9 341.6 309.9 326.4 314.5 310.5C317.4 302.7 319.1 294.4 319.8 286.1C319.9 278.8 322.2 268.1 319.2 261.7C309.4 295.4 294 323.3 263.6 342.9C234.7 361.1 200.2 367.9 166.8 360.3C100.2 347 48.7 282.6 53.3 214.7C57.7 220.7 58.6 231 62.9 238C66.4 245.6 70.6 252.9 75.2 259.8C84.1 273.8 96.9 286.5 110.2 296.4C136.4 316.1 173.5 327.5 206.1 320.6C198.6 317.7 189.3 317.1 181.4 313.9C173.2 311.2 165.3 307.3 157.8 303.2C142.5 294.3 130.6 281.9 120.2 267.8C101.3 238.3 94.7 202.7 101.2 168.2C108.3 133.5 126.8 103.4 154.6 81.4C168.5 71.3 183.9 62.4 200.4 57.5C208.8 55.1 217.2 53.3 225.8 52C233 51.7 244 48.9 250.2 51.9C243.6 56.1 234.3 56.9 227.3 61.3C219.8 64.9 212.4 68.8 205.5 73.5C192.2 82 179.2 93.8 169.8 106.5C149.5 131.9 137.9 166.4 141.5 198.8C144 198.2 144.2 190 145.7 187.4C146.5 183.1 148.1 179.2 149.8 175.1C153.2 167.6 156.2 159.6 161.4 153.1C170.4 139.1 183.1 127.7 196.7 118.2C225 100.6 260.2 94.4 292.9 100.6C325.4 106.7 356.3 124.8 376.5 151.1C387.1 163.8 395.2 179 400.5 194.6C403 202.5 404.9 210.8 405.9 219C406.4 223.3 406.9 227.6 407.1 232C406.8 234.3 408.5 242.3 406.3 243.1C395.4 211.7 376.8 181.4 349.1 162C335.8 152.2 320.1 145.1 304.1 141C288.2 138 270.3 135.6 254.7 139.9C271.6 144 288.8 148.3 303.9 157.9C318.9 166.9 330.6 180 341.1 193.7C360 223.7 366.8 258.7 359.6 293.5C352.4 328.3 333 358.5 305.6 381C291.5 391.1 276.6 400.2 259.8 405C251.3 407.1 243.1 409.5 234.4 410.3C230 410.9 225.8 411.2 221.4 411.3C218.5 410.8 210.5 412.7 209.1 410.3ZM178.8 230.8a51.5 51.5 0 1 0 103 0a51.5 51.5 0 1 0 -103 0Z"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="16" r="4"/><path d="M11 13l9-9M16 8l3 3"/></symbol><symbol id="i-log" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol><symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 5l9 7-9 7zM16.5 5v14M20.5 5v14"/></symbol><symbol id="i-scales" viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M5 12l7-7 7 7M12 5v14"/></symbol></svg>
 <a class="skip" href="#main">Skip to content</a>
 <div class="page">
 <header class="bar">
@@ -872,7 +863,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
               <li><button type="button" class="part-key" data-part="contract" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4C6 4 7 7 7 9s-1 3-3 3c2 0 3 1 3 3s-1 5 2 5M15 4c3 0 2 3 2 5s1 3 3 3c-2 0-3 1-3 3s1 5-2 5"/></svg><span><b>API contract</b><small>What clients are promised</small></span></button></li>
               <li><button type="button" class="part-key" data-part="waivers" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><span><b>Waivers</b><small>Accepted risks, with an end date</small></span></button></li>
             </ul></section>
-          <div class="link down"><svg class="wi" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="w o" d="M10 0C10 20 50 26 50 40"/><path class="w o" d="M30 0C30 20 50 26 50 40"/><path class="w o" d="M50 0C50 20 50 26 50 40"/><path class="w o" d="M70 0C70 20 50 26 50 40"/><path class="w o" d="M90 0C90 20 50 26 50 40"/><path class="w m" d="M50 0V40"/></svg><svg class="tip-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-7 7 7M12 5v14"/></svg><span>Five facts about one image</span></div>
+          <div class="link down"><svg class="wi" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="w o" d="M10 0C10 20 50 26 50 40"/><path class="w o" d="M30 0C30 20 50 26 50 40"/><path class="w o" d="M50 0C50 20 50 26 50 40"/><path class="w o" d="M70 0C70 20 50 26 50 40"/><path class="w o" d="M90 0C90 20 50 26 50 40"/><path class="w m" d="M50 0V40"/></svg><svg class="tip-a" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg><span>Five facts about one image</span></div>
           <div class="mid" role="group" aria-label="Planned releases, hotfixes and package updates pass through the gate to the checkout cluster. Unsigned builds stop at the gate.">
             <ul class="from">
               <li><button type="button" class="part-key" data-part="planned" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg><span><b>Planned release</b><small>Merged and built by the pipeline</small></span></button></li>
@@ -880,28 +871,28 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
               <li><button type="button" class="part-key" data-part="update" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11a7 7 0 0 1 12.5-3.5L19 9M19 4.5V9h-4.5M19 13a7 7 0 0 1-12.5 3.5L5 15M5 19.5V15h4.5"/></svg><span><b>Package update</b><small>Opened by a bot each morning</small></span></button></li>
               <li class="bad"><button type="button" class="part-key" data-part="unsigned" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H6a2 2 0 0 0-2 2v2M16 3h2a2 2 0 0 1 2 2v2M20 17v2a2 2 0 0 1-2 2h-2M8 21H6a2 2 0 0 1-2-2v-2M9 9l6 6M15 9l-6 6"/></svg><span><b>Unsigned build</b><small>No verdict, so it stops here</small></span></button></li>
             </ul>
-            <svg class="wi" viewBox="0 0 100 232" preserveAspectRatio="none" aria-hidden="true"><g class="r"><path class="w" d="M0 26C55 26 45 92 100 92"/><path class="f" d="M0 26C55 26 45 92 100 92"/></g><g class="r"><path class="w" d="M0 86C55 86 45 106 100 106"/><path class="f" d="M0 86C55 86 45 106 100 106"/></g><g class="r"><path class="w" d="M0 146C55 146 45 122 100 122"/><path class="f" d="M0 146C55 146 45 122 100 122"/></g><g class="r bad"><path class="w" d="M0 206C55 206 45 150 100 150"/><path class="f" d="M0 206C55 206 45 150 100 150"/></g></svg>
+            <svg class="wi" viewBox="0 0 100 232" preserveAspectRatio="none" aria-hidden="true"><g><path class="w" d="M0 26C55 26 45 92 100 92"/><path class="f" d="M0 26C55 26 45 92 100 92"/></g><g><path class="w" d="M0 86C55 86 45 106 100 106"/><path class="f" d="M0 86C55 86 45 106 100 106"/></g><g><path class="w" d="M0 146C55 146 45 122 100 122"/><path class="f" d="M0 146C55 146 45 122 100 122"/></g><g class="bad"><path class="w" d="M0 206C55 206 45 150 100 150"/><path class="f" d="M0 206C55 206 45 150 100 150"/></g></svg>
             <div class="core">
-              <button type="button" class="part-key gate" data-part="gate" aria-haspopup="dialog"><svg class="gm" viewBox="0 0 24 24" aria-hidden="true"><use href="#gm-mark"/></svg><b>Release gate</b></button>
+              <button type="button" class="part-key gate" data-part="gate" data-sub="Reads the facts, signs the verdict" aria-haspopup="dialog"><svg class="gm" viewBox="0 0 24 24" aria-hidden="true"><use href="#gm-mark"/></svg><b>Release gate</b></button>
               <i class="stop" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></i>
             </div>
-            <div class="out"><svg class="wi" viewBox="0 0 100 232" preserveAspectRatio="none" aria-hidden="true"><path class="w" d="M0 116H100"/><path class="f" d="M0 116H100"/></svg><svg class="tip-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-7 7 7M12 5v14"/></svg></div>
+            <div class="out"><svg class="wi" viewBox="0 0 100 232" preserveAspectRatio="none" aria-hidden="true"><path class="w" d="M0 116H100"/><path class="f" d="M0 116H100"/></svg><svg class="tip-a" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg></div>
             <button type="button" class="part-key to" data-part="cluster" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/></svg><b>Checkout cluster</b><small>Starts signed images only</small></button>
           </div>
-          <div class="link up"><svg class="wi" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="w o" d="M10 40C10 20 50 14 50 0"/><path class="w o" d="M30 40C30 20 50 14 50 0"/><path class="w o" d="M50 40C50 20 50 14 50 0"/><path class="w o" d="M70 40C70 20 50 14 50 0"/><path class="w o" d="M90 40C90 20 50 14 50 0"/><path class="w m" d="M50 0V40"/></svg><svg class="tip-a" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-7 7 7M12 5v14"/></svg><span>One signed verdict</span></div>
+          <div class="link up"><svg class="wi" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="w o" d="M10 40C10 20 50 14 50 0"/><path class="w o" d="M30 40C30 20 50 14 50 0"/><path class="w o" d="M50 40C50 20 50 14 50 0"/><path class="w o" d="M70 40C70 20 50 14 50 0"/><path class="w o" d="M90 40C90 20 50 14 50 0"/><path class="w m" d="M50 0V40"/></svg><svg class="tip-a" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg><span>One signed verdict</span></div>
           <section class="pane"><h3>Five steps turn the facts into a verdict</h3>
             <ul class="parts-row five">
               <li><button type="button" class="part-key" data-part="resolve" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h8l8 8-8 8-8-8zM8.5 8.5h.01"/></svg><span><b>Resolve</b><small>Turns the tag into a digest</small></span></button></li>
               <li><button type="button" class="part-key" data-part="scan" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg><span><b>Scan</b><small>Looks for known flaws</small></span></button></li>
-              <li><button type="button" class="part-key" data-part="replay" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l9 7-9 7zM16.5 5v14M20.5 5v14"/></svg><span><b>Replay</b><small>Compares answers with live</small></span></button></li>
-              <li><button type="button" class="part-key" data-part="judge" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z"/></svg><span><b>Judge</b><small>Applies the release rules</small></span></button></li>
+              <li><button type="button" class="part-key" data-part="replay" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-replay"/></svg><span><b>Replay</b><small>Compares answers with live</small></span></button></li>
+              <li><button type="button" class="part-key" data-part="judge" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-scales"/></svg><span><b>Judge</b><small>Applies the release rules</small></span></button></li>
               <li><button type="button" class="part-key" data-part="sign" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4"/></svg><span><b>Sign</b><small>Seals the verdict</small></span></button></li>
             </ul></section>
           <section class="pane"><h3>The foundation keeps the verdict honest</h3>
             <ul class="parts-row four">
-              <li><button type="button" class="part-key" data-part="keys" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="16" r="4"/><path d="M11 13l9-9M16 8l3 3"/></svg><span><b>Key service</b><small>Holds the signing key</small></span></button></li>
+              <li><button type="button" class="part-key" data-part="keys" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-key"/></svg><span><b>Key service</b><small>Holds the signing key</small></span></button></li>
               <li><button type="button" class="part-key" data-part="admission" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h12v17M3 21h18M14 12.5h.01"/></svg><span><b>Admission check</b><small>Asks for a verdict every time</small></span></button></li>
-              <li><button type="button" class="part-key" data-part="log" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span><b>Verdict log</b><small>Keeps every answer</small></span></button></li>
+              <li><button type="button" class="part-key" data-part="log" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-log"/></svg><span><b>Verdict log</b><small>Keeps every answer</small></span></button></li>
               <li><button type="button" class="part-key" data-part="bypass" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></svg><span><b>Break-glass key</b><small>Opens the gate in an emergency</small></span></button></li>
             </ul></section>
           <section class="goal"><h3>The goal is a release that is</h3>
@@ -1066,19 +1057,19 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
           <caption class="sr">Four parts of the gate, with three candidates for each</caption>
           <thead><tr><th scope="col">Part</th><th scope="col">Our pick</th><th scope="col">Second</th><th scope="col">Third</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="16" r="4"/><path d="M11 13l9-9M16 8l3 3"/></svg><b>Signing key</b><small>Proves who made the verdict</small></th>
+            <tr><th scope="row"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-key"/></svg><b>Signing key</b><small>Proves who made the verdict</small></th>
               <td class="pick" data-label="Our pick"><b>A hardware key service</b><ul class="pc"><li class="plus">The key cannot be copied</li><li class="minus">Each signature takes a network call</li></ul></td>
               <td data-label="Second"><b>A secret in the pipeline</b><ul class="pc"><li class="plus">Ready in an afternoon</li><li class="minus">Any job in the pipeline can read it</li></ul></td>
               <td data-label="Third"><b>One key per engineer</b><ul class="pc"><li class="plus">Shows who signed</li><li class="minus">People leave, and keys stay behind</li></ul></td></tr>
-            <tr><th scope="row"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><b>Verdict record</b><small>Says what was checked</small></th>
+            <tr><th scope="row"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-log"/></svg><b>Verdict record</b><small>Says what was checked</small></th>
               <td class="pick" data-label="Our pick"><b>A signed file next to the image</b><ul class="pc"><li class="plus">It travels with the image</li><li class="minus">The registry must keep both</li></ul></td>
               <td data-label="Second"><b>A row in our own database</b><ul class="pc"><li class="plus">Easy to search</li><li class="minus">The cluster depends on one more service</li></ul></td>
               <td data-label="Third"><b>A label on the image</b><ul class="pc"><li class="plus">Nothing new to store</li><li class="minus">Anyone who can push can edit it</li></ul></td></tr>
-            <tr><th scope="row"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l9 7-9 7zM16.5 5v14M20.5 5v14"/></svg><b>Test traffic</b><small>Shows what clients would notice</small></th>
+            <tr><th scope="row"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-replay"/></svg><b>Test traffic</b><small>Shows what clients would notice</small></th>
               <td class="pick" data-label="Our pick"><b>A recording of real requests</b><ul class="pc"><li class="plus">Covers the odd cases we forgot</li><li class="minus">Needs cleaning and a fresh copy each week</li></ul></td>
               <td data-label="Second"><b>Handwritten requests</b><ul class="pc"><li class="plus">Small and quick</li><li class="minus">Covers only what we thought of</li></ul></td>
               <td data-label="Third"><b>A share of live traffic</b><ul class="pc"><li class="plus">Always up to date</li><li class="minus">A bad build meets real shoppers</li></ul></td></tr>
-            <tr><th scope="row"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z"/></svg><b>Release rules</b><small>Decide pass or refuse</small></th>
+            <tr><th scope="row"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-scales"/></svg><b>Release rules</b><small>Decide pass or refuse</small></th>
               <td class="pick" data-label="Our pick"><b>Rules in the repository</b><ul class="pc"><li class="plus">Reviewed like code</li><li class="minus">A new rule needs a release of its own</li></ul></td>
               <td data-label="Second"><b>Settings in a web page</b><ul class="pc"><li class="plus">Quick to change</li><li class="minus">No record of who changed what</li></ul></td>
               <td data-label="Third"><b>A person decides</b><ul class="pc"><li class="plus">Good at odd cases</li><li class="minus">Nobody is awake at 03:00</li></ul></td></tr>
@@ -1205,7 +1196,7 @@ window.Tweaks = { get: () => ({ ...cfg }), set, themes: THEMES, mix };
   <span class="pos"></span>
   <div class="rail-k">
     <button type="button" class="key open-toc" aria-expanded="false" aria-controls="toc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>Contents</span></button>
-    <a class="key" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l7-7 7 7M12 5v14"/></svg>To top</a>
+    <a class="key" href="#top"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-up"/></svg>To top</a>
   </div>
 </nav>
 
@@ -1262,7 +1253,7 @@ addEventListener('DOMContentLoaded', () => {
   const open = el => {
     close(); const part = $('#part-' + el.dataset.part), icon = $('.ic', el), sub = $('small', el), h = document.createElement('h4'), text = $('p', part).cloneNode(true);
     const head = document.createElement('header'), words = document.createElement('div'), p = document.createElement('p'), x = document.createElement('button');
-    h.id = 'callout-t'; h.textContent = $('h4', part).textContent; text.id = 'callout-p'; p.textContent = sub ? sub.textContent : 'Reads the facts, signs the verdict'; words.append(h, p);
+    h.id = 'callout-t'; h.textContent = $('h4', part).textContent; text.id = 'callout-p'; p.textContent = sub ? sub.textContent : el.dataset.sub || ''; words.append(h, p);
     head.append(icon ? icon.cloneNode(true) : $('.brand .gm').cloneNode(true), words);
     x.type = 'button'; x.className = 'key sq'; x.setAttribute('aria-label', 'Close'); x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.addEventListener('click', () => close(true));
     card.replaceChildren(head, text, $('dl', part).cloneNode(true), x); card.scrollTop = 0;
@@ -1279,7 +1270,7 @@ addEventListener('DOMContentLoaded', () => {
       const down = H - r.bottom >= r.top; x0 = clamp(cx - w / 2, 8, Math.max(8, W - w - 8)); y0 = down ? Math.min(r.bottom + 16, Math.max(8, H - h2 - 8)) : Math.max(8, r.top - 16 - h2);
       const a = down ? r.bottom : r.top, b = down ? y0 : y0 + h2; d = [r.left, a, x0 + 8, b, x0 + w - 8, b, r.right, a];
     }
-    card.style.transform = 'translate(' + Math.round(x0) + 'px,' + Math.round(y0) + 'px)'; card.style.transformOrigin = '0 0';
+    card.style.transform = 'translate(' + Math.round(x0) + 'px,' + Math.round(y0) + 'px)';
     card.style.transformOrigin = clamp(cx - x0, 0, w) + 'px ' + clamp(cy - y0, 0, h2) + 'px';
     fan.setAttribute('d', 'M' + d.map(v => v.toFixed(1)).join(' ') + 'Z');
     for (const [k, v] of Object.entries({ x: r.left - 2, y: r.top - 2, width: r.width + 4, height: r.height + 4 })) ring.setAttribute(k, v);
@@ -1293,6 +1284,9 @@ addEventListener('DOMContentLoaded', () => {
   addEventListener('resize', () => close()); addEventListener('scroll', e => { if (!card.contains(e.target)) close(); }, { passive: true, capture: true });
 })();
 
+/* off screen the wires stand still: the browser would go on painting them */
+{ const rest = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('rest', !e.isIntersecting))); $$('svg.wi').forEach(b => rest.observe(b)); }
+
 /* the chart, drawn from the table under it at the width it has, so its text keeps its size on a phone */
 $$('[data-chart]').forEach(box => {
   const rows = $$('#' + box.dataset.chart + ' tbody tr').map(tr => [...tr.cells].map(c => +c.textContent)), top = Math.ceil(Math.max(...rows.map(r => r[1])) / 10) * 10;
@@ -1305,7 +1299,7 @@ $$('[data-chart]').forEach(box => {
     mid = rows.map((r, i) => L + step * (i + .5));
     rows.forEach(([n, all, bad], i) => {
       const x = mid[i] - bw / 2, split = bad ? 2 : 0;
-      s += `<g data-i="${i}">` + (bad ? `<rect class="bad" x="${x}" width="${bw}" y="${y(bad)}" height="${y(0) - y(bad)}"/>` : '') + `<rect class="ok" x="${x}" width="${bw}" y="${y(all)}" height="${y(bad) - y(all) - split}"/></g><text x="${mid[i]}" y="${H - 24}" text-anchor="middle">${n}</text>`;
+      s += '<g>' + (bad ? `<rect class="bad" x="${x}" width="${bw}" y="${y(bad)}" height="${y(0) - y(bad)}"/>` : '') + `<rect class="ok" x="${x}" width="${bw}" y="${y(all)}" height="${y(bad) - y(all) - split}"/></g><text x="${mid[i]}" y="${H - 24}" text-anchor="middle">${n}</text>`;
     });
     if (from) { const x = L + step * (from - 1); s += `<line class="ref" x1="${x}" x2="${x}" y1="${T - 12}" y2="${y(0)}"/><text class="ref-t" x="${x + 8}" y="${T - 8}">${box.dataset.mark}</text>`; }
     box.innerHTML = `<svg aria-hidden="true">${s}</svg>`; box.append(tip); if (at > -1) show(at);
@@ -1313,7 +1307,7 @@ $$('[data-chart]').forEach(box => {
   function show(i) {
     at = i; box.classList.toggle('reading', i > -1); tip.hidden = i < 0; $$('g', box).forEach((g, n) => g.classList.toggle('on', n === i)); if (i < 0) return;
     const [n, all, bad] = rows[i];
-    tip.innerHTML = `<b style="margin:0;padding:0">Week ${n}, ${all} releases</b><span><i class="k-ok"></i>With a verdict <b>${all - bad}</b></span><span><i class="k-bad"></i>Without a verdict <b>${bad}</b></span>`;
+    tip.innerHTML = `<b>Week ${n}, ${all} releases</b><span><i class="k-ok"></i>With a verdict <b>${all - bad}</b></span><span><i class="k-bad"></i>Without a verdict <b>${bad}</b></span>`;
     const w = tip.offsetWidth, x = mid[i] + 24 + w > box.clientWidth ? mid[i] - 24 - w : mid[i] + 24; tip.style.transform = `translate(${Math.max(0, Math.round(x))}px,40px)`;
   }
   const point = e => { const x = e.clientX - box.getBoundingClientRect().left; let n = 0; mid.forEach((m, i) => { if (Math.abs(m - x) < Math.abs(mid[n] - x)) n = i; }); if (n !== at) show(n); };

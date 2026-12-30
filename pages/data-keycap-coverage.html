@@ -78,21 +78,15 @@ Kept in make-guardrails.py; run it again after changing the list. -->
   --green:light-dark(#2c7a29,#78d670);
   --red:light-dark(#c8302c,#f0524a);
   --yellow:light-dark(#a16207,#f5c542);
-  --orange:light-dark(#c2560f,#fb923c);
-  --blue:light-dark(#2563c9,#60a5fa);
-  --cyan:light-dark(#0e7490,#67e8f9);
   /* the same hues, deepened for text */
   --green-ink:light-dark(color-mix(in oklab,var(--green) 60%,var(--text-1)),var(--green));
   --red-ink:light-dark(color-mix(in oklab,var(--red) 70%,var(--text-1)),color-mix(in oklab,var(--red) 80%,var(--text-1)));
   --yellow-ink:light-dark(color-mix(in oklab,var(--yellow) 58%,var(--text-1)),var(--yellow));
-  --orange-ink:light-dark(color-mix(in oklab,var(--orange) 72%,var(--text-1)),var(--orange));
-  --blue-ink:light-dark(color-mix(in oklab,var(--blue) 72%,var(--text-1)),var(--blue));
   --mark:var(--green); /* the logo */
   --accent:#78d670;
   --accent-fg:light-dark(color-mix(in oklab,var(--accent) 43%,#0b2a0a),var(--accent));
   --accent-fill:light-dark(color-mix(in oklab,var(--accent) 86%,#1d4a1a),var(--accent));
   --accent-soft:light-dark(color-mix(in oklab,var(--accent) 16%,var(--bg-card)),color-mix(in oklab,var(--accent) 14%,var(--bg-card)));
-  --on-accent:#0f1f0d;
   --focus:var(--accent-fg);
   /* the bezel: the seam round a card, the light on its lip, the raised face of a key, the shade in a well */
   --seam:light-dark(#b9b8b1,#2b2b2c);
@@ -137,11 +131,10 @@ button,input,select{font:inherit;color:inherit}
 .gm{flex:none;display:block;fill:var(--mark)}
 /* a card: pane, its header row and the sunken well that holds a chart or a list */
 .pane{display:flex;flex-direction:column;gap:8px;min-width:0;padding:8px;border-radius:var(--r-panel);background:var(--bg-card);box-shadow:var(--sh-card)}
-.pane.on{background:var(--accent-soft);box-shadow:var(--sh-accent)}
 .pane-h{display:flex;align-items:center;gap:12px;min-height:32px;padding-right:4px}
 .pane-h h2,.pane-h h3{font-size:15px;line-height:1.3;letter-spacing:-.01em}
-.pane-h>:last-child:not(h2,h3){margin-left:auto}
-.ic{flex:none;width:32px;height:32px;padding:8px;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.pane-h>:where(:last-child):not(h2,h3){margin-left:auto}
+.ic{flex:none;width:32px;height:32px;padding:.5rem;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .well{min-width:0;padding:12px 16px;border-radius:var(--r-well);background:var(--bg-inset);box-shadow:var(--sh-well)}
 .well.dotted{background-image:radial-gradient(var(--dots) 1px,transparent 1.4px);background-size:16px 16px}
 /* a key: every button, and a link that acts like one */
@@ -188,11 +181,11 @@ main:focus{outline:0}
 .top p{font-size:13px;color:var(--text-dim)}
 .top .scheme{margin-left:auto}
 main{display:block;container:main/inline-size;min-width:0}
-.b{--m:var(--k-block)}.f{--m:var(--k-fix)}.w{--m:var(--k-watch)}
 /* one mark for each kind, told apart by shape too: a square blocks, a disc fixes, a ring watches */
-.tm{flex:none;display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--m)}
-.f>.tm,.f>header>.tm,.tm.f{border-radius:50%}
-.w>.tm,.tm.w{border-radius:50%;background:none;box-shadow:inset 0 0 0 2px var(--m)}
+.b{--m:var(--k-block);--m-r:2px;--m-f:var(--m);--m-s:none}
+.f{--m:var(--k-fix);--m-r:50%;--m-f:var(--m);--m-s:none}
+.w{--m:var(--k-watch);--m-r:50%;--m-f:none;--m-s:inset 0 0 0 2px var(--m)}
+.tm{flex:none;display:inline-block;width:8px;height:8px;border-radius:var(--m-r);background:var(--m-f);box-shadow:var(--m-s)}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:24px;align-items:center;padding:24px 0}
 .hero h1{max-width:18ch;font-size:44px}
 .hero p{max-width:60ch;margin-top:16px;font-size:16px;color:var(--text-2);text-wrap:pretty}
@@ -218,7 +211,7 @@ section.part{padding:24px 0 16px;border-top:1px solid var(--border-1)}
 .plot{position:relative}
 .plot svg{display:block;overflow:visible}
 .plot svg:focus-visible{outline-offset:8px}
-.plot text{font-family:var(--sans);font-size:12px;fill:var(--text-dim);font-variant-numeric:tabular-nums}
+.plot text{font-size:12px;fill:var(--text-dim);font-variant-numeric:tabular-nums}
 .plot .t1{fill:var(--text-1);font-size:13px}
 .plot .t2{fill:var(--text-2);font-size:13px}
 .grid{stroke:var(--border-1);stroke-width:1;shape-rendering:crispEdges}
@@ -232,8 +225,7 @@ section.part{padding:24px 0 16px;border-top:1px solid var(--border-1)}
 /* ---- the seven layers: a stack of slabs, its names, brackets out to notes, and the figures of the slice ---- */
 .stack{display:grid;grid-template-columns:440px minmax(0,1fr) minmax(264px,320px);gap:16px 24px;padding:16px 24px 24px}
 .stack>svg{display:block;width:440px;height:auto;overflow:visible}
-.stack text{font-family:var(--sans)}
-.slab{cursor:pointer;outline:none}
+.slab{outline:none}
 .slab .nm{font-size:15px;fill:var(--text-1)}
 .slab .nn{fill:var(--text-dim)}
 .slab .cv{font-size:12px;fill:var(--text-dim)}
@@ -273,7 +265,7 @@ section.part{padding:24px 0 16px;border-top:1px solid var(--border-1)}
 .ways{padding:16px}
 .way{display:flex;flex-direction:column;min-width:0}
 .ways .row{gap:24px;margin:0}
-.dg text{font-family:var(--sans);font-size:14px;fill:var(--text-1)}
+.dg text{font-size:14px;fill:var(--text-1)}
 .dg .d{font-size:13px;fill:var(--text-2)}
 .dg .bx{fill:var(--bg-raised);stroke:var(--seam)}
 .dg .gate{fill:color-mix(in oklab,var(--m) 18%,var(--bg-raised));stroke:var(--m);stroke-width:2}
@@ -282,24 +274,24 @@ section.part{padding:24px 0 16px;border-top:1px solid var(--border-1)}
 .dg .hh{fill:var(--red)}
 .dg .dash{fill:none;stroke:var(--text-dim);stroke-width:1.5;stroke-dasharray:4 4}
 .dg .xx{fill:none;stroke:var(--m);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
-.dg .gone{fill:none;stroke:var(--m);stroke-width:1.5;stroke-dasharray:3 3}
 .dg .flow{stroke-dasharray:6 6;animation:run 1s linear infinite}
+.rest .flow{animation-play-state:paused}
 @keyframes run{to{stroke-dashoffset:-12}}
 .way .zc{flex:1}
 /* ---- controls by layer: a key for each control, in a well tinted by its kind ---- */
 .map{margin:0;padding:0 8px;list-style:none}
 .map>li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--border-1)}
 .map>li:first-child{border-top:0;padding-top:8px}
-.lhd{display:flex;align-items:flex-start;gap:12px;width:100%;padding:4px;border:0;border-radius:6px;background:none;text-align:left;cursor:zoom-in}
+.lhd{display:flex;align-items:flex-start;gap:12px;width:100%;padding:4px;border:0;border-radius:6px;background:none;text-align:left}
 .lhd b{display:block;font-size:15px;font-weight:500;line-height:1.3}
 .lhd i{font-style:normal;font-weight:400;color:var(--text-dim)}
 .lhd span span{display:block;font-size:13px;line-height:1.35;color:var(--text-2)}
 .lhd small{display:block;margin-top:4px;font-size:12px;color:var(--text-dim)}
 .lanes{display:flex;flex-wrap:wrap;gap:8px;align-content:start}
-.lane{flex:0 1 auto;min-width:0;padding:4px 8px 8px;border-radius:8px;background:color-mix(in oklab,var(--m) 15%,var(--bg-inset));box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--m) 42%,var(--bg-inset)),inset 0 3px 6px var(--well-shade)}
+.lane{flex:0 1 auto;min-width:0;padding:4px 8px 8px;border-radius:var(--r-panel);background:color-mix(in oklab,var(--m) 15%,var(--bg-inset));box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--m) 42%,var(--bg-inset)),inset 0 3px 6px var(--well-shade)}
 .lane p{display:flex;align-items:center;gap:8px;min-height:24px;font-size:12px}
 .lane>div{display:grid;grid-template-columns:repeat(var(--c),var(--tile,136px));gap:8px}
-.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-height:76px;padding:8px 4px;border:0;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);text-align:center;cursor:zoom-in}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-height:76px;padding:8px 4px;border:0;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);text-align:center}
 .tile.tr{background:var(--trial)}
 .tile b{font-size:13px;font-weight:500;line-height:1.2;letter-spacing:-.01em;white-space:nowrap}
 .tile .tag{position:absolute;right:0;top:0;border-radius:0 4px 0 4px}
@@ -317,8 +309,9 @@ section.part{padding:24px 0 16px;border-top:1px solid var(--border-1)}
 .mx tbody th{width:152px;text-align:left;color:var(--text-1);white-space:nowrap}
 .mx th.on{font-weight:600;color:var(--text-1)}
 .mx td{padding:0}
-.cell{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:36px;padding:0 4px;border:0;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);font-variant-numeric:tabular-nums;cursor:zoom-in}
-.cell svg{flex:none;width:14px;height:14px;fill:none;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+.cell{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:36px;padding:0 4px;border:0;border-radius:var(--r-ctl);background:var(--key-face);box-shadow:var(--sh-key);font-variant-numeric:tabular-nums}
+.cell svg,#mx-lgd svg{flex:none;width:14px;height:14px;fill:none;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+#mx-lgd svg{stroke-width:2.5}
 .q3{stroke:var(--green-ink)}.q2{stroke:var(--yellow-ink)}.q1{stroke:var(--red-ink)}
 .sock{display:block;height:36px;border-radius:var(--r-ctl);background:radial-gradient(circle,var(--mark-off) 2px,transparent 2.5px)}
 .wide{grid-template-columns:minmax(0,1fr) 376px}
@@ -340,7 +333,7 @@ section.part{padding:24px 0 16px;border-top:1px solid var(--border-1)}
 .ax>div{position:relative;grid-column:3;height:20px}
 .ax span{position:absolute;left:var(--x);transform:translateX(-50%);white-space:nowrap}
 .ax span:first-child{transform:none}
-.br{min-height:36px;padding:0 8px;border:0;border-radius:var(--r-ctl);background:none;text-align:left;font-size:13px;cursor:zoom-in}
+.br{min-height:36px;padding:0 8px;border:0;border-radius:var(--r-ctl);background:none;text-align:left;font-size:13px}
 .br b{font-weight:500}.br small{margin-left:8px;font-size:12px;color:var(--text-dim)}
 .br>span:nth-child(2){white-space:nowrap}
 .br .trk{height:12px;border-radius:0 4px 4px 0;background:color-mix(in oklab,var(--mark-off) 40%,transparent)}
@@ -351,7 +344,7 @@ section.part{padding:24px 0 16px;border-top:1px solid var(--border-1)}
 .gt-h,.gt{display:grid;grid-template-columns:24px 208px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:4px 8px}
 .gt-h div{grid-column:3;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;font-size:12px;color:var(--text-dim)}
 .gt-h span{grid-column:span 4}
-.gt{border:0;border-radius:var(--r-ctl);background:none;text-align:left;font-size:13px;cursor:zoom-in}
+.gt{border:0;border-radius:var(--r-ctl);background:none;text-align:left;font-size:13px}
 .gt b{display:block;font-weight:500;line-height:1.3}.gt small{display:block;font-size:12px;line-height:1.3;color:var(--text-2)}
 .gt .trk{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;height:24px}
 .gt .trk i{grid-row:1;border-radius:2px;background:color-mix(in oklab,var(--mark-off) 40%,transparent)}
@@ -393,8 +386,7 @@ section.part{padding:24px 0 16px;border-top:1px solid var(--border-1)}
 .rt-table tbody tr:hover td{background:color-mix(in oklab,var(--bg-hover) 70%,transparent)}
 .rt-table td b{font-weight:500}
 .rt-table td small{margin-left:8px;font-size:13px;color:var(--text-dim)}
-.ctl{display:inline-flex;align-items:center;gap:8px}
-.res{display:inline-flex;align-items:center;gap:8px}
+.ctl,.res{display:inline-flex;align-items:center;gap:8px}
 .rt-none td{padding:32px 12px;text-align:center;color:var(--text-2)}
 .rt-clear{all:unset;cursor:pointer;margin-left:4px;color:var(--text-1);text-decoration:underline;text-underline-offset:3px}
 .rt-clear:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
@@ -416,14 +408,14 @@ section.part{padding:24px 0 16px;border-top:1px solid var(--border-1)}
 .zb,.zm,.zc{--kc:var(--m,var(--text-2))}
 .zb .be{fill:color-mix(in oklab,var(--kc) 16%,transparent);stroke:var(--kc);stroke-width:1.25;stroke-opacity:.6}
 .zb .rg{fill:none;stroke:var(--kc);stroke-width:2.5}
-.zm{position:fixed;left:0;top:0;z-index:899;width:400px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:20px 20px 16px;border-radius:8px;background:var(--bg-raised);box-shadow:0 0 0 2px var(--kc),var(--sh-float);font-size:14px;line-height:1.45;color:var(--text-2);visibility:hidden;opacity:0;pointer-events:none;transform-origin:0 0}
+.zm{position:fixed;left:0;top:0;z-index:899;width:400px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow:auto;padding:20px 20px 16px;border-radius:var(--r-panel);background:var(--bg-raised);box-shadow:0 0 0 2px var(--kc),var(--sh-float);font-size:14px;line-height:1.45;color:var(--text-2);visibility:hidden;opacity:0;pointer-events:none;transform-origin:0 0}
 .zm.mv{overflow:hidden}
 .zm.show{visibility:visible}
 .zm.pin{pointer-events:auto}
-.zc{padding:16px;border-radius:8px;background:var(--bg-raised);box-shadow:0 0 0 2px var(--kc),var(--sh-float);font-size:14px;line-height:1.45;color:var(--text-2)}
+.zc{padding:16px;border-radius:var(--r-panel);background:var(--bg-raised);box-shadow:0 0 0 2px var(--kc),var(--sh-float);font-size:14px;line-height:1.45;color:var(--text-2)}
 :is(.zm,.zc) header{display:flex;align-items:center;gap:12px}
-.zm header .gl{width:48px;height:48px;padding:12px;border-radius:6px;background:var(--key-face);box-shadow:var(--sh-key);color:var(--text-1)}
-.zm header .ic{width:48px;height:48px;padding:12px;color:var(--text-1)}
+.zm header .gl{width:48px;height:48px;padding:.75rem;border-radius:6px;background:var(--key-face);box-shadow:var(--sh-key);color:var(--text-1)}
+.zm header .ic{width:48px;height:48px;padding:.75rem;color:var(--text-1)}
 .zm h4{font-size:20px;line-height:1.2;color:var(--text-1)}
 .zc h3{font-size:16px;color:var(--text-1)}
 :is(.zm,.zc) header p{margin-top:4px;font-size:13px;line-height:1.3}
@@ -459,7 +451,7 @@ section.part{padding:24px 0 16px;border-top:1px solid var(--border-1)}
 @media(max-width:1199px){
   .page{grid-template-columns:minmax(0,1280px)}
   .nv{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:var(--dock,56px);top:auto;z-index:800;margin:0;display:grid;justify-items:end;gap:8px}
-  .nv-l{display:none;width:200px;padding:4px;border-radius:8px;background:var(--bg-raised);box-shadow:var(--sh-float)}
+  .nv-l{display:none;width:200px;padding:4px;border-radius:var(--r-panel);background:var(--bg-raised);box-shadow:var(--sh-float)}
   .nv-l>u{left:4px;right:4px}
   .nv.open .nv-l{display:block}
   .nv-k{margin:0}.nv-k button{display:inline-flex}
@@ -498,13 +490,13 @@ section.part{padding:24px 0 16px;border-top:1px solid var(--border-1)}
   .lane{flex:1 1 auto}
   .lane>div{grid-template-columns:repeat(var(--cc),minmax(88px,1fr))}
   .pane-h{flex-wrap:wrap}
-  .pane-h .lgd{margin-left:0!important}
-  .pane-h .seg{margin-left:0!important}
+  .pane-h .lgd{margin-left:0}
+  .pane-h .seg{margin-left:0}
   .mx-w{padding-left:0}
   /* the ring covers the gaps between rows, so no key shows through beside a name */
   .mx tr>:first-child{position:sticky;left:0;z-index:1;background:var(--bg-inset);box-shadow:0 0 0 2px var(--bg-inset)}
   .mx tbody th{width:112px;padding-left:12px}
-  .pane-h small{width:100%;margin-left:0!important;text-align:left}
+  .pane-h small{width:100%;margin-left:0;text-align:left}
 }
 @media(max-width:760px){
   .page{padding:0 16px 48px}
@@ -526,14 +518,14 @@ window.TWEAK_PAGE = {
   modes: ['light', 'dark'], /* the page ships both, through light-dark() tokens */
   /* no data-theme yet means the page is following the system */
   getMode: () => { const t = document.documentElement.getAttribute('data-theme'); return t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; },
-  setMode: m => { document.documentElement.setAttribute('data-theme', m); try { localStorage.setItem('gk-theme', m); } catch (e) {} },
+  setMode: m => { const r = document.documentElement; if (!r.hasAttribute('data-theme') && m === window.TWEAK_PAGE.getMode()) return; r.setAttribute('data-theme', m); try { localStorage.setItem('gk-theme', m); } catch (e) {} },
   sans: '--sans', mono: '--mono', scale: { r: ['--r-panel', '--r-well', '--r-ctl'] },
   chrome: { bg: 'var(--bg-raised)', fg: 'var(--text-1)', dim: 'var(--text-dim)', line: 'var(--border-2)', hover: 'var(--bg-hover)', accent: 'var(--accent-fg)' },
-  accentOwn: { light: '#4d8a45', dark: '#78d670' },
+  accentOwn: { light: '#366e32', dark: '#78d670' },
   /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
   own: {
-    light: 'ebeae6 efeeea fbfaf8 dfded9 e4e3de cbcac3 b9b8b1 1b1b19 50504c 5b5b56 2c7a29 c8302c a16207 2563c9 9a4f86 c2560f',
-    dark: '101011 131314 1a1a1b 0a0a0b 1d1d1e 222223 3d3d3a f5f5f3 b5b5b2 92928e 78d670 f0524a f5c542 60a5fa c58ab6 fb923c',
+    light: 'ebeae6 efeeea fbfaf8 dfded9 e4e3de cbcac3 b9b8b1 1b1b19 50504c 5b5b56 2c7a29 c8302c a16207 2563c9 ad3d8d c2560f',
+    dark: '101011 131314 1a1a1b 0a0a0b 1d1d1e 222223 3d3d3a f5f5f3 b5b5b2 92928e 78d670 f0524a f5c542 60a5fa ec6bb4 fb923c',
   },
   map: (p, mix) => {
     const light = p.mode === 'light', key = p.glass ? p.solid : p.raised; /* a key stays solid on glass, so its face never shows what is behind it */
@@ -542,7 +534,7 @@ window.TWEAK_PAGE = {
     return {
       '--bg-app': p.app, '--bg-card': p.surf, '--bg-raised': key, '--bg-inset': p.inset, '--bg-hover': p.hover,
       '--border-1': p.line, '--border-2': p.line2, '--text-1': ink, '--text-2': mix(ink, light ? 60 : 30, p.text2), '--text-dim': mix(p.text2, light ? 50 : 70, ink),
-      '--green': p.green, '--mark': p.green, '--red': p.red, '--yellow': p.yellow, '--orange': p.warn, '--blue': p.blue,
+      '--green': p.green, '--red': p.red, '--yellow': p.yellow, /* the logo follows --green by itself */
       /* the bezel: the seam is the theme's stronger rule, the light on a lip is its text colour in dark and its surface in light */
       '--seam': p.line2, '--lip': light ? mix(key, 90) : mix(p.text, 9), '--glint': light ? mix(key, 50) : mix(p.text, 3),
       '--key-face': `linear-gradient(${light ? key : mix(p.text, 7, key)}, ${light ? mix(p.text, 5, key) : key})`,
@@ -978,8 +970,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const DAYS = 182, FIRST = Date.UTC(2026, 5, 29); /* Monday 29 June to Sunday 27 December 2026 */
 const TEAM = ['Platform', 'Payments', 'Storefront', 'Data'];
 const SERVICE = [['login', 'mail-relay', 'build-farm'], ['checkout', 'ledger', 'refunds'], ['web-shop', 'search', 'media'], ['warehouse', 'exports', 'reports']];
-const KIND = { b: 'Block', f: 'Fix', w: 'Watch' }, KIND_DID = { b: 'Stopped it', f: 'Removed the flaw', w: 'Reported it' };
-const RESULT = ['Held', 'Late', 'Missed'], RCOL = ['var(--r-held)', 'var(--r-late)', 'var(--r-missed)'];
+const KIND = { b: 'Block', f: 'Fix', w: 'Watch' };
+const RESULT = ['Held', 'Late', 'Missed'], RCOL = ['var(--r-held)', 'var(--r-late)', 'var(--r-missed)'], RMARK = ['', 'o', 'd'];
 /* name, what it covers, who looks after it, its drawing */
 const LAYER = [
   ['Edge', 'Where traffic arrives', 'Maya Lindqvist', '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c3 2.500 3 14.500 0 17M12 3.500c-3 2.500-3 14.500 0 17"/>'],
@@ -1061,6 +1053,7 @@ let ROWS = [];
 /* share of control and team pairs that are on at the end of a day */
 const pairs = cs => cs.length * teams().length, onPairs = (cs, day) => cs.reduce((n, c) => n + teams().filter(t => c.on[t] !== N && c.on[t] <= day).length, 0);
 const cover = (cs, day) => pairs(cs) ? onPairs(cs, day) / pairs(cs) : 0;
+const inView = () => CTRL.filter(c => shown(c) && (S.layer < 0 || c.layer === S.layer));
 const inLayer = i => CTRL.filter(c => c.layer === i && shown(c));
 const count = rows => { const n = [0, 0, 0]; for (const r of rows) n[r.result]++; return n; };
 const pct = x => Math.round(x * 100) + '%', nf = n => n.toLocaleString('en-US'), many = (n, a, b) => nf(n) + ' ' + (n === 1 ? a : b || a + 's');
@@ -1068,18 +1061,23 @@ const mid = list => { const a = list.slice().sort((x, y) => x - y), h = a.length
 const answers = rows => rows.filter(r => r.mins !== null).map(r => r.mins);
 const lasts = m => m === null ? 'no answer' : m < 1 ? many(Math.max(1, Math.round(m * 60)), 'second') : m < 90 ? many(Math.round(m), 'minute') : m < 2160 ? many(Math.round(m / 60), 'hour') : many(Math.round(m / 1440), 'day');
 const short = m => m === null ? 'none' : m < 1 ? Math.max(1, Math.round(m * 60)) + ' s' : m < 90 ? Math.round(m) + ' min' : m < 2160 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d';
-const date = (d, o) => new Date(FIRST + d * 864e5).toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', ...o });
+/* weekday is the one option a caller adds. A formatter is slow to make, so each is made once */
+const FMT = {}, date = (d, o) => (FMT[o && o.weekday] ||= new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short', ...o })).format(FIRST + d * 864e5);
 const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
 const ic = i => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${LAYER[i][3]}</svg>`, gl = c => `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true">${c.glyph}</svg>`;
 const row = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '';
 const split = n => `<div class="split" aria-hidden="true">${n.map((v, i) => v ? `<i style="--n:${v};--c:${RCOL[i]}"></i>` : '').join('')}</div>`;
 const srTable = (cap, head, rows) => `<div class="sr"><table><caption>${esc(cap)}</caption><thead><tr>${head.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => '<tr>' + r.map((v, i) => i ? `<td>${esc(v)}</td>` : `<th scope="row">${esc(v)}</th>`).join('') + '</tr>').join('')}</tbody></table></div>`;
 
+const press = (box, on) => $$(box + ' button').forEach(b => b.setAttribute('aria-pressed', on(b.dataset)));
+
 /* ================= tooltip and chart frame: marks answer to the pointer and to the arrow keys ================= */
 const tip = document.body.appendChild(document.createElement('div')); tip.className = 'tip'; tip.setAttribute('aria-hidden', 'true');
 const hideTip = () => { tip.classList.remove('show'); $$('.hl').forEach(h => h.setAttribute('width', 0)); };
+let said = '';
 function showTip(x, y, html) {
-  tip.innerHTML = html; tip.classList.add('show');
+  if (html !== said) tip.innerHTML = said = html;
+  tip.classList.add('show');
   const w = tip.offsetWidth, h = tip.offsetHeight, W = document.documentElement.clientWidth;
   tip.style.transform = `translate(${Math.round(Math.max(8, Math.min(W - w - 8, x + 16 + w > W - 8 ? x - w - 16 : x + 16)))}px,${Math.round(Math.max(8, y - h - 12 < 8 ? y + 20 : y - h - 12))}px)`;
 }
@@ -1118,10 +1116,10 @@ const tipRow = (c, name, v, round) => `<span><i class="sw ${round || ''}" style=
 const PITCH = 44, HW = 84, HH = 26, THICK = 36;
 /* the note beside each group of layers; its figures come from the slice */
 const NOTES = [
-  [[0, 1], 'Stopped before it reaches the code', cs => `${cs.filter(c => c.kind === 'b').length} of the ${many(cs.length, 'control')} here block. They act in ${lasts(mid(answers(ROWSL.filter(r => r.layer < 2 && r.kind === 'b'))))} as a rule.`],
+  [[0, 1], 'Stopped before it reaches the code', (cs, rows) => `${cs.filter(c => c.kind === 'b').length} of the ${many(cs.length, 'control')} here block. They act in ${lasts(mid(answers(rows.filter(r => r.kind === 'b'))))} as a rule.`],
   [[2, 3], 'Where Acme changes its own code', cs => `${many(cs.filter(c => c.kind === 'f').length, 'control')} here ${cs.filter(c => c.kind === 'f').length === 1 ? 'removes' : 'remove'} a flaw for good, and ${cs.filter(c => c.kind === 'w').length} only report it.`],
   [[4], 'Built again every night', () => 'A new image drops whatever changed in the old one.'],
-  [[5, 6], 'Fixed on a schedule', () => `Updates here take ${lasts(mid(answers(ROWSL.filter(r => r.layer > 4 && r.kind === 'f'))))}, so blocking comes first.`],
+  [[5, 6], 'Fixed on a schedule', (cs, rows) => `Updates here take ${lasts(mid(answers(rows.filter(r => r.kind === 'f'))))}, so blocking comes first.`],
 ];
 let ROWSL = []; /* the slice before the layer filter */
 function stackOnce() {
@@ -1129,7 +1127,7 @@ function stackOnce() {
     const y = 36 + PITCH * i, cs = CTRL.filter(c => c.layer === i);
     const lamps = cs.map((c, k) => `<g class="lamp ${c.kind}" data-c="${c.id}"><rect x="${10 + k * 12}" y="${-3.5}" width="7" height="7" rx="${c.kind === 'b' ? 1.5 : 3.5}"/></g>`).join('');
     return `<g class="slab" data-layer="${i}" data-z="l-${i}" tabindex="0" role="button" aria-pressed="false"><rect class="hit" x="164" y="${y + 8}" width="24" height="42"/><rect class="zr" x="184" y="${y + 8}" width="232" height="42" rx="6"/><g class="pl">
-      <path class="s2" d="M0 ${y}l${HW} ${HH}v${THICK}l-${HW}-${HH}Z"/><path class="s3" d="M${HW * 2} ${y}l-${HW} ${HH}v${THICK}l${HW}-${HH}Z"/><path class="s1" d="M${HW} ${y - HH}l${HW} ${HH}-${HW} ${HH}L0 ${y}Z"/>
+      <path class="s2" d="M0 ${y}l${HW} ${HH}v${THICK}l-${HW}-${HH}Z"/><path class="s3 edge" d="M${HW * 2} ${y}l-${HW} ${HH}v${THICK}l${HW}-${HH}Z"/><path class="s1 edge" d="M${HW} ${y - HH}l${HW} ${HH}-${HW} ${HH}L0 ${y}Z"/>
       <g transform="matrix(1 ${(HH / HW).toFixed(4)} 0 1 0 ${y + THICK / 2})"><rect class="tray" x="6" y="-7.500" width="73" height="15" rx="4"/>${lamps}</g>
       <g transform="matrix(1 ${(-HH / HW).toFixed(4)} 0 1 ${HW * 1.5} ${y + HH / 2 + THICK / 2})"><svg class="li" x="-10" y="-10" width="20" height="20" viewBox="0 0 24 24">${LAYER[i][3]}</svg></g></g>
       <text class="nm" x="192" y="${y + 26}"><tspan class="nn">${i + 1}</tspan> ${LAYER[i][0]}</text><text class="cv" x="206" y="${y + 43}"></text></g>`;
@@ -1145,14 +1143,13 @@ function stack() {
     const i = +g.dataset.layer, cs = inLayer(i), txt = cs.length ? `${many(cs.length, 'control')}, ${pct(cov[i])} covered` : 'No control in this slice';
     g.classList.toggle('on', S.layer === i); g.classList.toggle('least', cs.length > 0 && cov[i] === low && low < 1); g.setAttribute('aria-pressed', S.layer === i);
     g.setAttribute('aria-label', `Layer ${i + 1}, ${LAYER[i][0]}. ${txt}`); $('.cv', g).textContent = txt;
-    $$('.s1,.s3', g).forEach(p => p.classList.add('edge'));
     $$('.lamp', g).forEach(l => { const c = CTRL[l.dataset.c]; l.classList.toggle('off', !teams().some(t => c.on[t] !== N)); l.style.display = shown(c) ? '' : 'none'; });
   });
   $$('.brk').forEach(b => b.classList.toggle('on', NOTES[b.dataset.g][0].includes(S.layer)));
-  $('#notes').innerHTML = NOTES.map(([g, h, say]) => { const cs = g.flatMap(inLayer); return `<div><h3>${h}</h3><p>${cs.length ? say(cs) : 'Every control here is switched off by the filters.'}</p></div>`; }).join('');
-  const n = count(ROWS), all = ROWS.length, cs = S.layer < 0 ? CTRL.filter(shown) : inLayer(S.layer), who = S.team < 0 ? 'all four teams' : TEAM[S.team];
+  $('#notes').innerHTML = NOTES.map(([g, h, say]) => { const cs = g.flatMap(inLayer); return `<div><h3>${h}</h3><p>${cs.length ? say(cs, ROWSL.filter(r => g.includes(r.layer))) : 'Every control here is switched off by the filters.'}</p></div>`; }).join('');
+  const n = count(ROWS), all = ROWS.length, cs = inView(), who = S.team < 0 ? 'all four teams' : TEAM[S.team];
   $('#slice').innerHTML = `<h3>${S.layer < 0 ? 'All seven layers' : LAYER[S.layer][0] + ', layer ' + (S.layer + 1)}</h3><p>${many(cs.length, 'control')} for ${who}, tried ${many(all, 'time')} in ${S.n} weeks.</p>${split(n)}
-    <dl class="kv">${n.map((v, i) => `<div><dt><i class="sw ${['', 'o', 'd'][i]}" style="--c:${RCOL[i]}"></i>${['Held in time', 'Late', 'Missed'][i]}</dt><dd>${nf(v)}</dd></div>`).join('')}
+    <dl class="kv">${n.map((v, i) => `<div><dt><i class="sw ${RMARK[i]}" style="--c:${RCOL[i]}"></i>${['Held in time', 'Late', 'Missed'][i]}</dt><dd>${nf(v)}</dd></div>`).join('')}
     <div><dt>Switched on</dt><dd>${onPairs(cs, DAYS)} of ${pairs(cs)} pairs</dd></div>${S.layer < 0 ? '' : `<div><dt>Looked after by</dt><dd>${LAYER[S.layer][2]}</dd></div>`}</dl>`;
 }
 function minis() {
@@ -1175,7 +1172,7 @@ function ways() {
     box.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block" role="img" aria-label="${k === 'b' ? 'An attack stops at the control. The flaw is still in the app.' : 'An attack reaches the app and finds that the flaw is gone.'}"><path class="bm" d="M${src[0]} ${src[2]}H${src[1]}L${W - 4} ${H}H4Z"/>${T(0, y + 5, 'Attack')}`
       + (k === 'b' ? `<path class="hit flow" d="M${a} ${y}H${gx - 10}"/>${head(gx - 2)}<path class="dash" d="M${gx + gw + 8} ${y}H${bx - 8}"/><rect class="gate" x="${gx}" y="${y - 28}" width="${gw}" height="56" rx="6"/><path class="xx" d="M${gx + 24} ${y - 8}l16 16m0-16-16 16"/>${app('bx', small ? 'still flawed' : 'flaw still there')}`
         : `<path class="hit flow" d="M${a} ${y}H${bx - 10}"/>${head(bx - 2)}${app('gate', 'flaw removed')}`) + '</svg>';
-    const cs = CTRL.filter(c => c.kind === k && (S.layer < 0 || c.layer === S.layer) && shown(c)), rows = ROWS.filter(r => r.kind === k), m = mid(answers(rows)), n = count(rows);
+    const cs = inView().filter(c => c.kind === k), rows = ROWS.filter(r => r.kind === k), m = mid(answers(rows)), n = count(rows);
     $('#zc-' + k).innerHTML = `<header><i class="tm"></i><h3>${k === 'b' ? 'Block' : 'Fix'}</h3></header><p class="what">${k === 'b' ? 'A rule recognises the attack and stops it. Take the rule away and the attack works again.' : 'A team changes the code, the image, the kernel or the firmware. The attack has nothing left to use.'}</p>
       <dl>${row('Speed', rows.length ? `${lasts(m)[0].toUpperCase() + lasts(m).slice(1)} at the median` : 'No checks in this slice')}${row('Checks', rows.length ? `${nf(n[0])} of ${nf(rows.length)} held in time` : '')}${row('Controls', cs.length ? `${cs.length}, such as ${list(cs.slice(0, 2).map(c => c.name))}` : 'None in this slice')}${row('Limit', k === 'b' ? 'Someone may find a way round the rule' : 'It has to be tested and released first')}</dl>`;
   }
@@ -1201,13 +1198,12 @@ function hist() {
 }
 
 /* ================= controls by layer ================= */
-const kindRow = { b: 'Block', f: 'Fix', w: 'Watch' };
 function map() {
   const li = LAYER.map((l, i) => {
     if (S.layer >= 0 && S.layer !== i) return '';
     const cs = inLayer(i); if (!cs.length) return '';
     return `<li><div><button type="button" class="lhd" data-z="l-${i}" data-k="h${i}">${ic(i)}<span><b><i>${i + 1}</i> ${l[0]}</b><span>${l[1]}</span><small>${pct(cover(cs, DAYS))} covered</small></span></button></div><div class="lanes">`
-      + ['b', 'f', 'w'].map(k => { const mine = cs.filter(c => c.kind === k); return mine.length ? `<div class="lane ${k}" role="group" aria-label="${KIND[k]}"><p class="${k}"><i class="tm"></i>${kindRow[k]}</p><div style="--c:${mine.length};--cc:${mine.length === 4 ? 2 : Math.min(3, mine.length)}">${mine.map(tile).join('')}</div></div>` : ''; }).join('') + '</div></li>';
+      + ['b', 'f', 'w'].map(k => { const mine = cs.filter(c => c.kind === k); return mine.length ? `<div class="lane ${k}" role="group" aria-label="${KIND[k]}"><p><i class="tm"></i>${KIND[k]}</p><div style="--c:${mine.length};--cc:${mine.length === 4 ? 2 : Math.min(3, mine.length)}">${mine.map(tile).join('')}</div></div>` : ''; }).join('') + '</div></li>';
   }).join('');
   $('#map').innerHTML = li || '<li class="empty">No control matches the filters above.</li>';
 }
@@ -1217,7 +1213,7 @@ function tile(c) {
 }
 
 /* ================= attacks by layer ================= */
-const Q = [null, ['Under 80%', 'M6 6l12 12M18 6 6 18'], ['80% to 94%', 'M5 12h14'], ['95% or more', 'm5 13 4.500 4.500L19 7']];
+const CROSS = 'M6 6l12 12M18 6 6 18', Q = [null, ['Under 80%', CROSS], ['80% to 94%', 'M5 12h14'], ['95% or more', 'm5 13 4.500 4.500L19 7']];
 const grade = p => p >= .945 ? 3 : p >= .8 ? 2 : 1, qmark = g => `<svg class="q${g}" viewBox="0 0 24 24" aria-hidden="true"><path d="${Q[g][1]}"/></svg>`;
 function matrix() {
   const cell = (a, i) => {
@@ -1227,7 +1223,7 @@ function matrix() {
   };
   $('#matrix').innerHTML = `<table class="mx"><thead><tr><td></td>${LAYER.map((l, i) => `<th scope="col"${S.layer === i ? ' class="on"' : ''}>${l[0]}</th>`).join('')}</tr></thead><tbody>${ATTACK.map((n, a) => `<tr><th scope="row">${n}</th>${LAYER.map((l, i) => cell(a, i)).join('')}</tr>`).join('')}</tbody></table>`;
 }
-$('#mx-lgd').innerHTML = [3, 2, 1].map(g => `<li><svg class="q${g}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${Q[g][1]}"/></svg>${Q[g][0]}</li>`).join('');
+$('#mx-lgd').innerHTML = [3, 2, 1].map(g => `<li>${qmark(g)}${Q[g][0]}</li>`).join('');
 /* held share of each team in the first and the second half of the range */
 function slope() {
   const half = from() + S.n * 3.5, base = LOG.filter(r => inSlice(r, 'team')), W = wide('#p-slope'), H = Math.max(280, Math.min(376, Math.floor($('#matrix').clientHeight - 24))), L = 44, R = 132;
@@ -1259,7 +1255,7 @@ function cols() {
     /* misses stand on the baseline, so they can be compared; held closes the column */
     [2, 1, 0].forEach(k => { if (!v[k]) return; const h = v[k] / max * (bot - top), last = ![1, 0].slice(2 - k).some(q => v[q]), r = last ? Math.min(3, h) : 0, hh = Math.max(1.5, h - (last ? 0 : 2)); body += `<path fill="${RCOL[k]}" d="M${x.toFixed(1)} ${base.toFixed(1)}v${(-hh + r).toFixed(1)}q0-${r} ${r}-${r}h${(bw - 2 * r).toFixed(1)}q${r} 0 ${r} ${r}v${(hh - r).toFixed(1)}z"/>`; base -= h; });
     if (i % every === 0) body += T(L + i * step + step / 2, H - 4, date(a + i * len), '', 'middle');
-    marks.push({ x: L + i * step, y: top, w: step, h: bot - top, tip: `<b>${name}</b>${RESULT.map((q, k) => tipRow(RCOL[k], q, v[k], ['', 'o', 'd'][k])).join('')}`, say: `${name}: ${v[0]} held, ${v[1]} late, ${v[2]} missed` }); rows.push([name, ...v]);
+    marks.push({ x: L + i * step, y: top, w: step, h: bot - top, tip: `<b>${name}</b>${RESULT.map((q, k) => tipRow(RCOL[k], q, v[k], RMARK[k])).join('')}`, say: `${name}: ${v[0]} held, ${v[1]} late, ${v[2]} missed` }); rows.push([name, ...v]);
   });
   $('#cols-h').textContent = daily ? 'Checks a day' : 'Checks a week'; $('#cols-s').textContent = many(ROWS.length, 'check') + ' from ' + date(a) + ' to ' + date(DAYS - 1);
   chart('#p-cols', W, H, body, marks, 'Stacked columns of held, late and missed checks.', srTable('Checks by result', [daily ? 'Day' : 'Week', ...RESULT], rows));
@@ -1267,7 +1263,7 @@ function cols() {
 function dots() {
   const W = wide('#p-dots'), small = W < 560, L = small ? 0 : 104, rowH = small ? 48 : 36, a = from(), len = DAYS - a, ls = LAYER.map((l, i) => i).filter(i => S.layer < 0 || S.layer === i), H = 4 + ls.length * rowH + 24, x = d => L + 8 + (d + .5) / len * (W - L - 16);
   let body = ''; const marks = [], seen = {}, bad = ROWS.filter(r => r.result);
-  ls.forEach((i, k) => { const y = 4 + rowH * k + rowH - 10; body += T(0, small ? y - 26 : y + 4 - 4, LAYER[i][0], 't2') + `<path class="grid" d="M${L} ${y + 5.5}H${W}"/>`; });
+  ls.forEach((i, k) => { const y = 4 + rowH * k + rowH - 10; body += T(0, small ? y - 26 : y, LAYER[i][0], 't2') + `<path class="grid" d="M${L} ${y + 5.5}H${W}"/>`; });
   for (let w = 0; w <= S.n; w += S.n === 26 ? (small ? 8 : 4) : S.n === 12 ? (small ? 4 : 2) : 1) { if (w * 7 >= len) break; const at = Math.round(x(w * 7 - .5)); body += `<path class="grid" d="M${at + .5} 4V${H - 20}"/>` + T(at, H - 4, date(a + w * 7), '', w ? 'middle' : 'start'); }
   bad.forEach(r => {
     const key = r.layer + '-' + r.day, up = seen[key] = (seen[key] || 0) + 1, cx = x(r.day - a), cy = 4 + rowH * ls.indexOf(r.layer) + rowH - 10 - (up - 1) * 9;
@@ -1279,13 +1275,13 @@ function dots() {
 
 /* ================= controls in order ================= */
 function bars() {
-  const time = S.metric === 'time', d = CTRL.filter(c => shown(c) && (S.layer < 0 || c.layer === S.layer)).map(c => { const rows = ROWS.filter(r => r.c === c); return { c, rows, v: time ? mid(answers(rows)) : count(rows)[2] }; }).filter(x => x.rows.length && x.v).sort((p, q) => q.v - p.v || p.c.id - q.c.id);
-  const top = Math.max(1, ...d.map(x => x.v)), part = S.all ? d : d.slice(0, 10), w = v => time ? logx(v) / logx(80640) * 100 : v / top * 100;
+  const time = S.metric === 'time', d = inView().map(c => { const rows = ROWS.filter(r => r.c === c); return { c, rows, v: time ? mid(answers(rows)) : count(rows)[2] }; }).filter(x => x.rows.length && x.v).sort((p, q) => q.v - p.v || p.c.id - q.c.id);
+  const top = Math.max(1, ...d.map(x => x.v)), part = S.all ? d : d.slice(0, 10), w = v => time ? logx(v) * 100 : v / top * 100;
   const ticks = time ? LOGT.map(([m, s]) => [w(m), s]) : [0, .5, 1].map(k => Math.round(top * k)).filter((v, i, all) => all.indexOf(v) === i).map(v => [w(v), v]);
   $('#rank-h').textContent = time ? 'Slowest to act' : 'Most checks missed'; $('#rank-s').textContent = time ? 'The median time of each control, on a log scale' : 'Checks where the control did nothing';
   $('#bars').innerHTML = d.length ? `<div class="ax" aria-hidden="true"><div>${ticks.map(([x, s]) => `<span style="--x:${x.toFixed(1)}%">${s}</span>`).join('')}</div></div>` + part.map(({ c, v }) => `<button type="button" class="br ${c.kind}" data-z="c-${c.id}" data-k="b${c.id}" aria-label="${c.name}, ${KIND[c.kind]}, ${LAYER[c.layer][0]}: ${time ? lasts(v) : many(v, 'check') + ' missed'}">${gl(c)}<span><b>${c.name}</b><small>${LAYER[c.layer][0]}</small></span><span class="trk"><i style="--w:${w(v).toFixed(1)}%"></i></span><em>${time ? lasts(v) : v}</em></button>`).join('') : `<p class="empty">${time ? 'No control answered a check in this slice.' : 'No check was missed in this slice.'}</p>`;
   const more = $('#more'); more.hidden = d.length <= 10; more.textContent = S.all ? 'Show the first ten' : `Show all ${d.length}`; more.setAttribute('aria-expanded', S.all);
-  $$('#metric button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.metric));
+  press('#metric', d => d.m === S.metric);
 }
 
 /* ================= planned work ================= */
@@ -1293,7 +1289,7 @@ const PLAN0 = 189; /* Monday 4 January 2027, counted like the days of the log */
 function gantt() {
   const d = PLAN.filter(p => shown(p.c) && (S.layer < 0 || p.c.layer === S.layer) && (S.team < 0 || p.teams.includes(S.team)));
   $('#gantt').innerHTML = d.length ? `<div class="gt-h" aria-hidden="true"><div>${[0, 4, 8].map(w => `<span>${date(PLAN0 + w * 7)}</span>`).join('')}</div></div>` + d.map(p => `<button type="button" class="gt ${p.c.kind}" data-z="g-${p.id}" data-k="g${p.id}" aria-label="${p.c.name} for ${list(p.teams.map(t => TEAM[t]))}: starts ${date(PLAN0 + p.at * 7)}, on everywhere by ${date(PLAN0 + (p.at + p.trial + p.roll) * 7 - 3)}">${gl(p.c)}<span><b>${p.c.name}</b><small>${list(p.teams.map(t => TEAM[t]))}</small></span><span class="trk">${Array.from({ length: 12 }, (_, i) => `<i style="grid-column:${i + 1}"></i>`).join('')}<em class="try" style="--a:${p.at + 1};--n:${p.trial}"></em><em style="--a:${p.at + p.trial + 1};--n:${p.roll}"></em></span></button>`).join('') : '<p class="empty">Nothing is planned for this slice.</p>';
-  const cs = CTRL.filter(c => shown(c) && (S.layer < 0 || c.layer === S.layer)), now = onPairs(cs, DAYS), all = pairs(cs), adds = d.reduce((n, p) => n + p.teams.filter(t => teams().includes(t)).length, 0);
+  const cs = inView(), now = onPairs(cs, DAYS), all = pairs(cs), adds = d.reduce((n, p) => n + p.teams.filter(t => teams().includes(t)).length, 0);
   $('#plan-n').textContent = all ? `${many(all - now, 'pair')} of control and team ${all - now === 1 ? 'is' : 'are'} off today, and this work switches on ${adds === all - now && adds ? 'all of them' : adds}. Coverage goes from ${pct(now / all)} to ${pct((now + adds) / all)}.` : '';
 }
 
@@ -1309,7 +1305,7 @@ function records() {
     picks: [{ key: 'attack', label: 'Attack', options: ATTACK }, { key: 'control', label: 'Control' }],
     columns: [
       { key: 'id', label: 'Check', cell: r => `<b>${r.id}</b><small>${r.host}</small>` },
-      { key: 'result', label: 'Result', sort: r => r.res, cell: r => `<span class="res"><i class="sw ${['', 'o', 'd'][r.res]}" style="--c:${RCOL[r.res]}"></i>${r.result}</span>` },
+      { key: 'result', label: 'Result', sort: r => r.res, cell: r => `<span class="res"><i class="sw ${RMARK[r.res]}" style="--c:${RCOL[r.res]}"></i>${r.result}</span>` },
       { key: 'control', label: 'Control', cell: r => `<span class="ctl ${r.k}"><i class="tm"></i>${r.control}</span>` },
       { key: 'layer', label: 'Layer', sort: r => r.ln },
       { key: 'attack', label: 'Attack' },
@@ -1431,7 +1427,7 @@ const zoom = (() => {
   beam.setAttribute('aria-hidden', 'true'); poly.setAttribute('class', 'be'); ring.setAttribute('class', 'rg'); ring.setAttribute('rx', 6);
   const card = document.body.appendChild(document.createElement('div')); card.id = 'zm'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Detail');
   let at = null, pin = false, soon = 0, touch = false;
-  const shut = '<button type="button" class="key sq cl" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
+  const shut = `<button type="button" class="key sq cl" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CROSS}"/></svg></button>`;
   const tried = rows => { const n = count(rows); return rows.length ? `${n[0]} held, ${n[1]} late and ${n[2]} missed in ${S.n} weeks` : 'None in this slice'; };
   /* one square a week: the worst thing that happened in it */
   const weeks = rows => `<div class="wk" aria-hidden="true">${Array.from({ length: S.n }, (_, w) => { const mine = rows.filter(r => Math.floor((r.day - from()) / 7) === w); return `<i${mine.length ? ` style="--c:${RCOL[Math.max(...mine.map(r => r.result))]}"` : ''}></i>`; }).join('')}</div><p>One square a week, coloured by its worst check</p>`;
@@ -1448,16 +1444,16 @@ const zoom = (() => {
       return c.kind;
     }
     if (t === 'l') {
-      const i = +a, cs = inLayer(i), rows = LOG.filter(r => inSlice(r, 'layer') && r.layer === i), of = k => cs.filter(c => c.kind === k).map(c => c.name).join(', '), off = pairs(cs) - onPairs(cs, DAYS);
+      const i = +a, cs = inLayer(i), rows = ROWSL.filter(r => r.layer === i), of = k => cs.filter(c => c.kind === k).map(c => c.name).join(', '), off = pairs(cs) - onPairs(cs, DAYS);
       put(ic(i), `${i + 1}. ${LAYER[i][0]}`, LAYER[i][1], `${pct(cover(cs, DAYS))} covered. ${off ? many(off, 'pair') + ' of control and team ' + (off === 1 ? 'is' : 'are') + ' still off.' : 'Every control is on.'}`,
-        row('Block', of('b')) + row('Fix', of('f')) + row('Watch', of('w')) + row('Checks', tried(rows)) + row('Owner', LAYER[i][2]), weeks(rows) + `<div class="acts">${act(`data-layer="${S.layer === i ? -1 : i}"`, S.layer === i ? 'Show every layer' : 'Show only this layer')}</div>`);
+        row('Block', of('b')) + row('Fix', of('f')) + row('Watch', of('w')) + row('Checks', tried(rows)) + row('Owner', LAYER[i][2]), weeks(rows) + `<div class="acts">${act(`data-layer="${i}"`, S.layer === i ? 'Show every layer' : 'Show only this layer')}</div>`);
       return '';
     }
     if (t === 'x') {
-      const rows = ROWS.filter(r => r.attack === +a && r.layer === +b), cs = [...new Set(rows.map(r => r.c))], n = count(rows), last = rows.filter(r => r.result === 2).pop(), g = grade(n[0] / rows.length);
+      const rows = ROWS.filter(r => r.attack === +a && r.layer === +b), cs = [...new Set(rows.map(r => r.c))], n = count(rows), last = rows.filter(r => r.result === 2).pop();
       put(ic(+b), ATTACK[a], `At the ${LAYER[b][0]} layer`, `${pct(n[0] / rows.length)} of ${many(rows.length, 'check')} held in time.`,
         cs.map(c => { const m = rows.filter(r => r.c === c); return row(c.name, tried(m)); }).join('') + row('Last miss', last ? `${last.c.name} on ${last.service}, ${date(last.day)}` : 'None in this range'), weeks(rows) + `<div class="acts">${act(`data-find="${ATTACK[a]}" data-in="${b}"`, 'See these checks')}</div>`);
-      return g === 1 ? 'r1' : '';
+      return '';
     }
     const p = PLAN[a], c = p.c, end = PLAN0 + (p.at + p.trial + p.roll) * 7 - 3;
     put(gl(c), c.name, `For ${list(p.teams.map(i => TEAM[i]))}`, c.what, row('Trial', `${date(PLAN0 + p.at * 7)}, for ${many(p.trial, 'week')}`) + row('On', `${date(PLAN0 + (p.at + p.trial) * 7)} to ${date(end)}`) + row('Services', p.teams.flatMap(i => SERVICE[i]).join(', ')) + row('Run by', p.who));
@@ -1526,7 +1522,7 @@ const zoom = (() => {
   document.addEventListener('focusout', e => { if (!pin && e.target === at) close(); });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && at) { const was = at, had = pin; e.stopPropagation(); close(); if (had) was.focus({ preventScroll: true }); }
-    else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.slab')) { e.preventDefault(); pickLayer(S.layer === +e.target.dataset.layer ? -1 : +e.target.dataset.layer); }
+    else if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('.slab')) { e.preventDefault(); pickLayer(+e.target.dataset.layer); }
     else if (e.key === 'Tab' && pin && card.contains(e.target)) { const f = $$('button', card), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); }
   }, true);
   addEventListener('resize', () => close(true));
@@ -1536,18 +1532,16 @@ const zoom = (() => {
 
 /* ================= filters: every one of them repaints the page from the same rows ================= */
 $('#team').innerHTML = ['All teams', ...TEAM].map((t, i) => `<button type="button" data-t="${i - 1}" aria-pressed="${!i}">${t}</button>`).join('');
-$('#kinds').innerHTML = [['b', 'Block'], ['f', 'Fix'], ['w', 'Watch'], ['t', 'In trial']].map(([k, s]) => `<button type="button" class="chip ${k}" data-kind="${k}" aria-pressed="true">${k === 't' ? '<span class="tag">Trial</span>' : '<i class="tm"></i>'}${s}</button>`).join('');
+$('#kinds').innerHTML = [...Object.entries(KIND), ['t', 'In trial']].map(([k, s]) => `<button type="button" class="chip ${k}" data-kind="${k}" aria-pressed="true">${k === 't' ? '<span class="tag">Trial</span>' : '<i class="tm"></i>'}${s}</button>`).join('');
 function paint() {
   zoom.close(true); hideTip();
   const had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null, inTable = document.activeElement && document.activeElement.closest('#records-table');
   ROWSL = LOG.filter(r => inSlice(r, 'layer')); ROWS = ROWSL.filter(r => S.layer < 0 || r.layer === S.layer);
   [stack, minis, ways, hist, map, matrix, slope, cols, dots, bars, gantt, records].forEach(f => f());
   if (had && !inTable) { const el = $(`[data-k="${had}"]`); if (el) el.focus({ preventScroll: true }); }
-  $$('#range button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === S.n));
-  $$('#team button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.t === S.team));
-  $$('#kinds button').forEach(b => b.setAttribute('aria-pressed', !S.off.has(b.dataset.kind)));
+  press('#range', d => +d.n === S.n); press('#team', d => +d.t === S.team); press('#kinds', d => !S.off.has(d.kind));
   const only = $('#only'); only.hidden = S.layer < 0;
-  if (S.layer >= 0) { only.innerHTML = `Only ${LAYER[S.layer][0].toLowerCase() === 'api' ? 'API' : LAYER[S.layer][0].toLowerCase()}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`; only.setAttribute('aria-label', `Only the ${LAYER[S.layer][0]} layer is shown. Show every layer`); }
+  if (S.layer >= 0) { only.innerHTML = `Only ${LAYER[S.layer][0].toLowerCase() === 'api' ? 'API' : LAYER[S.layer][0].toLowerCase()}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${CROSS}"/></svg>`; only.setAttribute('aria-label', `Only the ${LAYER[S.layer][0]} layer is shown. Show every layer`); }
 }
 function pickLayer(i) { S.layer = S.layer === i ? -1 : i; paint(); }
 /* from a callout to its rows: put the name in the table's search box and go there */
@@ -1572,7 +1566,9 @@ stackOnce(); paint();
 let width = 0, redraw = 0;
 const again = () => { clearTimeout(redraw); redraw = setTimeout(() => { zoom.close(true); [stack, ways, hist, slope, cols, dots].forEach(f => f()); }, 80); };
 new ResizeObserver(() => { const w = $('#main').clientWidth; if (width && w !== width) again(); width = w; }).observe($('#main'));
-if (document.fonts) document.fonts.ready.then(again);
+if (document.fonts) document.fonts.ready.then(slope); /* the one drawing that takes its height from text */
+/* off screen the two ways stand still: the browser would go on painting them */
+{ const rest = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('rest', !e.isIntersecting))); $$('.dg').forEach(b => rest.observe(b)); }
 
 /* ================= the bar, the contents beside the page, the scheme key ================= */
 (() => {
@@ -1591,8 +1587,8 @@ if (document.fonts) document.fonts.ready.then(again);
   key.addEventListener('click', () => open(!nav.classList.contains('open')));
   document.addEventListener('click', e => { if (!key.contains(e.target) && (!nav.contains(e.target) || e.target.closest('a'))) open(false); });
   nav.addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { open(false); key.focus(); } });
-  document.addEventListener('tweakchange', () => requestAnimationFrame(measure)); addEventListener('resize', measure); measure(); spy();
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', measure);
+  addEventListener('resize', measure); measure(); spy();
+  addEventListener('DOMContentLoaded', () => { const ro = new ResizeObserver(measure); ['#tweaks', '#bar', '#nv-l'].forEach(s => { const el = $(s); if (el) ro.observe(el); }); });
 
   const btn = $('.scheme'), sys = matchMedia('(prefers-color-scheme: dark)'), active = () => root.dataset.theme || (sys.matches ? 'dark' : 'light');
   const sync = () => btn.setAttribute('aria-label', `Switch to the ${active() === 'dark' ? 'light' : 'dark'} scheme`);

@@ -10,7 +10,7 @@ window.TWEAK_PAGE = {
   spacer: false, /* the page leaves room for the dock itself, in the sidebar and in the view */
   sans: '--sans', mono: '--mono', scale: { r: ['--r-panel', '--r-well', '--r-ctl'] },
   chrome: { bg: 'var(--bg-raised)', fg: 'var(--text-1)', dim: 'var(--text-dim)', line: 'var(--border-2)', hover: 'var(--bg-hover)', accent: 'var(--accent-fg)' },
-  accentOwn: { dark: '#78d670', light: '#2c7a29' },
+  accentOwn: { light: '#366e32', dark: '#78d670' },
   /* the page's own colours in palette order (app surf raised inset hover line line2 text text2 dim green red yellow blue magenta warn); used for glass */
   own: {
     dark: '101011 131314 1a1a1b 0a0a0b 1d1d1e 222223 3d3d3a f5f5f3 b5b5b2 92928e 78d670 f0524a f5c542 60a5fa ec6bb4 fb923c',
