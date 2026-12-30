@@ -2,7 +2,7 @@
   "name": "Artikit",
   "description": "Standalone HTML sample pages to use as starting points for new UI. Each page is one self-contained file with its CSS and JavaScript inline and sample data only.",
   "url": "https://artikit.vigolium.com",
-  "count": 43,
+  "count": 46,
   "kinds": [
     "landing",
     "dashboard",
@@ -578,6 +578,32 @@
       "tweakDock": true
     },
     {
+      "id": "data-bezel-layers",
+      "name": "Bezel · Layers",
+      "kind": "data",
+      "description": "Security findings in the Bezel theme, cut panes on warm grey paper: a stack of six layers that filters the page, a replay flow, severity bars, fix times, service keys and a flaw log.",
+      "tags": [
+        "DM Sans + Geist Mono",
+        "light + dark",
+        "SVG charts + records table",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#ebeae6",
+        "#101011",
+        "#78d670"
+      ],
+      "path": "pages/data-bezel-layers.html",
+      "url": "https://artikit.vigolium.com/pages/data-bezel-layers.html",
+      "thumb": "thumbs/data-bezel-layers.png",
+      "bytes": 100953,
+      "tweakDock": true
+    },
+    {
       "id": "canvas-gimorra-architecture",
       "name": "Gimorra · Architecture",
       "kind": "canvas",
@@ -863,6 +889,32 @@
       "tweakDock": true
     },
     {
+      "id": "blog-bezel-brief",
+      "name": "Bezel brief",
+      "kind": "blog",
+      "description": "Dense article template in the Bezel theme: a swirl drawn in digits, three figures in one strip, a contents rail, hairline figure panes, a four-step loop and code wells.",
+      "tags": [
+        "DM Sans + Geist Mono",
+        "light + dark",
+        "figure panes + contents rail",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#ebeae6",
+        "#101011",
+        "#78d670"
+      ],
+      "path": "pages/blog-bezel-brief.html",
+      "url": "https://artikit.vigolium.com/pages/blog-bezel-brief.html",
+      "thumb": "thumbs/blog-bezel-brief.png",
+      "bytes": 69896,
+      "tweakDock": true
+    },
+    {
       "id": "docs-gimorra-report",
       "name": "Gimorra · Report",
       "kind": "docs",
@@ -965,6 +1017,32 @@
       "url": "https://artikit.vigolium.com/pages/slides-gimorra-copperplate.html",
       "thumb": "thumbs/slides-gimorra-copperplate.png",
       "bytes": 127121,
+      "tweakDock": true
+    },
+    {
+      "id": "slides-gimorra-bezel",
+      "name": "Gimorra · Bezel · Slides",
+      "kind": "slides",
+      "description": "Fourteen-slide review in the Bezel theme: a digit swirl, chart panes, how a run is wired, the checks a release has to pass, a replay flow and one flaw from start to fix. Keys, overview, notes and print.",
+      "tags": [
+        "DM Sans + Geist Mono",
+        "light + dark",
+        "16:9 deck + SVG diagrams",
+        "tweak dock"
+      ],
+      "schemes": [
+        "light",
+        "dark"
+      ],
+      "swatches": [
+        "#ebeae6",
+        "#101011",
+        "#78d670"
+      ],
+      "path": "pages/slides-gimorra-bezel.html",
+      "url": "https://artikit.vigolium.com/pages/slides-gimorra-bezel.html",
+      "thumb": "thumbs/slides-gimorra-bezel.png",
+      "bytes": 105808,
       "tweakDock": true
     },
     {

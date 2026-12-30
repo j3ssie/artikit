@@ -10,6 +10,14 @@
 - Add `assets/gimorra-mark.svg`, the one-colour Gimorra mark. The Keycap pages draw it inline in their own green, and three of them also draw it as a field of moving digits. The older Gimorra pages keep `gimorra-logo.png`.
 - The console, data and blog pages carry the tweak dock, each with its own adapter. All four are listed in the gallery index, README, `llms.txt` and `index.json`.
 
+## 2026-12-29
+
+- Add three pages in one new theme, Bezel: warm grey paper or graphite, panes cut by a hairline seam with a lit lip, small raised keys, tags pressed into their row, DM Sans with Geist Mono, and one green accent. They carry the Gimorra logo, tell one invented twelve-week story with matching totals, link to each other and share a stored scheme (`bezel-theme`), light first.
+- Bezel · Layers (`data-bezel-layers.html`): a stack of six layers that filters the page, a replay flow, flaw classes, weekly severity columns, open flaws by age, a heat grid, fix times on a log scale, every service as a key, a run hour by hour, and the shared `recordsTable` as the log.
+- Bezel brief (`blog-bezel-brief.html`): a dense article template with a swirl drawn in digits, a contents rail, figure panes, a four-step loop and code wells. Unlike the other blog templates, its story and numbers are invented, and `README.md` and `llms.txt` say so.
+- Gimorra · Bezel · Slides (`slides-gimorra-bezel.html`): fourteen slides on the shared `deck()` engine, with notes, overview and print.
+- Each has a tweak dock adapter and a thumbnail, and is listed in the gallery index, `llms.txt` and `index.json`.
+
 ## 2026-12-10
 
 - Add Report · Findings data page: the Gimorra · Report theme — warm near-black or paper, Geist, 18px cards — carried onto a wide data page, with the report's five severity tokens standing in as the chart series. A quarter of a sample estate reads as a five-up summary with a share bar, then twelve chart forms: stacked weeks, a verdict donut, ranked classes, a severity-against-asset heat grid, a reported-against-proven butterfly, a diverging change-by-class chart, an open-backlog line against the window it owes, days-to-fix box plots on a square-root axis, per-severity window meters, a CVSS scatter, a coverage waffle and a sparkline per team, all scoped by a range switch. Every figure carries a screen-reader table of the same numbers; the records table is the shared `recordsTable`. Comes with its own tweak dock adapter and thumbnail.
